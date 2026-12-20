@@ -124,6 +124,12 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
   .bar{height:12px;background:var(--panel);border-radius:999px;margin-top:10px;overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .4s}
   .result img{width:100%;border-radius:14px;display:block}
+  .drop video{max-width:100%;max-height:300px;border-radius:10px;display:block;background:#000}
+  .result video{width:100%;max-height:70vh;border-radius:14px;display:block;background:#000}
+  .frames{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .frames.show{display:flex}
+  .frames img{width:calc(25% - 6px);aspect-ratio:9/12;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  @media(max-width:640px){.frames img{width:calc(50% - 4px)}}
   /* ===== Chat — ChatGPT-style layout ===== */
   body.chat-mode{background:#212121;padding-bottom:0}
   body.chat-mode .wrap{max-width:none;padding:0}
@@ -581,6 +587,7 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
 
     <div class="tabs">
       <button class="tab on" data-view="edit" type="button">Edit</button>
+      <button class="tab" data-view="video" type="button">Video</button>
       <button class="tab" data-view="chat" type="button">Chat</button>
       <button class="tab" data-view="plans" type="button">Plans</button>
       <button class="tab" data-view="mypay" type="button">My payments</button>
@@ -648,6 +655,76 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
       </div>
     </div>
 
+    <!-- VIDEO: image + reference video -> final video -->
+    <div id="view-video" class="hidden">
+      <div class="card">
+        <h2>Image to Video edit</h2>
+        <p class="small" style="margin-top:0">Add <b>your photo</b> and a <b>reference video</b>. The AI reads the motion, pose changes, camera movement and style from the reference video and makes a new video with the person from your photo doing a similar motion. It is an AI recreation, not an exact frame-by-frame copy, and the reference audio is not copied. Best result: clear photo, reference video 3–15 seconds with the full person visible. <b>1 video = 1 edit</b> from your balance (admin unlimited).</p>
+        <div class="grid2">
+          <div>
+            <div class="slotlabel">Your photo <span>(person for the video)</span></div>
+            <div class="drop" id="drop-vphoto" role="button" tabindex="0"><span class="big">Add your photo</span><span>Tap to select from gallery</span></div>
+            <input type="file" id="file-vphoto" accept="image/*,.heic,.heif,.avif,.webp,.jfif,.bmp,.tif,.tiff" class="hidden">
+            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-vphoto" type="button">Remove</button></div>
+          </div>
+          <div>
+            <div class="slotlabel">Reference video <span>(motion / style)</span></div>
+            <div class="drop" id="drop-vref" role="button" tabindex="0"><span class="big">Add reference video</span><span>MP4 / WebM / MOV, up to 100 MB</span></div>
+            <input type="file" id="file-vref" accept="video/*,.mp4,.webm,.mov,.m4v" class="hidden">
+            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-vref" type="button">Remove</button></div>
+            <div class="frames" id="vFrames" aria-label="Frames taken from the reference video"></div>
+          </div>
+        </div>
+
+        <div class="msg" id="vRefMsg"></div>
+        <div class="row hidden" id="vPromptBtnRow" style="margin-top:12px">
+          <button class="btn" id="vPromptBtn" type="button">Get motion prompt again</button>
+        </div>
+
+        <label class="f" for="vPrompt">Motion prompt</label>
+        <textarea id="vPrompt" placeholder="Add a reference video and the motion prompt will come automatically. You can also write it yourself — example: the person smiles, turns slowly and walks towards the camera"></textarea>
+
+        <div class="grid2">
+          <div>
+            <label class="f" for="vDuration">Video length</label>
+            <select id="vDuration">
+              <option value="121" selected>About 5 seconds</option>
+              <option value="241">About 10 seconds</option>
+            </select>
+          </div>
+          <div>
+            <label class="f" for="vSize">Video size</label>
+            <select id="vSize">
+              <option value="auto" selected>Auto (from your photo)</option>
+              <option value="768x1152">Reel / portrait 9:16-ish</option>
+              <option value="1152x768">Landscape 16:9-ish</option>
+              <option value="768x768">Square 1:1</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="height:16px"></div>
+        <button class="btn primary big" id="videoBtn" type="button">Make video</button>
+        <p class="small">Video making takes a few minutes. Keep this page open until the result comes.</p>
+
+        <div class="progress" id="vProgressBox">
+          <div class="prow"><b id="vProgressLabel">Making video…</b><span class="pct" id="vProgressPct">0%</span></div>
+          <div class="bar"><i id="vProgressBar"></i></div>
+        </div>
+        <div class="msg" id="videoMsg"></div>
+      </div>
+
+      <div class="card result hidden" id="vResultCard">
+        <h2>Final video</h2>
+        <video id="vResultVideo" controls playsinline preload="metadata"></video>
+        <div style="height:12px"></div>
+        <div class="row">
+          <button class="btn primary" id="vDownloadBtn" type="button">Download video</button>
+          <button class="btn" id="vAgainBtn" type="button">Another video</button>
+        </div>
+      </div>
+    </div>
+
     <!-- CHAT -->
     <div id="view-chat" class="hidden">
       <div class="gpt-shell is-empty" id="gptShell">
@@ -673,6 +750,10 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
           <button class="gpt-navitem" data-goto="edit" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>
             Edit photo
+          </button>
+          <button class="gpt-navitem" data-goto="video" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>
+            Video edit
           </button>
           <button class="gpt-navitem" data-goto="plans" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
@@ -945,6 +1026,27 @@ begin
 end $$;
 grant execute on function public.ensure_profile() to authenticated;</pre>
         <div class="msg" id="profileFixMsg"></div>
+        <h3 style="margin-top:18px">Video edit update (new Video tab)</h3>
+        <p class="small">For the <b>Video</b> tab (your photo + reference video → final video) to work on the public website: <b>1)</b> Click <b>Copy Edge Function code</b> above, paste it into <code>agnes-proxy</code> in Supabase <b>Edge Functions</b>, keep <b>Verify JWT OFF</b> and <b>Deploy</b>. <b>2)</b> Click <b>Copy video SQL</b> below and Run it once in the Supabase <b>SQL Editor</b> (safe, no data lost — it only adds a small table so a failed video's edit is refunded automatically). <b>3)</b> Download the public website again and drop it on Netlify. The same Agnes key is used; no new key is needed.</p>
+        <div class="row">
+          <button class="btn primary" id="copyVideoSqlBtn" type="button">Copy video SQL</button>
+        </div>
+        <pre class="sql" id="videoSqlView" style="margin-top:12px">-- Video edit: tracks video tasks so a failed video refunds 1 edit
+-- Safe to run again. No data is lost.
+create table if not exists public.video_tasks (
+  id text primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'queued',
+  credited boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.video_tasks enable row level security;
+drop policy if exists video_tasks_select on public.video_tasks;
+create policy video_tasks_select on public.video_tasks for select
+  using (user_id = auth.uid() or public.is_admin());
+grant select on public.video_tasks to authenticated;</pre>
+        <div class="msg" id="videoSqlMsg"></div>
         <label class="f">Email confirmation (mail verification)</label>
         <div class="tabs" style="margin-top:0" role="group" aria-label="Email confirmation">
           <button class="tab on" id="confirmOffBtn" type="button">OFF — Direct login</button>
@@ -1042,6 +1144,15 @@ create table if not exists public.payments (
   txn_id text not null default '',
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   created_at timestamptz not null default now()
+);
+
+create table if not exists public.video_tasks (
+  id text primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'queued',
+  credited boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.edit_logs (
@@ -1160,6 +1271,7 @@ alter table public.plans enable row level security;
 alter table public.payments enable row level security;
 alter table public.settings enable row level security;
 alter table public.edit_logs enable row level security;
+alter table public.video_tasks enable row level security;
 
 drop policy if exists profiles_select on public.profiles;
 create policy profiles_select on public.profiles for select
@@ -1204,12 +1316,16 @@ drop policy if exists settings_insert on public.settings;
 create policy settings_insert on public.settings for insert
   with check (public.is_admin());
 
+drop policy if exists video_tasks_select on public.video_tasks;
+create policy video_tasks_select on public.video_tasks for select
+  using (user_id = auth.uid() or public.is_admin());
 drop policy if exists logs_select on public.edit_logs;
 create policy logs_select on public.edit_logs for select
   using (user_id = auth.uid() or public.is_admin());
 
 grant select, insert, update, delete on public.profiles, public.plans,
   public.payments, public.settings, public.edit_logs to authenticated;
+grant select on public.video_tasks to authenticated;
 grant execute on function public.is_admin(),
   public.approve_payment(uuid), public.reject_payment(uuid),
   public.get_payment_info() to authenticated;
@@ -1245,6 +1361,11 @@ Deno.serve(async (req) => {
     const uid = userData.user.id;
     const body = await req.json().catch(() => ({}));
     const isChat = body.action === "chat";
+    // New Video actions: reading the reference motion (video_prompt) and
+    // checking a running video (video_status) do not use the edit balance.
+    // video_create uses 1 edit, like a photo edit. Existing actions unchanged.
+    const isFreeAction = isChat || body.action === "video_prompt" ||
+      body.action === "video_status";
 
     // maybeSingle: no error when the row is simply missing.
     let { data: p } = await admin.from("profiles")
@@ -1269,11 +1390,11 @@ Deno.serve(async (req) => {
     // Chat only needs a valid login - it does not use the edit balance,
     // so a missing / failed profile lookup must never block Chat.
     // (This was the "profile exists but profile_not_found" Chat bug.)
-    if (!p && !isChat) return json({ error: "profile_not_found" }, 404);
+    if (!p && !isFreeAction) return json({ error: "profile_not_found" }, 404);
     if (p && !p.is_active) return json({ error: "deactivated" }, 403);
     const isAdminUser = !!(p && p.role === "admin");
     // Chat does not use the edit balance; Edit / reference prompt do.
-    if (!isChat && !isAdminUser &&
+    if (!isFreeAction && !isAdminUser &&
         p.edits_used >= p.free_edits + p.paid_edits) {
       return json({ error: "no_balance" }, 403);
     }
@@ -1402,6 +1523,173 @@ Deno.serve(async (req) => {
       return json({ url: out.url, retried });
     }
 
+
+    if (body.action === "video_prompt") {
+      // Frames (in time order) taken from the user's reference video in
+      // the browser. Write one image-to-video prompt describing the motion.
+      const frames = (Array.isArray(body.frames) ? body.frames : [])
+        .filter((u) => typeof u === "string" &&
+          u.indexOf("data:image/") === 0 && u.length < 3000000).slice(0, 5);
+      if (!frames.length) return json({ error: "no_frames" }, 400);
+      const instruction =
+        "These images are frames from ONE reference video, in time order " +
+        "(first frame = start, last frame = end). Write ONE detailed " +
+        "image-to-video prompt so an AI video model recreates this same " +
+        "motion with a DIFFERENT person taken from a separate input photo. " +
+        "Describe in order: the subject's body movement and pose changes " +
+        "from start to end (dance steps, hand gestures, head turns, " +
+        "walking, expressions), the camera movement and framing, the " +
+        "background and location, lighting, outfit style and colors in " +
+        "tasteful fully-clothed fashion terms, mood and video style. " +
+        "Do NOT describe the reference person's face, hairstyle, skin tone " +
+        "or identity. Say clearly to keep the real face, hairstyle and " +
+        "identity of the person from the input photo unchanged and " +
+        "consistent in every frame. Smooth natural motion, photorealistic. " +
+        "Reply with only the prompt text, no explanation.";
+      const parts = [{ type: "text", text: instruction }];
+      for (const u of frames)
+        parts.push({ type: "image_url", image_url: { url: u } });
+      const res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({ model: "agnes-2.5-flash",
+          messages: [{ role: "user", content: parts }] }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) return json({ error: "agnes_" + res.status,
+        detail: String((data && (data.error && (data.error.message || data.error) ||
+          data.message)) || "").slice(0, 300) }, 502);
+      const text = data && data.choices && data.choices[0] &&
+        data.choices[0].message && data.choices[0].message.content;
+      if (!text) return json({ error: "no_prompt" }, 502);
+      return json({ text: String(text).trim() });
+    }
+
+    if (body.action === "video_create") {
+      // Image-to-video (agnes-video-v2.0, async): 1 video = 1 edit.
+      const image = String(body.image || "");
+      if (image.indexOf("data:image/") !== 0 && image.indexOf("https://") !== 0)
+        return json({ error: "no_image" }, 400);
+      const promptText = String(body.prompt || "").trim();
+      if (!promptText) return json({ error: "no_prompt" }, 400);
+      const framesWanted = [81, 121, 161, 241, 441].includes(Number(body.num_frames))
+        ? Number(body.num_frames) : 121;
+      const width = Math.min(1536, Math.max(256, Number(body.width) || 768));
+      const height = Math.min(1536, Math.max(256, Number(body.height) || 1152));
+      if (!isAdminUser) {
+        const { data: upd } = await admin.from("profiles")
+          .update({ edits_used: p.edits_used + 1 })
+          .eq("id", uid).eq("edits_used", p.edits_used).select("id");
+        if (!upd || !upd.length) return json({ error: "try_again" }, 409);
+      }
+      const refundVideo = async () => {
+        if (isAdminUser) return;
+        const { data: cur } = await admin.from("profiles")
+          .select("edits_used").eq("id", uid).single();
+        if (cur) await admin.from("profiles")
+          .update({ edits_used: Math.max(0, cur.edits_used - 1) }).eq("id", uid);
+      };
+      const r = await fetch("https://apihub.agnes-ai.com/v1/videos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({
+          model: "agnes-video-v2.0",
+          prompt: promptText,
+          image,
+          width, height,
+          num_frames: framesWanted,
+          frame_rate: 24,
+          negative_prompt: "face change, identity change, different person, " +
+            "morphing face, deformed hands, extra fingers, blurry, low quality",
+        }),
+      });
+      const d = await r.json().catch(() => null);
+      const videoId = d && (d.video_id || d.id || d.task_id);
+      if (!r.ok || !videoId) {
+        await refundVideo();
+        const blocked = r.status === 400 || r.status === 403 || r.status === 422;
+        return json({ error: blocked ? "agnes_blocked" : "agnes_" + r.status,
+          detail: String((d && (d.error && (d.error.message || d.error) ||
+            d.message)) || "").slice(0, 300) }, 502);
+      }
+      // Track the task (if the video_tasks table exists) so a video that
+      // later fails refunds its 1 edit automatically. Missing table is OK.
+      try {
+        await admin.from("video_tasks").insert({
+          id: String(videoId), user_id: uid, status: "queued",
+          credited: !isAdminUser,
+        });
+      } catch (e) { /* table not created yet - video still works */ }
+      await admin.from("edit_logs").insert({ user_id: uid });
+      return json({ video_id: String(videoId),
+        task_id: d.task_id ? String(d.task_id) : null,
+        status: String(d.status || "queued") });
+    }
+
+    if (body.action === "video_status") {
+      const videoId = String(body.video_id || "").trim();
+      const taskId = String(body.task_id || "").trim();
+      if (!videoId && !taskId) return json({ error: "no_video_id" }, 400);
+      const auth = { "Authorization": "Bearer " + key };
+      let d = null;
+      if (videoId) {
+        const r = await fetch("https://apihub.agnes-ai.com/agnesapi?video_id=" +
+          encodeURIComponent(videoId) + "&model_name=agnes-video-v2.0",
+          { headers: auth });
+        d = await r.json().catch(() => null);
+        if (!r.ok || !d || (!d.status && !d.video_url)) d = null;
+      }
+      if (!d) {
+        const id = taskId || videoId;
+        const r = await fetch("https://apihub.agnes-ai.com/v1/videos/" +
+          encodeURIComponent(id), { headers: auth });
+        d = await r.json().catch(() => null);
+        if (!r.ok || !d)
+          return json({ error: "agnes_" + r.status,
+            detail: String((d && (d.error && (d.error.message || d.error) ||
+              d.message)) || "").slice(0, 300) }, 502);
+      }
+      const url = d.video_url || d.url ||
+        (typeof d.remixed_from_video_id === "string" &&
+         d.remixed_from_video_id.indexOf("http") === 0
+          ? d.remixed_from_video_id : null) ||
+        (d.data && d.data[0] && (d.data[0].video_url || d.data[0].url)) || null;
+      let status = String(d.status || (url ? "completed" : "in_progress"))
+        .toLowerCase();
+      if (url) status = "completed";
+      if (status === "succeeded" || status === "success") status = "completed";
+      const progress = Number(d.progress);
+      // Refund the 1 edit once if the video failed (guarded by the
+      // video_tasks row transition, so repeated polls cannot refund twice).
+      let refunded = false;
+      if (status === "failed" || status === "completed") {
+        try {
+          const ids = [videoId, taskId].filter(Boolean);
+          const { data: rows } = await admin.from("video_tasks")
+            .update({ status, updated_at: new Date().toISOString() })
+            .in("id", ids).eq("user_id", uid).neq("status", status)
+            .select("id, credited");
+          if (status === "failed" && rows && rows.length &&
+              rows[0].credited && !isAdminUser && p) {
+            const { data: cur } = await admin.from("profiles")
+              .select("edits_used").eq("id", uid).single();
+            if (cur) {
+              await admin.from("profiles")
+                .update({ edits_used: Math.max(0, cur.edits_used - 1) })
+                .eq("id", uid);
+              await admin.from("video_tasks")
+                .update({ credited: false }).in("id", ids).eq("user_id", uid);
+              refunded = true;
+            }
+          }
+        } catch (e) { /* table not created yet */ }
+      }
+      return json({ status, url,
+        progress: isNaN(progress) ? null : progress, refunded,
+        detail: String((d.error && (d.error.message || d.error)) ||
+          d.message || "").slice(0, 300) });
+    }
+
     return json({ error: "bad_action" }, 400);
   } catch (e) {
     return json({ error: String(e && e.message || e) }, 500);
@@ -1423,7 +1711,9 @@ var state = {
   photos: { men: null, female: null, reference: null },
   resultUrl: null, busy: false, chat: [], chatBusy: false, chats: [], activeChatId: null, chatGen: 0,
   chatAttachments: [], editMode: "normal", safeRetry: true,
-  photoSeq: { men: 0, female: 0, reference: 0 }, converting: {}
+  photoSeq: { men: 0, female: 0, reference: 0 }, converting: {},
+  video: { photo: null, photoUrl: null, refUrl: null, frames: [], duration: 0,
+           busy: false, converting: false, promptBusy: false, resultUrl: null, seq: 0 }
 };
 
 function show(id){
@@ -1924,7 +2214,7 @@ function switchView(name){
   document.querySelectorAll("[data-view]").forEach(function(t){
     t.classList.toggle("on", t.getAttribute("data-view") === name);
   });
-  ["edit","chat","plans","mypay","admin"].forEach(function(v){
+  ["edit","video","chat","plans","mypay","admin"].forEach(function(v){
     $("view-" + v).classList.toggle("hidden", v !== name);
   });
   document.body.classList.toggle("chat-mode", name === "chat");
@@ -2152,6 +2442,10 @@ function friendlyRpcError(e){
   if(m.indexOf("login_required") !== -1) return "Please log in again.";
   if(m.indexOf("profile_not_found") !== -1)
     return "The server could not check your profile. If your profile already exists, the admin must deploy the updated Edge Function once (Admin → Settings → Copy Edge Function code → paste in agnes-proxy → Deploy) \u2014 after that Chat works with just your login. Then send the message again.";
+  if(m.indexOf("bad_action") !== -1)
+    return "The Video tab needs the latest server code. Admin: go to Admin \u2192 Settings \u2192 Copy Edge Function code \u2192 paste it into agnes-proxy in Supabase Edge Functions \u2192 Deploy (keep Verify JWT OFF), then try again.";
+  if(m.indexOf("no_frames") !== -1) return "Add a reference video first.";
+  if(m.indexOf("no_image") !== -1) return "Add your photo first.";
   if(m.indexOf("empty_message") !== -1) return "Type a message first.";
   if(m.indexOf("no_reply") !== -1) return "No reply came. Please send again.";
   if(m.indexOf("Failed to fetch") !== -1)
@@ -2234,6 +2528,343 @@ function runEdit(){
   }).catch(function(e){
     finish(false, friendlyRpcError(e));
     fetchProfile().then(function(p){ state.profile = p; renderHeader(); });
+  });
+}
+
+/* ---------- Video: image + reference video -> final video ---------- */
+function vMsg(text, kind){ msg("videoMsg", text, kind); }
+function setupVideoDrops(){
+  var photoDrop = $("drop-vphoto"), photoFile = $("file-vphoto");
+  var refDrop = $("drop-vref"), refFile = $("file-vref");
+  photoDrop.dataset.empty = photoDrop.innerHTML;
+  refDrop.dataset.empty = refDrop.innerHTML;
+  function wire(drop, input){
+    drop.addEventListener("click", function(e){
+      if(e.target && e.target.tagName === "VIDEO") return;
+      input.click();
+    });
+    drop.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); input.click(); }
+    });
+    ["dragenter","dragover"].forEach(function(ev){
+      drop.addEventListener(ev, function(e){ e.preventDefault(); });
+    });
+    drop.addEventListener("drop", function(e){
+      e.preventDefault();
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) handleVideoFile(drop === photoDrop ? "photo" : "ref", f);
+    });
+  }
+  wire(photoDrop, photoFile); wire(refDrop, refFile);
+  photoFile.addEventListener("change", function(){
+    var f = photoFile.files && photoFile.files[0];
+    if(f) handleVideoFile("photo", f);
+  });
+  refFile.addEventListener("change", function(){
+    var f = refFile.files && refFile.files[0];
+    if(f) handleVideoFile("ref", f);
+  });
+  $("rm-vphoto").addEventListener("click", function(){
+    state.video.seq++; state.video.converting = false; state.video.photo = null;
+    if(state.video.photoUrl) URL.revokeObjectURL(state.video.photoUrl);
+    state.video.photoUrl = null; photoFile.value = "";
+    photoDrop.innerHTML = photoDrop.dataset.empty;
+    $("rm-vphoto").classList.add("hidden");
+  });
+  $("rm-vref").addEventListener("click", function(){
+    state.video.seq++; state.video.frames = []; state.video.duration = 0;
+    if(state.video.refUrl) URL.revokeObjectURL(state.video.refUrl);
+    state.video.refUrl = null; refFile.value = "";
+    refDrop.innerHTML = refDrop.dataset.empty;
+    $("rm-vref").classList.add("hidden");
+    $("vFrames").className = "frames"; $("vFrames").innerHTML = "";
+    $("vPromptBtnRow").classList.add("hidden");
+    msg("vRefMsg", "");
+  });
+}
+function handleVideoFile(kind, f){
+  if(kind === "photo"){
+    var seq = ++state.video.seq;
+    state.video.converting = true; state.video.photo = null;
+    $("rm-vphoto").classList.add("hidden");
+    $("drop-vphoto").innerHTML =
+      "<span class='big'>Converting photo\u2026</span><span>Changing it to JPG/PNG</span>";
+    vMsg("");
+    convertPhoto(f).then(function(converted){
+      if(seq !== state.video.seq) return;
+      state.video.converting = false;
+      state.video.photo = converted;
+      if(state.video.photoUrl) URL.revokeObjectURL(state.video.photoUrl);
+      state.video.photoUrl = URL.createObjectURL(converted);
+      var drop = $("drop-vphoto"); drop.innerHTML = "";
+      var img = document.createElement("img");
+      img.src = state.video.photoUrl; img.alt = "Your photo for the video";
+      drop.appendChild(img);
+      var note = document.createElement("span");
+      note.className = "conv";
+      note.textContent = "Converted to " + (converted.type === "image/png" ? "PNG" : "JPG");
+      drop.appendChild(note);
+      $("rm-vphoto").classList.remove("hidden");
+    }).catch(function(e){
+      if(seq !== state.video.seq) return;
+      state.video.converting = false; state.video.photo = null;
+      $("file-vphoto").value = "";
+      $("drop-vphoto").innerHTML = $("drop-vphoto").dataset.empty;
+      vMsg(e.message || "The photo could not be opened. Try another photo.", "err");
+    });
+    return;
+  }
+  /* Reference video */
+  var name = (f.name || "").toLowerCase();
+  var okType = (f.type || "").indexOf("video/") === 0 ||
+    /\.(mp4|webm|mov|m4v)$/.test(name);
+  if(!okType){ vMsg("Please select a video file (MP4, WebM or MOV).", "err"); return; }
+  if(f.size > 100 * 1024 * 1024){
+    vMsg("This video is bigger than 100 MB. Please upload a shorter / smaller reference video.", "err");
+    return;
+  }
+  var rseq = ++state.video.seq;
+  state.video.frames = [];
+  $("rm-vref").classList.add("hidden");
+  $("vFrames").className = "frames"; $("vFrames").innerHTML = "";
+  $("vPromptBtnRow").classList.add("hidden");
+  if(state.video.refUrl) URL.revokeObjectURL(state.video.refUrl);
+  state.video.refUrl = URL.createObjectURL(f);
+  var rdrop = $("drop-vref"); rdrop.innerHTML = "";
+  var vid = document.createElement("video");
+  vid.src = state.video.refUrl; vid.controls = true; vid.muted = true;
+  vid.playsInline = true; vid.preload = "metadata";
+  rdrop.appendChild(vid);
+  var info = document.createElement("span");
+  info.textContent = "Reading the reference video\u2026";
+  rdrop.appendChild(info);
+  msg("vRefMsg", "Reading the motion from your reference video\u2026 please wait.");
+  extractVideoFrames(f).then(function(out){
+    if(rseq !== state.video.seq) return;
+    state.video.frames = out.frames;
+    state.video.duration = out.duration;
+    info.textContent = "Reference video \u00b7 " + out.duration.toFixed(1) +
+      " sec \u00b7 " + out.w + "x" + out.h;
+    $("rm-vref").classList.remove("hidden");
+    var strip = $("vFrames"); strip.innerHTML = "";
+    out.frames.forEach(function(uri, i){
+      var im = document.createElement("img");
+      im.src = uri; im.alt = "Reference frame " + (i + 1);
+      strip.appendChild(im);
+    });
+    strip.className = "frames show";
+    $("vPromptBtnRow").classList.remove("hidden");
+    if(out.duration > 20)
+      msg("vRefMsg", "Long reference video (" + out.duration.toFixed(0) +
+        " sec) \u2014 the final video is 5\u201310 seconds, so a 3\u201315 second reference gives a closer result. Getting the motion prompt\u2026");
+    getVideoMotionPrompt();
+  }).catch(function(e){
+    if(rseq !== state.video.seq) return;
+    state.video.frames = []; $("file-vref").value = "";
+    info.textContent = "Could not read this video";
+    msg("vRefMsg", (e && e.message) ||
+      "This video could not be opened in the browser. Please upload an MP4 video.", "err");
+  });
+}
+function extractVideoFrames(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    var done = false;
+    function fail(m){
+      if(done) return; done = true; URL.revokeObjectURL(url);
+      reject(new Error(m));
+    }
+    var loadTimer = setTimeout(function(){
+      fail("This video took too long to open. Please upload a shorter MP4 video.");
+    }, 30000);
+    v.addEventListener("error", function(){
+      clearTimeout(loadTimer);
+      fail("This video format could not be opened in the browser. Please upload an MP4 video.");
+    });
+    v.addEventListener("loadedmetadata", function(){
+      clearTimeout(loadTimer);
+      var duration = v.duration;
+      function start(){
+        if(!isFinite(duration) || duration <= 0){
+          fail("Could not read this video's length. Please upload an MP4 video.");
+          return;
+        }
+        var fracs = [0.04, 0.36, 0.68, 0.96];
+        var times = fracs.map(function(fr){
+          return Math.min(Math.max(fr * duration, 0.01), Math.max(duration - 0.05, 0.01));
+        });
+        var frames = [], i = 0;
+        function next(){
+          if(i >= times.length){
+            if(done) return; done = true;
+            var w = v.videoWidth, h = v.videoHeight;
+            URL.revokeObjectURL(url);
+            if(!frames.length){
+              reject(new Error("No frames could be taken from this video. Please upload an MP4 video."));
+              return;
+            }
+            resolve({frames: frames, duration: duration, w: w, h: h});
+            return;
+          }
+          var t = times[i++];
+          var seeked = false;
+          var timer = setTimeout(function(){
+            if(seeked) return; seeked = true; next();
+          }, 8000);
+          function onSeeked(){
+            if(seeked) return; seeked = true;
+            clearTimeout(timer);
+            v.removeEventListener("seeked", onSeeked);
+            try{
+              var scale = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+              var c = document.createElement("canvas");
+              c.width = Math.max(1, Math.round(v.videoWidth * scale));
+              c.height = Math.max(1, Math.round(v.videoHeight * scale));
+              c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+              frames.push(c.toDataURL("image/jpeg", 0.82));
+            }catch(e){}
+            next();
+          }
+          v.addEventListener("seeked", onSeeked);
+          try{ v.currentTime = t; }catch(e){ onSeeked(); }
+        }
+        next();
+      }
+      if(isFinite(duration) && duration > 0){ start(); return; }
+      /* Some WebM files report Infinity until seeked to the end. */
+      v.addEventListener("durationchange", function onDc(){
+        if(isFinite(v.duration) && v.duration > 0){
+          v.removeEventListener("durationchange", onDc);
+          duration = v.duration; start();
+        }
+      });
+      try{ v.currentTime = 1e7; }catch(e){ start(); }
+      setTimeout(function(){ if(!done && !isFinite(duration)) start(); }, 4000);
+    });
+  });
+}
+function getVideoMotionPrompt(){
+  if(!state.video.frames.length || state.video.promptBusy)
+    return Promise.resolve(false);
+  state.video.promptBusy = true;
+  $("vPromptBtn").disabled = true;
+  msg("vRefMsg", "Getting the motion prompt from the reference video\u2026 please wait.");
+  return agnesProxy({action: "video_prompt", frames: state.video.frames})
+  .then(function(data){
+    state.video.promptBusy = false; $("vPromptBtn").disabled = false;
+    $("vPrompt").value = data.text;
+    msg("vRefMsg", "Motion prompt ready! Check it below, then click Make video.", "ok");
+    return true;
+  }).catch(function(e){
+    state.video.promptBusy = false; $("vPromptBtn").disabled = false;
+    msg("vRefMsg", friendlyRpcError(e) + " Or write the motion prompt yourself below.", "err");
+    return false;
+  });
+}
+function buildVideoText(prompt){
+  return "Animate the person in the input photo. Keep their real face, " +
+    "hairstyle, skin tone and identity exactly the same and consistent in " +
+    "every frame \u2014 do not change, beautify or swap the face. " +
+    "Tasteful, fully-clothed fashion look. Smooth natural motion, " +
+    "photorealistic, no morphing. " + prompt;
+}
+function runVideo(){
+  if(state.video.busy) return;
+  if(state.video.converting){
+    vMsg("Photo is converting to JPG/PNG\u2026 wait a second, then click Make video.", "err");
+    return;
+  }
+  if(!state.video.photo){ vMsg("First add your photo.", "err"); return; }
+  if(!state.video.frames.length && !$("vPrompt").value.trim()){
+    vMsg("Add a reference video, or write a motion prompt.", "err"); return;
+  }
+  if(!isAdmin() && balance(state.profile) <= 0){
+    vMsg("Your edits are finished. Buy a plan in the Plans tab.", "err");
+    switchView("plans"); return;
+  }
+  state.video.busy = true;
+  $("videoBtn").disabled = true;
+  vMsg("");
+  $("vResultCard").classList.add("hidden");
+  var pct = 2;
+  $("vProgressBox").classList.add("show");
+  function setProgress(p, label){
+    pct = Math.max(pct, Math.min(100, p));
+    $("vProgressPct").textContent = Math.floor(pct) + "%";
+    $("vProgressBar").style.width = pct + "%";
+    if(label) $("vProgressLabel").textContent = label;
+  }
+  setProgress(2, "Preparing\u2026");
+  function finish(ok, text){
+    setProgress(ok ? 100 : pct, ok ? "Done" : "Stopped");
+    setTimeout(function(){ $("vProgressBox").classList.remove("show"); }, ok ? 900 : 600);
+    state.video.busy = false; $("videoBtn").disabled = false;
+    if(text) vMsg(text, ok ? "ok" : "err");
+    fetchProfile().then(function(p){ state.profile = p; renderHeader(); }).catch(function(){});
+  }
+  var promptReady = $("vPrompt").value.trim()
+    ? Promise.resolve(true) : getVideoMotionPrompt();
+  promptReady.then(function(){
+    var prompt = $("vPrompt").value.trim();
+    if(!prompt) throw new Error("Write a motion prompt, or add a reference video to get one.");
+    setProgress(6, "Sending your photo\u2026");
+    return resizeToDataUri(state.video.photo, 1280, 0.9).then(function(r){
+      var size = $("vSize").value, width, height;
+      if(size === "auto"){
+        if(r.h > r.w * 1.15){ width = 768; height = 1152; }
+        else if(r.w > r.h * 1.15){ width = 1152; height = 768; }
+        else { width = 768; height = 768; }
+      }else{
+        var parts = size.split("x");
+        width = Number(parts[0]); height = Number(parts[1]);
+      }
+      return agnesProxy({action: "video_create",
+        prompt: buildVideoText(prompt), image: r.uri,
+        width: width, height: height,
+        num_frames: Number($("vDuration").value) || 121});
+    });
+  }).then(function(created){
+    setProgress(12, "Video is being made\u2026");
+    var polls = 0, errors = 0;
+    function poll(){
+      polls++;
+      return agnesProxy({action: "video_status",
+        video_id: created.video_id, task_id: created.task_id})
+      .then(function(st){
+        errors = 0;
+        if(st.status === "completed" && st.url) return st;
+        if(st.status === "failed")
+          throw new Error("Agnes could not make this video" +
+            (st.detail ? " (" + st.detail + ")" : "") + "." +
+            (st.refunded ? " Your 1 edit was refunded." : "") +
+            " Try a clearer photo / shorter reference video and click Make video again.");
+        if(polls >= 84)
+          throw new Error("The video is taking very long and may still finish on the Agnes server. Please wait a few minutes and try again.");
+        var serverPct = (st.progress != null && st.progress > 0)
+          ? 12 + st.progress * 0.85 : pct + 1.5;
+        setProgress(Math.min(96, serverPct), "Video is being made\u2026 (" +
+          Math.round(polls * 5 / 60 * 10) / 10 + " min)");
+        return new Promise(function(res){ setTimeout(res, 5000); }).then(poll);
+      }).catch(function(e){
+        if(e && /could not make|taking very long/.test(e.message || "")) throw e;
+        errors++;
+        if(errors >= 5 || polls >= 84) throw e;
+        return new Promise(function(res){ setTimeout(res, 5000); }).then(poll);
+      });
+    }
+    return poll();
+  }).then(function(st){
+    state.video.resultUrl = st.url;
+    var v = $("vResultVideo");
+    v.src = st.url;
+    $("vResultCard").classList.remove("hidden");
+    $("vResultCard").scrollIntoView({behavior: "smooth", block: "start"});
+    finish(true, "Final video ready! Play it above or Download video." +
+      (isAdmin() ? " (Admin unlimited)" : ""));
+  }).catch(function(e){
+    finish(false, friendlyRpcError(e));
   });
 }
 
@@ -2895,6 +3526,23 @@ document.querySelectorAll("[data-admin]").forEach(function(t){
 ["men","female","reference"].forEach(setupSlot);
 $("refPromptBtn").addEventListener("click", extractReferencePrompt);
 $("editBtn").addEventListener("click", runEdit);
+setupVideoDrops();
+$("vPromptBtn").addEventListener("click", getVideoMotionPrompt);
+$("videoBtn").addEventListener("click", runVideo);
+$("vDownloadBtn").addEventListener("click", function(){
+  if(!state.video.resultUrl) return;
+  fetch(state.video.resultUrl).then(function(r){ return r.blob(); }).then(function(b){
+    downloadBlob(b, "final-video.mp4");
+  }).catch(function(){ window.open(state.video.resultUrl, "_blank"); });
+});
+$("vAgainBtn").addEventListener("click", function(){
+  $("vResultCard").classList.add("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+$("copyVideoSqlBtn").addEventListener("click", function(){
+  copyText($("videoSqlView").textContent.trim(), "videoSqlMsg",
+    "Video SQL copied. Paste it in the Supabase SQL Editor and Run it \u2014 safe, no data is lost. Then copy the Edge Function code above, paste it into agnes-proxy and Deploy.");
+});
 $("chatSendBtn").addEventListener("click", function(){
   if(state.chatBusy) stopChat(); else sendChat();
 });
@@ -3069,7 +3717,7 @@ $("downloadProfileFixSqlBtn").addEventListener("click", function(){
 });
 $("copyEdgeBtn2").addEventListener("click", function(){
   copyText($("edgeText").textContent.trim(), "profileFixMsg",
-    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This latest code is needed for Chat photo / files / ZIP uploads and Edit Safe retry when Agnes blocks an edit.");
+    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This latest code is needed for the Video tab (image + reference video), Chat photo / files / ZIP uploads and Edit Safe retry when Agnes blocks an edit.");
 });
 $("showSetKey").addEventListener("click", function(){
   var i = $("setAgnesKey");
