@@ -1,0 +1,1909 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Photo Edit — User &amp; Admin</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0c0c12;--panel:#171722;--panel2:#1f1f2e;--line:#2c2c40;
+    --ink:#f4f4fa;--muted:#a7a7bd;--accent:#8b5cf6;--accent2:#7c3aed;
+    --ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--radius:16px;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .wrap{max-width:980px;margin:0 auto;padding:18px 16px 48px}
+  h1{font-size:clamp(24px,5vw,34px);margin:6px 0 6px;letter-spacing:-.02em}
+  h2{font-size:19px;margin:0 0 8px}
+  h3{font-size:16px;margin:0 0 6px}
+  p{line-height:1.6}
+  .sub{color:var(--muted);margin:0 0 16px;line-height:1.6}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0}
+  .hidden{display:none!important}
+  label.f{display:block;font-size:13.5px;font-weight:700;margin:14px 0 6px}
+  input,textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:12px;padding:12px 13px;font-size:15.5px;outline:none;font-family:inherit}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+  textarea{min-height:96px;resize:vertical;line-height:1.55}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:12px;
+    padding:11px 16px;font-weight:700;font-size:14.5px;cursor:pointer;min-height:44px;
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:active{background:var(--accent2)}
+  .btn.big{width:100%;font-size:17px;padding:15px 18px;border-radius:13px}
+  .btn.danger{color:var(--bad)}
+  .btn.okbtn{color:var(--ok)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row>*{flex:1}
+  .row .btn{flex:0 1 auto}
+  .msg{display:none;margin-top:14px;border-radius:12px;padding:13px 14px;font-size:14.5px;line-height:1.6;
+    background:var(--panel2);border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+  .msg.show{display:block}
+  .msg.ok{border-color:var(--ok)}
+  .msg.err{border-color:var(--bad);color:#fecdd3}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:10px 16px;font-weight:700;font-size:14.5px;cursor:pointer;min-height:42px}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .linkbtn{background:none;border:0;color:#c4b5fd;font-weight:700;font-size:14.5px;cursor:pointer;
+    min-height:44px;padding:8px 4px;flex:0 1 auto;font-family:inherit;text-align:right}
+  .btn.google{background:#fff;border-color:#fff;color:#1f1f1f;width:100%;font-size:16px;padding:14px 18px;border-radius:13px}
+  .btn.google:active{background:#e8e8e8}
+  .btn.google svg{flex:0 0 auto}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13.5px;font-weight:600;margin:16px 0 2px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:14.5px;line-height:1.55;margin:10px 0}
+  .kv dt{color:var(--muted);font-weight:700}
+  .kv dd{margin:0;word-break:break-all}
+  @media(max-width:480px){.kv{grid-template-columns:1fr;gap:2px 0}.kv dd{margin-bottom:8px}}
+  .topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:700}
+  .pill b{color:var(--accent);font-size:15px}
+  .pill .good{color:var(--ok)}
+  .slots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:640px){.slots{grid-template-columns:1fr}}
+  .slotlabel{font-weight:750;font-size:14.5px;margin-bottom:7px}
+  .slotlabel span{color:var(--muted);font-weight:600;font-size:13px}
+  .drop{border:1.5px dashed var(--line);border-radius:14px;background:var(--panel2);min-height:150px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    text-align:center;padding:16px;color:var(--muted);cursor:pointer;line-height:1.5}
+  .drop .big{color:var(--ink);font-weight:750;font-size:15.5px}
+  .drop img{max-width:100%;max-height:240px;border-radius:10px;display:block}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .plan{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .plan .price{font-size:26px;font-weight:850;margin:4px 0}
+  .plan .meta{color:var(--muted);font-size:14px;line-height:1.6}
+  .item{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+  .item .meta{color:var(--muted);font-size:13.5px;line-height:1.65;word-break:break-word}
+  .tag{display:inline-block;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:800;background:var(--panel);border:1px solid var(--line)}
+  .tag.ok{color:var(--ok)} .tag.bad{color:var(--bad)} .tag.warn{color:var(--warn)} .tag.acc{color:#c4b5fd}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .stat .n{font-size:26px;font-weight:850;color:var(--accent)}
+  .stat .l{color:var(--muted);font-size:13px;margin-top:2px}
+  ol.steps{margin:8px 0;padding-left:22px;line-height:1.75;font-size:15px}
+  ol.steps li{margin:7px 0}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13.5px;word-break:break-all}
+  pre.sql{background:#0a0a10;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;
+    font-size:12px;line-height:1.55;max-height:340px;white-space:pre-wrap;word-break:break-word}
+  .progress{display:none;margin-top:14px;background:var(--panel2);border:1px solid var(--accent);border-radius:14px;padding:14px}
+  .progress.show{display:block}
+  .progress .prow{display:flex;justify-content:space-between;align-items:center}
+  .progress .pct{font-size:30px;font-weight:850;color:var(--accent)}
+  .bar{height:12px;background:var(--panel);border-radius:999px;margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .4s}
+  .result img{width:100%;border-radius:14px;display:block}
+  .small{color:var(--muted);font-size:13.5px;line-height:1.65}
+  .num{width:110px;flex:0 0 auto}
+  a{color:#c4b5fd}
+  .spin{display:inline-block;width:16px;height:16px;border:2.5px solid var(--line);border-top-color:var(--accent);
+    border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.spin{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ SETUP (Supabase connect cheyyaka mundu) ============ -->
+  <section id="setupView" class="hidden">
+    <h1>Photo Edit Website — Setup</h1>
+    <p class="sub">User + Admin website ready macha. Public URL kosam mundu nee <b>free Supabase</b> connect cheyyali — login, users, plans, payments anni akkade save avuthayi. Okkasari setup chesthe chaalu.</p>
+
+    <div class="card">
+      <h2>Supabase free account — steps</h2>
+      <ol class="steps">
+        <li><a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> open chesi <b>Start your project</b> → GitHub leda email tho free signup cheyie.</li>
+        <li><b>New project</b> click cheyie. Name: <code>photo-edit</code>. Database password strong ga petti save chesuko. Region: <b>Mumbai (ap-south-1)</b> unte adi select cheyie. <b>Create new project</b> — 2 minutes wait cheyie.</li>
+        <li>Left side <b>SQL Editor</b> → <b>New query</b>. Kindha <b>SQL copy</b> button kotti, akkada paste chesi <b>Run</b> cheyie. “Success” ravali. (Tables, 5 free edits, plans, payments, admin rules anni create avuthayi.)</li>
+        <li>Left side <b>Edge Functions</b> → <b>Deploy a new function → Via Editor</b>. Name: <code>agnes-proxy</code>. Kindha <b>Edge Function code copy</b> kotti, akkada motham paste chesi <b>Deploy</b> cheyie. Function settings lo <b>Verify JWT OFF</b> cheyie (login check code lone undi). Deeni valla nee Agnes key users ki kanipinchadu — edit server lone jaruguthundi.</li>
+        <li><b>Mails ki Brevo:</b> kindha <b>Brevo SMTP</b> card lo steps follow chesi Supabase lo custom SMTP set cheyie. Tarvatha <b>Authentication → Sign In / Providers → Email</b> lo <b>Confirm email ON</b> chesi Save cheyie — confirmation mariyu forgot-password mails Brevo nunchi velthayi, Supabase free mail rate limit radu.</li>
+        <li><b>Google direct login:</b> kindha <b>Google login</b> card lo steps follow chesi Supabase lo Google provider ON cheyie. Appudu users email/password lekunda <b>Google tho direct login</b> avutharu.</li>
+        <li>Left kindha <b>Project Settings → API</b> (leda Data API) open cheyie. <b>Project URL</b> mariyu <b>anon public</b> key copy chesi kindha paste cheyie. <b>service_role key eppudu ikkada paste cheyyaku</b> — adi secret.</li>
+        <li><b>Test connection</b> kotti, tarvatha <b>Public website download</b> cheyie. Aa <code>index.html</code> file ni <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> lo drop chesthe <b>public URL</b> vastundi (Netlify free signup adagachu). Aa URL ye users ki pampali.</li>
+        <li><b>Forgot password + Google kosam:</b> Public URL vachaka Supabase <b>Authentication → URL Configuration</b> lo <b>Site URL</b> ki aa public URL petti, <b>Redirect URLs</b> lo kuda ade public URL add chesi <b>Save</b> cheyie. Appude password reset link mariyu Google login correct ga website ki tirigi vastayi.</li>
+        <li>Public URL open chesi <b>mundu nuvve register</b> avvu. Tarvatha kindha nee email petti admin SQL copy chesi Supabase SQL Editor lo Run cheyie — appudu nuvvu <b>Admin</b> avuthav.</li>
+        <li>Admin login ayyi <b>Admin → Settings</b> lo nee <b>Agnes key</b> mariyu <b>UPI ID</b> set cheyie, <b>Plans</b> check / create cheyie. Anthe — website live.</li>
+      </ol>
+      <div class="row">
+        <button class="btn primary" id="copySqlBtn" type="button">SQL copy cheyie</button>
+        <button class="btn" id="downloadSqlBtn" type="button">SQL file download</button>
+        <button class="btn" id="toggleSqlBtn" type="button">SQL chudu</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="copyEdgeBtn" type="button">Edge Function code copy cheyie</button>
+        <button class="btn" id="toggleEdgeBtn" type="button">Code chudu</button>
+      </div>
+      <pre class="sql hidden" id="edgeView">// agnes-proxy - Supabase Edge Function
+// Agnes key server lone untundi, user browser ki velladu.
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+function json(body, status) {
+  return new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
+Deno.serve(async (req) =&gt; {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL"),
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+    );
+    const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
+    const { data: userData, error: userErr } = await admin.auth.getUser(token);
+    if (userErr || !userData.user) return json({ error: "login_required" }, 401);
+    const uid = userData.user.id;
+
+    const { data: p } = await admin.from("profiles").select("*").eq("id", uid).single();
+    if (!p) return json({ error: "profile_not_found" }, 404);
+    if (!p.is_active) return json({ error: "deactivated" }, 403);
+    const isAdminUser = p.role === "admin";
+    if (!isAdminUser &amp;&amp; p.edits_used &gt;= p.free_edits + p.paid_edits) {
+      return json({ error: "no_balance" }, 403);
+    }
+    const { data: settings } = await admin.from("settings")
+      .select("agnes_key").eq("id", 1).single();
+    const key = settings &amp;&amp; settings.agnes_key;
+    if (!key) return json({ error: "key_not_set" }, 400);
+
+    const body = await req.json();
+
+    if (body.action === "prompt") {
+      const res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({
+          model: "agnes-2.5-flash",
+          messages: [{ role: "user", content: [
+            { type: "text", text: String(body.instruction || "") },
+            { type: "image_url", image_url: { url: String(body.image || "") } },
+          ] }],
+        }),
+      });
+      const data = await res.json().catch(() =&gt; null);
+      if (!res.ok) return json({ error: "agnes_" + res.status }, 502);
+      const text = data &amp;&amp; data.choices &amp;&amp; data.choices[0] &amp;&amp;
+        data.choices[0].message &amp;&amp; data.choices[0].message.content;
+      if (!text) return json({ error: "no_prompt" }, 502);
+      return json({ text: String(text).trim() });
+    }
+
+    if (body.action === "edit") {
+      // Mundu count penchu (admin unlimited), fail aithe venakki
+      if (!isAdminUser) {
+        const { data: upd } = await admin.from("profiles")
+          .update({ edits_used: p.edits_used + 1 })
+          .eq("id", uid).eq("edits_used", p.edits_used).select("id");
+        if (!upd || !upd.length) return json({ error: "try_again" }, 409);
+      }
+      const refund = async () =&gt; {
+        if (isAdminUser) return;
+        const { data: cur } = await admin.from("profiles")
+          .select("edits_used").eq("id", uid).single();
+        if (cur) await admin.from("profiles")
+          .update({ edits_used: Math.max(0, cur.edits_used - 1) }).eq("id", uid);
+      };
+      const res = await fetch("https://apihub.agnes-ai.com/v1/images/generations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({
+          model: "agnes-image-2.1-flash",
+          prompt: String(body.prompt || ""),
+          size: "1K",
+          ratio: String(body.ratio || "1:1"),
+          extra_body: { image: body.images || [], response_format: "url" },
+        }),
+      });
+      const data = await res.json().catch(() =&gt; null);
+      if (!res.ok) { await refund(); return json({ error: "agnes_" + res.status }, 502); }
+      const item = data &amp;&amp; data.data &amp;&amp; data.data[0];
+      const url = item &amp;&amp; (item.url ||
+        (item.b64_json ? "data:image/png;base64," + item.b64_json : null));
+      if (!url) { await refund(); return json({ error: "no_result" }, 502); }
+      await admin.from("edit_logs").insert({ user_id: uid });
+      return json({ url });
+    }
+
+    return json({ error: "bad_action" }, 400);
+  } catch (e) {
+    return json({ error: String(e &amp;&amp; e.message || e) }, 500);
+  }
+});</pre>
+      <pre class="sql hidden" id="sqlView">-- Photo Edit Website - Supabase setup SQL
+-- SQL Editor lo paste chesi Run cheyie. Malli run chesina safe.
+create extension if not exists pgcrypto;
+
+create table if not exists public.settings (
+  id int primary key check (id = 1),
+  agnes_key text not null default '',
+  free_edits_default int not null default 5,
+  upi_id text not null default '',
+  payment_note text not null default ''
+);
+insert into public.settings (id) values (1) on conflict (id) do nothing;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text not null default '',
+  name text not null default '',
+  role text not null default 'user' check (role in ('user','admin')),
+  is_active boolean not null default true,
+  free_edits int not null default 5,
+  paid_edits int not null default 0,
+  edits_used int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.plans (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  price_inr int not null default 0,
+  edits int not null default 10,
+  days int not null default 30,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+insert into public.plans (name, price_inr, edits, days) values
+  ('Starter', 99, 20, 30),
+  ('Pro', 199, 50, 30),
+  ('Mega', 399, 120, 90)
+on conflict (name) do nothing;
+
+create table if not exists public.payments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  plan_id uuid references public.plans(id) on delete set null,
+  plan_name text not null default '',
+  amount_inr int not null default 0,
+  edits int not null default 0,
+  txn_id text not null default '',
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.edit_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+-- Admin check
+create or replace function public.is_admin()
+returns boolean language sql security definer set search_path = public stable as $$
+  select exists (select 1 from public.profiles
+                 where id = auth.uid() and role = 'admin' and is_active);
+$$;
+
+-- Register avvagane profile create (free edits settings nunchi)
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, email, name, free_edits)
+  values (new.id, coalesce(new.email,''),
+          coalesce(new.raw_user_meta_data-&gt;&gt;'name',
+                   new.raw_user_meta_data-&gt;&gt;'full_name',''),
+          coalesce((select free_edits_default from public.settings where id = 1), 5))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Edit balance check + Agnes key Edge Function (server) lone jaruguthundi.
+-- Pata versions lo unna client functions unte teeseyie:
+drop function if exists public.consume_edit();
+drop function if exists public.refund_edit();
+drop function if exists public.get_agnes_key();
+
+-- Users ki UPI details (key kanipinchadu)
+create or replace function public.get_payment_info()
+returns json language sql security definer set search_path = public stable as $$
+  select json_build_object('upi_id', upi_id, 'payment_note', payment_note)
+  from public.settings where id = 1;
+$$;
+
+-- Payment approve: edits add avuthayi
+create or replace function public.approve_payment(pid uuid)
+returns text language plpgsql security definer set search_path = public as $$
+declare pay public.payments;
+begin
+  if not public.is_admin() then raise exception 'not_admin'; end if;
+  update public.payments set status = 'approved'
+  where id = pid and status = 'pending' returning * into pay;
+  if not found then return 'already_done'; end if;
+  update public.profiles set paid_edits = paid_edits + pay.edits
+  where id = pay.user_id;
+  return 'approved';
+end $$;
+
+create or replace function public.reject_payment(pid uuid)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not_admin'; end if;
+  update public.payments set status = 'rejected'
+  where id = pid and status = 'pending';
+  return 'rejected';
+end $$;
+
+-- Security rules (RLS)
+alter table public.profiles enable row level security;
+alter table public.plans enable row level security;
+alter table public.payments enable row level security;
+alter table public.settings enable row level security;
+alter table public.edit_logs enable row level security;
+
+drop policy if exists profiles_select on public.profiles;
+create policy profiles_select on public.profiles for select
+  using (id = auth.uid() or public.is_admin());
+drop policy if exists profiles_insert on public.profiles;
+create policy profiles_insert on public.profiles for insert
+  with check (id = auth.uid());
+drop policy if exists profiles_update on public.profiles;
+create policy profiles_update on public.profiles for update
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists plans_select on public.plans;
+create policy plans_select on public.plans for select
+  using (auth.role() = 'authenticated');
+drop policy if exists plans_insert on public.plans;
+create policy plans_insert on public.plans for insert
+  with check (public.is_admin());
+drop policy if exists plans_update on public.plans;
+create policy plans_update on public.plans for update
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists plans_delete on public.plans;
+create policy plans_delete on public.plans for delete
+  using (public.is_admin());
+
+drop policy if exists payments_select on public.payments;
+create policy payments_select on public.payments for select
+  using (user_id = auth.uid() or public.is_admin());
+drop policy if exists payments_insert on public.payments;
+create policy payments_insert on public.payments for insert
+  with check (user_id = auth.uid() and status = 'pending');
+drop policy if exists payments_update on public.payments;
+create policy payments_update on public.payments for update
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists settings_select on public.settings;
+create policy settings_select on public.settings for select
+  using (public.is_admin());
+drop policy if exists settings_update on public.settings;
+create policy settings_update on public.settings for update
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists settings_insert on public.settings;
+create policy settings_insert on public.settings for insert
+  with check (public.is_admin());
+
+drop policy if exists logs_select on public.edit_logs;
+create policy logs_select on public.edit_logs for select
+  using (user_id = auth.uid() or public.is_admin());
+
+grant select, insert, update, delete on public.profiles, public.plans,
+  public.payments, public.settings, public.edit_logs to authenticated;
+grant execute on function public.is_admin(),
+  public.approve_payment(uuid), public.reject_payment(uuid),
+  public.get_payment_info() to authenticated;</pre>
+      <div class="msg" id="sqlMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Brevo SMTP — confirmation / forgot-password mails</h2>
+      <p class="small">Manual ga nuvve set cheyyali macha, okkasari chesthe chaalu. Brevo SMTP key website code lo eppudu paste cheyyaku — Supabase dashboard lone pettali.</p>
+      <ol class="steps">
+        <li><a href="https://www.brevo.com" target="_blank" rel="noopener">brevo.com</a> lo free account create chesi login avvu.</li>
+        <li>Brevo lo <b>Senders, Domains &amp; Dedicated IPs → Senders</b> ki velli nee email ni <b>sender ga add chesi verify</b> cheyie (nee email ki verification mail vastundi). Ee email nunchi ne users ki mails velthayi.</li>
+        <li>Brevo lo <b>Settings → SMTP &amp; API → SMTP</b> tab open cheyie. Akkada kanipinche <b>Login</b> copy chesuko, <b>Generate a new SMTP key</b> kotti aa key kuda copy chesuko (key malli kanipinchadu, save chesuko).</li>
+        <li>Supabase lo <b>Authentication → Emails → SMTP Settings</b> ki velli <b>Enable custom SMTP</b> ON chesi, kindha values paste chesi <b>Save</b> cheyie.</li>
+        <li>Supabase <b>Authentication → Sign In / Providers → Email</b> lo <b>Confirm email ON</b> cheyie. <b>Authentication → Rate Limits</b> lo email limit kuda penchukunte ekkuva mails velthayi.</li>
+        <li>Website lo kotha email tho register ayyi test cheyie — confirmation mail Brevo nunchi ravali. Spam folder kuda chudu.</li>
+      </ol>
+      <dl class="kv">
+        <dt>Host</dt><dd><code>smtp-relay.brevo.com</code></dd>
+        <dt>Port</dt><dd><code>587</code></dd>
+        <dt>Username</dt><dd>Brevo SMTP tab lo kanipinche <b>Login</b></dd>
+        <dt>Password</dt><dd>Brevo lo generate chesina <b>SMTP key</b> (nee Brevo account password kadu)</dd>
+        <dt>Sender email</dt><dd>Brevo lo verify chesina nee sender email</dd>
+        <dt>Sender name</dt><dd><code>Photo Edit</code></dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h2>Google direct login setup</h2>
+      <p class="small">Website lo <b>Google tho direct login</b> button ready undi macha. Supabase + Google lo ee okka sari setup chesthe pani chesthundi. Google Client Secret kuda website code lo paste cheyyaku — Supabase lone pettali.</p>
+      <ol class="steps">
+        <li>Mundu kindha <b>Supabase connect</b> card lo nee <b>Project URL</b> paste cheyie — appudu nee Google callback URL kindha automatic ga ready avuthundi, adi copy chesuko.</li>
+        <li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console → Credentials</a> open chesi project select / create cheyie. <b>OAuth consent screen</b> adigithe <b>External</b> select chesi app name <code>Photo Edit</code>, nee email petti save chesi <b>Publish</b> cheyie.</li>
+        <li><b>Create credentials → OAuth client ID → Web application</b> select cheyie. <b>Authorized JavaScript origins</b> lo nee public website URL (Netlify URL) add cheyie. <b>Authorized redirect URIs</b> lo kindha copy chesina Supabase callback URL paste chesi <b>Create</b> cheyie.</li>
+        <li>Google ichina <b>Client ID</b> mariyu <b>Client Secret</b> copy chesuko.</li>
+        <li>Supabase lo <b>Authentication → Sign In / Providers → Google</b> open chesi <b>Enable Sign in with Google</b> ON chesi, Client ID + Client Secret paste chesi <b>Save</b> cheyie.</li>
+        <li>Supabase <b>Authentication → URL Configuration</b> lo <b>Site URL</b> = nee public URL, <b>Redirect URLs</b> lo kuda ade public URL add chesi Save cheyie.</li>
+        <li>Setup SQL kuda okkasari malli Run cheyie (safe macha, data podu — Google peru profile lo raadaniki). Tarvatha public website download chesi Netlify lo malli drop chesi, <b>Google tho direct login</b> kotti test cheyie. Google user ki kuda 5 free edits vastayi; nee Google email tho login ayyi admin SQL run chesthe nuvvu admin avuthav.</li>
+      </ol>
+      <label class="f">Google lo paste cheyyalsina Supabase callback URL</label>
+      <div class="row">
+        <code id="googleCallback" style="flex:1;padding:12px;border-radius:12px">https://nee-project.supabase.co/auth/v1/callback</code>
+        <button class="btn primary" id="copyCallbackBtn" type="button">Copy cheyie</button>
+      </div>
+      <div class="msg" id="callbackMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Supabase connect cheyie</h2>
+      <label class="f" for="sbUrl">Project URL</label>
+      <input id="sbUrl" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label class="f" for="sbAnon">anon public key</label>
+      <input id="sbAnon" placeholder="eyJhbGciOi..." autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div style="height:14px"></div>
+      <div class="row">
+        <button class="btn" id="testBtn" type="button">Test connection</button>
+        <button class="btn primary" id="openAppBtn" type="button">Ee page lone open cheyie</button>
+      </div>
+      <div style="height:10px"></div>
+      <button class="btn primary big" id="downloadSiteBtn" type="button">Public website download (index.html)</button>
+      <p class="small">Download ayina file lo nee Supabase URL + anon key already untayi. Aa file Netlify Drop lo vesthe public URL vastundi. anon key public ga undadam normal — data protection Supabase rules (RLS) chesthundi.</p>
+      <div class="msg" id="setupMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ninnu Admin cheyyadaniki SQL</h2>
+      <p class="small">Public URL lo register ayyaka, nee email ikkada petti SQL copy chesi Supabase SQL Editor lo Run cheyie.</p>
+      <label class="f" for="adminEmail">Nee registered email</label>
+      <input id="adminEmail" type="email" placeholder="nee@email.com" autocomplete="off" autocapitalize="off">
+      <div style="height:12px"></div>
+      <button class="btn primary" id="copyAdminSqlBtn" type="button">Admin SQL copy cheyie</button>
+      <pre class="sql" id="adminSqlView" style="margin-top:12px">update public.profiles set role = 'admin', is_active = true
+where email = 'nee@email.com';</pre>
+      <div class="msg" id="adminSqlMsg"></div>
+    </div>
+  </section>
+
+  <!-- ============ AUTH ============ -->
+  <section id="authView" class="hidden">
+    <h1>Photo Edit</h1>
+    <p class="sub">Login mandatory macha. Kotha user ki <b>5 edits free</b>. Tarvatha plan konukkovali.</p>
+    <div class="card" style="max-width:460px">
+      <div class="tabs" style="margin-top:0">
+        <button class="tab on" id="tabLogin" type="button">Login</button>
+        <button class="tab" id="tabRegister" type="button">Register</button>
+      </div>
+      <button class="btn google" id="googleBtn" type="button">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"></path><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"></path><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"></path><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 35.4 44 30 44 24c0-1.3-.1-2.6-.4-3.9z"></path></svg>
+        Google tho direct login
+      </button>
+      <div class="divider" id="authDivider">leda email tho</div>
+      <p class="small hidden" id="authHint" style="margin:4px 0 0">Nee email raayi macha, password reset link nee email ki pampistham.</p>
+      <div id="nameRow" class="hidden">
+        <label class="f" for="authName">Name</label>
+        <input id="authName" placeholder="Nee peru" autocomplete="name">
+      </div>
+      <label class="f" for="authEmail">Email</label>
+      <input id="authEmail" type="email" placeholder="nee@email.com" autocomplete="email" autocapitalize="off">
+      <div id="passRow">
+        <label class="f" for="authPass">Password</label>
+        <input id="authPass" type="password" placeholder="Password (min 6 letters)" autocomplete="current-password">
+      </div>
+      <div class="row" style="margin-top:2px;justify-content:flex-end">
+        <button class="linkbtn" id="forgotBtn" type="button">Forgot password?</button>
+        <button class="linkbtn hidden" id="backLoginBtn" type="button">← Login ki vellu</button>
+      </div>
+      <div style="height:8px"></div>
+      <button class="btn primary big" id="authBtn" type="button">Login</button>
+      <div class="msg" id="authMsg"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESET PASSWORD (email link nunchi) ============ -->
+  <section id="resetView" class="hidden">
+    <h1>Kotha password petti</h1>
+    <p class="sub">Reset link pani chesindi macha. Kotha password petti Save kotti.</p>
+    <div class="card" style="max-width:460px">
+      <label class="f" for="resetPass">Kotha password</label>
+      <input id="resetPass" type="password" placeholder="Password (min 6 letters)" autocomplete="new-password">
+      <label class="f" for="resetPass2">Malli ade password</label>
+      <input id="resetPass2" type="password" placeholder="Confirm password" autocomplete="new-password">
+      <div style="height:16px"></div>
+      <button class="btn primary big" id="resetBtn" type="button">Password save cheyie</button>
+      <div class="msg" id="resetMsg"></div>
+    </div>
+  </section>
+
+  <!-- ============ BLOCKED ============ -->
+  <section id="blockedView" class="hidden">
+    <h1>Access aapesaaru</h1>
+    <div class="card">
+      <p>Nee account admin deactivate chesadu. Edit cheyyadaniki access ledu. Admin ni contact cheyie.</p>
+      <button class="btn" id="blockedLogout" type="button">Logout</button>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <section id="appView" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1 style="margin-bottom:2px">Photo Edit</h1>
+        <div class="small" id="whoami"></div>
+      </div>
+      <div class="row" style="flex:0 1 auto">
+        <span class="pill" id="balancePill"></span>
+        <button class="btn" id="logoutBtn" type="button">Logout</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-view="edit" type="button">Edit</button>
+      <button class="tab" data-view="plans" type="button">Plans</button>
+      <button class="tab" data-view="mypay" type="button">Na payments</button>
+      <button class="tab hidden" data-view="admin" id="adminTab" type="button">Admin</button>
+    </div>
+
+    <!-- EDIT -->
+    <div id="view-edit">
+      <div class="card">
+        <div class="slots">
+          <div>
+            <div class="slotlabel">Men <span>(Photo 1)</span></div>
+            <div class="drop" id="drop-men" role="button" tabindex="0" data-empty="&lt;span class=&quot;big&quot;&gt;Men photo pettu&lt;/span&gt;&lt;span&gt;Tap chesi gallery nunchi select cheyie&lt;/span&gt;"><span class="big">Men photo pettu</span><span>Tap chesi gallery nunchi select cheyie</span></div>
+            <input type="file" id="file-men" accept="image/*" class="hidden">
+            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-men" type="button">Teeseyie</button></div>
+          </div>
+          <div>
+            <div class="slotlabel">Female <span>(Photo 2)</span></div>
+            <div class="drop" id="drop-female" role="button" tabindex="0" data-empty="&lt;span class=&quot;big&quot;&gt;Female photo pettu&lt;/span&gt;&lt;span&gt;Tap chesi gallery nunchi select cheyie&lt;/span&gt;"><span class="big">Female photo pettu</span><span>Tap chesi gallery nunchi select cheyie</span></div>
+            <input type="file" id="file-female" accept="image/*" class="hidden">
+            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-female" type="button">Teeseyie</button></div>
+          </div>
+          <div>
+            <div class="slotlabel">Reference</div>
+            <div class="drop" id="drop-reference" role="button" tabindex="0" data-empty="&lt;span class=&quot;big&quot;&gt;Reference photo pettu&lt;/span&gt;&lt;span&gt;Pose / dress / background kosam&lt;/span&gt;"><span class="big">Reference photo pettu</span><span>Pose / dress / background kosam</span></div>
+            <input type="file" id="file-reference" accept="image/*" class="hidden">
+            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-reference" type="button">Teeseyie</button></div>
+          </div>
+        </div>
+
+        <div class="msg" id="refMsg"></div>
+        <div class="row hidden" id="refBtnRow" style="margin-top:12px">
+          <button class="btn" id="refPromptBtn" type="button">Reference prompt teesuko</button>
+        </div>
+
+        <label class="f" for="prompt">Prompt</label>
+        <textarea id="prompt" placeholder="Prompt raayi... leda Reference pettu, prompt automatic ga vastundi"></textarea>
+
+        <div style="height:16px"></div>
+        <button class="btn primary big" id="editBtn" type="button">Edit cheyie</button>
+
+        <div class="progress" id="progressBox">
+          <div class="prow"><b id="progressLabel">Edit chesthunna…</b><span class="pct" id="progressPct">0%</span></div>
+          <div class="bar"><i id="progressBar"></i></div>
+        </div>
+        <div class="msg" id="editMsg"></div>
+      </div>
+
+      <div class="card result hidden" id="resultCard">
+        <h2>Result</h2>
+        <img id="resultImg" alt="Edited photo result">
+        <div style="height:12px"></div>
+        <div class="row">
+          <button class="btn primary" id="downloadBtn" type="button">Download</button>
+          <button class="btn" id="againBtn" type="button">Inko edit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANS -->
+    <div id="view-plans" class="hidden">
+      <div class="card">
+        <h2>Plans</h2>
+        <p class="sub" id="plansSub"></p>
+        <div class="grid2" id="plansGrid"></div>
+        <div class="msg" id="plansMsg"></div>
+      </div>
+      <div class="card hidden" id="buyCard">
+        <h2 id="buyTitle">Plan konukko</h2>
+        <div id="buyInfo" class="small"></div>
+        <label class="f" for="txnId">Payment chesaka UPI Transaction ID / UTR number</label>
+        <input id="txnId" placeholder="Example: 412345678901" autocomplete="off" autocapitalize="off">
+        <div style="height:14px"></div>
+        <button class="btn primary big" id="buyBtn" type="button">Payment submit cheyie</button>
+        <p class="small">Submit chesaka admin check chesi approve chesthadu. Approve ayyaka edits nee account lo add avuthayi.</p>
+        <div class="msg" id="buyMsg"></div>
+      </div>
+    </div>
+
+    <!-- MY PAYMENTS -->
+    <div id="view-mypay" class="hidden">
+      <div class="card">
+        <h2>Na payments</h2>
+        <div id="myPayments"></div>
+        <div class="msg" id="myPayMsg"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="view-admin" class="hidden">
+      <div class="card">
+        <h2>Admin dashboard</h2>
+        <div class="stats">
+          <div class="stat"><div class="n" id="stUsers">–</div><div class="l">Registered users</div></div>
+          <div class="stat"><div class="n" id="stActive">–</div><div class="l">Active users</div></div>
+          <div class="stat"><div class="n" id="stPending">–</div><div class="l">Pending payments</div></div>
+          <div class="stat"><div class="n" id="stEdits">–</div><div class="l">Total edits</div></div>
+        </div>
+        <div class="msg" id="adminMsg"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab on" data-admin="users" type="button">Users</button>
+        <button class="tab" data-admin="plans" type="button">Plans</button>
+        <button class="tab" data-admin="payments" type="button">Payments</button>
+        <button class="tab" data-admin="settings" type="button">Settings</button>
+      </div>
+
+      <div id="admin-users" class="card">
+        <h2>Registered users</h2>
+        <input id="userSearch" placeholder="Name / email search cheyie" autocomplete="off">
+        <div id="usersList"></div>
+      </div>
+
+      <div id="admin-plans" class="card hidden">
+        <h2>Plan create / edit</h2>
+        <input type="hidden" id="planId">
+        <label class="f" for="planName">Plan name</label>
+        <input id="planName" placeholder="Example: Starter">
+        <div class="grid2">
+          <div><label class="f" for="planPrice">Price (₹)</label><input id="planPrice" type="number" min="0" placeholder="99"></div>
+          <div><label class="f" for="planEdits">Edits</label><input id="planEdits" type="number" min="1" placeholder="20"></div>
+        </div>
+        <div style="height:14px"></div>
+        <div class="row">
+          <button class="btn primary" id="savePlanBtn" type="button">Plan save cheyie</button>
+          <button class="btn hidden" id="cancelPlanBtn" type="button">Cancel</button>
+        </div>
+        <div class="msg" id="planMsg"></div>
+        <div style="height:10px"></div>
+        <div id="adminPlansList"></div>
+      </div>
+
+      <div id="admin-payments" class="card hidden">
+        <h2>Payments manage</h2>
+        <p class="small">User UPI payment chesi Transaction ID submit chesthadu. Nee UPI / bank lo money vachindo check chesi Approve kotti — edits automatic ga add avuthayi.</p>
+        <div id="paymentsList"></div>
+      </div>
+
+      <div id="admin-settings" class="card hidden">
+        <h2>Settings</h2>
+        <label class="f" for="setAgnesKey">Agnes key (admin set chesthadu — users ki kanipinchadu, edit ki vaadatharu)</label>
+        <div class="row">
+          <input id="setAgnesKey" type="password" placeholder="Agnes key paste cheyie" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="btn" id="showSetKey" type="button">Show</button>
+        </div>
+        <label class="f" for="setFreeEdits">Kotha user ki free edits</label>
+        <input id="setFreeEdits" type="number" min="0" placeholder="5">
+        <label class="f" for="setUpi">Nee UPI ID (plan payment kosam)</label>
+        <input id="setUpi" placeholder="neeupi@okhdfcbank" autocomplete="off" autocapitalize="off">
+        <label class="f" for="setPayNote">Payment note (users ki kanipisthundi)</label>
+        <input id="setPayNote" placeholder="Example: Payment chesaka Transaction ID submit cheyie">
+        <div style="height:16px"></div>
+        <button class="btn primary big" id="saveSettingsBtn" type="button">Settings save cheyie</button>
+        <div class="msg" id="settingsMsg"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="text/plain" id="sqlText">-- Photo Edit Website - Supabase setup SQL
+-- SQL Editor lo paste chesi Run cheyie. Malli run chesina safe.
+create extension if not exists pgcrypto;
+
+create table if not exists public.settings (
+  id int primary key check (id = 1),
+  agnes_key text not null default '',
+  free_edits_default int not null default 5,
+  upi_id text not null default '',
+  payment_note text not null default ''
+);
+insert into public.settings (id) values (1) on conflict (id) do nothing;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text not null default '',
+  name text not null default '',
+  role text not null default 'user' check (role in ('user','admin')),
+  is_active boolean not null default true,
+  free_edits int not null default 5,
+  paid_edits int not null default 0,
+  edits_used int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.plans (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  price_inr int not null default 0,
+  edits int not null default 10,
+  days int not null default 30,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+insert into public.plans (name, price_inr, edits, days) values
+  ('Starter', 99, 20, 30),
+  ('Pro', 199, 50, 30),
+  ('Mega', 399, 120, 90)
+on conflict (name) do nothing;
+
+create table if not exists public.payments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  plan_id uuid references public.plans(id) on delete set null,
+  plan_name text not null default '',
+  amount_inr int not null default 0,
+  edits int not null default 0,
+  txn_id text not null default '',
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.edit_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+-- Admin check
+create or replace function public.is_admin()
+returns boolean language sql security definer set search_path = public stable as $$
+  select exists (select 1 from public.profiles
+                 where id = auth.uid() and role = 'admin' and is_active);
+$$;
+
+-- Register avvagane profile create (free edits settings nunchi)
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, email, name, free_edits)
+  values (new.id, coalesce(new.email,''),
+          coalesce(new.raw_user_meta_data->>'name',
+                   new.raw_user_meta_data->>'full_name',''),
+          coalesce((select free_edits_default from public.settings where id = 1), 5))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Edit balance check + Agnes key Edge Function (server) lone jaruguthundi.
+-- Pata versions lo unna client functions unte teeseyie:
+drop function if exists public.consume_edit();
+drop function if exists public.refund_edit();
+drop function if exists public.get_agnes_key();
+
+-- Users ki UPI details (key kanipinchadu)
+create or replace function public.get_payment_info()
+returns json language sql security definer set search_path = public stable as $$
+  select json_build_object('upi_id', upi_id, 'payment_note', payment_note)
+  from public.settings where id = 1;
+$$;
+
+-- Payment approve: edits add avuthayi
+create or replace function public.approve_payment(pid uuid)
+returns text language plpgsql security definer set search_path = public as $$
+declare pay public.payments;
+begin
+  if not public.is_admin() then raise exception 'not_admin'; end if;
+  update public.payments set status = 'approved'
+  where id = pid and status = 'pending' returning * into pay;
+  if not found then return 'already_done'; end if;
+  update public.profiles set paid_edits = paid_edits + pay.edits
+  where id = pay.user_id;
+  return 'approved';
+end $$;
+
+create or replace function public.reject_payment(pid uuid)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not_admin'; end if;
+  update public.payments set status = 'rejected'
+  where id = pid and status = 'pending';
+  return 'rejected';
+end $$;
+
+-- Security rules (RLS)
+alter table public.profiles enable row level security;
+alter table public.plans enable row level security;
+alter table public.payments enable row level security;
+alter table public.settings enable row level security;
+alter table public.edit_logs enable row level security;
+
+drop policy if exists profiles_select on public.profiles;
+create policy profiles_select on public.profiles for select
+  using (id = auth.uid() or public.is_admin());
+drop policy if exists profiles_insert on public.profiles;
+create policy profiles_insert on public.profiles for insert
+  with check (id = auth.uid());
+drop policy if exists profiles_update on public.profiles;
+create policy profiles_update on public.profiles for update
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists plans_select on public.plans;
+create policy plans_select on public.plans for select
+  using (auth.role() = 'authenticated');
+drop policy if exists plans_insert on public.plans;
+create policy plans_insert on public.plans for insert
+  with check (public.is_admin());
+drop policy if exists plans_update on public.plans;
+create policy plans_update on public.plans for update
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists plans_delete on public.plans;
+create policy plans_delete on public.plans for delete
+  using (public.is_admin());
+
+drop policy if exists payments_select on public.payments;
+create policy payments_select on public.payments for select
+  using (user_id = auth.uid() or public.is_admin());
+drop policy if exists payments_insert on public.payments;
+create policy payments_insert on public.payments for insert
+  with check (user_id = auth.uid() and status = 'pending');
+drop policy if exists payments_update on public.payments;
+create policy payments_update on public.payments for update
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists settings_select on public.settings;
+create policy settings_select on public.settings for select
+  using (public.is_admin());
+drop policy if exists settings_update on public.settings;
+create policy settings_update on public.settings for update
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists settings_insert on public.settings;
+create policy settings_insert on public.settings for insert
+  with check (public.is_admin());
+
+drop policy if exists logs_select on public.edit_logs;
+create policy logs_select on public.edit_logs for select
+  using (user_id = auth.uid() or public.is_admin());
+
+grant select, insert, update, delete on public.profiles, public.plans,
+  public.payments, public.settings, public.edit_logs to authenticated;
+grant execute on function public.is_admin(),
+  public.approve_payment(uuid), public.reject_payment(uuid),
+  public.get_payment_info() to authenticated;
+</script>
+
+<script type="text/plain" id="edgeText">// agnes-proxy - Supabase Edge Function
+// Agnes key server lone untundi, user browser ki velladu.
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+function json(body, status) {
+  return new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL"),
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+    );
+    const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
+    const { data: userData, error: userErr } = await admin.auth.getUser(token);
+    if (userErr || !userData.user) return json({ error: "login_required" }, 401);
+    const uid = userData.user.id;
+
+    const { data: p } = await admin.from("profiles").select("*").eq("id", uid).single();
+    if (!p) return json({ error: "profile_not_found" }, 404);
+    if (!p.is_active) return json({ error: "deactivated" }, 403);
+    const isAdminUser = p.role === "admin";
+    if (!isAdminUser && p.edits_used >= p.free_edits + p.paid_edits) {
+      return json({ error: "no_balance" }, 403);
+    }
+    const { data: settings } = await admin.from("settings")
+      .select("agnes_key").eq("id", 1).single();
+    const key = settings && settings.agnes_key;
+    if (!key) return json({ error: "key_not_set" }, 400);
+
+    const body = await req.json();
+
+    if (body.action === "prompt") {
+      const res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({
+          model: "agnes-2.5-flash",
+          messages: [{ role: "user", content: [
+            { type: "text", text: String(body.instruction || "") },
+            { type: "image_url", image_url: { url: String(body.image || "") } },
+          ] }],
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) return json({ error: "agnes_" + res.status }, 502);
+      const text = data && data.choices && data.choices[0] &&
+        data.choices[0].message && data.choices[0].message.content;
+      if (!text) return json({ error: "no_prompt" }, 502);
+      return json({ text: String(text).trim() });
+    }
+
+    if (body.action === "edit") {
+      // Mundu count penchu (admin unlimited), fail aithe venakki
+      if (!isAdminUser) {
+        const { data: upd } = await admin.from("profiles")
+          .update({ edits_used: p.edits_used + 1 })
+          .eq("id", uid).eq("edits_used", p.edits_used).select("id");
+        if (!upd || !upd.length) return json({ error: "try_again" }, 409);
+      }
+      const refund = async () => {
+        if (isAdminUser) return;
+        const { data: cur } = await admin.from("profiles")
+          .select("edits_used").eq("id", uid).single();
+        if (cur) await admin.from("profiles")
+          .update({ edits_used: Math.max(0, cur.edits_used - 1) }).eq("id", uid);
+      };
+      const res = await fetch("https://apihub.agnes-ai.com/v1/images/generations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({
+          model: "agnes-image-2.1-flash",
+          prompt: String(body.prompt || ""),
+          size: "1K",
+          ratio: String(body.ratio || "1:1"),
+          extra_body: { image: body.images || [], response_format: "url" },
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) { await refund(); return json({ error: "agnes_" + res.status }, 502); }
+      const item = data && data.data && data.data[0];
+      const url = item && (item.url ||
+        (item.b64_json ? "data:image/png;base64," + item.b64_json : null));
+      if (!url) { await refund(); return json({ error: "no_result" }, 502); }
+      await admin.from("edit_logs").insert({ user_id: uid });
+      return json({ url });
+    }
+
+    return json({ error: "bad_action" }, 400);
+  } catch (e) {
+    return json({ error: String(e && e.message || e) }, 500);
+  }
+});
+</script>
+
+<script>
+"use strict";
+/* Public website download chesinappudu ee rendu values bake avuthayi. */
+var CONFIG = { url: "https://shcfdmwwiukoqglmosyc.supabase.co", anon: "sb_publishable_5qCYJSkhS2yViEyopJluMQ_CeBKAl6g" };
+var configured = CONFIG.url.indexOf("__SB_") !== 0 && CONFIG.anon.indexOf("__SB_") !== 0;
+
+var $ = function(id){ return document.getElementById(id); };
+var state = {
+  token: null, user: null, profile: null, plans: [], users: [], payments: [],
+  settings: null, buyPlan: null, authMode: "login",
+  photos: { men: null, female: null, reference: null },
+  resultUrl: null, busy: false
+};
+
+function show(id){
+  ["setupView","authView","resetView","blockedView","appView"].forEach(function(v){
+    $(v).classList.toggle("hidden", v !== id);
+  });
+}
+function msg(id, text, kind){
+  var el = $(id);
+  if(!text){ el.className = "msg"; el.textContent = ""; return; }
+  el.className = "msg show" + (kind ? " " + kind : "");
+  el.textContent = text;
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmtDate(s){
+  if(!s) return "";
+  var d = new Date(s);
+  return isNaN(d) ? s : d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+}
+function balance(p){
+  if(!p) return 0;
+  return Math.max(0, (p.free_edits||0) + (p.paid_edits||0) - (p.edits_used||0));
+}
+function isAdmin(){ return state.profile && state.profile.role === "admin"; }
+
+/* ---------- Supabase REST ---------- */
+function sbFetch(path, opts){
+  opts = opts || {};
+  var headers = {
+    "apikey": CONFIG.anon,
+    "Authorization": "Bearer " + (state.token || CONFIG.anon),
+    "Content-Type": "application/json"
+  };
+  if(opts.prefer) headers["Prefer"] = opts.prefer;
+  return fetch(CONFIG.url.replace(/\/+$/,"") + path, {
+    method: opts.method || "GET",
+    headers: headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(function(r){
+    return r.text().then(function(t){
+      var data = null;
+      try{ data = t ? JSON.parse(t) : null; }catch(e){ data = t; }
+      if(!r.ok){
+        var m = (data && (data.message || data.msg || data.error_description || data.error)) || ("Error " + r.status);
+        throw new Error(m);
+      }
+      return data;
+    });
+  });
+}
+function rpc(name, body){ return sbFetch("/rest/v1/rpc/" + name, {method:"POST", body: body || {}}); }
+function agnesProxy(body){
+  return fetch(CONFIG.url.replace(/\/+$/,"") + "/functions/v1/agnes-proxy", {
+    method: "POST",
+    headers: {"apikey": CONFIG.anon, "Authorization": "Bearer " + state.token,
+              "Content-Type": "application/json"},
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.text().then(function(t){
+      var data = null;
+      try{ data = t ? JSON.parse(t) : null; }catch(e){}
+      if(!r.ok) throw new Error((data && data.error) || ("server_" + r.status));
+      return data;
+    });
+  });
+}
+
+/* ---------- Setup ---------- */
+function readSetupInputs(){
+  var url = $("sbUrl").value.trim().replace(/\/+$/,"");
+  var anon = $("sbAnon").value.trim();
+  if(url.indexOf("https://") !== 0 || url.indexOf(".supabase.co") === -1)
+    throw new Error("Project URL correct ga paste cheyie. Example: https://xxxxxxxx.supabase.co");
+  if(anon.length < 30) throw new Error("anon public key full ga paste cheyie.");
+  return {url:url, anon:anon};
+}
+function copyText(text, msgId, okText){
+  function done(){ msg(msgId, okText, "ok"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ msg(msgId, "Copy avvaledu. SQL chudu button kotti manual ga copy cheyie.", "err"); }
+    document.body.removeChild(ta);
+  }
+}
+function downloadBlob(blob, name){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function adminSql(){
+  var email = $("adminEmail").value.trim() || "nee@email.com";
+  return "update public.profiles set role = 'admin', is_active = true\nwhere email = '" + email.replace(/'/g,"''") + "';";
+}
+function initSetup(){
+  show("setupView");
+  var sql = $("sqlText").textContent.trim();
+  $("sqlView").textContent = sql;
+  $("adminSqlView").textContent = adminSql();
+  $("adminEmail").addEventListener("input", function(){ $("adminSqlView").textContent = adminSql(); });
+  function refreshCallback(){
+    var url = $("sbUrl").value.trim().replace(/\/+$/,"");
+    $("googleCallback").textContent = (url.indexOf("https://") === 0 && url.indexOf(".supabase.co") !== -1)
+      ? url + "/auth/v1/callback"
+      : "https://nee-project.supabase.co/auth/v1/callback";
+  }
+  $("sbUrl").addEventListener("input", refreshCallback);
+  refreshCallback();
+  $("copyCallbackBtn").addEventListener("click", function(){
+    if($("googleCallback").textContent.indexOf("nee-project") !== -1){
+      msg("callbackMsg", "Mundu kindha Supabase connect card lo nee Project URL paste cheyie macha, appudu nee callback URL ikkada ready avuthundi.", "err");
+      return;
+    }
+    copyText($("googleCallback").textContent, "callbackMsg",
+      "Callback URL copy ayindi macha. Google Cloud Console lo Authorized redirect URIs lo paste cheyie.");
+  });
+  $("copySqlBtn").addEventListener("click", function(){
+    copyText(sql, "sqlMsg", "SQL copy ayindi macha. Supabase SQL Editor lo paste chesi Run cheyie.");
+  });
+  $("downloadSqlBtn").addEventListener("click", function(){
+    downloadBlob(new Blob([sql], {type:"text/plain"}), "supabase-setup.sql");
+  });
+  $("toggleSqlBtn").addEventListener("click", function(){
+    $("sqlView").classList.toggle("hidden");
+  });
+  var edge = $("edgeText").textContent.trim();
+  $("edgeView").textContent = edge;
+  $("copyEdgeBtn").addEventListener("click", function(){
+    copyText(edge, "sqlMsg", "Edge Function code copy ayindi. Supabase Edge Functions lo agnes-proxy create chesi paste chesi Deploy cheyie.");
+  });
+  $("toggleEdgeBtn").addEventListener("click", function(){
+    $("edgeView").classList.toggle("hidden");
+  });
+  $("copyAdminSqlBtn").addEventListener("click", function(){
+    if(!$("adminEmail").value.trim()){ msg("adminSqlMsg","Mundu nee registered email raayi macha.","err"); return; }
+    copyText(adminSql(), "adminSqlMsg", "Admin SQL copy ayindi. Supabase SQL Editor lo Run cheyie, tarvatha logout chesi malli login avvu.");
+  });
+  $("testBtn").addEventListener("click", function(){
+    var c;
+    try{ c = readSetupInputs(); }catch(e){ msg("setupMsg", e.message, "err"); return; }
+    msg("setupMsg", "Connection test chesthunna…");
+    fetch(c.url + "/rest/v1/plans?select=id&limit=1", {
+      headers: {"apikey": c.anon, "Authorization": "Bearer " + c.anon}
+    }).then(function(r){
+      if(r.ok || r.status === 401 || r.status === 403)
+        msg("setupMsg", "Connection OK macha! Ippudu “Public website download” kotti, file Netlify Drop lo veyyi. SQL run cheyyakapothe mundu SQL run cheyie.", "ok");
+      else if(r.status === 404)
+        msg("setupMsg", "Connect ayindi kani tables levu. Mundu SQL copy chesi Supabase SQL Editor lo Run cheyie.", "err");
+      else
+        msg("setupMsg", "Error " + r.status + " vachindi. URL mariyu anon key check cheyie.", "err");
+    }).catch(function(){
+      msg("setupMsg", "Connect avvaledu. Project URL check cheyie, project pause ayinda chudu (Supabase dashboard lo Restore).", "err");
+    });
+  });
+  $("openAppBtn").addEventListener("click", function(){
+    try{
+      var c = readSetupInputs();
+      CONFIG.url = c.url; CONFIG.anon = c.anon; configured = true;
+      startApp();
+    }catch(e){ msg("setupMsg", e.message, "err"); }
+  });
+  $("downloadSiteBtn").addEventListener("click", function(){
+    var c;
+    try{ c = readSetupInputs(); }catch(e){ msg("setupMsg", e.message, "err"); return; }
+    var clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll("input, textarea").forEach(function(el){
+      el.removeAttribute("value"); el.textContent = "";
+    });
+    clone.querySelectorAll(".msg").forEach(function(el){ el.className = "msg"; el.textContent = ""; });
+    var cb = clone.querySelector("#googleCallback");
+    if(cb) cb.textContent = "https://nee-project.supabase.co/auth/v1/callback";
+    ["setupView","authView","resetView","blockedView","appView"].forEach(function(id){
+      var el = clone.querySelector("#" + id);
+      if(el) el.classList.add("hidden");
+    });
+    var html = "<!doctype html>\n" + clone.outerHTML;
+    html = html.split("https://shcfdmwwiukoqglmosyc.supabase.co").join(c.url).split("sb_publishable_5qCYJSkhS2yViEyopJluMQ_CeBKAl6g").join(c.anon);
+    downloadBlob(new Blob([html], {type:"text/html"}), "index.html");
+    msg("setupMsg", "index.html download ayindi macha. app.netlify.com/drop open chesi ee file drop cheyie — public URL vastundi. Aa URL lo register ayyi, admin SQL run cheyie.", "ok");
+  });
+}
+
+/* ---------- Auth ---------- */
+function setAuthMode(mode){
+  state.authMode = mode;
+  $("tabLogin").classList.toggle("on", mode === "login");
+  $("tabRegister").classList.toggle("on", mode === "register");
+  $("nameRow").classList.toggle("hidden", mode !== "register");
+  $("passRow").classList.toggle("hidden", mode === "forgot");
+  $("authHint").classList.toggle("hidden", mode !== "forgot");
+  $("forgotBtn").classList.toggle("hidden", mode !== "login");
+  $("backLoginBtn").classList.toggle("hidden", mode !== "forgot");
+  $("googleBtn").classList.toggle("hidden", mode === "forgot");
+  $("authDivider").classList.toggle("hidden", mode === "forgot");
+  $("authBtn").textContent = mode === "login" ? "Login"
+    : mode === "register" ? "Register — 5 edits free" : "Reset link pampu";
+  $("authPass").autocomplete = mode === "login" ? "current-password" : "new-password";
+  msg("authMsg", "");
+}
+function googleLogin(){
+  /* Supabase Google provider ki vellu; login ayyaka Supabase lo set chesina
+     Site URL (public website) ki tirigi vastundi.
+     Supabase lo Google ON cheyyakapothe error tho tirigi vastundi. */
+  msg("authMsg", "Google login ki velthunna…");
+  location.assign(CONFIG.url.replace(/\/+$/,"") +
+    "/auth/v1/authorize?provider=google");
+}
+function saveSession(){
+  try{
+    if(state.token) localStorage.setItem("pe_session", JSON.stringify({token:state.token, user:state.user}));
+    else localStorage.removeItem("pe_session");
+  }catch(e){}
+}
+function loadSession(){
+  try{
+    var s = JSON.parse(localStorage.getItem("pe_session") || "null");
+    if(s && s.token){ state.token = s.token; state.user = s.user; return true; }
+  }catch(e){}
+  return false;
+}
+function doAuth(){
+  var email = $("authEmail").value.trim();
+  var pass = $("authPass").value;
+  var name = $("authName").value.trim();
+  if(!email || email.indexOf("@") === -1){ msg("authMsg","Correct email raayi macha.","err"); return; }
+  if(state.authMode === "forgot"){ doForgot(email); return; }
+  if(pass.length < 6){ msg("authMsg","Password min 6 letters undali.","err"); return; }
+  if(state.authMode === "register" && !name){ msg("authMsg","Nee peru raayi macha.","err"); return; }
+  $("authBtn").disabled = true;
+  msg("authMsg", state.authMode === "login" ? "Login chesthunna…" : "Account create chesthunna…");
+  var path = state.authMode === "login" ? "/auth/v1/token?grant_type=password" : "/auth/v1/signup";
+  var body = {email:email, password:pass};
+  if(state.authMode === "register") body.data = {name:name};
+  sbFetch(path, {method:"POST", body:body}).then(function(data){
+    $("authBtn").disabled = false;
+    if(data && data.access_token){
+      state.token = data.access_token; state.user = data.user;
+      saveSession(); afterLogin();
+    } else if(state.authMode === "register"){
+      setAuthMode("login");
+      msg("authMsg","Account create ayindi macha. Confirmation mail nee email ki pampesa — inbox mariyu Spam folder chusi, mail lo link click chesi confirm cheyie. Tarvatha Login kotti, leda Google tho direct login avvu.","ok");
+    } else {
+      msg("authMsg","Login avvaledu. Email / password check cheyie.","err");
+    }
+  }).catch(function(e){
+    $("authBtn").disabled = false;
+    var m = e.message || "";
+    if(/invalid login/i.test(m)) m = "Email leda password tappu macha.";
+    else if(/already registered/i.test(m)) m = "Ee email tho account already undi. Login kotti.";
+    else if(/email not confirmed/i.test(m)) m = "Email confirm cheyyaledu. Nee email lo confirmation link click cheyie, leda Google tho direct login avvu.";
+    else if(/rate|too many|429/i.test(m)) m = "Mail limit ayipoyindi macha. Konchem sepu wait chesi malli try cheyie, leda Google tho direct login avvu. Admin Brevo SMTP set chesthe ee limit radu.";
+    msg("authMsg", m, "err");
+  });
+}
+function doForgot(email){
+  $("authBtn").disabled = true;
+  msg("authMsg", "Reset link pampisthunna…");
+  /* Reset link Supabase lo set chesina Site URL (public website) ki vastundi */
+  sbFetch("/auth/v1/recover", {method:"POST", body:{email:email}}).then(function(){
+    $("authBtn").disabled = false;
+    msg("authMsg", "Reset link pampesa macha. Nee email inbox mariyu Spam folder chudu — link click chesi kotha password petti. Link konchem sepe pani chesthundi, expire aithe malli Forgot password kotti.", "ok");
+  }).catch(function(e){
+    $("authBtn").disabled = false;
+    var m = e.message || "";
+    if(/rate|too many|429/i.test(m)) m = "Chala sarlu try chesav macha. Konchem sepu wait chesi malli try cheyie.";
+    msg("authMsg", m, "err");
+  });
+}
+function checkRecoveryLink(){
+  /* Email confirm / forgot-password / Google login — anni link nunchi
+     #access_token tho tirigi vastayi. Error unte adi kuda ikkade vastundi. */
+  var hash = location.hash ? location.hash.slice(1) : "";
+  var p = new URLSearchParams(hash);
+  var q = new URLSearchParams(location.search || "");
+  var errText = p.get("error_description") || q.get("error_description") || "";
+  var isError = p.get("error") || p.get("error_code") || q.get("error") || q.get("error_code");
+  var token = p.get("access_token");
+  if(!token && !isError) return false;
+  try{ history.replaceState(null, "", location.pathname); }catch(e){}
+  if(isError || !token){
+    show("authView"); setAuthMode("login");
+    if(/provider|not enabled|unsupported/i.test(errText))
+      msg("authMsg", "Google login inka Supabase lo ON cheyyaledu macha. Admin ki cheppu — setup lo Google login steps follow chesi Supabase lo Google provider ON cheyyali. Appati varaku email tho login avvu.", "err");
+    else if(/expired|otp/i.test(errText))
+      msg("authMsg", "Link expire ayindi macha. Forgot password kotti kotha link teesuko, leda malli register / login try cheyie.", "err");
+    else
+      msg("authMsg", "Login link pani cheyyaledu macha. Malli try cheyie." + (errText ? " (" + errText.replace(/\+/g," ") + ")" : ""), "err");
+    return true;
+  }
+  state.token = token;
+  if(p.get("type") === "recovery"){
+    show("resetView");
+    msg("resetMsg", "Kotha password petti macha, tarvatha direct ga lopala ki vellipothav.");
+    sbFetch("/auth/v1/user").then(function(u){ state.user = u; }).catch(function(){});
+    return true;
+  }
+  /* Google login leda email confirm ayindi — direct ga lopala ki */
+  show("authView");
+  msg("authMsg", "Login chesthunna…");
+  sbFetch("/auth/v1/user").then(function(u){
+    state.user = u;
+    saveSession();
+    afterLogin();
+  }).catch(function(){
+    state.token = null; state.user = null; saveSession();
+    setAuthMode("login");
+    msg("authMsg", "Login avvaledu macha. Malli Google tho leda email tho try cheyie.", "err");
+  });
+  return true;
+}
+function doReset(){
+  var p1 = $("resetPass").value, p2 = $("resetPass2").value;
+  if(p1.length < 6){ msg("resetMsg","Password min 6 letters undali.","err"); return; }
+  if(p1 !== p2){ msg("resetMsg","Rendu passwords okela levu macha. Malli check chesi raayi.","err"); return; }
+  $("resetBtn").disabled = true;
+  msg("resetMsg", "Password change chesthunna…");
+  sbFetch("/auth/v1/user", {method:"PUT", body:{password:p1}}).then(function(u){
+    $("resetBtn").disabled = false;
+    if(u && u.id) state.user = u;
+    $("resetPass").value = ""; $("resetPass2").value = "";
+    saveSession();
+    afterLogin();
+    msg("editMsg", "Password change ayindi macha. Ippudu kotha password tho login avvochu.", "ok");
+  }).catch(function(e){
+    $("resetBtn").disabled = false;
+    var m = e.message || "";
+    if(/expired|invalid|jwt|token/i.test(m)){
+      state.token = null; state.user = null; saveSession();
+      show("authView"); setAuthMode("forgot");
+      msg("authMsg", "Reset link expire ayindi macha. Email raasi kotha link teesuko.", "err");
+    } else msg("resetMsg", m, "err");
+  });
+}
+function logout(){
+  state.token = null; state.user = null; state.profile = null;
+  saveSession();
+  show("authView"); setAuthMode("login");
+}
+function fetchProfile(){
+  return sbFetch("/rest/v1/profiles?select=*&id=eq." + state.user.id).then(function(rows){
+    if(rows && rows.length) return rows[0];
+    /* Trigger late aithe own profile create try */
+    return sbFetch("/rest/v1/profiles", {method:"POST", prefer:"return=representation",
+      body:{id:state.user.id, email:state.user.email || "",
+            name:(state.user.user_metadata &&
+                  (state.user.user_metadata.name || state.user.user_metadata.full_name)) || ""}})
+      .then(function(r){ return r && r[0]; });
+  });
+}
+function afterLogin(){
+  fetchProfile().then(function(p){
+    if(!p) throw new Error("Profile dorakaledu. Admin ki cheppu SQL run chesada leda ani.");
+    state.profile = p;
+    if(!p.is_active){ show("blockedView"); return; }
+    show("appView");
+    renderHeader();
+    loadPlans(); loadMyPayments();
+    if(isAdmin()){ $("adminTab").classList.remove("hidden"); loadAdmin(); }
+  }).catch(function(e){
+    show("authView");
+    msg("authMsg", e.message + " (SQL run chesava? Tables create ayyaya chudu.)", "err");
+  });
+}
+function renderHeader(){
+  var p = state.profile;
+  $("whoami").textContent = (p.name ? p.name + " · " : "") + p.email + (isAdmin() ? " · Admin" : "");
+  $("balancePill").innerHTML = isAdmin()
+    ? "Edits: <span class='good'>Unlimited</span>"
+    : "Edits migilayi: <b>" + balance(p) + "</b> (free " + Math.max(0,(p.free_edits||0)-Math.min(p.edits_used||0,p.free_edits||0)) + " + plan " + (p.paid_edits||0) + ", vaadinavi " + (p.edits_used||0) + ")";
+}
+
+/* ---------- Tabs ---------- */
+function switchView(name){
+  document.querySelectorAll("[data-view]").forEach(function(t){
+    t.classList.toggle("on", t.getAttribute("data-view") === name);
+  });
+  ["edit","plans","mypay","admin"].forEach(function(v){
+    $("view-" + v).classList.toggle("hidden", v !== name);
+  });
+  if(name === "plans") loadPlans();
+  if(name === "mypay") loadMyPayments();
+  if(name === "admin" && isAdmin()) loadAdmin();
+}
+function switchAdmin(name){
+  document.querySelectorAll("[data-admin]").forEach(function(t){
+    t.classList.toggle("on", t.getAttribute("data-admin") === name);
+  });
+  ["users","plans","payments","settings"].forEach(function(v){
+    $("admin-" + v).classList.toggle("hidden", v !== name);
+  });
+}
+
+/* ---------- Photos ---------- */
+function setupSlot(role){
+  var drop = $("drop-" + role), file = $("file-" + role), rm = $("rm-" + role);
+  drop.addEventListener("click", function(){ file.click(); });
+  drop.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); file.click(); } });
+  file.addEventListener("change", function(){
+    var f = file.files && file.files[0];
+    if(!f) return;
+    state.photos[role] = f;
+    var url = URL.createObjectURL(f);
+    drop.innerHTML = "";
+    var img = document.createElement("img");
+    img.src = url; img.alt = role + " photo";
+    drop.appendChild(img);
+    rm.classList.remove("hidden");
+    if(role === "reference"){
+      $("refBtnRow").classList.remove("hidden");
+      extractReferencePrompt();
+    }
+  });
+  rm.addEventListener("click", function(){
+    state.photos[role] = null; file.value = "";
+    drop.innerHTML = drop.dataset.empty;
+    rm.classList.add("hidden");
+    if(role === "reference"){ $("refBtnRow").classList.add("hidden"); msg("refMsg",""); }
+  });
+  drop.dataset.empty = drop.innerHTML;
+}
+function personMode(){
+  var m = !!state.photos.men, f = !!state.photos.female;
+  if(m && f) return "both";
+  if(f) return "female";
+  return "men";
+}
+function resizeToDataUri(file, maxSide, quality){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      var w = Math.max(1, Math.round(img.naturalWidth * scale));
+      var h = Math.max(1, Math.round(img.naturalHeight * scale));
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      resolve({uri: c.toDataURL("image/jpeg", quality || 0.9), w: img.naturalWidth, h: img.naturalHeight});
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("Photo open avvaledu. Vere photo try cheyie.")); };
+    img.src = url;
+  });
+}
+
+/* ---------- Agnes ---------- */
+function agnesError(status, text){
+  if(status === 429) return "Limit ayipoyindi (429). Konchem sepu wait chesi malli try cheyie.";
+  if(status === 401 || status === 403) return "Agnes key pani cheyyatledu. Admin ki cheppu Settings lo key check cheyyamani.";
+  return "Edit avvaledu (" + status + "). Malli try cheyie. " + String(text || "").slice(0, 160);
+}
+function extractReferencePrompt(){
+  if(!state.photos.reference) return;
+  msg("refMsg", "Reference prompt teesthunna\u2026 wait cheyie.");
+  var mode = personMode();
+  var who = mode === "both" ? "a man and a woman together"
+    : mode === "female" ? "a woman" : "a man";
+  var instruction =
+    "Look at this reference photo and write ONE detailed image-editing prompt to recreate this exact scene with " + who +
+    " from separate input photos. Describe exactly: pose and body position, outfit and colors, background and location, " +
+    "lighting, camera angle and framing, mood and photo style. Do NOT describe the reference person's face, hairstyle, " +
+    "skin tone or identity. Say clearly to keep the real face and hairstyle of the person from the input photo unchanged. " +
+    "Reply with only the prompt text, no explanation.";
+  resizeToDataUri(state.photos.reference, 1024, 0.88).then(function(r){
+    return agnesProxy({action:"prompt", image:r.uri, instruction:instruction});
+  }).then(function(data){
+    $("prompt").value = data.text;
+    msg("refMsg", "Reference prompt ready! Kindha chusi Edit kotti.", "ok");
+  }).catch(function(e){
+    msg("refMsg", friendlyRpcError(e) + " Leda prompt nuvve raayi.", "err");
+  });
+}
+function friendlyRpcError(e){
+  var m = (e && e.message) || "";
+  if(m.indexOf("no_balance") !== -1) return "Nee edits ayipoyayi macha. Plans lo plan konukko.";
+  if(m.indexOf("key_not_set") !== -1) return "Admin inka Agnes key set cheyyaledu.";
+  if(m.indexOf("deactivated") !== -1) return "Nee account deactivate chesaru.";
+  if(m.indexOf("agnes_429") !== -1) return "Limit ayipoyindi (429). Konchem sepu wait chesi malli try cheyie.";
+  if(m.indexOf("agnes_401") !== -1 || m.indexOf("agnes_403") !== -1)
+    return "Agnes key pani cheyyatledu. Admin ki cheppu Settings lo key check cheyyamani.";
+  if(m.indexOf("login_required") !== -1) return "Malli login avvu macha.";
+  if(m.indexOf("Failed to fetch") !== -1)
+    return "Server connect avvaledu. Admin Edge Function (agnes-proxy) deploy chesada chudu.";
+  return m;
+}
+function buildEditText(prompt){
+  var mode = personMode();
+  var who = mode === "both"
+    ? "Photo 1 is the man and Photo 2 is the woman. Keep BOTH of their real faces and hairstyles exactly as in their photos."
+    : mode === "female"
+    ? "The input photo is the woman. Keep her real face and hairstyle exactly as in her photo."
+    : "The input photo is the man. Keep his real face and hairstyle exactly as in his photo.";
+  var ref = state.photos.reference
+    ? " The last image is only a reference for pose, outfit, background and lighting - do not copy any reference person's face, hairstyle or identity."
+    : "";
+  return who + ref +
+    " Do not change, beautify, slim, reshape or swap the face. Do not change the hairstyle or skin tone. " +
+    "Photorealistic, natural skin texture, same person clearly recognizable. " + prompt;
+}
+function runEdit(){
+  if(state.busy) return;
+  if(!state.photos.men && !state.photos.female){
+    msg("editMsg","Mundu Men leda Female photo pettu macha.","err"); return;
+  }
+  var prompt = $("prompt").value.trim();
+  if(!prompt){ msg("editMsg","Prompt raayi, leda Reference petti prompt teesuko.","err"); return; }
+  if(!isAdmin() && balance(state.profile) <= 0){
+    msg("editMsg","Nee edits ayipoyayi macha. Plans tab lo plan konukko.","err");
+    switchView("plans"); return;
+  }
+  state.busy = true;
+  $("editBtn").disabled = true;
+  msg("editMsg","");
+  $("resultCard").classList.add("hidden");
+  var pct = 0;
+  $("progressBox").classList.add("show");
+  $("progressLabel").textContent = "Edit chesthunna…";
+  var timer = setInterval(function(){
+    pct = Math.min(95, pct + Math.random() * 7);
+    $("progressPct").textContent = Math.floor(pct) + "%";
+    $("progressBar").style.width = pct + "%";
+  }, 600);
+  function finish(ok, text){
+    clearInterval(timer);
+    $("progressPct").textContent = ok ? "100%" : Math.floor(pct) + "%";
+    $("progressBar").style.width = (ok ? 100 : pct) + "%";
+    $("progressLabel").textContent = ok ? "Ayipoyindi" : "Aagindi";
+    setTimeout(function(){ $("progressBox").classList.remove("show"); }, ok ? 900 : 400);
+    state.busy = false; $("editBtn").disabled = false;
+    if(text) msg("editMsg", text, ok ? "ok" : "err");
+  }
+  var jobs = [];
+  if(state.photos.men) jobs.push(resizeToDataUri(state.photos.men, 1536, 0.9));
+  if(state.photos.female) jobs.push(resizeToDataUri(state.photos.female, 2048, 0.93));
+  if(state.photos.reference) jobs.push(resizeToDataUri(state.photos.reference, 768, 0.85));
+  Promise.all(jobs).then(function(parts){
+    var ratio = "1:1";
+    var w = parts[0].w, h = parts[0].h;
+    if(w > h * 1.2) ratio = "4:3"; else if(h > w * 1.2) ratio = "3:4";
+    return agnesProxy({action:"edit", prompt:buildEditText(prompt), ratio:ratio,
+      images:parts.map(function(p){ return p.uri; })});
+  }).then(function(data){
+    state.resultUrl = data.url;
+    $("resultImg").src = data.url;
+    $("resultCard").classList.remove("hidden");
+    $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
+    finish(true, isAdmin() ? "Edit ayipoyindi (Admin unlimited)." : "Edit ayipoyindi macha.");
+    fetchProfile().then(function(p){ state.profile = p; renderHeader(); });
+  }).catch(function(e){
+    finish(false, friendlyRpcError(e));
+    fetchProfile().then(function(p){ state.profile = p; renderHeader(); });
+  });
+}
+
+/* ---------- Plans & payments (user) ---------- */
+function loadPlans(){
+  sbFetch("/rest/v1/plans?select=*&is_active=eq.true&order=price_inr.asc").then(function(plans){
+    state.plans = plans || [];
+    $("plansSub").textContent = isAdmin()
+      ? "Admin ki edits unlimited. Plans users ki kanipisthayi."
+      : "Nee daggara " + balance(state.profile) + " edits unnayi. Plan konukunte edits add avuthayi.";
+    $("plansGrid").innerHTML = state.plans.length ? state.plans.map(function(p, i){
+      return "<div class='plan'><h3>" + esc(p.name) + "</h3>" +
+        "<div class='price'>₹" + esc(p.price_inr) + "</div>" +
+        "<div class='meta'>" + esc(p.edits) + " edits</div>" +
+        "<div style='height:12px'></div>" +
+        "<button class='btn primary' data-buy='" + i + "' type='button'>Konukko</button></div>";
+    }).join("") : "<p class='small'>Inka plans levu. Admin plan create cheyyali.</p>";
+    document.querySelectorAll("[data-buy]").forEach(function(b){
+      b.addEventListener("click", function(){ openBuy(state.plans[Number(b.getAttribute("data-buy"))]); });
+    });
+  }).catch(function(e){ msg("plansMsg", e.message, "err"); });
+}
+function openBuy(plan){
+  state.buyPlan = plan;
+  $("buyCard").classList.remove("hidden");
+  $("buyTitle").textContent = plan.name + " — ₹" + plan.price_inr + " (" + plan.edits + " edits)";
+  $("buyInfo").textContent = "Payment details load chesthunna…";
+  msg("buyMsg","");
+  rpc("get_payment_info").then(function(s){
+    if(s && s.upi_id){
+      $("buyInfo").innerHTML = "Ee UPI ID ki <b>\u20B9" + esc(plan.price_inr) + "</b> pampu: <code>" +
+        esc(s.upi_id) + "</code>" + (s.payment_note ? "<br>" + esc(s.payment_note) : "");
+    } else {
+      $("buyInfo").textContent = "Admin inka UPI ID set cheyyaledu. Admin ni contact cheyie.";
+    }
+  }).catch(function(){
+    $("buyInfo").textContent = "Payment details raaledu. Admin ni contact chesi, payment chesaka Transaction ID ikkada submit cheyie.";
+  });
+  $("buyCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function submitPayment(){
+  var plan = state.buyPlan;
+  var txn = $("txnId").value.trim();
+  if(!plan){ msg("buyMsg","Mundu plan select cheyie.","err"); return; }
+  if(txn.length < 4){ msg("buyMsg","UPI Transaction ID / UTR number raayi macha.","err"); return; }
+  $("buyBtn").disabled = true;
+  sbFetch("/rest/v1/payments", {method:"POST", prefer:"return=representation", body:{
+    user_id: state.user.id, plan_id: plan.id, plan_name: plan.name,
+    amount_inr: plan.price_inr, edits: plan.edits, txn_id: txn, status: "pending"
+  }}).then(function(){
+    $("buyBtn").disabled = false;
+    $("txnId").value = "";
+    msg("buyMsg","Payment submit ayindi macha. Admin approve chesaka " + plan.edits + " edits add avuthayi. “Na payments” lo status chusuko.","ok");
+  }).catch(function(e){
+    $("buyBtn").disabled = false;
+    msg("buyMsg", e.message, "err");
+  });
+}
+function statusTag(s){
+  if(s === "approved") return "<span class='tag ok'>Approved</span>";
+  if(s === "rejected") return "<span class='tag bad'>Rejected</span>";
+  return "<span class='tag warn'>Pending</span>";
+}
+function loadMyPayments(){
+  sbFetch("/rest/v1/payments?select=*&user_id=eq." + state.user.id + "&order=created_at.desc")
+  .then(function(rows){
+    $("myPayments").innerHTML = rows && rows.length ? rows.map(function(p){
+      return "<div class='item'><b>" + esc(p.plan_name) + "</b> · ₹" + esc(p.amount_inr) +
+        " · " + esc(p.edits) + " edits " + statusTag(p.status) +
+        "<div class='meta'>Transaction ID: " + esc(p.txn_id) + " · " + fmtDate(p.created_at) + "</div></div>";
+    }).join("") : "<p class='small'>Inka payments levu macha.</p>";
+  }).catch(function(e){ msg("myPayMsg", e.message, "err"); });
+}
+
+/* ---------- Admin ---------- */
+function loadAdmin(){
+  if(!isAdmin()) return;
+  Promise.all([
+    sbFetch("/rest/v1/profiles?select=*&order=created_at.desc"),
+    sbFetch("/rest/v1/plans?select=*&order=price_inr.asc"),
+    sbFetch("/rest/v1/payments?select=*&order=created_at.desc"),
+    sbFetch("/rest/v1/settings?select=*&id=eq.1")
+  ]).then(function(r){
+    state.users = r[0] || []; state.payments = r[2] || [];
+    state.settings = (r[3] && r[3][0]) || null;
+    renderStats(); renderUsers(); renderAdminPlans(r[1] || []); renderPayments(); renderSettings();
+  }).catch(function(e){ msg("adminMsg", e.message, "err"); });
+}
+function renderStats(){
+  $("stUsers").textContent = state.users.length;
+  $("stActive").textContent = state.users.filter(function(u){ return u.is_active; }).length;
+  $("stPending").textContent = state.payments.filter(function(p){ return p.status === "pending"; }).length;
+  $("stEdits").textContent = state.users.reduce(function(a,u){ return a + (u.edits_used||0); }, 0);
+}
+function userById(id){
+  for(var i=0;i<state.users.length;i++) if(state.users[i].id === id) return state.users[i];
+  return null;
+}
+function renderUsers(){
+  var q = ($("userSearch").value || "").toLowerCase();
+  var list = state.users.filter(function(u){
+    return !q || (u.name||"").toLowerCase().indexOf(q) !== -1 || (u.email||"").toLowerCase().indexOf(q) !== -1;
+  });
+  $("usersList").innerHTML = list.length ? list.map(function(u){
+    return "<div class='item'>" +
+      "<b>" + esc(u.name || "(peru ledu)") + "</b> " +
+      (u.role === "admin" ? "<span class='tag acc'>Admin</span>" : "<span class='tag'>User</span>") + " " +
+      (u.is_active ? "<span class='tag ok'>Active</span>" : "<span class='tag bad'>Deactivated</span>") +
+      "<div class='meta'>" + esc(u.email) + " · Register: " + fmtDate(u.created_at) + "<br>" +
+      "Free edits: " + u.free_edits + " · Plan edits: " + u.paid_edits +
+      " · Vaadinavi: " + u.edits_used + " · <b>Migilayi: " + (u.role==="admin" ? "Unlimited" : balance(u)) + "</b></div>" +
+      "<div class='row' style='margin-top:10px'>" +
+        "<input class='num' type='number' min='0' id='free-" + u.id + "' value='" + u.free_edits + "' aria-label='Free edits'>" +
+        "<button class='btn' data-act='setfree' data-id='" + u.id + "' type='button'>Free edits set</button>" +
+        "<button class='btn' data-act='addpaid' data-id='" + u.id + "' type='button'>+10 edits ivvu</button>" +
+      "</div><div class='row' style='margin-top:8px'>" +
+        (u.is_active
+          ? "<button class='btn danger' data-act='deactivate' data-id='" + u.id + "' type='button'>Deactivate</button>"
+          : "<button class='btn okbtn' data-act='activate' data-id='" + u.id + "' type='button'>Activate</button>") +
+        (u.role === "admin"
+          ? "<button class='btn' data-act='makeuser' data-id='" + u.id + "' type='button'>User cheyie</button>"
+          : "<button class='btn' data-act='makeadmin' data-id='" + u.id + "' type='button'>Admin cheyie</button>") +
+      "</div></div>";
+  }).join("") : "<p class='small'>Users leru.</p>";
+  document.querySelectorAll("#usersList [data-act]").forEach(function(b){
+    b.addEventListener("click", function(){ userAction(b.getAttribute("data-act"), b.getAttribute("data-id")); });
+  });
+}
+function patchProfile(id, patch, okText){
+  sbFetch("/rest/v1/profiles?id=eq." + id, {method:"PATCH", prefer:"return=representation", body:patch})
+  .then(function(){ msg("adminMsg", okText, "ok"); loadAdmin(); })
+  .catch(function(e){ msg("adminMsg", e.message, "err"); });
+}
+function userAction(act, id){
+  var u = userById(id);
+  if(!u) return;
+  if(act === "setfree"){
+    var v = parseInt($("free-" + id).value, 10);
+    if(isNaN(v) || v < 0){ msg("adminMsg","Free edits number correct ga raayi.","err"); return; }
+    patchProfile(id, {free_edits:v}, u.email + " free edits " + v + " set chesa.");
+  }
+  else if(act === "addpaid") patchProfile(id, {paid_edits:(u.paid_edits||0)+10}, u.email + " ki 10 edits icha.");
+  else if(act === "deactivate"){
+    if(id === state.user.id){ msg("adminMsg","Ninnu nuvve deactivate chesukolevu macha.","err"); return; }
+    patchProfile(id, {is_active:false}, u.email + " deactivate chesa. Vadu inka edit cheyyaledu.");
+  }
+  else if(act === "activate") patchProfile(id, {is_active:true}, u.email + " activate chesa.");
+  else if(act === "makeadmin") patchProfile(id, {role:"admin"}, u.email + " admin ayyadu (unlimited edits).");
+  else if(act === "makeuser"){
+    if(id === state.user.id){ msg("adminMsg","Nee admin nuvve teesukolevu macha.","err"); return; }
+    patchProfile(id, {role:"user"}, u.email + " malli user ayyadu.");
+  }
+}
+function renderAdminPlans(plans){
+  state.adminPlans = plans;
+  $("adminPlansList").innerHTML = plans.length ? plans.map(function(p, i){
+    return "<div class='item'><b>" + esc(p.name) + "</b> · ₹" + p.price_inr + " · " + p.edits + " edits · " +
+      (p.days > 0 ? p.days + " days" : "no expiry") + " " +
+      (p.is_active ? "<span class='tag ok'>Active</span>" : "<span class='tag bad'>Off</span>") +
+      "<div class='row' style='margin-top:10px'>" +
+      "<button class='btn' data-pedit='" + i + "' type='button'>Edit</button>" +
+      "<button class='btn' data-ptoggle='" + i + "' type='button'>" + (p.is_active ? "Off cheyie" : "On cheyie") + "</button>" +
+      "<button class='btn danger' data-pdel='" + i + "' type='button'>Delete</button></div></div>";
+  }).join("") : "<p class='small'>Plans levu. Paina create cheyie.</p>";
+  document.querySelectorAll("[data-pedit]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = state.adminPlans[Number(b.getAttribute("data-pedit"))];
+      $("planId").value = p.id; $("planName").value = p.name;
+      $("planPrice").value = p.price_inr; $("planEdits").value = p.edits;
+      $("cancelPlanBtn").classList.remove("hidden");
+      $("savePlanBtn").textContent = "Plan update cheyie";
+    });
+  });
+  document.querySelectorAll("[data-ptoggle]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = state.adminPlans[Number(b.getAttribute("data-ptoggle"))];
+      sbFetch("/rest/v1/plans?id=eq." + p.id, {method:"PATCH", body:{is_active:!p.is_active}})
+        .then(loadAdmin).catch(function(e){ msg("planMsg", e.message, "err"); });
+    });
+  });
+  document.querySelectorAll("[data-pdel]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = state.adminPlans[Number(b.getAttribute("data-pdel"))];
+      sbFetch("/rest/v1/plans?id=eq." + p.id, {method:"DELETE"})
+        .then(function(){ msg("planMsg", p.name + " plan delete chesa.", "ok"); loadAdmin(); })
+        .catch(function(e){ msg("planMsg", e.message, "err"); });
+    });
+  });
+}
+function savePlan(){
+  var name = $("planName").value.trim();
+  var price = parseInt($("planPrice").value, 10);
+  var edits = parseInt($("planEdits").value, 10);
+  if(!name || isNaN(price) || price < 0 || isNaN(edits) || edits < 1){
+    msg("planMsg","Plan name, price, edits correct ga raayi macha.","err"); return;
+  }
+  var id = $("planId").value;
+  var body = {name:name, price_inr:price, edits:edits, is_active:true};
+  var req = id
+    ? sbFetch("/rest/v1/plans?id=eq." + id, {method:"PATCH", body:body})
+    : sbFetch("/rest/v1/plans", {method:"POST", body:body});
+  req.then(function(){
+    msg("planMsg", name + " plan save ayindi.", "ok");
+    $("planId").value = ""; $("planName").value = ""; $("planPrice").value = "";
+    $("planEdits").value = "";
+    $("cancelPlanBtn").classList.add("hidden");
+    $("savePlanBtn").textContent = "Plan save cheyie";
+    loadAdmin();
+  }).catch(function(e){
+    msg("planMsg", /duplicate|unique/i.test(e.message) ? "Ee peru tho plan already undi. Vere peru petti." : e.message, "err");
+  });
+}
+function renderPayments(){
+  $("paymentsList").innerHTML = state.payments.length ? state.payments.map(function(p){
+    var u = userById(p.user_id);
+    return "<div class='item'><b>" + esc(p.plan_name) + "</b> · ₹" + p.amount_inr + " · " + p.edits + " edits " + statusTag(p.status) +
+      "<div class='meta'>User: " + esc(u ? (u.name + " · " + u.email) : p.user_id) +
+      "<br>Transaction ID: " + esc(p.txn_id) + " · " + fmtDate(p.created_at) + "</div>" +
+      (p.status === "pending"
+        ? "<div class='row' style='margin-top:10px'>" +
+          "<button class='btn okbtn' data-approve='" + p.id + "' type='button'>Approve — edits ivvu</button>" +
+          "<button class='btn danger' data-reject='" + p.id + "' type='button'>Reject</button></div>"
+        : "") +
+      "</div>";
+  }).join("") : "<p class='small'>Inka payments levu.</p>";
+  document.querySelectorAll("[data-approve]").forEach(function(b){
+    b.addEventListener("click", function(){
+      rpc("approve_payment", {pid:b.getAttribute("data-approve")}).then(function(){
+        msg("adminMsg","Payment approve chesa, edits add ayyayi.","ok"); loadAdmin();
+      }).catch(function(e){ msg("adminMsg", e.message, "err"); });
+    });
+  });
+  document.querySelectorAll("[data-reject]").forEach(function(b){
+    b.addEventListener("click", function(){
+      rpc("reject_payment", {pid:b.getAttribute("data-reject")}).then(function(){
+        msg("adminMsg","Payment reject chesa.","ok"); loadAdmin();
+      }).catch(function(e){ msg("adminMsg", e.message, "err"); });
+    });
+  });
+}
+function renderSettings(){
+  var s = state.settings;
+  if(!s) return;
+  $("setAgnesKey").value = s.agnes_key || "";
+  $("setFreeEdits").value = s.free_edits_default;
+  $("setUpi").value = s.upi_id || "";
+  $("setPayNote").value = s.payment_note || "";
+}
+function saveSettings(){
+  var free = parseInt($("setFreeEdits").value, 10);
+  if(isNaN(free) || free < 0){ msg("settingsMsg","Free edits number correct ga raayi.","err"); return; }
+  sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:{
+    agnes_key: $("setAgnesKey").value.trim(),
+    free_edits_default: free,
+    upi_id: $("setUpi").value.trim(),
+    payment_note: $("setPayNote").value.trim()
+  }}).then(function(){
+    msg("settingsMsg","Settings save ayyayi macha. Kotha users ki " + free + " free edits vastayi.","ok");
+  }).catch(function(e){ msg("settingsMsg", e.message, "err"); });
+}
+
+/* ---------- Start ---------- */
+function startApp(){
+  show("authView");
+  setAuthMode("login");
+  if(checkRecoveryLink()) return;
+  if(loadSession() && state.user) afterLogin();
+}
+$("tabLogin").addEventListener("click", function(){ setAuthMode("login"); });
+$("tabRegister").addEventListener("click", function(){ setAuthMode("register"); });
+$("authBtn").addEventListener("click", doAuth);
+$("googleBtn").addEventListener("click", googleLogin);
+$("forgotBtn").addEventListener("click", function(){ setAuthMode("forgot"); $("authEmail").focus(); });
+$("backLoginBtn").addEventListener("click", function(){ setAuthMode("login"); });
+$("authEmail").addEventListener("keydown", function(e){ if(e.key === "Enter" && state.authMode === "forgot") doAuth(); });
+$("resetBtn").addEventListener("click", doReset);
+$("resetPass2").addEventListener("keydown", function(e){ if(e.key === "Enter") doReset(); });
+$("authPass").addEventListener("keydown", function(e){ if(e.key === "Enter") doAuth(); });
+$("logoutBtn").addEventListener("click", logout);
+$("blockedLogout").addEventListener("click", logout);
+document.querySelectorAll("[data-view]").forEach(function(t){
+  t.addEventListener("click", function(){ switchView(t.getAttribute("data-view")); });
+});
+document.querySelectorAll("[data-admin]").forEach(function(t){
+  t.addEventListener("click", function(){ switchAdmin(t.getAttribute("data-admin")); });
+});
+["men","female","reference"].forEach(setupSlot);
+$("refPromptBtn").addEventListener("click", extractReferencePrompt);
+$("editBtn").addEventListener("click", runEdit);
+$("buyBtn").addEventListener("click", submitPayment);
+$("userSearch").addEventListener("input", renderUsers);
+$("savePlanBtn").addEventListener("click", savePlan);
+$("cancelPlanBtn").addEventListener("click", function(){
+  $("planId").value = ""; $("planName").value = ""; $("planPrice").value = "";
+  $("planEdits").value = "";
+  $("cancelPlanBtn").classList.add("hidden");
+  $("savePlanBtn").textContent = "Plan save cheyie";
+});
+$("saveSettingsBtn").addEventListener("click", saveSettings);
+$("showSetKey").addEventListener("click", function(){
+  var i = $("setAgnesKey");
+  i.type = i.type === "password" ? "text" : "password";
+  $("showSetKey").textContent = i.type === "password" ? "Show" : "Hide";
+});
+$("downloadBtn").addEventListener("click", function(){
+  if(!state.resultUrl) return;
+  fetch(state.resultUrl).then(function(r){ return r.blob(); }).then(function(b){
+    downloadBlob(b, "edited-photo.jpg");
+  }).catch(function(){ window.open(state.resultUrl, "_blank"); });
+});
+$("againBtn").addEventListener("click", function(){
+  $("resultCard").classList.add("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+if(configured) startApp();
+else initSetup();
+</script>
+
+
+</body></html>
