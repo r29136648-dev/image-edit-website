@@ -726,7 +726,7 @@
         <h2>Settings</h2>
         <h3 style="margin-top:4px">Profile-fix SQL — Google login (profile_not_found)</h3>
         <p class="small"><b>Run this SQL first</b> if a user sees <b>profile_not_found</b>. It is right here in Admin → Settings: copy it below and Run it in the Supabase SQL Editor.</p>
-        <p class="small">If a Google user sees <b>profile_not_found</b> on Edit, their profile row was not created at login. Fix it once: <b>1)</b> Click <b>Copy profile-fix SQL</b> and Run it in the Supabase <b>SQL Editor</b> — it creates the missing profile for every Google / email user who does not have one (safe, no data is lost, plans and payments are untouched). <b>2)</b> Click <b>Copy Edge Function code</b>, paste it into the <code>agnes-proxy</code> function in Supabase <b>Edge Functions</b> and <b>Deploy</b> (keep <b>Verify JWT OFF</b>) — after that, a missing profile is created automatically on Edit, so this error will not come again. <b>3)</b> Ask the user to log out, log in again with Google and click Edit. If your own Admin tab disappears after this, run the admin SQL from the setup page once more.</p>
+        <p class="small">If a Google user sees <b>profile_not_found</b> on Edit, their profile row was not created at login. Fix it once: <b>1)</b> Click <b>Copy profile-fix SQL</b> and Run it in the Supabase <b>SQL Editor</b> — it creates the missing profile for every Google / email user who does not have one (safe, no data is lost, plans and payments are untouched). <b>2)</b> Click <b>Copy Edge Function code</b>, paste it into the <code>agnes-proxy</code> function in Supabase <b>Edge Functions</b> and <b>Deploy</b> (keep <b>Verify JWT OFF</b>) — after that, a missing profile is created automatically on Edit, so this error will not come again. <b>3)</b> Ask the user to log out, log in again with Google and click Edit. If your own Admin tab disappears after this, run the admin SQL from the setup page once more. <b>Chat profile_not_found (profile already exists):</b> just do step 2 — copy the Edge Function code and Deploy it again. Chat now works with only a valid login and is never blocked by the profile row.</p>
         <div class="row">
           <button class="btn primary" id="copyProfileFixSqlBtn" type="button">Copy profile-fix SQL</button>
           <button class="btn" id="downloadProfileFixSqlBtn" type="button">Download profile-fix SQL</button>
@@ -1084,37 +1084,42 @@ Deno.serve(async (req) => {
     const { data: userData, error: userErr } = await admin.auth.getUser(token);
     if (userErr || !userData.user) return json({ error: "login_required" }, 401);
     const uid = userData.user.id;
+    const body = await req.json().catch(() => ({}));
+    const isChat = body.action === "chat";
 
-    let { data: p } = await admin.from("profiles").select("*").eq("id", uid).single();
+    // maybeSingle: no error when the row is simply missing.
+    let { data: p } = await admin.from("profiles")
+      .select("*").eq("id", uid).maybeSingle();
     if (!p) {
-      // Google / email user whose profile row was never created:
-      // create it here (service role) instead of failing the edit.
+      // Profile row missing (or the lookup hiccuped): create it here
+      // (service role). upsert + ignoreDuplicates is safe even when the
+      // profile already exists, so it can never fail on a duplicate.
       const meta = userData.user.user_metadata || {};
       const { data: s0 } = await admin.from("settings")
-        .select("free_edits_default").eq("id", 1).single();
-      const { data: created } = await admin.from("profiles").insert({
+        .select("free_edits_default").eq("id", 1).maybeSingle();
+      await admin.from("profiles").upsert({
         id: uid,
         email: userData.user.email || "",
         name: meta.name || meta.full_name || "",
         free_edits: s0 && s0.free_edits_default != null ? s0.free_edits_default : 5,
-      }).select("*").single();
-      p = created;
-      if (!p) {
-        const retry = await admin.from("profiles").select("*").eq("id", uid).single();
-        p = retry.data;
-      }
+      }, { onConflict: "id", ignoreDuplicates: true });
+      const retry = await admin.from("profiles")
+        .select("*").eq("id", uid).maybeSingle();
+      p = retry.data;
     }
-    if (!p) return json({ error: "profile_not_found" }, 404);
-    if (!p.is_active) return json({ error: "deactivated" }, 403);
-    const isAdminUser = p.role === "admin";
-    const body = await req.json();
+    // Chat only needs a valid login - it does not use the edit balance,
+    // so a missing / failed profile lookup must never block Chat.
+    // (This was the "profile exists but profile_not_found" Chat bug.)
+    if (!p && !isChat) return json({ error: "profile_not_found" }, 404);
+    if (p && !p.is_active) return json({ error: "deactivated" }, 403);
+    const isAdminUser = !!(p && p.role === "admin");
     // Chat does not use the edit balance; Edit / reference prompt do.
-    if (body.action !== "chat" && !isAdminUser &&
+    if (!isChat && !isAdminUser &&
         p.edits_used >= p.free_edits + p.paid_edits) {
       return json({ error: "no_balance" }, 403);
     }
     const { data: settings } = await admin.from("settings")
-      .select("agnes_key").eq("id", 1).single();
+      .select("agnes_key").eq("id", 1).maybeSingle();
     const key = settings && settings.agnes_key;
     if (!key) return json({ error: "key_not_set" }, 400);
 
@@ -1285,11 +1290,15 @@ function agnesProxy(body, retried){
       if(!r.ok){
         var err = (data && data.error) || ("server_" + r.status);
         if(err === "profile_not_found" && !retried){
-          /* Profile row missing (Google login): create it, then retry once */
+          /* Profile row missing (Google login): create / load it, then
+             retry once. The retry's real error (limit, key, ...) must
+             pass through as-is - never mask it as profile_not_found,
+             which wrongly told users with a profile that it was missing. */
           return fetchProfile().then(function(prof){
             if(prof){ state.profile = prof; renderHeader(); }
+          }, function(){}).then(function(){
             return agnesProxy(body, true);
-          }).catch(function(){ throw new Error("profile_not_found"); });
+          });
         }
         throw new Error(err);
       }
@@ -1893,7 +1902,7 @@ function friendlyRpcError(e){
     return "The Agnes key is not working. Tell the admin to check the key in Settings.";
   if(m.indexOf("login_required") !== -1) return "Please log in again.";
   if(m.indexOf("profile_not_found") !== -1)
-    return "Your profile was not created at login. Log out and log in again with Google. If it still comes, tell the admin to run the profile-fix SQL in Admin → Settings and deploy the updated Edge Function.";
+    return "The server could not check your profile. If your profile already exists, the admin must deploy the updated Edge Function once (Admin → Settings → Copy Edge Function code → paste in agnes-proxy → Deploy) \u2014 after that Chat works with just your login. Then send the message again.";
   if(m.indexOf("empty_message") !== -1) return "Type a message first.";
   if(m.indexOf("no_reply") !== -1) return "No reply came. Please send again.";
   if(m.indexOf("Failed to fetch") !== -1)
