@@ -56,7 +56,7 @@
   .btn.google{background:#fff;border-color:#fff;color:#1f1f1f;width:100%;font-size:16px;padding:14px 18px;border-radius:13px}
   .btn.google:active{background:#e8e8e8}
   .btn.google svg{flex:0 0 auto}
-  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13.5px;font-weight:600;margin:16px 0 2px}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13.5px;font-weight:600;margin:18px 0 14px}
   .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
   .kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:14.5px;line-height:1.55;margin:10px 0}
   .kv dt{color:var(--muted);font-weight:700}
@@ -227,13 +227,8 @@
         <button class="tab on" id="tabLogin" type="button">Login</button>
         <button class="tab" id="tabRegister" type="button">Register</button>
       </div>
-      <button class="btn google" id="googleBtn" type="button">
-        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 35.4 44 30 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-        Log in directly with Google
-      </button>
-      <p class="small" id="authModeNote" style="margin:12px 0 0">After registering, you log in directly without mail verification.</p>
-      <div class="divider" id="authDivider">or with email</div>
-      <p class="small hidden" id="authHint" style="margin:4px 0 0">Enter your email and we will send a password reset link to it.</p>
+      <p class="small" id="authModeNote" style="margin:2px 0 0">After registering, you log in directly without mail verification.</p>
+      <p class="small hidden" id="authHint" style="margin:8px 0 0">Enter your email and we will send a password reset link to it.</p>
       <div id="nameRow" class="hidden">
         <label class="f" for="authName">Name</label>
         <input id="authName" placeholder="Your name" autocomplete="name">
@@ -250,6 +245,11 @@
       </div>
       <div style="height:8px"></div>
       <button class="btn primary big" id="authBtn" type="button">Login</button>
+      <div class="divider" id="authDivider">or</div>
+      <button class="btn google" id="googleBtn" type="button">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 35.4 44 30 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        Log in directly with Google
+      </button>
       <div class="msg" id="authMsg"></div>
     </div>
   </section>
