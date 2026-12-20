@@ -76,6 +76,7 @@
     text-align:center;padding:16px;color:var(--muted);cursor:pointer;line-height:1.5}
   .drop .big{color:var(--ink);font-weight:750;font-size:15.5px}
   .drop img{max-width:100%;max-height:240px;border-radius:10px;display:block}
+  .drop .conv{font-size:12.5px;color:var(--ok);font-weight:700}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:640px){.grid2{grid-template-columns:1fr}}
   .plan{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -102,6 +103,160 @@
   .bar{height:12px;background:var(--panel);border-radius:999px;margin-top:10px;overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .4s}
   .result img{width:100%;border-radius:14px;display:block}
+  /* ===== Chat — ChatGPT-style layout ===== */
+  body.chat-mode{background:#212121;padding-bottom:0}
+  body.chat-mode .wrap{max-width:none;padding:0}
+  body.chat-mode #appView>.topbar,body.chat-mode #appView>.tabs{display:none}
+  .gpt-shell{display:flex;height:100dvh;background:#212121;color:#ececec;overflow:hidden;
+    font-size:16px}
+  .gpt-shell button{font-family:inherit}
+  .gpt-side{width:260px;flex:0 0 260px;background:#171717;display:flex;flex-direction:column;
+    padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transition:margin-left .25s ease;z-index:30}
+  .gpt-shell.side-closed .gpt-side{margin-left:-260px}
+  .gpt-side-top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px}
+  .gpt-logo{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px;color:#ececec;
+    padding:6px 8px;border-radius:10px}
+  .gpt-logo .mark{width:26px;height:26px;border-radius:50%;background:#ececec;color:#171717;
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .gpt-iconbtn{width:38px;height:38px;border:0;background:transparent;color:#ececec;border-radius:10px;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+  .gpt-iconbtn:hover{background:rgba(255,255,255,.09)}
+  .gpt-iconbtn svg{width:20px;height:20px}
+  .gpt-navitem{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;
+    background:transparent;color:#ececec;font-size:14.5px;padding:9px 10px;border-radius:10px;
+    cursor:pointer;min-height:40px}
+  .gpt-navitem:hover{background:rgba(255,255,255,.07)}
+  .gpt-navitem svg{width:19px;height:19px;flex:0 0 auto;color:#d6d6d6}
+  .gpt-search{display:flex;align-items:center;gap:11px;padding:2px 10px;border-radius:10px;min-height:40px}
+  .gpt-search:hover{background:rgba(255,255,255,.07)}
+  .gpt-search svg{width:19px;height:19px;flex:0 0 auto;color:#d6d6d6}
+  .gpt-search input{background:transparent;border:0;padding:8px 0;font-size:14.5px;color:#ececec;
+    border-radius:0;min-width:0}
+  .gpt-search input::placeholder{color:#ececec;opacity:.92}
+  .gpt-search input:focus{border:0}
+  .gpt-side-label{color:#9b9b9b;font-size:13px;font-weight:600;padding:16px 10px 6px}
+  .gpt-history{flex:1;overflow-y:auto;min-height:40px;padding-bottom:8px}
+  .gpt-history::-webkit-scrollbar,.gpt-scroll::-webkit-scrollbar{width:8px}
+  .gpt-history::-webkit-scrollbar-thumb,.gpt-scroll::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.18);border-radius:99px}
+  .gpt-hitem{display:flex;align-items:center;gap:4px;width:100%;border:0;background:transparent;
+    color:#ececec;font-size:14.5px;text-align:left;padding:8px 6px 8px 10px;border-radius:10px;
+    cursor:pointer;min-height:38px}
+  .gpt-hitem:hover{background:rgba(255,255,255,.07)}
+  .gpt-hitem.on{background:#212121}
+  .gpt-hitem .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gpt-hitem .del{border:0;background:transparent;color:#b4b4b4;width:28px;height:28px;border-radius:8px;
+    display:none;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;padding:0}
+  .gpt-hitem:hover .del,.gpt-hitem.on .del{display:inline-flex}
+  .gpt-hitem .del:hover{background:rgba(255,255,255,.12);color:#fff}
+  .gpt-hitem .del svg{width:15px;height:15px}
+  .gpt-nohist{color:#9b9b9b;font-size:14px;padding:6px 10px;line-height:1.55}
+  .gpt-side-foot{border-top:1px solid rgba(255,255,255,.08);padding-top:8px}
+  .gpt-userrow{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:12px}
+  .gpt-userrow:hover{background:rgba(255,255,255,.07)}
+  .gpt-avatar{width:32px;height:32px;border-radius:50%;background:#7c3aed;color:#fff;font-weight:700;
+    font-size:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;text-transform:uppercase}
+  .gpt-userrow .who{flex:1;min-width:0}
+  .gpt-userrow .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gpt-userrow .pl{font-size:12.5px;color:#b4b4b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gpt-scrim{display:none}
+  .gpt-main{flex:1;min-width:0;display:flex;flex-direction:column;background:#212121;position:relative}
+  .gpt-top{display:flex;align-items:center;gap:4px;padding:8px 12px;min-height:56px}
+  .gpt-model{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#ececec;
+    font-size:17px;font-weight:600;padding:8px 10px;border-radius:10px;cursor:pointer}
+  .gpt-model:hover{background:rgba(255,255,255,.07)}
+  .gpt-model svg{width:16px;height:16px;color:#b4b4b4}
+  .gpt-top .sp{flex:1}
+  .gpt-balance{color:#b4b4b4;font-size:13px;font-weight:600;padding:6px 10px;white-space:nowrap}
+  .gpt-menu{position:absolute;background:#2f2f2f;border:1px solid rgba(255,255,255,.1);border-radius:16px;
+    padding:6px;min-width:230px;box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:40}
+  .gpt-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;
+    color:#ececec;font-size:14.5px;text-align:left;padding:10px;border-radius:10px;cursor:pointer;min-height:42px}
+  .gpt-menu button:hover{background:rgba(255,255,255,.08)}
+  .gpt-menu button svg{width:18px;height:18px;flex:0 0 auto}
+  .gpt-menu .note{color:#b4b4b4;font-size:12.5px;line-height:1.5;padding:4px 10px 8px}
+  .gpt-menu .check{margin-left:auto;color:#ececec}
+  #modelMenu{top:52px;left:56px}
+  .gpt-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}
+  .gpt-col{max-width:768px;margin:0 auto;padding:16px 20px 24px}
+  .gpt-shell.is-empty .gpt-scroll{display:flex;align-items:flex-end}
+  .gpt-shell.is-empty .gpt-col{width:100%;padding-bottom:6px}
+  .gpt-empty{text-align:center}
+  .gpt-empty h2{font-size:clamp(26px,4.5vw,32px);font-weight:500;letter-spacing:-.01em;margin:0;color:#ececec}
+  .gpt-msg{margin:0 0 26px;line-height:1.7;font-size:16px;word-break:break-word}
+  .gpt-msg.user{display:flex;justify-content:flex-end}
+  .gpt-msg.user .ub{background:#2f2f2f;color:#ececec;border-radius:24px;padding:10px 18px;
+    max-width:72%;white-space:pre-wrap}
+  .gpt-msg.assistant{color:#ececec}
+  .gpt-md p{margin:0 0 14px}
+  .gpt-md p:last-child{margin-bottom:0}
+  .gpt-md h3,.gpt-md h4{margin:18px 0 8px;font-size:17px}
+  .gpt-md ul,.gpt-md ol{margin:0 0 14px;padding-left:24px}
+  .gpt-md li{margin:5px 0}
+  .gpt-md code{background:rgba(255,255,255,.1);border:0;border-radius:6px;padding:1px 6px;font-size:14px}
+  .gpt-md pre{background:#0d0d0d;border:1px solid rgba(255,255,255,.08);border-radius:14px;
+    padding:14px 16px;overflow-x:auto;margin:0 0 14px;position:relative}
+  .gpt-md pre code{background:transparent;padding:0;font-size:13.5px;line-height:1.6;white-space:pre}
+  .gpt-md .codecopy{position:absolute;top:8px;right:8px;border:0;background:rgba(255,255,255,.1);
+    color:#ececec;font-size:12px;font-weight:600;border-radius:8px;padding:5px 9px;cursor:pointer}
+  .gpt-actions{display:flex;gap:2px;margin-top:8px}
+  .gpt-actions button{width:32px;height:32px;border:0;background:transparent;color:#b4b4b4;
+    border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .gpt-actions button:hover{background:rgba(255,255,255,.08);color:#ececec}
+  .gpt-actions svg{width:16px;height:16px}
+  .gpt-typing{display:flex;align-items:center;gap:10px;color:#b4b4b4}
+  .gpt-typing .dot{width:11px;height:11px;border-radius:50%;background:#ececec;
+    animation:gptpulse 1s ease-in-out infinite}
+  @keyframes gptpulse{0%,100%{transform:scale(.65);opacity:.55}50%{transform:scale(1);opacity:1}}
+  .gpt-composer-wrap{padding:4px 20px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .gpt-shell.is-empty .gpt-composer-wrap{padding-bottom:calc(16vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .gpt-composer-in{max-width:768px;margin:0 auto;position:relative}
+  .gpt-composer{display:flex;align-items:flex-end;gap:6px;background:#2f2f2f;border-radius:28px;
+    padding:8px;box-shadow:0 0 0 1px rgba(255,255,255,.04)}
+  .gpt-composer:focus-within{box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+  .gpt-composer textarea{flex:1;min-width:0;background:transparent;border:0;color:#ececec;resize:none;
+    font-size:16px;line-height:1.5;padding:9px 4px;min-height:40px;max-height:200px;border-radius:0;
+    overflow-y:auto}
+  .gpt-composer textarea::placeholder{color:#b4b4b4}
+  .gpt-composer textarea:focus{border:0}
+  .gpt-composer.multi{flex-wrap:wrap}
+  .gpt-composer.multi textarea{order:-1;flex-basis:100%;padding:6px 12px 2px}
+  .gpt-composer.multi .gpt-plus{margin-right:auto}
+  .gpt-round{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#ececec;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;padding:0}
+  .gpt-round:hover{background:rgba(255,255,255,.1)}
+  .gpt-round svg{width:21px;height:21px}
+  .gpt-send{background:#ececec;color:#212121}
+  .gpt-send:hover{background:#fff}
+  .gpt-send:disabled{background:#4a4a4a;color:#212121;cursor:default}
+  .gpt-send svg{width:19px;height:19px}
+  #plusMenu{bottom:calc(100% + 8px);left:0}
+  .gpt-suggest{display:none;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .gpt-shell.is-empty .gpt-suggest{display:flex}
+  .gpt-suggest button{display:inline-flex;align-items:center;gap:8px;background:transparent;
+    border:1px solid rgba(255,255,255,.14);color:#ececec;border-radius:999px;padding:9px 15px;
+    font-size:14px;cursor:pointer;min-height:40px}
+  .gpt-suggest button:hover{background:rgba(255,255,255,.07)}
+  .gpt-suggest svg{width:16px;height:16px}
+  .gpt-disclaimer{text-align:center;color:#9b9b9b;font-size:12px;margin:10px 0 0;line-height:1.5}
+  .gpt-shell.is-empty .gpt-disclaimer{display:none}
+  #chatMsg{max-width:768px;margin:0 auto 10px}
+  @media(max-width:768px){
+    .gpt-side{position:fixed;top:0;bottom:0;left:0;box-shadow:0 0 40px rgba(0,0,0,.5)}
+    .gpt-shell.side-closed .gpt-side{margin-left:-270px}
+    .gpt-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:29}
+    .gpt-shell.side-closed .gpt-scrim{display:none}
+    .gpt-col{padding:12px 16px 20px}
+    .gpt-composer-wrap{padding-left:12px;padding-right:12px}
+    .gpt-msg.user .ub{max-width:85%}
+    .gpt-balance{display:none}
+    #modelMenu{left:12px}
+    .gpt-shell.is-empty .gpt-composer-wrap{padding-bottom:calc(12vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .gpt-side{transition:none}.gpt-typing .dot{animation:none}
+  }
   .small{color:var(--muted);font-size:13.5px;line-height:1.65}
   .num{width:110px;flex:0 0 auto}
   a{color:#c4b5fd}
@@ -179,7 +334,7 @@
         <li>Copy the <b>Client ID</b> and <b>Client Secret</b> that Google gives you.</li>
         <li>In Supabase, open <b>Authentication → Sign In / Providers → Google</b>, turn <b>Enable Sign in with Google</b> ON, paste the Client ID + Client Secret and <b>Save</b>.</li>
         <li>In Supabase under <b>Authentication → URL Configuration</b>, set <b>Site URL</b> = your public URL, add the same public URL under <b>Redirect URLs</b> and Save.</li>
-        <li>Run the setup SQL once more as well (it is safe, no data is lost — this brings the Google name into the profile). Then download the public website, drop it on Netlify again, and test with <b>Log in directly with Google</b>. Google users also get 5 free edits; log in with your Google email and run the admin SQL to become admin.</li>
+        <li>If a Google user sees <b>profile_not_found</b> on Edit, open <b>Admin → Settings → Google login profile fix</b>, copy the profile-fix SQL and Run it in the Supabase SQL Editor (it creates the missing profiles, safe, no data is lost), then copy the updated Edge Function code there, paste it into <code>agnes-proxy</code> and Deploy. Then download the public website, drop it on Netlify again, and test with <b>Log in directly with Google</b>. Google users also get 5 free edits; log in with your Google email and run the admin SQL to become admin.</li>
       </ol>
       <label class="f">Supabase callback URL to paste in Google</label>
       <div class="row">
@@ -293,6 +448,7 @@
 
     <div class="tabs">
       <button class="tab on" data-view="edit" type="button">Edit</button>
+      <button class="tab" data-view="chat" type="button">Chat</button>
       <button class="tab" data-view="plans" type="button">Plans</button>
       <button class="tab" data-view="mypay" type="button">My payments</button>
       <button class="tab hidden" data-view="admin" id="adminTab" type="button">Admin</button>
@@ -305,19 +461,19 @@
           <div>
             <div class="slotlabel">Men <span>(Photo 1)</span></div>
             <div class="drop" id="drop-men" role="button" tabindex="0"><span class="big">Add men photo</span><span>Tap to select from gallery</span></div>
-            <input type="file" id="file-men" accept="image/*" class="hidden">
+            <input type="file" id="file-men" accept="image/*,.heic,.heif,.avif,.webp,.jfif,.bmp,.tif,.tiff" class="hidden">
             <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-men" type="button">Remove</button></div>
           </div>
           <div>
             <div class="slotlabel">Female <span>(Photo 2)</span></div>
             <div class="drop" id="drop-female" role="button" tabindex="0"><span class="big">Add female photo</span><span>Tap to select from gallery</span></div>
-            <input type="file" id="file-female" accept="image/*" class="hidden">
+            <input type="file" id="file-female" accept="image/*,.heic,.heif,.avif,.webp,.jfif,.bmp,.tif,.tiff" class="hidden">
             <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-female" type="button">Remove</button></div>
           </div>
           <div>
             <div class="slotlabel">Reference</div>
             <div class="drop" id="drop-reference" role="button" tabindex="0"><span class="big">Add reference photo</span><span>For pose / outfit / background</span></div>
-            <input type="file" id="file-reference" accept="image/*" class="hidden">
+            <input type="file" id="file-reference" accept="image/*,.heic,.heif,.avif,.webp,.jfif,.bmp,.tif,.tiff" class="hidden">
             <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-reference" type="button">Remove</button></div>
           </div>
         </div>
@@ -348,6 +504,141 @@
           <button class="btn primary" id="downloadBtn" type="button">Download</button>
           <button class="btn" id="againBtn" type="button">Another edit</button>
         </div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div id="view-chat" class="hidden">
+      <div class="gpt-shell is-empty" id="gptShell">
+        <div class="gpt-scrim" id="gptScrim"></div>
+        <aside class="gpt-side" aria-label="Chat sidebar">
+          <div class="gpt-side-top">
+            <div class="gpt-logo">
+              <span class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>
+              Photo Edit
+            </div>
+            <button class="gpt-iconbtn" id="sideCloseBtn" type="button" aria-label="Close sidebar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/></svg>
+            </button>
+          </div>
+          <button class="gpt-navitem" id="newChatBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            New chat
+          </button>
+          <label class="gpt-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input id="chatSearch" placeholder="Search chats" autocomplete="off" aria-label="Search chats">
+          </label>
+          <button class="gpt-navitem" data-goto="edit" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>
+            Edit photo
+          </button>
+          <button class="gpt-navitem" data-goto="plans" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
+            Plans
+          </button>
+          <button class="gpt-navitem" data-goto="mypay" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z"/><path d="M9 8h6M9 12h6"/></svg>
+            My payments
+          </button>
+          <button class="gpt-navitem hidden" data-goto="admin" id="sideAdminBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.1 8.4-7 10-3.9-1.6-7-5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+            Admin
+          </button>
+          <div class="gpt-side-label">Chats</div>
+          <div class="gpt-history" id="chatHistory"></div>
+          <div class="gpt-side-foot">
+            <div class="gpt-userrow">
+              <span class="gpt-avatar" id="sideAvatar">?</span>
+              <span class="who">
+                <span class="nm" id="sideName">Account</span><br>
+                <span class="pl" id="sidePlan"></span>
+              </span>
+              <button class="gpt-iconbtn" id="sideLogoutBtn" type="button" aria-label="Logout" title="Logout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <main class="gpt-main">
+          <div class="gpt-top">
+            <button class="gpt-iconbtn hidden" id="sideOpenBtn" type="button" aria-label="Open sidebar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/></svg>
+            </button>
+            <button class="gpt-model" id="modelBtn" type="button" aria-haspopup="true">
+              Assistant
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <span class="sp"></span>
+            <span class="gpt-balance" id="chatBalance"></span>
+            <button class="gpt-iconbtn" id="topNewChatBtn" type="button" aria-label="New chat" title="New chat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
+          <div class="gpt-menu hidden" id="modelMenu">
+            <button type="button" id="modelPickBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/></svg>
+              Agnes AI
+              <span class="check"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></span>
+            </button>
+            <div class="note">Chat does not use your edit balance.</div>
+          </div>
+
+          <div class="gpt-scroll" id="chatScroll">
+            <div class="gpt-col">
+              <div class="gpt-empty" id="chatEmpty"><h2>What can I help with?</h2></div>
+              <div id="chatLog" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="gpt-composer-wrap">
+            <div class="msg" id="chatMsg"></div>
+            <div class="gpt-composer-in">
+              <div class="gpt-menu hidden" id="plusMenu">
+                <button type="button" data-goto="edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>
+                  Edit a photo
+                </button>
+                <button type="button" data-goto="plans">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
+                  Buy more edits
+                </button>
+              </div>
+              <div class="gpt-composer" id="chatComposer">
+                <button class="gpt-round gpt-plus" id="chatPlusBtn" type="button" aria-label="Add" aria-haspopup="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <textarea id="chatInput" placeholder="Ask anything" rows="1" aria-label="Chat message"></textarea>
+                <button class="gpt-round" id="chatMicBtn" type="button" aria-label="Voice typing" title="Voice typing">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                </button>
+                <button class="gpt-round gpt-send" id="chatSendBtn" type="button" aria-label="Send message" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                </button>
+              </div>
+              <div class="gpt-suggest" id="chatSuggest">
+                <button type="button" data-suggest="Write a good prompt for a stylish photo edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  Photo edit prompt
+                </button>
+                <button type="button" data-suggest="Give me 5 Instagram caption ideas for a travel photo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg>
+                  Caption ideas
+                </button>
+                <button type="button" data-suggest="Explain how to take a better portrait photo with a phone">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+                  Portrait tips
+                </button>
+                <button type="button" data-suggest="Give me outfit ideas for a stylish couple photo shoot">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg>
+                  Outfit ideas
+                </button>
+              </div>
+              <p class="gpt-disclaimer">AI can make mistakes. Check important info.</p>
+            </div>
+          </div>
+        </main>
       </div>
     </div>
 
@@ -433,6 +724,68 @@
 
       <div id="admin-settings" class="card hidden">
         <h2>Settings</h2>
+        <h3 style="margin-top:4px">Profile-fix SQL — Google login (profile_not_found)</h3>
+        <p class="small"><b>Run this SQL first</b> if a user sees <b>profile_not_found</b>. It is right here in Admin → Settings: copy it below and Run it in the Supabase SQL Editor.</p>
+        <p class="small">If a Google user sees <b>profile_not_found</b> on Edit, their profile row was not created at login. Fix it once: <b>1)</b> Click <b>Copy profile-fix SQL</b> and Run it in the Supabase <b>SQL Editor</b> — it creates the missing profile for every Google / email user who does not have one (safe, no data is lost, plans and payments are untouched). <b>2)</b> Click <b>Copy Edge Function code</b>, paste it into the <code>agnes-proxy</code> function in Supabase <b>Edge Functions</b> and <b>Deploy</b> (keep <b>Verify JWT OFF</b>) — after that, a missing profile is created automatically on Edit, so this error will not come again. <b>3)</b> Ask the user to log out, log in again with Google and click Edit. If your own Admin tab disappears after this, run the admin SQL from the setup page once more.</p>
+        <div class="row">
+          <button class="btn primary" id="copyProfileFixSqlBtn" type="button">Copy profile-fix SQL</button>
+          <button class="btn" id="downloadProfileFixSqlBtn" type="button">Download profile-fix SQL</button>
+          <button class="btn" id="copyEdgeBtn2" type="button">Copy Edge Function code</button>
+        </div>
+        <pre class="sql" id="profileFixSqlView" style="margin-top:12px">-- Profile fix: creates missing profiles (Google / email users)
+-- Safe to run again. No data is lost.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, email, name, free_edits)
+  values (new.id, coalesce(new.email,''),
+          coalesce(new.raw_user_meta_data-&gt;&gt;'name',
+                   new.raw_user_meta_data-&gt;&gt;'full_name',''),
+          coalesce((select free_edits_default from public.settings where id = 1), 5))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+
+-- Backfill: profile for every existing user who is missing one
+insert into public.profiles (id, email, name, free_edits)
+select u.id, coalesce(u.email,''),
+       coalesce(u.raw_user_meta_data-&gt;&gt;'name',
+                u.raw_user_meta_data-&gt;&gt;'full_name',''),
+       coalesce((select free_edits_default from public.settings where id = 1), 5)
+from auth.users u
+on conflict (id) do nothing;
+
+-- The website calls this on login: creates your own profile if missing
+create or replace function public.ensure_profile()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare p public.profiles;
+begin
+  if auth.uid() is null then raise exception 'login_required'; end if;
+  insert into public.profiles (id, email, name, free_edits)
+  select u.id, coalesce(u.email,''),
+         coalesce(u.raw_user_meta_data-&gt;&gt;'name',
+                  u.raw_user_meta_data-&gt;&gt;'full_name',''),
+         coalesce((select free_edits_default from public.settings where id = 1), 5)
+  from auth.users u where u.id = auth.uid()
+  on conflict (id) do nothing;
+  update public.profiles pr set
+    email = case when pr.email = '' then coalesce(u.email,'') else pr.email end,
+    name = case when pr.name = ''
+      then coalesce(u.raw_user_meta_data-&gt;&gt;'name',
+                    u.raw_user_meta_data-&gt;&gt;'full_name','')
+      else pr.name end
+  from auth.users u
+  where u.id = pr.id and pr.id = auth.uid();
+  select * into p from public.profiles where id = auth.uid();
+  return to_jsonb(p);
+end $$;
+grant execute on function public.ensure_profile() to authenticated;</pre>
+        <div class="msg" id="profileFixMsg"></div>
         <label class="f">Email confirmation (mail verification)</label>
         <div class="tabs" style="margin-top:0" role="group" aria-label="Email confirmation">
           <button class="tab on" id="confirmOffBtn" type="button">OFF — Direct login</button>
@@ -561,6 +914,43 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Backfill: profile for every existing user who is missing one
+-- (fixes profile_not_found for Google users created before the trigger)
+insert into public.profiles (id, email, name, free_edits)
+select u.id, coalesce(u.email,''),
+       coalesce(u.raw_user_meta_data->>'name',
+                u.raw_user_meta_data->>'full_name',''),
+       coalesce((select free_edits_default from public.settings where id = 1), 5)
+from auth.users u
+on conflict (id) do nothing;
+
+-- The website calls this on login: creates your own profile if missing,
+-- so a Google login can never end in profile_not_found.
+create or replace function public.ensure_profile()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare p public.profiles;
+begin
+  if auth.uid() is null then raise exception 'login_required'; end if;
+  insert into public.profiles (id, email, name, free_edits)
+  select u.id, coalesce(u.email,''),
+         coalesce(u.raw_user_meta_data->>'name',
+                  u.raw_user_meta_data->>'full_name',''),
+         coalesce((select free_edits_default from public.settings where id = 1), 5)
+  from auth.users u where u.id = auth.uid()
+  on conflict (id) do nothing;
+  update public.profiles pr set
+    email = case when pr.email = '' then coalesce(u.email,'') else pr.email end,
+    name = case when pr.name = ''
+      then coalesce(u.raw_user_meta_data->>'name',
+                    u.raw_user_meta_data->>'full_name','')
+      else pr.name end
+  from auth.users u
+  where u.id = pr.id and pr.id = auth.uid();
+  select * into p from public.profiles where id = auth.uid();
+  return to_jsonb(p);
+end $$;
+grant execute on function public.ensure_profile() to authenticated;
 
 -- Edit balance check + Agnes key happen only in the Edge Function (server).
 -- Remove client functions left over from old versions:
@@ -695,11 +1085,32 @@ Deno.serve(async (req) => {
     if (userErr || !userData.user) return json({ error: "login_required" }, 401);
     const uid = userData.user.id;
 
-    const { data: p } = await admin.from("profiles").select("*").eq("id", uid).single();
+    let { data: p } = await admin.from("profiles").select("*").eq("id", uid).single();
+    if (!p) {
+      // Google / email user whose profile row was never created:
+      // create it here (service role) instead of failing the edit.
+      const meta = userData.user.user_metadata || {};
+      const { data: s0 } = await admin.from("settings")
+        .select("free_edits_default").eq("id", 1).single();
+      const { data: created } = await admin.from("profiles").insert({
+        id: uid,
+        email: userData.user.email || "",
+        name: meta.name || meta.full_name || "",
+        free_edits: s0 && s0.free_edits_default != null ? s0.free_edits_default : 5,
+      }).select("*").single();
+      p = created;
+      if (!p) {
+        const retry = await admin.from("profiles").select("*").eq("id", uid).single();
+        p = retry.data;
+      }
+    }
     if (!p) return json({ error: "profile_not_found" }, 404);
     if (!p.is_active) return json({ error: "deactivated" }, 403);
     const isAdminUser = p.role === "admin";
-    if (!isAdminUser && p.edits_used >= p.free_edits + p.paid_edits) {
+    const body = await req.json();
+    // Chat does not use the edit balance; Edit / reference prompt do.
+    if (body.action !== "chat" && !isAdminUser &&
+        p.edits_used >= p.free_edits + p.paid_edits) {
       return json({ error: "no_balance" }, 403);
     }
     const { data: settings } = await admin.from("settings")
@@ -707,7 +1118,28 @@ Deno.serve(async (req) => {
     const key = settings && settings.agnes_key;
     if (!key) return json({ error: "key_not_set" }, 400);
 
-    const body = await req.json();
+    if (body.action === "chat") {
+      const history = Array.isArray(body.messages) ? body.messages.slice(-20) : [];
+      const messages = [{ role: "system",
+        content: "You are a helpful assistant. Answer clearly and concisely." }];
+      for (const m of history) {
+        if (!m || (m.role !== "user" && m.role !== "assistant")) continue;
+        const text = String(m.content || "").slice(0, 4000).trim();
+        if (text) messages.push({ role: m.role, content: text });
+      }
+      if (messages.length < 2) return json({ error: "empty_message" }, 400);
+      const res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({ model: "agnes-2.5-flash", messages }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) return json({ error: "agnes_" + res.status }, 502);
+      const text = data && data.choices && data.choices[0] &&
+        data.choices[0].message && data.choices[0].message.content;
+      if (!text) return json({ error: "no_reply" }, 502);
+      return json({ text: String(text).trim() });
+    }
 
     if (body.action === "prompt") {
       const res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
@@ -783,7 +1215,8 @@ var state = {
   token: null, user: null, profile: null, plans: [], users: [], payments: [],
   settings: null, buyPlan: null, authMode: "login", emailConfirmation: false,
   photos: { men: null, female: null, reference: null },
-  resultUrl: null, busy: false
+  resultUrl: null, busy: false, chat: [], chatBusy: false, chats: [], activeChatId: null, chatGen: 0,
+  photoSeq: { men: 0, female: 0, reference: 0 }, converting: {}
 };
 
 function show(id){
@@ -839,7 +1272,7 @@ function sbFetch(path, opts){
   });
 }
 function rpc(name, body){ return sbFetch("/rest/v1/rpc/" + name, {method:"POST", body: body || {}}); }
-function agnesProxy(body){
+function agnesProxy(body, retried){
   return fetch(CONFIG.url.replace(/\/+$/,"") + "/functions/v1/agnes-proxy", {
     method: "POST",
     headers: {"apikey": CONFIG.anon, "Authorization": "Bearer " + state.token,
@@ -849,7 +1282,17 @@ function agnesProxy(body){
     return r.text().then(function(t){
       var data = null;
       try{ data = t ? JSON.parse(t) : null; }catch(e){}
-      if(!r.ok) throw new Error((data && data.error) || ("server_" + r.status));
+      if(!r.ok){
+        var err = (data && data.error) || ("server_" + r.status);
+        if(err === "profile_not_found" && !retried){
+          /* Profile row missing (Google login): create it, then retry once */
+          return fetchProfile().then(function(prof){
+            if(prof){ state.profile = prof; renderHeader(); }
+            return agnesProxy(body, true);
+          }).catch(function(){ throw new Error("profile_not_found"); });
+        }
+        throw new Error(err);
+      }
       return data;
     });
   });
@@ -1171,18 +1614,30 @@ function doReset(){
 }
 function logout(){
   state.token = null; state.user = null; state.profile = null;
+  state.chats = []; state.chat = []; state.activeChatId = null; state.chatBusy = false;
+  document.body.classList.remove("chat-mode");
   saveSession();
   show("authView"); setAuthMode("login");
 }
 function fetchProfile(){
-  return sbFetch("/rest/v1/profiles?select=*&id=eq." + state.user.id).then(function(rows){
-    if(rows && rows.length) return rows[0];
-    /* If the trigger is late, try creating your own profile */
-    return sbFetch("/rest/v1/profiles", {method:"POST", prefer:"return=representation",
-      body:{id:state.user.id, email:state.user.email || "",
-            name:(state.user.user_metadata &&
-                  (state.user.user_metadata.name || state.user.user_metadata.full_name)) || ""}})
-      .then(function(r){ return r && r[0]; });
+  /* ensure_profile creates the profile if missing (Google login fix).
+     If that SQL is not run yet, fall back to select / insert / select. */
+  return rpc("ensure_profile").then(function(prof){
+    if(prof && prof.id) return prof;
+    throw new Error("no_profile");
+  }).catch(function(){
+    var sel = "/rest/v1/profiles?select=*&id=eq." + state.user.id;
+    return sbFetch(sel).then(function(rows){
+      if(rows && rows.length) return rows[0];
+      return sbFetch("/rest/v1/profiles", {method:"POST", prefer:"return=representation",
+        body:{id:state.user.id, email:state.user.email || "",
+              name:(state.user.user_metadata &&
+                    (state.user.user_metadata.name || state.user.user_metadata.full_name)) || ""}})
+        .then(function(r){ return r && r[0]; })
+        .catch(function(){
+          return sbFetch(sel).then(function(rows2){ return rows2 && rows2[0]; });
+        });
+    });
   });
 }
 function afterLogin(){
@@ -1201,10 +1656,17 @@ function afterLogin(){
 }
 function renderHeader(){
   var p = state.profile;
-  $("whoami").textContent = (p.name ? p.name + " · " : "") + p.email + (isAdmin() ? " · Admin" : "");
+  if(!p) return;
+  $("whoami").textContent = (p.name ? p.name + " \u00b7 " : "") + p.email + (isAdmin() ? " \u00b7 Admin" : "");
   $("balancePill").innerHTML = isAdmin()
     ? "Edits: <span class='good'>Unlimited</span>"
     : "Edits left: <b>" + balance(p) + "</b> (free " + Math.max(0,(p.free_edits||0)-Math.min(p.edits_used||0,p.free_edits||0)) + " + plan " + (p.paid_edits||0) + ", used " + (p.edits_used||0) + ")";
+  var label = p.name || p.email || "Account";
+  $("sideName").textContent = label;
+  $("sideAvatar").textContent = label.trim().charAt(0) || "?";
+  $("sidePlan").textContent = isAdmin() ? "Admin \u00b7 Unlimited edits" : balance(p) + " edits left";
+  $("chatBalance").textContent = isAdmin() ? "Unlimited edits" : balance(p) + " edits left";
+  $("sideAdminBtn").classList.toggle("hidden", !isAdmin());
 }
 
 /* ---------- Tabs ---------- */
@@ -1212,9 +1674,14 @@ function switchView(name){
   document.querySelectorAll("[data-view]").forEach(function(t){
     t.classList.toggle("on", t.getAttribute("data-view") === name);
   });
-  ["edit","plans","mypay","admin"].forEach(function(v){
+  ["edit","chat","plans","mypay","admin"].forEach(function(v){
     $("view-" + v).classList.toggle("hidden", v !== name);
   });
+  document.body.classList.toggle("chat-mode", name === "chat");
+  if(name === "chat"){
+    renderChat(); renderChatHistory();
+    if(window.innerWidth > 768) $("chatInput").focus();
+  }
   if(name === "plans") loadPlans();
   if(name === "mypay") loadMyPayments();
   if(name === "admin" && isAdmin()) loadAdmin();
@@ -1229,32 +1696,149 @@ function switchAdmin(name){
 }
 
 /* ---------- Photos ---------- */
+/* ---------- Photo upload: auto-convert to JPG/PNG ---------- */
+function isHeic(file){
+  var name = (file.name || "").toLowerCase(), type = (file.type || "").toLowerCase();
+  return type.indexOf("heic") !== -1 || type.indexOf("heif") !== -1 ||
+    name.slice(-5) === ".heic" || name.slice(-5) === ".heif";
+}
+var heicLibPromise = null;
+function loadHeicLib(){
+  if(window.heic2any) return Promise.resolve(window.heic2any);
+  if(!heicLibPromise){
+    heicLibPromise = new Promise(function(resolve, reject){
+      var sc = document.createElement("script");
+      sc.src = "https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js";
+      sc.onload = function(){ resolve(window.heic2any); };
+      sc.onerror = function(){ heicLibPromise = null; reject(new Error("heic_lib_failed")); };
+      document.head.appendChild(sc);
+    });
+  }
+  return heicLibPromise;
+}
+function decodeImage(file){
+  /* Returns {source, w, h, close} — tries createImageBitmap, then <img>,
+     then HEIC conversion, so phone photos (HEIC/WebP/AVIF) still open. */
+  function fromBitmap(){
+    if(!window.createImageBitmap) return Promise.reject(new Error("no_bitmap"));
+    return createImageBitmap(file, {imageOrientation: "from-image"}).catch(function(){
+      return createImageBitmap(file);
+    }).then(function(bmp){
+      if(!bmp.width || !bmp.height) throw new Error("empty_image");
+      return {source: bmp, w: bmp.width, h: bmp.height,
+              close: function(){ if(bmp.close) bmp.close(); }};
+    });
+  }
+  function fromImg(blob){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function(){
+        if(!img.naturalWidth || !img.naturalHeight){
+          URL.revokeObjectURL(url); reject(new Error("empty_image")); return;
+        }
+        resolve({source: img, w: img.naturalWidth, h: img.naturalHeight,
+                 close: function(){ URL.revokeObjectURL(url); }});
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("img_failed")); };
+      img.src = url;
+    });
+  }
+  return fromBitmap().catch(function(){
+    return fromImg(file);
+  }).catch(function(){
+    if(!isHeic(file)) throw new Error("The photo could not be opened. Try another photo.");
+    return loadHeicLib().then(function(heic2any){
+      return heic2any({blob: file, toType: "image/jpeg", quality: 0.92});
+    }).then(function(out){
+      var blob = Array.isArray(out) ? out[0] : out;
+      return fromImg(blob);
+    }).catch(function(){
+      throw new Error("This photo format could not be converted. Please upload a JPG or PNG photo.");
+    });
+  });
+}
+function drawToCanvas(decoded, maxSide, keepAlpha){
+  var scale = Math.min(1, maxSide / Math.max(decoded.w, decoded.h));
+  var w = Math.max(1, Math.round(decoded.w * scale));
+  var h = Math.max(1, Math.round(decoded.h * scale));
+  var c = document.createElement("canvas"); c.width = w; c.height = h;
+  var ctx = c.getContext("2d");
+  if(!keepAlpha){ ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); }
+  ctx.drawImage(decoded.source, 0, 0, w, h);
+  return c;
+}
+function convertPhoto(file){
+  /* Convert any uploaded photo to JPG (PNG stays PNG) right at upload time,
+     so Edit never fails later on HEIC/WebP/AVIF or a lost file handle. */
+  return decodeImage(file).then(function(decoded){
+    var keepPng = (file.type || "").toLowerCase() === "image/png" ||
+      (file.name || "").toLowerCase().slice(-4) === ".png";
+    var canvas = drawToCanvas(decoded, 2048, keepPng);
+    var type = keepPng ? "image/png" : "image/jpeg";
+    return new Promise(function(resolve, reject){
+      canvas.toBlob(function(blob){
+        decoded.close();
+        if(!blob){ reject(new Error("The photo could not be converted. Try another photo.")); return; }
+        var base = (file.name || "photo").replace(/\.[^.]*$/, "") || "photo";
+        try{
+          resolve(new File([blob], base + (keepPng ? ".png" : ".jpg"), {type: type}));
+        }catch(e){
+          blob.name = base + (keepPng ? ".png" : ".jpg");
+          resolve(blob);
+        }
+      }, type, 0.92);
+    });
+  });
+}
 function setupSlot(role){
   var drop = $("drop-" + role), file = $("file-" + role), rm = $("rm-" + role);
+  drop.dataset.empty = drop.innerHTML;
   drop.addEventListener("click", function(){ file.click(); });
   drop.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); file.click(); } });
   file.addEventListener("change", function(){
     var f = file.files && file.files[0];
     if(!f) return;
-    state.photos[role] = f;
-    var url = URL.createObjectURL(f);
-    drop.innerHTML = "";
-    var img = document.createElement("img");
-    img.src = url; img.alt = role + " photo";
-    drop.appendChild(img);
-    rm.classList.remove("hidden");
-    if(role === "reference"){
-      $("refBtnRow").classList.remove("hidden");
-      extractReferencePrompt();
-    }
+    var seq = ++state.photoSeq[role];
+    state.converting[role] = true;
+    state.photos[role] = null;
+    rm.classList.add("hidden");
+    drop.innerHTML = "<span class='big'>Converting photo\\u2026</span><span>Changing it to JPG/PNG</span>";
+    msg("editMsg", "");
+    convertPhoto(f).then(function(converted){
+      if(seq !== state.photoSeq[role]) return;
+      state.converting[role] = false;
+      state.photos[role] = converted;
+      var url = URL.createObjectURL(converted);
+      drop.innerHTML = "";
+      var img = document.createElement("img");
+      img.src = url; img.alt = role + " photo";
+      drop.appendChild(img);
+      var note = document.createElement("span");
+      note.className = "conv";
+      note.textContent = "Converted to " + (converted.type === "image/png" ? "PNG" : "JPG");
+      drop.appendChild(note);
+      rm.classList.remove("hidden");
+      if(role === "reference"){
+        $("refBtnRow").classList.remove("hidden");
+        extractReferencePrompt();
+      }
+    }).catch(function(e){
+      if(seq !== state.photoSeq[role]) return;
+      state.converting[role] = false;
+      state.photos[role] = null; file.value = "";
+      drop.innerHTML = drop.dataset.empty;
+      rm.classList.add("hidden");
+      msg("editMsg", e.message || "The photo could not be opened. Try another photo.", "err");
+    });
   });
   rm.addEventListener("click", function(){
+    state.photoSeq[role]++; state.converting[role] = false;
     state.photos[role] = null; file.value = "";
     drop.innerHTML = drop.dataset.empty;
     rm.classList.add("hidden");
     if(role === "reference"){ $("refBtnRow").classList.add("hidden"); msg("refMsg",""); }
   });
-  drop.dataset.empty = drop.innerHTML;
 }
 function personMode(){
   var m = !!state.photos.men, f = !!state.photos.female;
@@ -1263,20 +1847,12 @@ function personMode(){
   return "men";
 }
 function resizeToDataUri(file, maxSide, quality){
-  return new Promise(function(resolve, reject){
-    var url = URL.createObjectURL(file);
-    var img = new Image();
-    img.onload = function(){
-      URL.revokeObjectURL(url);
-      var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-      var w = Math.max(1, Math.round(img.naturalWidth * scale));
-      var h = Math.max(1, Math.round(img.naturalHeight * scale));
-      var c = document.createElement("canvas"); c.width = w; c.height = h;
-      c.getContext("2d").drawImage(img, 0, 0, w, h);
-      resolve({uri: c.toDataURL("image/jpeg", quality || 0.9), w: img.naturalWidth, h: img.naturalHeight});
-    };
-    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("The photo could not be opened. Try another photo.")); };
-    img.src = url;
+  return decodeImage(file).then(function(decoded){
+    var canvas = drawToCanvas(decoded, maxSide);
+    var uri = canvas.toDataURL("image/jpeg", quality || 0.9);
+    var out = {uri: uri, w: decoded.w, h: decoded.h};
+    decoded.close();
+    return out;
   });
 }
 
@@ -1316,6 +1892,10 @@ function friendlyRpcError(e){
   if(m.indexOf("agnes_401") !== -1 || m.indexOf("agnes_403") !== -1)
     return "The Agnes key is not working. Tell the admin to check the key in Settings.";
   if(m.indexOf("login_required") !== -1) return "Please log in again.";
+  if(m.indexOf("profile_not_found") !== -1)
+    return "Your profile was not created at login. Log out and log in again with Google. If it still comes, tell the admin to run the profile-fix SQL in Admin → Settings and deploy the updated Edge Function.";
+  if(m.indexOf("empty_message") !== -1) return "Type a message first.";
+  if(m.indexOf("no_reply") !== -1) return "No reply came. Please send again.";
   if(m.indexOf("Failed to fetch") !== -1)
     return "Could not connect to the server. Check whether the admin deployed the Edge Function (agnes-proxy).";
   return m;
@@ -1336,6 +1916,9 @@ function buildEditText(prompt){
 }
 function runEdit(){
   if(state.busy) return;
+  if(state.converting.men || state.converting.female || state.converting.reference){
+    msg("editMsg","Photo is converting to JPG/PNG\u2026 wait a second, then click Edit.","err"); return;
+  }
   if(!state.photos.men && !state.photos.female){
     msg("editMsg","First add a Men or Female photo.","err"); return;
   }
@@ -1387,6 +1970,196 @@ function runEdit(){
     finish(false, friendlyRpcError(e));
     fetchProfile().then(function(p){ state.profile = p; renderHeader(); });
   });
+}
+
+/* ---------- Chat (ChatGPT-style) ---------- */
+var ICON_COPY = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='9' y='9' width='12' height='12' rx='2.5'/><path d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/></svg>";
+var ICON_REGEN = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.6-6.4'/><path d='M21 3v6h-6'/></svg>";
+var ICON_TRASH = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><path d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/></svg>";
+var ICON_SEND = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5M5 12l7-7 7 7'/></svg>";
+var ICON_STOP = "<svg viewBox='0 0 24 24' fill='currentColor'><rect x='7' y='7' width='10' height='10' rx='2'/></svg>";
+
+function mdToHtml(text){
+  var lines = String(text || "").split("\n"), out = [], i = 0;
+  function inline(t){
+    t = esc(t);
+    t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
+    t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+    return t;
+  }
+  while(i < lines.length){
+    var line = lines[i];
+    if(line.trim().indexOf("```") === 0){
+      var code = []; i++;
+      while(i < lines.length && lines[i].trim().indexOf("```") !== 0){ code.push(lines[i]); i++; }
+      i++;
+      out.push("<pre><button class='codecopy' type='button'>Copy</button><code>" +
+        esc(code.join("\n")) + "</code></pre>");
+    } else if(/^\s*#{1,4}\s+/.test(line)){
+      out.push("<h3>" + inline(line.replace(/^\s*#{1,4}\s+/, "")) + "</h3>"); i++;
+    } else if(/^\s*[-*]\s+/.test(line)){
+      var items = [];
+      while(i < lines.length && /^\s*[-*]\s+/.test(lines[i])){
+        items.push("<li>" + inline(lines[i].replace(/^\s*[-*]\s+/, "")) + "</li>"); i++;
+      }
+      out.push("<ul>" + items.join("") + "</ul>");
+    } else if(/^\s*\d+[.)]\s+/.test(line)){
+      var nums = [];
+      while(i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])){
+        nums.push("<li>" + inline(lines[i].replace(/^\s*\d+[.)]\s+/, "")) + "</li>"); i++;
+      }
+      out.push("<ol>" + nums.join("") + "</ol>");
+    } else if(line.trim() === ""){
+      i++;
+    } else {
+      var para = [line]; i++;
+      while(i < lines.length && lines[i].trim() !== "" &&
+            !/^\s*(#{1,4}\s+|[-*]\s+|\d+[.)]\s+|```)/.test(lines[i])){
+        para.push(lines[i]); i++;
+      }
+      out.push("<p>" + para.map(inline).join("<br>") + "</p>");
+    }
+  }
+  return out.join("");
+}
+function activeChat(){
+  for(var i = 0; i < state.chats.length; i++)
+    if(state.chats[i].id === state.activeChatId) return state.chats[i];
+  return null;
+}
+function ensureChat(){
+  var c = activeChat();
+  if(!c){
+    c = {id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+         title: "New chat", messages: []};
+    state.chats.unshift(c);
+    state.activeChatId = c.id;
+  }
+  state.chat = c.messages;
+  return c;
+}
+function newChat(){
+  state.chatGen++; state.chatBusy = false;
+  state.activeChatId = null; state.chat = [];
+  msg("chatMsg", "");
+  $("chatInput").value = ""; autoGrowChat();
+  renderChat(); renderChatHistory();
+  if(window.innerWidth > 768) $("chatInput").focus();
+  closeSidebarOnMobile();
+}
+function renderChatHistory(){
+  var q = ($("chatSearch").value || "").trim().toLowerCase();
+  var list = state.chats.filter(function(c){
+    return c.messages.length && (!q || c.title.toLowerCase().indexOf(q) !== -1);
+  });
+  $("chatHistory").innerHTML = list.length ? list.map(function(c){
+    return "<div class='gpt-hitem" + (c.id === state.activeChatId ? " on" : "") +
+      "' data-chat='" + esc(c.id) + "' role='button' tabindex='0'>" +
+      "<span class='t'>" + esc(c.title) + "</span>" +
+      "<button class='del' type='button' data-del='" + esc(c.id) +
+      "' aria-label='Delete chat' title='Delete chat'>" + ICON_TRASH + "</button></div>";
+  }).join("") : "<div class='gpt-nohist'>" +
+    (q ? "No chats match your search." : "No chats yet. Start a new chat above.") + "</div>";
+}
+function renderChat(){
+  var empty = !state.chat.length && !state.chatBusy;
+  $("gptShell").classList.toggle("is-empty", empty);
+  $("chatEmpty").classList.toggle("hidden", !empty);
+  var lastAssistant = -1;
+  state.chat.forEach(function(m, i){ if(m.role === "assistant") lastAssistant = i; });
+  $("chatLog").innerHTML = state.chat.map(function(m, i){
+    if(m.role === "user")
+      return "<div class='gpt-msg user'><div class='ub'>" + esc(m.content) + "</div></div>";
+    return "<div class='gpt-msg assistant'><div class='gpt-md'>" + mdToHtml(m.content) + "</div>" +
+      "<div class='gpt-actions'>" +
+      "<button type='button' data-copy='" + i + "' aria-label='Copy' title='Copy'>" + ICON_COPY + "</button>" +
+      (i === lastAssistant && !state.chatBusy
+        ? "<button type='button' data-regen='1' aria-label='Regenerate response' title='Regenerate'>" + ICON_REGEN + "</button>"
+        : "") +
+      "</div></div>";
+  }).join("") + (state.chatBusy
+    ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span></div></div>" : "");
+  updateSendBtn();
+  var sc = $("chatScroll");
+  sc.scrollTop = sc.scrollHeight;
+}
+function autoGrowChat(){
+  var ta = $("chatInput");
+  ta.style.height = "auto";
+  ta.style.height = Math.min(ta.scrollHeight, 200) + "px";
+  $("chatComposer").classList.toggle("multi",
+    ta.value.indexOf("\n") !== -1 || ta.scrollHeight > 56);
+  updateSendBtn();
+}
+function updateSendBtn(){
+  var btn = $("chatSendBtn");
+  if(state.chatBusy){
+    btn.disabled = false;
+    btn.innerHTML = ICON_STOP;
+    btn.setAttribute("aria-label", "Stop generating");
+    btn.title = "Stop";
+  } else {
+    btn.disabled = !$("chatInput").value.trim();
+    btn.innerHTML = ICON_SEND;
+    btn.setAttribute("aria-label", "Send message");
+    btn.title = "Send";
+  }
+}
+function askAssistant(){
+  var gen = ++state.chatGen;
+  state.chatBusy = true;
+  renderChat(); renderChatHistory();
+  agnesProxy({action: "chat", messages: state.chat.slice(-20)}).then(function(data){
+    if(gen !== state.chatGen) return;
+    state.chatBusy = false;
+    state.chat.push({role: "assistant", content: (data && data.text) || ""});
+    renderChat(); renderChatHistory();
+    if(window.innerWidth > 768) $("chatInput").focus();
+  }, function(e){
+    if(gen !== state.chatGen) return;
+    state.chatBusy = false;
+    renderChat();
+    msg("chatMsg", friendlyRpcError(e), "err");
+  });
+}
+function sendChat(textOverride){
+  var text = String(textOverride || $("chatInput").value || "").trim();
+  if(!text || state.chatBusy) return;
+  var c = ensureChat();
+  $("chatInput").value = ""; autoGrowChat();
+  msg("chatMsg", "");
+  if(!c.messages.length) c.title = text.length > 42 ? text.slice(0, 42) + "\\u2026" : text;
+  c.messages.push({role: "user", content: text});
+  state.chat = c.messages;
+  askAssistant();
+}
+function stopChat(){
+  state.chatGen++; state.chatBusy = false;
+  renderChat();
+}
+function regenerateChat(){
+  if(state.chatBusy || !state.chat.length) return;
+  if(state.chat[state.chat.length - 1].role === "assistant") state.chat.pop();
+  if(!state.chat.length) return;
+  msg("chatMsg", "");
+  askAssistant();
+}
+function closeSidebarOnMobile(){
+  if(window.innerWidth <= 768) setSidebar(false);
+}
+function setSidebar(open){
+  $("gptShell").classList.toggle("side-closed", !open);
+  $("sideOpenBtn").classList.toggle("hidden", open);
+}
+function toggleMenu(id){
+  ["modelMenu", "plusMenu"].forEach(function(m){
+    $(m).classList.toggle("hidden", m !== id || !$(m).classList.contains("hidden"));
+  });
+}
+function hideMenus(){
+  $("modelMenu").classList.add("hidden");
+  $("plusMenu").classList.add("hidden");
 }
 
 /* ---------- Plans & payments (user) ---------- */
@@ -1693,6 +2466,103 @@ document.querySelectorAll("[data-admin]").forEach(function(t){
 ["men","female","reference"].forEach(setupSlot);
 $("refPromptBtn").addEventListener("click", extractReferencePrompt);
 $("editBtn").addEventListener("click", runEdit);
+$("chatSendBtn").addEventListener("click", function(){
+  if(state.chatBusy) stopChat(); else sendChat();
+});
+$("chatInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendChat(); }
+});
+$("chatInput").addEventListener("input", autoGrowChat);
+$("newChatBtn").addEventListener("click", newChat);
+$("topNewChatBtn").addEventListener("click", newChat);
+$("sideLogoutBtn").addEventListener("click", logout);
+$("sideCloseBtn").addEventListener("click", function(){ setSidebar(false); });
+$("sideOpenBtn").addEventListener("click", function(){ setSidebar(true); });
+$("gptScrim").addEventListener("click", function(){ setSidebar(false); });
+if(window.innerWidth <= 768) setSidebar(false);
+$("chatSearch").addEventListener("input", renderChatHistory);
+$("chatHistory").addEventListener("click", function(e){
+  var del = e.target.closest ? e.target.closest("[data-del]") : null;
+  if(del){
+    var delId = del.getAttribute("data-del");
+    state.chats = state.chats.filter(function(c){ return c.id !== delId; });
+    if(state.activeChatId === delId){
+      state.chatGen++; state.chatBusy = false;
+      state.activeChatId = null; state.chat = [];
+    }
+    renderChat(); renderChatHistory();
+    return;
+  }
+  var item = e.target.closest ? e.target.closest("[data-chat]") : null;
+  if(item){
+    state.chatGen++; state.chatBusy = false;
+    state.activeChatId = item.getAttribute("data-chat");
+    var c = activeChat();
+    state.chat = c ? c.messages : [];
+    msg("chatMsg", "");
+    renderChat(); renderChatHistory();
+    closeSidebarOnMobile();
+  }
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){
+    hideMenus();
+    switchView(b.getAttribute("data-goto"));
+  });
+});
+$("chatSuggest").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-suggest]") : null;
+  if(b) sendChat(b.getAttribute("data-suggest"));
+});
+$("chatLog").addEventListener("click", function(e){
+  var t = e.target;
+  var codeBtn = t.closest ? t.closest(".codecopy") : null;
+  if(codeBtn){
+    var code = codeBtn.parentNode.querySelector("code");
+    if(code && navigator.clipboard) navigator.clipboard.writeText(code.textContent);
+    codeBtn.textContent = "Copied";
+    setTimeout(function(){ codeBtn.textContent = "Copy"; }, 1500);
+    return;
+  }
+  var copyBtn = t.closest ? t.closest("[data-copy]") : null;
+  if(copyBtn){
+    var m = state.chat[Number(copyBtn.getAttribute("data-copy"))];
+    if(m && navigator.clipboard) navigator.clipboard.writeText(m.content);
+    copyBtn.innerHTML = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='m4 12.5 5 5L20 6.5'/></svg>";
+    setTimeout(renderChat, 1500);
+    return;
+  }
+  if(t.closest && t.closest("[data-regen]")) regenerateChat();
+});
+$("modelBtn").addEventListener("click", function(e){
+  e.stopPropagation(); toggleMenu("modelMenu");
+});
+$("modelPickBtn").addEventListener("click", hideMenus);
+$("chatPlusBtn").addEventListener("click", function(e){
+  e.stopPropagation(); toggleMenu("plusMenu");
+});
+document.addEventListener("click", function(e){
+  if(!(e.target.closest && e.target.closest(".gpt-menu"))) hideMenus();
+});
+$("chatMicBtn").addEventListener("click", function(){
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Rec){
+    msg("chatMsg", "Voice typing is not supported in this browser. Please type your message.", "err");
+    return;
+  }
+  var rec = new Rec();
+  rec.lang = "en-IN"; rec.interimResults = false;
+  msg("chatMsg", "Listening\\u2026 speak now.");
+  rec.onresult = function(ev){
+    var text = ev.results[0][0].transcript;
+    $("chatInput").value = ($("chatInput").value + " " + text).trim();
+    autoGrowChat(); msg("chatMsg", ""); $("chatInput").focus();
+  };
+  rec.onerror = function(){ msg("chatMsg", "Voice typing stopped. Please type your message.", "err"); };
+  rec.onend = function(){ if($("chatMsg").textContent.indexOf("Listening") === 0) msg("chatMsg", ""); };
+  rec.start();
+});
+renderChat(); renderChatHistory();
 $("buyBtn").addEventListener("click", submitPayment);
 $("userSearch").addEventListener("input", renderUsers);
 $("savePlanBtn").addEventListener("click", savePlan);
@@ -1714,6 +2584,18 @@ $("confirmOnBtn").addEventListener("click", function(){
 $("copyConfirmSqlBtn").addEventListener("click", function(){
   copyText($("confirmSqlView").textContent.trim(), "confirmMsg",
     "SQL copied. Paste it in the Supabase SQL Editor and Run it, then save Settings here.");
+});
+$("copyProfileFixSqlBtn").addEventListener("click", function(){
+  copyText($("profileFixSqlView").textContent.trim(), "profileFixMsg",
+    "Profile-fix SQL copied. Paste it in the Supabase SQL Editor and Run it \u2014 missing Google / email profiles will be created. Then copy the Edge Function code below, paste it into agnes-proxy and Deploy.");
+});
+$("downloadProfileFixSqlBtn").addEventListener("click", function(){
+  downloadBlob(new Blob([$("profileFixSqlView").textContent.trim()], {type:"text/plain"}), "profile-fix.sql");
+  msg("profileFixMsg", "profile-fix.sql downloaded. Open it, copy all, paste in the Supabase SQL Editor and Run it.", "ok");
+});
+$("copyEdgeBtn2").addEventListener("click", function(){
+  copyText($("edgeText").textContent.trim(), "profileFixMsg",
+    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. After that a missing profile is created automatically on Edit, and the Chat tab will work.");
 });
 $("showSetKey").addEventListener("click", function(){
   var i = $("setAgnesKey");
