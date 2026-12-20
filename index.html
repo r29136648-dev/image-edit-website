@@ -127,10 +127,6 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
   .result img{width:100%;border-radius:14px;display:block}
   .drop video{max-width:100%;max-height:300px;border-radius:10px;display:block;background:#000}
   .result video{width:100%;max-height:70vh;border-radius:14px;display:block;background:#000}
-  .frames{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .frames.show{display:flex}
-  .frames img{width:calc(25% - 6px);aspect-ratio:9/12;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-  @media(max-width:640px){.frames img{width:calc(50% - 4px)}}
   /* ===== Chat — ChatGPT-style layout ===== */
   body.chat-mode{background:#212121;padding-bottom:0}
   body.chat-mode .wrap{max-width:none;padding:0}
@@ -669,7 +665,6 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
             <div class="drop" id="drop-vref" role="button" tabindex="0"><span class="big">Reference video</span></div>
             <input type="file" id="file-vref" accept="video/*" class="filepick">
             <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-vref" type="button">Remove</button></div>
-            <div class="frames" id="vFrames" aria-label="Frames taken from the reference video"></div>
           </div>
         </div>
 
@@ -2586,7 +2581,6 @@ function setupVideoDrops(){
     state.video.refUrl = null; refFile.value = "";
     refDrop.innerHTML = refDrop.dataset.empty;
     $("rm-vref").classList.add("hidden");
-    $("vFrames").className = "frames"; $("vFrames").innerHTML = "";
     msg("vRefMsg", "");
   });
 }
@@ -2644,7 +2638,6 @@ function processReferenceVideo(f){
   state.video.fullDuration = 0; state.video.prompt = "";
   state.video.trimSeconds = trim; state.video.reading = true;
   $("rm-vref").classList.add("hidden");
-  $("vFrames").className = "frames"; $("vFrames").innerHTML = "";
   if(state.video.refUrl) URL.revokeObjectURL(state.video.refUrl);
   state.video.refUrl = URL.createObjectURL(f);
   var rdrop = $("drop-vref"); rdrop.innerHTML = "";
@@ -2669,21 +2662,15 @@ function processReferenceVideo(f){
     /* The user's selected duration wins: a longer reference was trimmed
        to it above, a shorter one is used in full. Never override it. */
     if(out.converted){
-      /* Browser could not play the original - show a taken frame. */
+      /* Browser could not play the original. Reference frames stay
+         internal only - never shown in the UI. */
       rdrop.innerHTML = "";
-      var im0 = document.createElement("img");
-      im0.src = out.frames[0]; im0.alt = "Reference video frame";
-      rdrop.appendChild(im0); rdrop.appendChild(info);
+      var lbl = document.createElement("span");
+      lbl.className = "big"; lbl.textContent = "Reference video";
+      rdrop.appendChild(lbl); rdrop.appendChild(info);
     }
     info.textContent = out.fullDuration.toFixed(0) + " sec" + (out.fullDuration > trim ? " \u2192 " + trim + " sec" : "");
     $("rm-vref").classList.remove("hidden");
-    var strip = $("vFrames"); strip.innerHTML = "";
-    out.frames.forEach(function(uri, i){
-      var im = document.createElement("img");
-      im.src = uri; im.alt = "Reference frame " + (i + 1);
-      strip.appendChild(im);
-    });
-    strip.className = "frames show";
     var note = "";
     getVideoMotionPrompt(note, rseq);
   }).catch(function(e){
