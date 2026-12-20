@@ -659,7 +659,7 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
     <div id="view-video" class="hidden">
       <div class="card">
         <h2>Image to Video edit — face + hairstyle swap</h2>
-        <p class="small" style="margin-top:0">Add <b>your photo</b> and a <b>reference video</b>. The AI reads the motion, pose changes, camera movement and style from the reference video and makes a new video with the person from your photo doing a similar motion. It is an AI recreation, not an exact frame-by-frame copy, and the reference audio is not copied. The <b>face, skin and hairstyle from your uploaded photo are swapped into the video</b>, replacing the reference person's face and hairstyle — only those come from your photo; outfit, pose, motion, background and camera come from the reference video. Reference video up to <b>30 seconds</b> is allowed (longer videos: first 30 seconds are used), and the final video can be up to <b>30 seconds</b>. <b>1 video = 1 edit</b> from your balance (admin unlimited).</p>
+        <p class="small" style="margin-top:0">Add <b>your photo</b> and a <b>reference video</b>. The AI reads the motion, pose changes, camera movement and style from the reference video and makes a new video with the person from your photo doing a similar motion. It is an AI recreation, not an exact frame-by-frame copy, and the reference audio is not copied. The <b>face, skin and hairstyle from your uploaded photo are swapped into the video</b>, replacing the reference person's face and hairstyle — only those come from your photo; outfit, pose, motion, background and camera come from the reference video. Upload a reference video of <b>any length</b> — it is automatically <b>trimmed to the duration you select below</b> (the first that many seconds are used). There is <b>no motion prompt to write</b>: the motion is read from your reference video automatically. The final video can be up to <b>30 seconds</b>. <b>1 video = 1 edit</b> from your balance (admin unlimited).</p>
         <div class="grid2">
           <div>
             <div class="slotlabel">Your photo <span>(face + hairstyle to swap into the video)</span></div>
@@ -669,7 +669,7 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
           </div>
           <div>
             <div class="slotlabel">Reference video <span>(motion / style)</span></div>
-            <div class="drop" id="drop-vref" role="button" tabindex="0"><span class="big">Add reference video</span><span>MP4 / MOV / WebM / MKV / 3GP and more, up to 30 sec / 100 MB</span></div>
+            <div class="drop" id="drop-vref" role="button" tabindex="0"><span class="big">Add reference video</span><span>MP4 / MOV / WebM / MKV / 3GP and more · any length, auto-trimmed to your selected duration</span></div>
             <input type="file" id="file-vref" accept="video/*,.mp4,.webm,.mov,.m4v,.3gp,.3gpp,.mkv,.avi,.mpg,.mpeg,.ts,.m2ts,.wmv,.flv,.ogv" class="hidden">
             <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-vref" type="button">Remove</button></div>
             <div class="frames" id="vFrames" aria-label="Frames taken from the reference video"></div>
@@ -677,22 +677,16 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
         </div>
 
         <div class="msg" id="vRefMsg"></div>
-        <div class="row hidden" id="vPromptBtnRow" style="margin-top:12px">
-          <button class="btn" id="vPromptBtn" type="button">Get motion prompt again</button>
-        </div>
-
-        <label class="f" for="vPrompt">Motion prompt</label>
-        <textarea id="vPrompt" placeholder="Add a reference video and the motion prompt will come automatically. You can also write it yourself — example: the person smiles, turns slowly and walks towards the camera"></textarea>
 
         <div class="grid2">
           <div>
-            <label class="f" for="vDuration">Video length</label>
+            <label class="f" for="vDuration">Select duration — reference auto-trims to this</label>
             <select id="vDuration">
-              <option value="121:24" selected>About 5 seconds</option>
-              <option value="241:24">About 10 seconds</option>
-              <option value="361:24">About 15 seconds</option>
-              <option value="441:22">About 20 seconds</option>
-              <option value="441:15">About 30 seconds (maximum)</option>
+              <option value="121:24" selected>Trim to 5 seconds</option>
+              <option value="241:24">Trim to 10 seconds</option>
+              <option value="361:24">Trim to 15 seconds</option>
+              <option value="441:22">Trim to 20 seconds</option>
+              <option value="441:15">Trim to 30 seconds (maximum)</option>
             </select>
           </div>
           <div>
@@ -708,7 +702,7 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
 
         <div style="height:16px"></div>
         <button class="btn primary big" id="videoBtn" type="button">Make video</button>
-        <p class="small">Video making takes a few minutes (30-second videos take longer). Keep this page open until the result comes. The length is set automatically from your reference video, up to 30 seconds — you can change it above.</p>
+        <p class="small">Video making takes a few minutes (30-second videos take longer). Keep this page open until the result comes. Whatever length you upload, only your selected duration is used — change the duration above and the reference re-trims automatically. No motion prompt needed.</p>
 
         <div class="progress" id="vProgressBox">
           <div class="prow"><b id="vProgressLabel">Making video…</b><span class="pct" id="vProgressPct">0%</span></div>
@@ -1735,8 +1729,9 @@ var state = {
   resultUrl: null, busy: false, chat: [], chatBusy: false, chats: [], activeChatId: null, chatGen: 0,
   chatAttachments: [], editMode: "normal", safeRetry: true,
   photoSeq: { men: 0, female: 0, reference: 0 }, converting: {},
-  video: { photo: null, photoUrl: null, refUrl: null, frames: [], duration: 0,
-           busy: false, converting: false, promptBusy: false, resultUrl: null, seq: 0 }
+  video: { photo: null, photoUrl: null, refUrl: null, refFile: null, frames: [],
+           duration: 0, fullDuration: 0, trimSeconds: 5, prompt: "", reading: false,
+           busy: false, converting: false, promptBusy: false, resultUrl: null, seq: 0, photoSeq: 0 }
 };
 
 function show(id){
@@ -2556,6 +2551,16 @@ function runEdit(){
 
 /* ---------- Video: image + reference video -> final video ---------- */
 function vMsg(text, kind){ msg("videoMsg", text, kind); }
+function selectedVideoSeconds(){
+  var map = {"121:24": 5, "241:24": 10, "361:24": 15, "441:22": 20, "441:15": 30};
+  return map[String($("vDuration").value)] || 5;
+}
+function fallbackVideoPrompt(){
+  return "The person performs the same motion, pose changes, expressions, " +
+    "outfit, background, location, lighting and camera movement as in the " +
+    "reference video, in the same order, for about " +
+    selectedVideoSeconds() + " seconds.";
+}
 function setupVideoDrops(){
   var photoDrop = $("drop-vphoto"), photoFile = $("file-vphoto");
   var refDrop = $("drop-vref"), refFile = $("file-vref");
@@ -2588,7 +2593,7 @@ function setupVideoDrops(){
     if(f) handleVideoFile("ref", f);
   });
   $("rm-vphoto").addEventListener("click", function(){
-    state.video.seq++; state.video.converting = false; state.video.photo = null;
+    state.video.photoSeq++; state.video.converting = false; state.video.photo = null;
     if(state.video.photoUrl) URL.revokeObjectURL(state.video.photoUrl);
     state.video.photoUrl = null; photoFile.value = "";
     photoDrop.innerHTML = photoDrop.dataset.empty;
@@ -2596,25 +2601,26 @@ function setupVideoDrops(){
   });
   $("rm-vref").addEventListener("click", function(){
     state.video.seq++; state.video.frames = []; state.video.duration = 0;
+    state.video.fullDuration = 0; state.video.prompt = "";
+    state.video.refFile = null; state.video.reading = false;
     if(state.video.refUrl) URL.revokeObjectURL(state.video.refUrl);
     state.video.refUrl = null; refFile.value = "";
     refDrop.innerHTML = refDrop.dataset.empty;
     $("rm-vref").classList.add("hidden");
     $("vFrames").className = "frames"; $("vFrames").innerHTML = "";
-    $("vPromptBtnRow").classList.add("hidden");
     msg("vRefMsg", "");
   });
 }
 function handleVideoFile(kind, f){
   if(kind === "photo"){
-    var seq = ++state.video.seq;
+    var seq = ++state.video.photoSeq;
     state.video.converting = true; state.video.photo = null;
     $("rm-vphoto").classList.add("hidden");
     $("drop-vphoto").innerHTML =
       "<span class='big'>Converting photo\u2026</span><span>Changing it to JPG/PNG</span>";
     vMsg("");
     convertPhoto(f).then(function(converted){
-      if(seq !== state.video.seq) return;
+      if(seq !== state.video.photoSeq) return;
       state.video.converting = false;
       state.video.photo = converted;
       if(state.video.photoUrl) URL.revokeObjectURL(state.video.photoUrl);
@@ -2629,7 +2635,7 @@ function handleVideoFile(kind, f){
       drop.appendChild(note);
       $("rm-vphoto").classList.remove("hidden");
     }).catch(function(e){
-      if(seq !== state.video.seq) return;
+      if(seq !== state.video.photoSeq) return;
       state.video.converting = false; state.video.photo = null;
       $("file-vphoto").value = "";
       $("drop-vphoto").innerHTML = $("drop-vphoto").dataset.empty;
@@ -2637,22 +2643,29 @@ function handleVideoFile(kind, f){
     });
     return;
   }
-  /* Reference video: up to 30 seconds used, many formats accepted.
+  /* Reference video: ANY length accepted, many formats accepted. It is
+     trimmed to the duration the user selected (first that many seconds).
      If the browser cannot decode it (HEVC MOV, MKV, 3GP...), it is
      converted inside the browser and frames are taken from that. */
   var name = (f.name || "").toLowerCase();
   var okType = (f.type || "").indexOf("video/") === 0 ||
     /\.(mp4|webm|mov|m4v|3gp|3gpp|mkv|avi|mpg|mpeg|ts|m2ts|wmv|flv|ogv)$/.test(name);
   if(!okType){ vMsg("Please select a video file (MP4, MOV, WebM, MKV, 3GP...).", "err"); return; }
-  if(f.size > 100 * 1024 * 1024){
-    vMsg("This video is bigger than 100 MB. Please upload a shorter / smaller reference video (maximum 30 seconds is used).", "err");
+  if(f.size > 500 * 1024 * 1024){
+    vMsg("This video file is bigger than 500 MB. Please upload a smaller file \u2014 any length is fine, it auto-trims to your selected duration.", "err");
     return;
   }
+  state.video.refFile = f;
+  processReferenceVideo(f);
+}
+function processReferenceVideo(f){
+  var trim = selectedVideoSeconds();
   var rseq = ++state.video.seq;
   state.video.frames = []; state.video.duration = 0;
+  state.video.fullDuration = 0; state.video.prompt = "";
+  state.video.trimSeconds = trim; state.video.reading = true;
   $("rm-vref").classList.add("hidden");
   $("vFrames").className = "frames"; $("vFrames").innerHTML = "";
-  $("vPromptBtnRow").classList.add("hidden");
   if(state.video.refUrl) URL.revokeObjectURL(state.video.refUrl);
   state.video.refUrl = URL.createObjectURL(f);
   var rdrop = $("drop-vref"); rdrop.innerHTML = "";
@@ -2663,19 +2676,19 @@ function handleVideoFile(kind, f){
   var info = document.createElement("span");
   info.textContent = "Reading the reference video\u2026";
   rdrop.appendChild(info);
-  msg("vRefMsg", "Reading the motion from your reference video\u2026 please wait.");
-  extractVideoFrames(f, function(text){
+  msg("vRefMsg", "Trimming to your selected " + trim + " seconds and reading the motion automatically\u2026 please wait.");
+  extractVideoFrames(f, trim, function(text){
     if(rseq !== state.video.seq) return;
     info.textContent = "Converting video format\u2026";
     msg("vRefMsg", text);
   }).then(function(out){
     if(rseq !== state.video.seq) return;
+    state.video.reading = false;
     state.video.frames = out.frames;
     state.video.duration = out.duration;
-    /* Final length follows the reference, maximum 30 seconds. */
-    var d = out.duration;
-    $("vDuration").value = d <= 6 ? "121:24" : d <= 12 ? "241:24" :
-      d <= 17 ? "361:24" : d <= 22 ? "441:22" : "441:15";
+    state.video.fullDuration = out.fullDuration;
+    /* The user's selected duration wins: a longer reference was trimmed
+       to it above, a shorter one is used in full. Never override it. */
     if(out.converted){
       /* Browser could not play the original - show a taken frame. */
       rdrop.innerHTML = "";
@@ -2684,7 +2697,9 @@ function handleVideoFile(kind, f){
       rdrop.appendChild(im0); rdrop.appendChild(info);
     }
     info.textContent = "Reference video \u00b7 " + out.fullDuration.toFixed(1) +
-      " sec" + (out.fullDuration > 30 ? " (first 30 sec used)" : "") +
+      " sec" + (out.fullDuration > trim
+        ? " \u2192 trimmed to first " + trim + " sec (your selected duration)"
+        : " (full video used)") +
       (out.w ? " \u00b7 " + out.w + "x" + out.h : "");
     $("rm-vref").classList.remove("hidden");
     var strip = $("vFrames"); strip.innerHTML = "";
@@ -2694,32 +2709,37 @@ function handleVideoFile(kind, f){
       strip.appendChild(im);
     });
     strip.className = "frames show";
-    $("vPromptBtnRow").classList.remove("hidden");
-    var note = out.fullDuration > 30
-      ? "Reference is " + out.fullDuration.toFixed(0) +
-        " sec \u2014 maximum 30 seconds is used, so the first 30 seconds were taken and the final video is set to about 30 seconds. "
-      : "";
-    getVideoMotionPrompt(note);
+    var note = out.fullDuration > trim
+      ? "Reference is " + out.fullDuration.toFixed(0) + " sec \u2014 trimmed to your selected " +
+        trim + " seconds (first " + trim + " sec used). "
+      : "Reference is " + out.fullDuration.toFixed(0) + " sec \u2014 full video used, final video " +
+        trim + " seconds. ";
+    getVideoMotionPrompt(note, rseq);
   }).catch(function(e){
     if(rseq !== state.video.seq) return;
+    state.video.reading = false;
     state.video.frames = []; state.video.duration = 0;
     $("rm-vref").classList.remove("hidden");
-    info.textContent = "Video added \u2014 write the motion prompt below";
+    info.textContent = "Video could not be read \u2014 try another video";
     msg("vRefMsg", ((e && e.message) ||
       "This video could not be read.") +
-      " You can still write the motion prompt yourself below and click Make video, or try another video.", "err");
+      " Try an MP4 video, or screen-record the reference and upload that recording.", "err");
   });
 }
 function videoFrameCount(dur){ return dur > 20 ? 8 : dur > 10 ? 6 : 4; }
-function extractVideoFrames(file, onStatus){
-  return extractFramesNative(file).catch(function(){
+function extractVideoFrames(file, trimSeconds, onStatus){
+  return extractFramesNative(file, trimSeconds).catch(function(){
+    if(file.size > 150 * 1024 * 1024)
+      throw new Error("This video format could not be opened in the browser " +
+        "and the file is too big to convert here. Please upload an MP4 video " +
+        "(any length \u2014 it auto-trims to your selected duration).");
     if(onStatus) onStatus("This video format does not open directly in the " +
       "browser, so it is being converted here on your phone\u2026 first " +
       "time it downloads the converter, please keep this page open.");
-    return extractFramesConverted(file);
+    return extractFramesConverted(file, trimSeconds);
   });
 }
-function extractFramesNative(file){
+function extractFramesNative(file, trimSeconds){
   function attempt(playFirst){
     return new Promise(function(resolve, reject){
       var url = URL.createObjectURL(file);
@@ -2761,7 +2781,7 @@ function extractFramesNative(file){
         if(!isFinite(duration) || duration <= 0 || !v.videoWidth){
           fail("format"); return;
         }
-        var useDur = Math.min(duration, 30);
+        var useDur = Math.min(duration, trimSeconds || 30);
         var count = videoFrameCount(useDur), frames = [], i = 0;
         function next(){
           if(i >= count){
@@ -2859,7 +2879,7 @@ function getFfmpeg(){
   ffmpegPromise.catch(function(){ ffmpegPromise = null; });
   return ffmpegPromise;
 }
-function extractFramesConverted(file){
+function extractFramesConverted(file, trimSeconds){
   return (async function(){
     var ff = await getFfmpeg();
     var ext = ((file.name || "").split(".").pop() || "mp4").toLowerCase()
@@ -2875,11 +2895,11 @@ function extractFramesConverted(file){
       var duration = dm ? Number(dm[1]) * 3600 + Number(dm[2]) * 60 +
         Number(dm[3]) : 0;
       if(!duration) throw new Error("no duration");
-      var useDur = Math.min(duration, 30);
+      var useDur = Math.min(duration, trimSeconds || 30);
       var count = videoFrameCount(useDur);
       var fps = Math.max(count / useDur, 0.05);
       var vm = text.match(/Video:[^\n]*?(\d{2,5})x(\d{2,5})/);
-      await ff.exec(["-i", input, "-t", "30",
+      await ff.exec(["-i", input, "-t", String(useDur),
         "-vf", "fps=" + fps.toFixed(4) + ",scale=640:-2",
         "-frames:v", String(count), "-q:v", "4", "f%02d.jpg"]);
       var frames = [];
@@ -2911,23 +2931,41 @@ function extractFramesConverted(file){
       "reference and upload that recording.");
   });
 }
-function getVideoMotionPrompt(note){
-  if(!state.video.frames.length || state.video.promptBusy)
-    return Promise.resolve(false);
+function getVideoMotionPrompt(note, seq){
+  /* Motion is read automatically from the trimmed reference - the user
+     never writes a prompt. If reading fails, a fallback is used so
+     Make video is never blocked. */
+  if(seq == null) seq = state.video.seq;
+  if(!state.video.frames.length){
+    state.video.prompt = fallbackVideoPrompt();
+    return Promise.resolve(state.video.prompt);
+  }
+  if(state.video.promptBusy){
+    return new Promise(function(res){ setTimeout(res, 600); })
+      .then(function(){
+        if(seq !== state.video.seq) return state.video.prompt;
+        return state.video.prompt || getVideoMotionPrompt(note, seq);
+      });
+  }
   state.video.promptBusy = true;
-  $("vPromptBtn").disabled = true;
-  msg("vRefMsg", "Getting the motion prompt from the reference video\u2026 please wait.");
+  msg("vRefMsg", (note || "") +
+    "Reading the motion automatically\u2026 please wait.");
   return agnesProxy({action: "video_prompt", frames: state.video.frames,
     duration: state.video.duration || 0})
   .then(function(data){
-    state.video.promptBusy = false; $("vPromptBtn").disabled = false;
-    $("vPrompt").value = data.text;
-    msg("vRefMsg", (note || "") + "Motion prompt ready! Check it below, then click Make video.", "ok");
-    return true;
-  }).catch(function(e){
-    state.video.promptBusy = false; $("vPromptBtn").disabled = false;
-    msg("vRefMsg", (note || "") + friendlyRpcError(e) + " Or write the motion prompt yourself below.", "err");
-    return false;
+    state.video.promptBusy = false;
+    if(seq !== state.video.seq) return state.video.prompt;
+    state.video.prompt = (data && data.text) || fallbackVideoPrompt();
+    msg("vRefMsg", (note || "") +
+      "Ready \u2014 just click Make video. No motion prompt needed.", "ok");
+    return state.video.prompt;
+  }).catch(function(){
+    state.video.promptBusy = false;
+    if(seq !== state.video.seq) return state.video.prompt;
+    state.video.prompt = fallbackVideoPrompt();
+    msg("vRefMsg", (note || "") +
+      "Ready \u2014 just click Make video. No motion prompt needed.", "ok");
+    return state.video.prompt;
   });
 }
 function buildVideoText(prompt){
@@ -2940,7 +2978,7 @@ function buildVideoText(prompt){
     "that photo: not the " +
     "outfit, not the pose, not the background. The outfit, body pose, " +
     "motion, background, location, lighting and camera movement come " +
-    "from the motion prompt / reference video below. Keep that same " +
+    "from the reference video. Keep that same " +
     "original face, skin and hairstyle unchanged and consistent in " +
     "every frame \u2014 do not change, beautify, slim, reshape or swap " +
     "the face, do not change the hairstyle or skin tone. Tasteful, " +
@@ -2958,8 +2996,14 @@ function runVideo(){
     return;
   }
   if(!state.video.photo){ vMsg("First add your photo.", "err"); return; }
-  if(!state.video.frames.length && !$("vPrompt").value.trim()){
-    vMsg("Add a reference video, or write a motion prompt.", "err"); return;
+  if(state.video.reading){
+    vMsg("Reference is being trimmed to your selected " +
+      selectedVideoSeconds() + " seconds\u2026 wait a moment, then click Make video.", "err");
+    return;
+  }
+  if(!state.video.frames.length){
+    vMsg("First add a reference video \u2014 any length, it auto-trims to your selected duration.", "err");
+    return;
   }
   if(!isAdmin() && balance(state.profile) <= 0){
     vMsg("Your edits are finished. Buy a plan in the Plans tab.", "err");
@@ -2985,11 +3029,11 @@ function runVideo(){
     if(text) vMsg(text, ok ? "ok" : "err");
     fetchProfile().then(function(p){ state.profile = p; renderHeader(); }).catch(function(){});
   }
-  var promptReady = $("vPrompt").value.trim()
-    ? Promise.resolve(true) : getVideoMotionPrompt();
+  var promptReady = state.video.prompt
+    ? Promise.resolve(state.video.prompt)
+    : getVideoMotionPrompt("", state.video.seq);
   promptReady.then(function(){
-    var prompt = $("vPrompt").value.trim();
-    if(!prompt) throw new Error("Write a motion prompt, or add a reference video to get one.");
+    var prompt = state.video.prompt || fallbackVideoPrompt();
     setProgress(6, "Sending your photo\u2026");
     return resizeToDataUri(state.video.photo, 1280, 0.9).then(function(r){
       var size = $("vSize").value, width, height;
@@ -3710,7 +3754,11 @@ document.querySelectorAll("[data-admin]").forEach(function(t){
 $("refPromptBtn").addEventListener("click", extractReferencePrompt);
 $("editBtn").addEventListener("click", runEdit);
 setupVideoDrops();
-$("vPromptBtn").addEventListener("click", getVideoMotionPrompt);
+$("vDuration").addEventListener("change", function(){
+  /* New selected duration: re-trim the same uploaded reference to it. */
+  if(state.video.refFile && !state.video.busy)
+    processReferenceVideo(state.video.refFile);
+});
 $("videoBtn").addEventListener("click", runVideo);
 $("vDownloadBtn").addEventListener("click", function(){
   if(!state.video.resultUrl) return;
