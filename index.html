@@ -252,7 +252,33 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
   .gpt-send:hover{background:#fff}
   .gpt-send:disabled{background:#4a4a4a;color:#212121;cursor:default}
   .gpt-send svg{width:19px;height:19px}
-  #plusMenu{bottom:calc(100% + 8px);left:0}
+  #plusMenu{bottom:calc(100% + 8px);left:0;min-width:260px}
+  .attach-chips{display:none;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+  .attach-chips.show{display:flex}
+  .attach-chip{display:flex;align-items:center;gap:9px;background:#2f2f2f;color:#ececec;
+    border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:7px 8px 7px 7px;max-width:100%}
+  .attach-chip img{width:44px;height:44px;object-fit:cover;border-radius:9px;flex:0 0 auto}
+  .attach-chip .fic{width:44px;height:44px;border-radius:9px;background:rgba(255,255,255,.09);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .attach-chip .fic svg{width:21px;height:21px}
+  .attach-chip .meta{min-width:0}
+  .attach-chip .nm{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;max-width:190px}
+  .attach-chip .sz{font-size:12px;color:#b4b4b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+  .attach-chip .rm{border:0;background:rgba(255,255,255,.1);color:#ececec;width:28px;height:28px;
+    border-radius:50%;cursor:pointer;flex:0 0 auto;font-size:16px;line-height:1}
+  .gpt-msg.user .ub .uimgs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .gpt-msg.user .ub .uimgs img{width:150px;height:150px;object-fit:cover;border-radius:14px}
+  .gpt-msg.user .ub .ufiles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .gpt-msg.user .ub .ufile{background:rgba(255,255,255,.1);border-radius:9px;padding:5px 9px;font-size:13px}
+  .gpt-shell.dragging .gpt-composer{box-shadow:0 0 0 2px var(--accent)}
+  .mode-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .mode-row .mlabel{font-weight:750;font-size:14px;margin-right:2px}
+  html[data-theme="light"] .attach-chip{background:#f4f4f4;color:#0d0d0d;border-color:rgba(0,0,0,.1)}
+  html[data-theme="light"] .attach-chip .sz{color:#6b6b6b}
+  html[data-theme="light"] .attach-chip .fic{background:rgba(0,0,0,.06)}
+  html[data-theme="light"] .attach-chip .rm{background:rgba(0,0,0,.08);color:#0d0d0d}
+  html[data-theme="light"] .gpt-msg.user .ub .ufile{background:rgba(0,0,0,.07)}
   .gpt-suggest{display:none;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
   .gpt-shell.is-empty .gpt-suggest{display:flex}
   .gpt-suggest button{display:inline-flex;align-items:center;gap:8px;background:transparent;
@@ -593,6 +619,14 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
         <label class="f" for="prompt">Prompt</label>
         <textarea id="prompt" placeholder="Write a prompt... or add a Reference and the prompt will come automatically"></textarea>
 
+        <div class="mode-row" role="group" aria-label="Edit mode">
+          <span class="mlabel">Mode:</span>
+          <button class="tab on" id="modeNormalBtn" type="button">Normal</button>
+          <button class="tab" id="modeBoldBtn" type="button">Bold fashion</button>
+          <button class="tab on" id="safeRetryBtn" type="button" aria-pressed="true">Safe retry: ON</button>
+        </div>
+        <p class="small" style="margin:8px 0 0"><b>Bold fashion</b> = stylish, confident, editorial look. Agnes safety is on the Agnes server — nude / 18+ edits are blocked there and cannot be removed from this website. If Agnes blocks an edit and <b>Safe retry</b> is ON, it automatically retries once with tasteful, fully-clothed fashion wording (same pose / colors / background) so the edit still comes instead of failing.</p>
+
         <div style="height:16px"></div>
         <button class="btn primary big" id="editBtn" type="button">Edit</button>
 
@@ -704,6 +738,19 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
             <div class="msg" id="chatMsg"></div>
             <div class="gpt-composer-in">
               <div class="gpt-menu hidden" id="plusMenu">
+                <button type="button" id="uploadPhotoBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>
+                  Upload photo
+                </button>
+                <button type="button" id="uploadFilesBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+                  Upload files
+                </button>
+                <button type="button" id="uploadZipBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/><path d="M3 8l2.5-4h13L21 8H3Z"/><path d="M12 12v3M10.5 13.5h3"/></svg>
+                  Upload ZIP
+                </button>
+                <div class="note">Photo, text / code files and ZIP contents are read and sent with your message. You can also paste or drag &amp; drop files here.</div>
                 <button type="button" data-goto="edit">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>
                   Edit a photo
@@ -713,6 +760,10 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
                   Buy more edits
                 </button>
               </div>
+              <div class="attach-chips" id="attachChips" aria-live="polite"></div>
+              <input type="file" id="chatPhotoInput" accept="image/*,.heic,.heif,.avif,.webp,.jfif,.bmp,.tif,.tiff" multiple class="hidden">
+              <input type="file" id="chatFilesInput" multiple class="hidden">
+              <input type="file" id="chatZipInput" accept=".zip,application/zip,application/x-zip-compressed" multiple class="hidden">
               <div class="gpt-composer" id="chatComposer">
                 <button class="gpt-round gpt-plus" id="chatPlusBtn" type="button" aria-label="Add" aria-haspopup="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -1234,11 +1285,26 @@ Deno.serve(async (req) => {
     if (body.action === "chat") {
       const history = Array.isArray(body.messages) ? body.messages.slice(-20) : [];
       const messages = [{ role: "system",
-        content: "You are a helpful assistant. Answer clearly and concisely." }];
+        content: "You are a helpful assistant. Answer clearly and concisely. " +
+          "The user may attach photos, text/code files and ZIP contents - " +
+          "read them carefully and answer about them." }];
       for (const m of history) {
         if (!m || (m.role !== "user" && m.role !== "assistant")) continue;
-        const text = String(m.content || "").slice(0, 4000).trim();
-        if (text) messages.push({ role: m.role, content: text });
+        let text = String(m.content || "").slice(0, 60000).trim();
+        const imgs = (m.role === "user" && Array.isArray(m.images))
+          ? m.images.filter((u) => typeof u === "string" &&
+              u.indexOf("data:image/") === 0 && u.length < 3000000).slice(0, 4)
+          : [];
+        if (!text && imgs.length) text = "Please look at the attached photo(s).";
+        if (!text) continue;
+        if (imgs.length) {
+          const parts = [{ type: "text", text }];
+          for (const u of imgs)
+            parts.push({ type: "image_url", image_url: { url: u } });
+          messages.push({ role: m.role, content: parts });
+        } else {
+          messages.push({ role: m.role, content: text });
+        }
       }
       if (messages.length < 2) return json({ error: "empty_message" }, 400);
       const res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
@@ -1247,7 +1313,9 @@ Deno.serve(async (req) => {
         body: JSON.stringify({ model: "agnes-2.5-flash", messages }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) return json({ error: "agnes_" + res.status }, 502);
+      if (!res.ok) return json({ error: "agnes_" + res.status,
+        detail: String((data && (data.error && (data.error.message || data.error) ||
+          data.message)) || "").slice(0, 300) }, 502);
       const text = data && data.choices && data.choices[0] &&
         data.choices[0].message && data.choices[0].message.content;
       if (!text) return json({ error: "no_reply" }, 502);
@@ -1267,7 +1335,9 @@ Deno.serve(async (req) => {
         }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) return json({ error: "agnes_" + res.status }, 502);
+      if (!res.ok) return json({ error: "agnes_" + res.status,
+        detail: String((data && (data.error && (data.error.message || data.error) ||
+          data.message)) || "").slice(0, 300) }, 502);
       const text = data && data.choices && data.choices[0] &&
         data.choices[0].message && data.choices[0].message.content;
       if (!text) return json({ error: "no_prompt" }, 502);
@@ -1289,25 +1359,47 @@ Deno.serve(async (req) => {
         if (cur) await admin.from("profiles")
           .update({ edits_used: Math.max(0, cur.edits_used - 1) }).eq("id", uid);
       };
-      const res = await fetch("https://apihub.agnes-ai.com/v1/images/generations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-        body: JSON.stringify({
-          model: "agnes-image-2.1-flash",
-          prompt: String(body.prompt || ""),
-          size: "1K",
-          ratio: String(body.ratio || "1:1"),
-          extra_body: { image: body.images || [], response_format: "url" },
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) { await refund(); return json({ error: "agnes_" + res.status }, 502); }
-      const item = data && data.data && data.data[0];
-      const url = item && (item.url ||
-        (item.b64_json ? "data:image/png;base64," + item.b64_json : null));
-      if (!url) { await refund(); return json({ error: "no_result" }, 502); }
+      const tryEdit = async (promptText) => {
+        const r = await fetch("https://apihub.agnes-ai.com/v1/images/generations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+          body: JSON.stringify({
+            model: "agnes-image-2.1-flash",
+            prompt: promptText,
+            size: "1K",
+            ratio: String(body.ratio || "1:1"),
+            extra_body: { image: body.images || [], response_format: "url" },
+          }),
+        });
+        const d = await r.json().catch(() => null);
+        const it = d && d.data && d.data[0];
+        const u = r.ok && it && (it.url ||
+          (it.b64_json ? "data:image/png;base64," + it.b64_json : null));
+        const detail = String((d && (d.error && (d.error.message || d.error) ||
+          d.message)) || "").slice(0, 300);
+        return { ok: !!u, url: u || null, status: r.status, detail };
+      };
+      let out = await tryEdit(String(body.prompt || ""));
+      let retried = false;
+      // Agnes safety runs on the Agnes server and cannot be removed here.
+      // If it blocks the edit, Safe retry re-asks once with tasteful,
+      // fully-clothed fashion wording so a result still comes.
+      if (!out.ok && body.safe_retry &&
+          (out.status === 400 || out.status === 403 || out.status === 422)) {
+        retried = true;
+        out = await tryEdit(String(body.prompt || "") +
+          " Tasteful, fully-clothed, elegant fashion editorial photo, " +
+          "modest outfit with full coverage, same pose, outfit colors, " +
+          "background and lighting. Family-friendly, no nudity, no revealing clothing.");
+      }
+      if (!out.ok) {
+        await refund();
+        const blocked = out.status === 400 || out.status === 403 || out.status === 422;
+        return json({ error: blocked ? "agnes_blocked" : "agnes_" + out.status,
+          detail: out.detail }, 502);
+      }
       await admin.from("edit_logs").insert({ user_id: uid });
-      return json({ url });
+      return json({ url: out.url, retried });
     }
 
     return json({ error: "bad_action" }, 400);
@@ -1317,6 +1409,7 @@ Deno.serve(async (req) => {
 });
 </script>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 "use strict";
 /* These two values are baked in when the public website is downloaded. */
@@ -1329,6 +1422,7 @@ var state = {
   settings: null, buyPlan: null, authMode: "login", emailConfirmation: false,
   photos: { men: null, female: null, reference: null },
   resultUrl: null, busy: false, chat: [], chatBusy: false, chats: [], activeChatId: null, chatGen: 0,
+  chatAttachments: [], editMode: "normal", safeRetry: true,
   photoSeq: { men: 0, female: 0, reference: 0 }, converting: {}
 };
 
@@ -1447,7 +1541,7 @@ function agnesProxy(body, retried){
             return agnesProxy(body, true);
           });
         }
-        throw new Error(err);
+        throw new Error(err + (data && data.detail ? " :: " + data.detail : ""));
       }
       return data;
     });
@@ -2028,7 +2122,9 @@ function extractReferencePrompt(){
     "Look at this reference photo and write ONE detailed image-editing prompt to recreate this exact scene with " + who +
     " from separate input photos. Describe exactly: pose and body position, outfit and colors, background and location, " +
     "lighting, camera angle and framing, mood and photo style. Do NOT describe the reference person's face, hairstyle, " +
-    "skin tone or identity. Say clearly to keep the real face and hairstyle of the person from the input photo unchanged. " +
+    "skin tone or identity. Describe the outfit in tasteful fashion terms; if the reference outfit is revealing, " +
+    "describe a stylish fully-clothed version with the same colors and style instead. " +
+    "Say clearly to keep the real face and hairstyle of the person from the input photo unchanged. " +
     "Reply with only the prompt text, no explanation.";
   resizeToDataUri(state.photos.reference, 1024, 0.88).then(function(r){
     return agnesProxy({action:"prompt", image:r.uri, instruction:instruction});
@@ -2045,6 +2141,12 @@ function friendlyRpcError(e){
   if(m.indexOf("key_not_set") !== -1) return "The admin has not set the Agnes key yet.";
   if(m.indexOf("deactivated") !== -1) return "Your account has been deactivated.";
   if(m.indexOf("agnes_429") !== -1) return "Limit reached (429). Wait a little and try again.";
+  if(m.indexOf("agnes_blocked") !== -1 || m.indexOf("agnes_400") !== -1)
+    return "Agnes blocked this edit on its server (its safety filter) \u2014 the website cannot remove that, and nude / 18+ edits will not go through. " +
+      "Keep Safe retry ON (it retries once with tasteful, fully-clothed fashion wording), use Bold fashion mode, " +
+      "and change revealing outfit words to a stylish outfit with the same colors. " +
+      "If Safe retry was ON and it still blocked, the admin must deploy the latest Edge Function once: Admin \u2192 Settings \u2192 Copy Edge Function code \u2192 paste in agnes-proxy \u2192 Deploy. " +
+      (m.split("::")[1] ? "Agnes said:" + m.split("::")[1] : "");
   if(m.indexOf("agnes_401") !== -1 || m.indexOf("agnes_403") !== -1)
     return "The Agnes key is not working. Tell the admin to check the key in Settings.";
   if(m.indexOf("login_required") !== -1) return "Please log in again.";
@@ -2066,9 +2168,13 @@ function buildEditText(prompt){
   var ref = state.photos.reference
     ? " The last image is only a reference for pose, outfit, background and lighting - do not copy any reference person's face, hairstyle or identity."
     : "";
+  var bold = state.editMode === "bold"
+    ? " Bold fashion editorial style: confident pose, stylish fitted outfit with full coverage, " +
+      "dramatic lighting, magazine-cover look, tasteful and elegant."
+    : "";
   return who + ref +
     " Do not change, beautify, slim, reshape or swap the face. Do not change the hairstyle or skin tone. " +
-    "Photorealistic, natural skin texture, same person clearly recognizable. " + prompt;
+    "Photorealistic, natural skin texture, same person clearly recognizable. " + prompt + bold;
 }
 function runEdit(){
   if(state.busy) return;
@@ -2114,13 +2220,16 @@ function runEdit(){
     var w = parts[0].w, h = parts[0].h;
     if(w > h * 1.2) ratio = "4:3"; else if(h > w * 1.2) ratio = "3:4";
     return agnesProxy({action:"edit", prompt:buildEditText(prompt), ratio:ratio,
+      safe_retry: state.safeRetry,
       images:parts.map(function(p){ return p.uri; })});
   }).then(function(data){
     state.resultUrl = data.url;
     $("resultImg").src = data.url;
     $("resultCard").classList.remove("hidden");
     $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
-    finish(true, isAdmin() ? "Edit done (Admin unlimited)." : "Edit done.");
+    finish(true, (data.retried
+      ? "Edit done \u2014 Agnes blocked the first try, Safe retry wording worked. "
+      : "Edit done. ") + (isAdmin() ? "(Admin unlimited)" : ""));
     fetchProfile().then(function(p){ state.profile = p; renderHeader(); });
   }).catch(function(e){
     finish(false, friendlyRpcError(e));
@@ -2198,6 +2307,7 @@ function ensureChat(){
 function newChat(){
   state.chatGen++; state.chatBusy = false;
   state.activeChatId = null; state.chat = [];
+  state.chatAttachments = []; renderAttachChips();
   msg("chatMsg", "");
   $("chatInput").value = ""; autoGrowChat();
   renderChat(); renderChatHistory();
@@ -2225,8 +2335,20 @@ function renderChat(){
   var lastAssistant = -1;
   state.chat.forEach(function(m, i){ if(m.role === "assistant") lastAssistant = i; });
   $("chatLog").innerHTML = state.chat.map(function(m, i){
-    if(m.role === "user")
-      return "<div class='gpt-msg user'><div class='ub'>" + esc(m.content) + "</div></div>";
+    if(m.role === "user"){
+      var atts = m.attachments || [];
+      var imgs = atts.filter(function(a){ return a.uri; }).map(function(a){
+        return "<img src='" + a.uri + "' alt='" + esc(a.name) + "'>";
+      }).join("");
+      var files = atts.filter(function(a){ return !a.uri; }).map(function(a){
+        return "<span class='ufile'>" + esc(a.kind === "zip" ? "ZIP: " : "File: ") +
+          esc(a.name) + "</span>";
+      }).join("");
+      return "<div class='gpt-msg user'><div class='ub'>" +
+        (imgs ? "<div class='uimgs'>" + imgs + "</div>" : "") +
+        (files ? "<div class='ufiles'>" + files + "</div>" : "") +
+        esc(m.content) + "</div></div>";
+    }
     return "<div class='gpt-msg assistant'><div class='gpt-md'>" + mdToHtml(m.content) + "</div>" +
       "<div class='gpt-actions'>" +
       "<button type='button' data-copy='" + i + "' aria-label='Copy' title='Copy'>" + ICON_COPY + "</button>" +
@@ -2256,17 +2378,155 @@ function updateSendBtn(){
     btn.setAttribute("aria-label", "Stop generating");
     btn.title = "Stop";
   } else {
-    btn.disabled = !$("chatInput").value.trim();
+    btn.disabled = !$("chatInput").value.trim() && !state.chatAttachments.length;
     btn.innerHTML = ICON_SEND;
     btn.setAttribute("aria-label", "Send message");
     btn.title = "Send";
   }
 }
+/* ---------- Chat attachments: photo / files / ZIP ---------- */
+var TEXT_EXTS = ["txt","md","markdown","csv","tsv","json","xml","html","htm","css","js","mjs","ts","tsx","jsx","py","java","c","h","cpp","cs","php","rb","go","rs","sql","sh","bat","ps1","yml","yaml","toml","ini","env","log","srt","vtt"];
+function fileExt(name){ var m = String(name || "").toLowerCase().match(/\.([a-z0-9]+)$/); return m ? m[1] : ""; }
+function fmtSize(n){
+  if(n == null) return "";
+  if(n < 1024) return n + " B";
+  if(n < 1024 * 1024) return Math.round(n / 102.4) / 10 + " KB";
+  return Math.round(n / 104857.6) / 10 + " MB";
+}
+function isImageFile(f){
+  return (f.type || "").indexOf("image/") === 0 ||
+    ["jpg","jpeg","png","gif","webp","heic","heif","avif","bmp","jfif","tif","tiff"].indexOf(fileExt(f.name)) !== -1;
+}
+function isZipFile(f){
+  return fileExt(f.name) === "zip" ||
+    (f.type || "").indexOf("zip") !== -1;
+}
+function attachId(){ return Date.now() + "-" + Math.random().toString(36).slice(2, 8); }
+function renderAttachChips(){
+  var box = $("attachChips");
+  if(!box) return;
+  box.classList.toggle("show", !!state.chatAttachments.length);
+  box.innerHTML = state.chatAttachments.map(function(a){
+    var thumb = a.uri
+      ? "<img src='" + a.uri + "' alt=''>"
+      : "<span class='fic'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>" +
+        (a.kind === "zip"
+          ? "<path d='M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8'/><path d='M3 8l2.5-4h13L21 8H3Z'/>"
+          : "<path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z'/><path d='M14 3v5h5'/>") +
+        "</svg></span>";
+    return "<div class='attach-chip'>" + thumb +
+      "<span class='meta'><span class='nm'>" + esc(a.name) + "</span><br>" +
+      "<span class='sz'>" + esc(a.note || fmtSize(a.size)) + "</span></span>" +
+      "<button class='rm' type='button' data-rm-attach='" + esc(a.id) +
+      "' aria-label='Remove " + esc(a.name) + "'>&times;</button></div>";
+  }).join("");
+  updateSendBtn();
+}
+function pushAttachment(a){
+  if(state.chatAttachments.length >= 8){
+    msg("chatMsg", "Maximum 8 attachments per message. Remove one first.", "err");
+    return false;
+  }
+  state.chatAttachments.push(a);
+  renderAttachChips();
+  return true;
+}
+function readZipAttachment(file){
+  if(typeof JSZip === "undefined")
+    return Promise.reject(new Error("ZIP reader could not load. Check internet and try again."));
+  return JSZip.loadAsync(file).then(function(zip){
+    var names = Object.keys(zip.files).filter(function(n){ return !zip.files[n].dir; });
+    var textNames = names.filter(function(n){
+      return TEXT_EXTS.indexOf(fileExt(n)) !== -1; }).slice(0, 15);
+    var imgNames = names.filter(function(n){
+      return ["jpg","jpeg","png","gif","webp","bmp"].indexOf(fileExt(n)) !== -1; }).slice(0, 3);
+    var parts = ["ZIP file: " + file.name + " (" + fmtSize(file.size) + ")",
+      "Files inside (" + names.length + "):",
+      names.slice(0, 100).join("\n")];
+    var jobs = textNames.map(function(n){
+      return zip.files[n].async("string").then(function(t){
+        parts.push("\n--- " + n + " ---\n" + String(t).slice(0, 20000));
+      }, function(){});
+    });
+    var images = [];
+    imgNames.forEach(function(n){
+      jobs.push(zip.files[n].async("blob").then(function(b){
+        b.name = n.split("/").pop();
+        return resizeToDataUri(b, 1024, 0.85).then(function(r){ images.push(r.uri); });
+      }, function(){}));
+    });
+    return Promise.all(jobs).then(function(){
+      return {id: attachId(), kind: "zip", name: file.name, size: file.size,
+        note: "ZIP · " + names.length + " files · " + fmtSize(file.size),
+        text: parts.join("\n").slice(0, 60000), images: images};
+    });
+  });
+}
+function addChatFiles(fileList){
+  var files = Array.prototype.slice.call(fileList || []);
+  if(!files.length) return;
+  hideMenus();
+  msg("chatMsg", "Reading attachment" + (files.length > 1 ? "s" : "") + "…");
+  var chain = Promise.resolve();
+  files.forEach(function(file){
+    chain = chain.then(function(){
+      if(file.size > 25 * 1024 * 1024){
+        msg("chatMsg", file.name + " is too big (max 25 MB).", "err"); return;
+      }
+      if(isZipFile(file)){
+        return readZipAttachment(file).then(function(a){ pushAttachment(a); });
+      }
+      if(isImageFile(file)){
+        return resizeToDataUri(file, 1024, 0.85).then(function(r){
+          pushAttachment({id: attachId(), kind: "image", name: file.name,
+            size: file.size, note: "Photo · " + fmtSize(file.size),
+            uri: r.uri, images: [r.uri], text: ""});
+        });
+      }
+      if(TEXT_EXTS.indexOf(fileExt(file.name)) !== -1 || (file.type || "").indexOf("text/") === 0){
+        return file.text().then(function(t){
+          pushAttachment({id: attachId(), kind: "file", name: file.name,
+            size: file.size, note: "File · " + fmtSize(file.size),
+            text: "File: " + file.name + "\n---\n" + String(t).slice(0, 30000),
+            images: []});
+        });
+      }
+      pushAttachment({id: attachId(), kind: "file", name: file.name,
+        size: file.size,
+        note: "Name only — text not readable (send .txt/.md/.csv for content)",
+        text: "Attached file (binary, content could not be read in the browser): " +
+          file.name + " (" + fmtSize(file.size) + "). Tell the user this file type " +
+          "cannot be read directly and ask for a text version if they want its contents checked.",
+        images: []});
+    }).catch(function(e){
+      msg("chatMsg", "Could not read " + file.name + ": " + (e.message || e), "err");
+    });
+  });
+  chain.then(function(){
+    if(state.chatAttachments.length &&
+       $("chatMsg").textContent.indexOf("Reading attachment") === 0)
+      msg("chatMsg", "");
+    renderAttachChips();
+    if(window.innerWidth > 768) $("chatInput").focus();
+  });
+}
 function askAssistant(){
   var gen = ++state.chatGen;
   state.chatBusy = true;
   renderChat(); renderChatHistory();
-  agnesProxy({action: "chat", messages: state.chat.slice(-20)}).then(function(data){
+  var payload = state.chat.slice(-20).map(function(m, i, arr){
+    var out = {role: m.role, content: m.content};
+    if(m.role === "user" && i === arr.length - 1){
+      if(m.images && m.images.length) out.images = m.images.slice(0, 4);
+      if(m.filesText)
+        out.content = (m.content + "\n\n[Attached files]\n" + m.filesText).slice(0, 60000);
+    } else if(m.attachments && m.attachments.length){
+      out.content = m.content + "\n[Attached earlier: " +
+        m.attachments.map(function(a){ return a.name; }).join(", ") + "]";
+    }
+    return out;
+  });
+  agnesProxy({action: "chat", messages: payload}).then(function(data){
     if(gen !== state.chatGen) return;
     state.chatBusy = false;
     state.chat.push({role: "assistant", content: (data && data.text) || ""});
@@ -2281,12 +2541,25 @@ function askAssistant(){
 }
 function sendChat(textOverride){
   var text = String(textOverride || $("chatInput").value || "").trim();
-  if(!text || state.chatBusy) return;
+  var atts = textOverride ? [] : state.chatAttachments.slice();
+  if((!text && !atts.length) || state.chatBusy) return;
+  if(!text) text = atts.some(function(a){ return a.kind === "image"; })
+    ? "Please look at the attached photo(s) and explain what you see."
+    : "Please read the attached file(s) and summarize / answer about them.";
   var c = ensureChat();
-  $("chatInput").value = ""; autoGrowChat();
+  $("chatInput").value = "";
+  state.chatAttachments = []; renderAttachChips(); autoGrowChat();
   msg("chatMsg", "");
-  if(!c.messages.length) c.title = text.length > 42 ? text.slice(0, 42) + "\\u2026" : text;
-  c.messages.push({role: "user", content: text});
+  if(!c.messages.length) c.title = text.length > 42 ? text.slice(0, 42) + "\u2026" : text;
+  var images = [];
+  atts.forEach(function(a){ (a.images || []).forEach(function(u){ images.push(u); }); });
+  c.messages.push({role: "user", content: text,
+    attachments: atts.map(function(a){
+      return {kind: a.kind, name: a.name, size: a.size, uri: a.uri || null};
+    }),
+    images: images.slice(0, 4),
+    filesText: atts.map(function(a){ return a.text || ""; })
+      .filter(Boolean).join("\n\n").slice(0, 60000)});
   state.chat = c.messages;
   askAssistant();
 }
@@ -2697,6 +2970,51 @@ $("modelPickBtn").addEventListener("click", hideMenus);
 $("chatPlusBtn").addEventListener("click", function(e){
   e.stopPropagation(); toggleMenu("plusMenu");
 });
+/* Chat upload: photo / files / ZIP */
+$("uploadPhotoBtn").addEventListener("click", function(){ hideMenus(); $("chatPhotoInput").click(); });
+$("uploadFilesBtn").addEventListener("click", function(){ hideMenus(); $("chatFilesInput").click(); });
+$("uploadZipBtn").addEventListener("click", function(){ hideMenus(); $("chatZipInput").click(); });
+["chatPhotoInput","chatFilesInput","chatZipInput"].forEach(function(id){
+  $(id).addEventListener("change", function(){
+    addChatFiles(this.files);
+    this.value = "";
+  });
+});
+$("attachChips").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-rm-attach]") : null;
+  if(!b) return;
+  var id = b.getAttribute("data-rm-attach");
+  state.chatAttachments = state.chatAttachments.filter(function(a){ return a.id !== id; });
+  renderAttachChips();
+});
+$("chatInput").addEventListener("paste", function(e){
+  var files = e.clipboardData && e.clipboardData.files;
+  if(files && files.length){ e.preventDefault(); addChatFiles(files); }
+});
+["dragenter","dragover"].forEach(function(ev){
+  $("gptShell").addEventListener(ev, function(e){
+    e.preventDefault(); $("gptShell").classList.add("dragging");
+  });
+});
+["dragleave","drop"].forEach(function(ev){
+  $("gptShell").addEventListener(ev, function(e){
+    e.preventDefault(); $("gptShell").classList.remove("dragging");
+    if(ev === "drop" && e.dataTransfer && e.dataTransfer.files.length)
+      addChatFiles(e.dataTransfer.files);
+  });
+});
+/* Edit mode: Normal / Bold fashion + Safe retry */
+function renderEditMode(){
+  $("modeNormalBtn").classList.toggle("on", state.editMode === "normal");
+  $("modeBoldBtn").classList.toggle("on", state.editMode === "bold");
+  $("safeRetryBtn").classList.toggle("on", state.safeRetry);
+  $("safeRetryBtn").textContent = "Safe retry: " + (state.safeRetry ? "ON" : "OFF");
+  $("safeRetryBtn").setAttribute("aria-pressed", state.safeRetry ? "true" : "false");
+}
+$("modeNormalBtn").addEventListener("click", function(){ state.editMode = "normal"; renderEditMode(); });
+$("modeBoldBtn").addEventListener("click", function(){ state.editMode = "bold"; renderEditMode(); });
+$("safeRetryBtn").addEventListener("click", function(){ state.safeRetry = !state.safeRetry; renderEditMode(); });
+renderEditMode();
 document.addEventListener("click", function(e){
   if(!(e.target.closest && e.target.closest(".gpt-menu"))) hideMenus();
 });
@@ -2751,7 +3069,7 @@ $("downloadProfileFixSqlBtn").addEventListener("click", function(){
 });
 $("copyEdgeBtn2").addEventListener("click", function(){
   copyText($("edgeText").textContent.trim(), "profileFixMsg",
-    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. After that a missing profile is created automatically on Edit, and the Chat tab will work.");
+    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This latest code is needed for Chat photo / files / ZIP uploads and Edit Safe retry when Agnes blocks an edit.");
 });
 $("showSetKey").addEventListener("click", function(){
   var i = $("setAgnesKey");
