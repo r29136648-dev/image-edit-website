@@ -658,19 +658,19 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
     <!-- VIDEO: image + reference video -> final video -->
     <div id="view-video" class="hidden">
       <div class="card">
-        <h2>Image to Video edit</h2>
-        <p class="small" style="margin-top:0">Add <b>your photo</b> and a <b>reference video</b>. The AI reads the motion, pose changes, camera movement and style from the reference video and makes a new video with the person from your photo doing a similar motion. It is an AI recreation, not an exact frame-by-frame copy, and the reference audio is not copied. Best result: clear photo, reference video 3–15 seconds with the full person visible. <b>1 video = 1 edit</b> from your balance (admin unlimited).</p>
+        <h2>Image to Video edit — face + hairstyle swap</h2>
+        <p class="small" style="margin-top:0">Add <b>your photo</b> and a <b>reference video</b>. The AI reads the motion, pose changes, camera movement and style from the reference video and makes a new video with the person from your photo doing a similar motion. It is an AI recreation, not an exact frame-by-frame copy, and the reference audio is not copied. The <b>face, skin and hairstyle from your uploaded photo are swapped into the video</b>, replacing the reference person's face and hairstyle — only those come from your photo; outfit, pose, motion, background and camera come from the reference video. Reference video up to <b>30 seconds</b> is allowed (longer videos: first 30 seconds are used), and the final video can be up to <b>30 seconds</b>. <b>1 video = 1 edit</b> from your balance (admin unlimited).</p>
         <div class="grid2">
           <div>
-            <div class="slotlabel">Your photo <span>(person for the video)</span></div>
-            <div class="drop" id="drop-vphoto" role="button" tabindex="0"><span class="big">Add your photo</span><span>Tap to select from gallery</span></div>
+            <div class="slotlabel">Your photo <span>(face + hairstyle to swap into the video)</span></div>
+            <div class="drop" id="drop-vphoto" role="button" tabindex="0"><span class="big">Add your photo</span><span>Clear face + hairstyle photo — tap to select</span></div>
             <input type="file" id="file-vphoto" accept="image/*,.heic,.heif,.avif,.webp,.jfif,.bmp,.tif,.tiff" class="hidden">
             <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-vphoto" type="button">Remove</button></div>
           </div>
           <div>
             <div class="slotlabel">Reference video <span>(motion / style)</span></div>
-            <div class="drop" id="drop-vref" role="button" tabindex="0"><span class="big">Add reference video</span><span>MP4 / WebM / MOV, up to 100 MB</span></div>
-            <input type="file" id="file-vref" accept="video/*,.mp4,.webm,.mov,.m4v" class="hidden">
+            <div class="drop" id="drop-vref" role="button" tabindex="0"><span class="big">Add reference video</span><span>MP4 / MOV / WebM / MKV / 3GP and more, up to 30 sec / 100 MB</span></div>
+            <input type="file" id="file-vref" accept="video/*,.mp4,.webm,.mov,.m4v,.3gp,.3gpp,.mkv,.avi,.mpg,.mpeg,.ts,.m2ts,.wmv,.flv,.ogv" class="hidden">
             <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-vref" type="button">Remove</button></div>
             <div class="frames" id="vFrames" aria-label="Frames taken from the reference video"></div>
           </div>
@@ -688,8 +688,11 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
           <div>
             <label class="f" for="vDuration">Video length</label>
             <select id="vDuration">
-              <option value="121" selected>About 5 seconds</option>
-              <option value="241">About 10 seconds</option>
+              <option value="121:24" selected>About 5 seconds</option>
+              <option value="241:24">About 10 seconds</option>
+              <option value="361:24">About 15 seconds</option>
+              <option value="441:22">About 20 seconds</option>
+              <option value="441:15">About 30 seconds (maximum)</option>
             </select>
           </div>
           <div>
@@ -705,7 +708,7 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
 
         <div style="height:16px"></div>
         <button class="btn primary big" id="videoBtn" type="button">Make video</button>
-        <p class="small">Video making takes a few minutes. Keep this page open until the result comes.</p>
+        <p class="small">Video making takes a few minutes (30-second videos take longer). Keep this page open until the result comes. The length is set automatically from your reference video, up to 30 seconds — you can change it above.</p>
 
         <div class="progress" id="vProgressBox">
           <div class="prow"><b id="vProgressLabel">Making video…</b><span class="pct" id="vProgressPct">0%</span></div>
@@ -1027,7 +1030,7 @@ end $$;
 grant execute on function public.ensure_profile() to authenticated;</pre>
         <div class="msg" id="profileFixMsg"></div>
         <h3 style="margin-top:18px">Video edit update (new Video tab)</h3>
-        <p class="small">For the <b>Video</b> tab (your photo + reference video → final video) to work on the public website: <b>1)</b> Click <b>Copy Edge Function code</b> above, paste it into <code>agnes-proxy</code> in Supabase <b>Edge Functions</b>, keep <b>Verify JWT OFF</b> and <b>Deploy</b>. <b>2)</b> Click <b>Copy video SQL</b> below and Run it once in the Supabase <b>SQL Editor</b> (safe, no data lost — it only adds a small table so a failed video's edit is refunded automatically). <b>3)</b> Download the public website again and drop it on Netlify. The same Agnes key is used; no new key is needed.</p>
+        <p class="small">For the latest <b>Video</b> tab (only original face, skin &amp; hairstyle from the photo; reference + final video up to 30 seconds; more video formats accepted) to work on the public website, deploy the latest Edge Function again: <b>1)</b> Click <b>Copy Edge Function code</b> above, paste it into <code>agnes-proxy</code> in Supabase <b>Edge Functions</b>, keep <b>Verify JWT OFF</b> and <b>Deploy</b>. <b>2)</b> Click <b>Copy video SQL</b> below and Run it once in the Supabase <b>SQL Editor</b> (safe, no data lost — it only adds a small table so a failed video's edit is refunded automatically). <b>3)</b> Download the public website again and drop it on Netlify. The same Agnes key is used; no new key is needed.</p>
         <div class="row">
           <button class="btn primary" id="copyVideoSqlBtn" type="button">Copy video SQL</button>
         </div>
@@ -1529,22 +1532,36 @@ Deno.serve(async (req) => {
       // the browser. Write one image-to-video prompt describing the motion.
       const frames = (Array.isArray(body.frames) ? body.frames : [])
         .filter((u) => typeof u === "string" &&
-          u.indexOf("data:image/") === 0 && u.length < 3000000).slice(0, 5);
+          u.indexOf("data:image/") === 0 && u.length < 3000000).slice(0, 8);
       if (!frames.length) return json({ error: "no_frames" }, 400);
+      const refSeconds = Math.min(30, Math.max(0, Number(body.duration) || 0));
       const instruction =
         "These images are frames from ONE reference video, in time order " +
-        "(first frame = start, last frame = end). Write ONE detailed " +
-        "image-to-video prompt so an AI video model recreates this same " +
-        "motion with a DIFFERENT person taken from a separate input photo. " +
-        "Describe in order: the subject's body movement and pose changes " +
-        "from start to end (dance steps, hand gestures, head turns, " +
-        "walking, expressions), the camera movement and framing, the " +
+        "(first frame = start, last frame = end)" +
+        (refSeconds ? ", covering about " + Math.round(refSeconds) +
+          " seconds of motion" : "") +
+        ". Write ONE detailed image-to-video prompt so an AI video model " +
+        "recreates this same motion with a DIFFERENT person taken from a " +
+        "separate input photo. IMPORTANT RULE: from the input photo take " +
+        "ONLY the person's original face, original skin (skin tone and " +
+        "natural skin texture) and original hairstyle - nothing else from " +
+        "that photo. Everything else comes from this reference video: " +
+        "outfit, body pose and movement, background, location, lighting " +
+        "and camera. Describe in order: the subject's body movement and " +
+        "pose changes from start to end (dance steps, hand gestures, head " +
+        "turns, walking, expressions) with the timing spread across the " +
+        "full video length, the camera movement and framing, the " +
         "background and location, lighting, outfit style and colors in " +
         "tasteful fully-clothed fashion terms, mood and video style. " +
         "Do NOT describe the reference person's face, hairstyle, skin tone " +
-        "or identity. Say clearly to keep the real face, hairstyle and " +
-        "identity of the person from the input photo unchanged and " +
-        "consistent in every frame. Smooth natural motion, photorealistic. " +
+        "or identity. Say clearly, at the start and again at the end, " +
+        "that the face, skin and hairstyle from the uploaded input photo " +
+        "are swapped into the video, replacing the reference person's " +
+        "face and hairstyle completely, and ONLY the original face, " +
+        "skin and hairstyle come from the " +
+        "input photo, unchanged and consistent in every frame, and the " +
+        "outfit, pose, motion and background come from the reference " +
+        "video. Smooth natural motion, photorealistic. " +
         "Reply with only the prompt text, no explanation.";
       const parts = [{ type: "text", text: instruction }];
       for (const u of frames)
@@ -1572,8 +1589,11 @@ Deno.serve(async (req) => {
         return json({ error: "no_image" }, 400);
       const promptText = String(body.prompt || "").trim();
       if (!promptText) return json({ error: "no_prompt" }, 400);
-      const framesWanted = [81, 121, 161, 241, 441].includes(Number(body.num_frames))
+      const framesWanted = [81, 121, 161, 241, 361, 441].includes(Number(body.num_frames))
         ? Number(body.num_frames) : 121;
+      // Agnes max is 441 frames; 441 @ 15fps = about 30 seconds.
+      const frameRate = [15, 22, 24].includes(Number(body.frame_rate))
+        ? Number(body.frame_rate) : 24;
       const width = Math.min(1536, Math.max(256, Number(body.width) || 768));
       const height = Math.min(1536, Math.max(256, Number(body.height) || 1152));
       if (!isAdminUser) {
@@ -1598,9 +1618,12 @@ Deno.serve(async (req) => {
           image,
           width, height,
           num_frames: framesWanted,
-          frame_rate: 24,
+          frame_rate: frameRate,
           negative_prompt: "face change, identity change, different person, " +
-            "morphing face, deformed hands, extra fingers, blurry, low quality",
+            "hairstyle change, different hairstyle, skin tone change, " +
+            "different skin color, beautified face, morphing face, " +
+            "outfit from input photo, background from input photo, " +
+            "deformed hands, extra fingers, blurry, low quality",
         }),
       });
       const d = await r.json().catch(() => null);
@@ -2414,7 +2437,7 @@ function extractReferencePrompt(){
     "lighting, camera angle and framing, mood and photo style. Do NOT describe the reference person's face, hairstyle, " +
     "skin tone or identity. Describe the outfit in tasteful fashion terms; if the reference outfit is revealing, " +
     "describe a stylish fully-clothed version with the same colors and style instead. " +
-    "Say clearly to keep the real face and hairstyle of the person from the input photo unchanged. " +
+    "Say clearly that ONLY the original face, original skin (tone and texture) and original hairstyle come from the input photo, unchanged - outfit, pose and background come from the reference. " +
     "Reply with only the prompt text, no explanation.";
   resizeToDataUri(state.photos.reference, 1024, 0.88).then(function(r){
     return agnesProxy({action:"prompt", image:r.uri, instruction:instruction});
@@ -2455,10 +2478,10 @@ function friendlyRpcError(e){
 function buildEditText(prompt){
   var mode = personMode();
   var who = mode === "both"
-    ? "Photo 1 is the man and Photo 2 is the woman. Keep BOTH of their real faces and hairstyles exactly as in their photos."
+    ? "Photo 1 is the man and Photo 2 is the woman. From their photos take ONLY their original faces, original skin (tone and texture) and original hairstyles, exactly as in their photos - nothing else from those photos."
     : mode === "female"
-    ? "The input photo is the woman. Keep her real face and hairstyle exactly as in her photo."
-    : "The input photo is the man. Keep his real face and hairstyle exactly as in his photo.";
+    ? "The input photo is the woman. From her photo take ONLY her original face, original skin (tone and texture) and original hairstyle, exactly as in her photo - nothing else from that photo."
+    : "The input photo is the man. From his photo take ONLY his original face, original skin (tone and texture) and original hairstyle, exactly as in his photo - nothing else from that photo.";
   var ref = state.photos.reference
     ? " The last image is only a reference for pose, outfit, background and lighting - do not copy any reference person's face, hairstyle or identity."
     : "";
@@ -2467,7 +2490,7 @@ function buildEditText(prompt){
       "dramatic lighting, magazine-cover look, tasteful and elegant."
     : "";
   return who + ref +
-    " Do not change, beautify, slim, reshape or swap the face. Do not change the hairstyle or skin tone. " +
+    " Do not change, beautify, slim, reshape or swap the face. Do not change the hairstyle, skin tone or skin texture. Outfit, pose and background come from the prompt/reference, not from the input photo. " +
     "Photorealistic, natural skin texture, same person clearly recognizable. " + prompt + bold;
 }
 function runEdit(){
@@ -2614,17 +2637,19 @@ function handleVideoFile(kind, f){
     });
     return;
   }
-  /* Reference video */
+  /* Reference video: up to 30 seconds used, many formats accepted.
+     If the browser cannot decode it (HEVC MOV, MKV, 3GP...), it is
+     converted inside the browser and frames are taken from that. */
   var name = (f.name || "").toLowerCase();
   var okType = (f.type || "").indexOf("video/") === 0 ||
-    /\.(mp4|webm|mov|m4v)$/.test(name);
-  if(!okType){ vMsg("Please select a video file (MP4, WebM or MOV).", "err"); return; }
+    /\.(mp4|webm|mov|m4v|3gp|3gpp|mkv|avi|mpg|mpeg|ts|m2ts|wmv|flv|ogv)$/.test(name);
+  if(!okType){ vMsg("Please select a video file (MP4, MOV, WebM, MKV, 3GP...).", "err"); return; }
   if(f.size > 100 * 1024 * 1024){
-    vMsg("This video is bigger than 100 MB. Please upload a shorter / smaller reference video.", "err");
+    vMsg("This video is bigger than 100 MB. Please upload a shorter / smaller reference video (maximum 30 seconds is used).", "err");
     return;
   }
   var rseq = ++state.video.seq;
-  state.video.frames = [];
+  state.video.frames = []; state.video.duration = 0;
   $("rm-vref").classList.add("hidden");
   $("vFrames").className = "frames"; $("vFrames").innerHTML = "";
   $("vPromptBtnRow").classList.add("hidden");
@@ -2639,12 +2664,28 @@ function handleVideoFile(kind, f){
   info.textContent = "Reading the reference video\u2026";
   rdrop.appendChild(info);
   msg("vRefMsg", "Reading the motion from your reference video\u2026 please wait.");
-  extractVideoFrames(f).then(function(out){
+  extractVideoFrames(f, function(text){
+    if(rseq !== state.video.seq) return;
+    info.textContent = "Converting video format\u2026";
+    msg("vRefMsg", text);
+  }).then(function(out){
     if(rseq !== state.video.seq) return;
     state.video.frames = out.frames;
     state.video.duration = out.duration;
-    info.textContent = "Reference video \u00b7 " + out.duration.toFixed(1) +
-      " sec \u00b7 " + out.w + "x" + out.h;
+    /* Final length follows the reference, maximum 30 seconds. */
+    var d = out.duration;
+    $("vDuration").value = d <= 6 ? "121:24" : d <= 12 ? "241:24" :
+      d <= 17 ? "361:24" : d <= 22 ? "441:22" : "441:15";
+    if(out.converted){
+      /* Browser could not play the original - show a taken frame. */
+      rdrop.innerHTML = "";
+      var im0 = document.createElement("img");
+      im0.src = out.frames[0]; im0.alt = "Reference video frame";
+      rdrop.appendChild(im0); rdrop.appendChild(info);
+    }
+    info.textContent = "Reference video \u00b7 " + out.fullDuration.toFixed(1) +
+      " sec" + (out.fullDuration > 30 ? " (first 30 sec used)" : "") +
+      (out.w ? " \u00b7 " + out.w + "x" + out.h : "");
     $("rm-vref").classList.remove("hidden");
     var strip = $("vFrames"); strip.innerHTML = "";
     out.frames.forEach(function(uri, i){
@@ -2654,121 +2695,261 @@ function handleVideoFile(kind, f){
     });
     strip.className = "frames show";
     $("vPromptBtnRow").classList.remove("hidden");
-    if(out.duration > 20)
-      msg("vRefMsg", "Long reference video (" + out.duration.toFixed(0) +
-        " sec) \u2014 the final video is 5\u201310 seconds, so a 3\u201315 second reference gives a closer result. Getting the motion prompt\u2026");
-    getVideoMotionPrompt();
+    var note = out.fullDuration > 30
+      ? "Reference is " + out.fullDuration.toFixed(0) +
+        " sec \u2014 maximum 30 seconds is used, so the first 30 seconds were taken and the final video is set to about 30 seconds. "
+      : "";
+    getVideoMotionPrompt(note);
   }).catch(function(e){
     if(rseq !== state.video.seq) return;
-    state.video.frames = []; $("file-vref").value = "";
-    info.textContent = "Could not read this video";
-    msg("vRefMsg", (e && e.message) ||
-      "This video could not be opened in the browser. Please upload an MP4 video.", "err");
+    state.video.frames = []; state.video.duration = 0;
+    $("rm-vref").classList.remove("hidden");
+    info.textContent = "Video added \u2014 write the motion prompt below";
+    msg("vRefMsg", ((e && e.message) ||
+      "This video could not be read.") +
+      " You can still write the motion prompt yourself below and click Make video, or try another video.", "err");
   });
 }
-function extractVideoFrames(file){
-  return new Promise(function(resolve, reject){
-    var url = URL.createObjectURL(file);
-    var v = document.createElement("video");
-    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
-    var done = false;
-    function fail(m){
-      if(done) return; done = true; URL.revokeObjectURL(url);
-      reject(new Error(m));
-    }
-    var loadTimer = setTimeout(function(){
-      fail("This video took too long to open. Please upload a shorter MP4 video.");
-    }, 30000);
-    v.addEventListener("error", function(){
-      clearTimeout(loadTimer);
-      fail("This video format could not be opened in the browser. Please upload an MP4 video.");
-    });
-    v.addEventListener("loadedmetadata", function(){
-      clearTimeout(loadTimer);
-      var duration = v.duration;
-      function start(){
-        if(!isFinite(duration) || duration <= 0){
-          fail("Could not read this video's length. Please upload an MP4 video.");
-          return;
+function videoFrameCount(dur){ return dur > 20 ? 8 : dur > 10 ? 6 : 4; }
+function extractVideoFrames(file, onStatus){
+  return extractFramesNative(file).catch(function(){
+    if(onStatus) onStatus("This video format does not open directly in the " +
+      "browser, so it is being converted here on your phone\u2026 first " +
+      "time it downloads the converter, please keep this page open.");
+    return extractFramesConverted(file);
+  });
+}
+function extractFramesNative(file){
+  function attempt(playFirst){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var v = document.createElement("video");
+      v.muted = true; v.playsInline = true;
+      v.setAttribute("playsinline", ""); v.preload = "auto"; v.src = url;
+      var done = false;
+      function fail(m){
+        if(done) return; done = true;
+        try{ v.pause(); }catch(e){}
+        URL.revokeObjectURL(url); reject(new Error(m));
+      }
+      var loadTimer = setTimeout(function(){
+        fail("This video took too long to open.");
+      }, 20000);
+      v.addEventListener("error", function(){
+        clearTimeout(loadTimer); fail("format");
+      });
+      function capture(){
+        try{
+          if(!v.videoWidth || !v.videoHeight) return null;
+          var scale = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+          var c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(v.videoWidth * scale));
+          c.height = Math.max(1, Math.round(v.videoHeight * scale));
+          var cx = c.getContext("2d");
+          cx.drawImage(v, 0, 0, c.width, c.height);
+          /* Reject blank/black frames (decoder not ready yet). */
+          var px = cx.getImageData(0, 0, c.width, c.height).data;
+          var sum = 0, n = 0, i;
+          for(i = 0; i < px.length; i += 400){ sum += px[i]; n++; }
+          if(n && sum / n < 4) return null;
+          return c.toDataURL("image/jpeg", 0.82);
+        }catch(e){ return null; }
+      }
+      function start(duration){
+        if(done) return;
+        clearTimeout(loadTimer);
+        if(!isFinite(duration) || duration <= 0 || !v.videoWidth){
+          fail("format"); return;
         }
-        var fracs = [0.04, 0.36, 0.68, 0.96];
-        var times = fracs.map(function(fr){
-          return Math.min(Math.max(fr * duration, 0.01), Math.max(duration - 0.05, 0.01));
-        });
-        var frames = [], i = 0;
+        var useDur = Math.min(duration, 30);
+        var count = videoFrameCount(useDur), frames = [], i = 0;
         function next(){
-          if(i >= times.length){
+          if(i >= count){
             if(done) return; done = true;
             var w = v.videoWidth, h = v.videoHeight;
+            try{ v.pause(); }catch(e){}
             URL.revokeObjectURL(url);
-            if(!frames.length){
-              reject(new Error("No frames could be taken from this video. Please upload an MP4 video."));
-              return;
-            }
-            resolve({frames: frames, duration: duration, w: w, h: h});
+            if(frames.length < 2){ reject(new Error("format")); return; }
+            resolve({frames: frames, duration: useDur,
+              fullDuration: duration, w: w, h: h, converted: false});
             return;
           }
-          var t = times[i++];
-          var seeked = false;
-          var timer = setTimeout(function(){
-            if(seeked) return; seeked = true; next();
-          }, 8000);
-          function onSeeked(){
-            if(seeked) return; seeked = true;
-            clearTimeout(timer);
-            v.removeEventListener("seeked", onSeeked);
-            try{
-              var scale = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
-              var c = document.createElement("canvas");
-              c.width = Math.max(1, Math.round(v.videoWidth * scale));
-              c.height = Math.max(1, Math.round(v.videoHeight * scale));
-              c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-              frames.push(c.toDataURL("image/jpeg", 0.82));
-            }catch(e){}
+          var t = Math.min(Math.max(useDur * (i + 0.5) / count, 0.05),
+            Math.max(useDur - 0.05, 0.05));
+          i++;
+          var settled = false;
+          function grab(){
+            if(settled) return; settled = true;
+            var uri = capture();
+            if(uri) frames.push(uri);
             next();
           }
-          v.addEventListener("seeked", onSeeked);
-          try{ v.currentTime = t; }catch(e){ onSeeked(); }
+          var timer = setTimeout(grab, 6000);
+          v.addEventListener("seeked", function onSeeked(){
+            v.removeEventListener("seeked", onSeeked);
+            clearTimeout(timer);
+            setTimeout(grab, 120);
+          });
+          try{ v.currentTime = t; }catch(e){ clearTimeout(timer); grab(); }
         }
-        next();
+        if(playFirst){
+          var pr = v.play();
+          if(pr && pr.catch) pr.catch(function(){});
+          setTimeout(function(){ try{ v.pause(); }catch(e){} next(); }, 600);
+        }else next();
       }
-      if(isFinite(duration) && duration > 0){ start(); return; }
-      /* Some WebM files report Infinity until seeked to the end. */
-      v.addEventListener("durationchange", function onDc(){
-        if(isFinite(v.duration) && v.duration > 0){
-          v.removeEventListener("durationchange", onDc);
-          duration = v.duration; start();
-        }
+      v.addEventListener("loadedmetadata", function(){
+        var duration = v.duration;
+        if(isFinite(duration) && duration > 0){ start(duration); return; }
+        /* Some WebM files report Infinity until seeked to the end. */
+        var waited = false;
+        v.addEventListener("durationchange", function onDc(){
+          if(isFinite(v.duration) && v.duration > 0 && !waited){
+            waited = true;
+            v.removeEventListener("durationchange", onDc);
+            start(v.duration);
+          }
+        });
+        try{ v.currentTime = 1e7; }catch(e){}
+        setTimeout(function(){
+          if(!waited && !done){
+            if(isFinite(v.duration) && v.duration > 0) start(v.duration);
+            else fail("format");
+          }
+        }, 5000);
       });
-      try{ v.currentTime = 1e7; }catch(e){ start(); }
-      setTimeout(function(){ if(!done && !isFinite(duration)) start(); }, 4000);
     });
+  }
+  return attempt(false).catch(function(){ return attempt(true); });
+}
+/* Fallback for formats the browser cannot decode (HEVC MOV, MKV, AVI,
+   3GP...): convert + take frames with ffmpeg.wasm, loaded only if needed. */
+var ffmpegPromise = null;
+function loadScriptOnce(src){
+  return new Promise(function(resolve, reject){
+    var sc = document.createElement("script");
+    sc.src = src; sc.onload = resolve;
+    sc.onerror = function(){ reject(new Error("converter load failed")); };
+    document.head.appendChild(sc);
   });
 }
-function getVideoMotionPrompt(){
+function getFfmpeg(){
+  if(ffmpegPromise) return ffmpegPromise;
+  ffmpegPromise = (async function(){
+    if(!window.FFmpegWASM)
+      await loadScriptOnce("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js");
+    if(!window.FFmpegUtil)
+      await loadScriptOnce("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js");
+    var FFmpeg = window.FFmpegWASM.FFmpeg;
+    var toBlobURL = window.FFmpegUtil.toBlobURL;
+    var core = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+    var ff = new FFmpeg();
+    var opts = {
+      coreURL: await toBlobURL(core + "/ffmpeg-core.js", "text/javascript"),
+      wasmURL: await toBlobURL(core + "/ffmpeg-core.wasm", "application/wasm")
+    };
+    try{
+      opts.classWorkerURL = await toBlobURL(
+        "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js",
+        "text/javascript");
+    }catch(e){}
+    await ff.load(opts);
+    return ff;
+  })();
+  ffmpegPromise.catch(function(){ ffmpegPromise = null; });
+  return ffmpegPromise;
+}
+function extractFramesConverted(file){
+  return (async function(){
+    var ff = await getFfmpeg();
+    var ext = ((file.name || "").split(".").pop() || "mp4").toLowerCase()
+      .replace(/[^a-z0-9]/g, "") || "mp4";
+    var input = "input." + ext, logs = [];
+    function onLog(e){ logs.push(e.message || ""); }
+    ff.on("log", onLog);
+    try{
+      await ff.writeFile(input, new Uint8Array(await file.arrayBuffer()));
+      try{ await ff.exec(["-i", input]); }catch(e){}
+      var text = logs.join("\n");
+      var dm = text.match(/Duration:\s*(\d+):(\d+):([\d.]+)/);
+      var duration = dm ? Number(dm[1]) * 3600 + Number(dm[2]) * 60 +
+        Number(dm[3]) : 0;
+      if(!duration) throw new Error("no duration");
+      var useDur = Math.min(duration, 30);
+      var count = videoFrameCount(useDur);
+      var fps = Math.max(count / useDur, 0.05);
+      var vm = text.match(/Video:[^\n]*?(\d{2,5})x(\d{2,5})/);
+      await ff.exec(["-i", input, "-t", "30",
+        "-vf", "fps=" + fps.toFixed(4) + ",scale=640:-2",
+        "-frames:v", String(count), "-q:v", "4", "f%02d.jpg"]);
+      var frames = [];
+      for(var i = 1; i <= count; i++){
+        var fn = "f" + (i < 10 ? "0" : "") + i + ".jpg";
+        try{
+          var data = await ff.readFile(fn);
+          var uri = await new Promise(function(res, rej){
+            var r = new FileReader();
+            r.onload = function(){ res(r.result); };
+            r.onerror = rej;
+            r.readAsDataURL(new Blob([data], {type: "image/jpeg"}));
+          });
+          frames.push(uri);
+          try{ await ff.deleteFile(fn); }catch(e){}
+        }catch(e){}
+      }
+      if(frames.length < 2) throw new Error("no frames");
+      return {frames: frames, duration: useDur, fullDuration: duration,
+        w: vm ? Number(vm[1]) : 0, h: vm ? Number(vm[2]) : 0,
+        converted: true};
+    }finally{
+      try{ ff.off("log", onLog); }catch(e){}
+      try{ await ff.deleteFile(input); }catch(e){}
+    }
+  })().catch(function(){
+    throw new Error("This video format could not be opened or converted " +
+      "in the browser. Please try an MP4 video, or screen-record the " +
+      "reference and upload that recording.");
+  });
+}
+function getVideoMotionPrompt(note){
   if(!state.video.frames.length || state.video.promptBusy)
     return Promise.resolve(false);
   state.video.promptBusy = true;
   $("vPromptBtn").disabled = true;
   msg("vRefMsg", "Getting the motion prompt from the reference video\u2026 please wait.");
-  return agnesProxy({action: "video_prompt", frames: state.video.frames})
+  return agnesProxy({action: "video_prompt", frames: state.video.frames,
+    duration: state.video.duration || 0})
   .then(function(data){
     state.video.promptBusy = false; $("vPromptBtn").disabled = false;
     $("vPrompt").value = data.text;
-    msg("vRefMsg", "Motion prompt ready! Check it below, then click Make video.", "ok");
+    msg("vRefMsg", (note || "") + "Motion prompt ready! Check it below, then click Make video.", "ok");
     return true;
   }).catch(function(e){
     state.video.promptBusy = false; $("vPromptBtn").disabled = false;
-    msg("vRefMsg", friendlyRpcError(e) + " Or write the motion prompt yourself below.", "err");
+    msg("vRefMsg", (note || "") + friendlyRpcError(e) + " Or write the motion prompt yourself below.", "err");
     return false;
   });
 }
 function buildVideoText(prompt){
-  return "Animate the person in the input photo. Keep their real face, " +
-    "hairstyle, skin tone and identity exactly the same and consistent in " +
-    "every frame \u2014 do not change, beautify or swap the face. " +
-    "Tasteful, fully-clothed fashion look. Smooth natural motion, " +
-    "photorealistic, no morphing. " + prompt;
+  return "Face and hairstyle swap: replace the reference video " +
+    "person's face and hairstyle completely with the face and hairstyle " +
+    "from the uploaded input photo. Create the video using ONLY the " +
+    "original face, original skin (skin tone and natural skin texture) " +
+    "and original hairstyle from the input photo, swapped onto the " +
+    "person in the video in every frame \u2014 take nothing else from " +
+    "that photo: not the " +
+    "outfit, not the pose, not the background. The outfit, body pose, " +
+    "motion, background, location, lighting and camera movement come " +
+    "from the motion prompt / reference video below. Keep that same " +
+    "original face, skin and hairstyle unchanged and consistent in " +
+    "every frame \u2014 do not change, beautify, slim, reshape or swap " +
+    "the face, do not change the hairstyle or skin tone. Tasteful, " +
+    "fully-clothed fashion look. Smooth natural motion, photorealistic, " +
+    "no morphing. " + prompt +
+    " Reminder: the uploaded photo's original face, skin and hairstyle " +
+    "are swapped into the video, replacing the reference person's face " +
+    "and hairstyle; everything else follows the reference motion. The " +
+    "reference person's face and hairstyle must not appear at all.";
 }
 function runVideo(){
   if(state.video.busy) return;
@@ -2820,10 +3001,12 @@ function runVideo(){
         var parts = size.split("x");
         width = Number(parts[0]); height = Number(parts[1]);
       }
+      var durParts = String($("vDuration").value || "121:24").split(":");
       return agnesProxy({action: "video_create",
         prompt: buildVideoText(prompt), image: r.uri,
         width: width, height: height,
-        num_frames: Number($("vDuration").value) || 121});
+        num_frames: Number(durParts[0]) || 121,
+        frame_rate: Number(durParts[1]) || 24});
     });
   }).then(function(created){
     setProgress(12, "Video is being made\u2026");
@@ -2840,7 +3023,7 @@ function runVideo(){
             (st.detail ? " (" + st.detail + ")" : "") + "." +
             (st.refunded ? " Your 1 edit was refunded." : "") +
             " Try a clearer photo / shorter reference video and click Make video again.");
-        if(polls >= 84)
+        if(polls >= 180)
           throw new Error("The video is taking very long and may still finish on the Agnes server. Please wait a few minutes and try again.");
         var serverPct = (st.progress != null && st.progress > 0)
           ? 12 + st.progress * 0.85 : pct + 1.5;
@@ -2850,7 +3033,7 @@ function runVideo(){
       }).catch(function(e){
         if(e && /could not make|taking very long/.test(e.message || "")) throw e;
         errors++;
-        if(errors >= 5 || polls >= 84) throw e;
+        if(errors >= 5 || polls >= 180) throw e;
         return new Promise(function(res){ setTimeout(res, 5000); }).then(poll);
       });
     }
