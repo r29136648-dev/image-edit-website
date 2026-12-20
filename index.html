@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -113,361 +114,83 @@
 <body>
 <div class="wrap">
 
-  <!-- ============ SETUP (Supabase connect cheyyaka mundu) ============ -->
+  <!-- ============ SETUP (before connecting Supabase) ============ -->
   <section id="setupView" class="hidden">
     <h1>Photo Edit Website — Setup</h1>
-    <p class="sub">User + Admin website ready macha. Public URL kosam mundu nee <b>free Supabase</b> connect cheyyali — login, users, plans, payments anni akkade save avuthayi. Okkasari setup chesthe chaalu.</p>
+    <p class="sub">The User + Admin website is ready. For a public URL, first connect your <b>free Supabase</b> — login, users, plans and payments are all saved there. You only need to set it up once.</p>
 
     <div class="card">
       <h2>Supabase free account — steps</h2>
       <ol class="steps">
-        <li><a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> open chesi <b>Start your project</b> → GitHub leda email tho free signup cheyie.</li>
-        <li><b>New project</b> click cheyie. Name: <code>photo-edit</code>. Database password strong ga petti save chesuko. Region: <b>Mumbai (ap-south-1)</b> unte adi select cheyie. <b>Create new project</b> — 2 minutes wait cheyie.</li>
-        <li>Left side <b>SQL Editor</b> → <b>New query</b>. Kindha <b>SQL copy</b> button kotti, akkada paste chesi <b>Run</b> cheyie. “Success” ravali. (Tables, 5 free edits, plans, payments, admin rules anni create avuthayi.)</li>
-        <li>Left side <b>Edge Functions</b> → <b>Deploy a new function → Via Editor</b>. Name: <code>agnes-proxy</code>. Kindha <b>Edge Function code copy</b> kotti, akkada motham paste chesi <b>Deploy</b> cheyie. Function settings lo <b>Verify JWT OFF</b> cheyie (login check code lone undi). Deeni valla nee Agnes key users ki kanipinchadu — edit server lone jaruguthundi.</li>
-        <li><b>Mails ki Brevo:</b> kindha <b>Brevo SMTP</b> card lo steps follow chesi Supabase lo custom SMTP set cheyie. Tarvatha <b>Authentication → Sign In / Providers → Email</b> lo <b>Confirm email ON</b> chesi Save cheyie — confirmation mariyu forgot-password mails Brevo nunchi velthayi, Supabase free mail rate limit radu.</li>
-        <li><b>Google direct login:</b> kindha <b>Google login</b> card lo steps follow chesi Supabase lo Google provider ON cheyie. Appudu users email/password lekunda <b>Google tho direct login</b> avutharu.</li>
-        <li>Left kindha <b>Project Settings → API</b> (leda Data API) open cheyie. <b>Project URL</b> mariyu <b>anon public</b> key copy chesi kindha paste cheyie. <b>service_role key eppudu ikkada paste cheyyaku</b> — adi secret.</li>
-        <li><b>Test connection</b> kotti, tarvatha <b>Public website download</b> cheyie. Aa <code>index.html</code> file ni <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> lo drop chesthe <b>public URL</b> vastundi (Netlify free signup adagachu). Aa URL ye users ki pampali.</li>
-        <li><b>Forgot password + Google kosam:</b> Public URL vachaka Supabase <b>Authentication → URL Configuration</b> lo <b>Site URL</b> ki aa public URL petti, <b>Redirect URLs</b> lo kuda ade public URL add chesi <b>Save</b> cheyie. Appude password reset link mariyu Google login correct ga website ki tirigi vastayi.</li>
-        <li>Public URL open chesi <b>mundu nuvve register</b> avvu. Tarvatha kindha nee email petti admin SQL copy chesi Supabase SQL Editor lo Run cheyie — appudu nuvvu <b>Admin</b> avuthav.</li>
-        <li>Admin login ayyi <b>Admin → Settings</b> lo nee <b>Agnes key</b> mariyu <b>UPI ID</b> set cheyie, <b>Plans</b> check / create cheyie. Anthe — website live.</li>
+        <li>Open <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> and click <b>Start your project</b> → sign up free with GitHub or email.</li>
+        <li>Click <b>New project</b>. Name: <code>photo-edit</code>. Set a strong database password and save it. Region: select <b>Mumbai (ap-south-1)</b> if available. Click <b>Create new project</b> and wait 2 minutes.</li>
+        <li>On the left, open <b>SQL Editor</b> → <b>New query</b>. Click the <b>Copy SQL</b> button below, paste it there and click <b>Run</b>. You should see “Success”. (This creates the tables, 5 free edits, plans, payments and admin rules.)</li>
+        <li>On the left, open <b>Edge Functions</b> → <b>Deploy a new function → Via Editor</b>. Name: <code>agnes-proxy</code>. Click <b>Copy Edge Function code</b> below, paste it all there and click <b>Deploy</b>. In the function settings, turn <b>Verify JWT OFF</b> (the login check is inside the code). This keeps your Agnes key hidden from users — editing happens on the server.</li>
+        <li><b>Email confirmation is OFF for now:</b> because mails are not going out during the Mailjet suspension, turn <b>Confirm email OFF</b> in Supabase under <b>Authentication → Sign In / Providers → Email</b> and Save. Users can then <b>log in directly</b> after registering, without mail verification. Once the suspension is removed, turn <b>Email confirmation ON</b> in the website under <b>Admin → Settings</b> and also turn <b>Confirm email ON</b> in Supabase — confirmation mails will start going out again.</li>
+        <li><b>Google direct login:</b> follow the steps in the <b>Google login</b> card below to turn the Google provider ON in Supabase. Users can then <b>log in directly with Google</b>, without an email/password.</li>
+        <li>At the bottom left, open <b>Project Settings → API</b> (or Data API). Copy the <b>Project URL</b> and the <b>anon public</b> key and paste them below. <b>Never paste the service_role key here</b> — it is secret.</li>
+        <li>Click <b>Test connection</b>, then <b>Download public website</b>. Drop that <code>index.html</code> file at <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> to get a <b>public URL</b> (Netlify may ask for a free signup). That is the URL to send to users.</li>
+        <li><b>For Forgot password + Google:</b> once you have the public URL, set it as the <b>Site URL</b> in Supabase under <b>Authentication → URL Configuration</b>, add the same public URL under <b>Redirect URLs</b>, and <b>Save</b>. Only then will the password reset link and Google login return to the website correctly.</li>
+        <li>Open the public URL and <b>register yourself first</b>. Then enter your email below, copy the admin SQL and Run it in the Supabase SQL Editor — you will become the <b>Admin</b>.</li>
+        <li>Log in as Admin and set your <b>Agnes key</b> and <b>UPI ID</b> under <b>Admin → Settings</b>, and check / create the <b>Plans</b>. That's it — the website is live.</li>
       </ol>
       <div class="row">
-        <button class="btn primary" id="copySqlBtn" type="button">SQL copy cheyie</button>
-        <button class="btn" id="downloadSqlBtn" type="button">SQL file download</button>
-        <button class="btn" id="toggleSqlBtn" type="button">SQL chudu</button>
+        <button class="btn primary" id="copySqlBtn" type="button">Copy SQL</button>
+        <button class="btn" id="downloadSqlBtn" type="button">Download SQL file</button>
+        <button class="btn" id="toggleSqlBtn" type="button">View SQL</button>
       </div>
       <div class="row" style="margin-top:10px">
-        <button class="btn primary" id="copyEdgeBtn" type="button">Edge Function code copy cheyie</button>
-        <button class="btn" id="toggleEdgeBtn" type="button">Code chudu</button>
+        <button class="btn primary" id="copyEdgeBtn" type="button">Copy Edge Function code</button>
+        <button class="btn" id="toggleEdgeBtn" type="button">View code</button>
       </div>
-      <pre class="sql hidden" id="edgeView">// agnes-proxy - Supabase Edge Function
-// Agnes key server lone untundi, user browser ki velladu.
-import { createClient } from "jsr:@supabase/supabase-js@2";
-
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-function json(body, status) {
-  return new Response(JSON.stringify(body), {
-    status: status || 200,
-    headers: { ...cors, "Content-Type": "application/json" },
-  });
-}
-
-Deno.serve(async (req) =&gt; {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  try {
-    const admin = createClient(
-      Deno.env.get("SUPABASE_URL"),
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
-    );
-    const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
-    const { data: userData, error: userErr } = await admin.auth.getUser(token);
-    if (userErr || !userData.user) return json({ error: "login_required" }, 401);
-    const uid = userData.user.id;
-
-    const { data: p } = await admin.from("profiles").select("*").eq("id", uid).single();
-    if (!p) return json({ error: "profile_not_found" }, 404);
-    if (!p.is_active) return json({ error: "deactivated" }, 403);
-    const isAdminUser = p.role === "admin";
-    if (!isAdminUser &amp;&amp; p.edits_used &gt;= p.free_edits + p.paid_edits) {
-      return json({ error: "no_balance" }, 403);
-    }
-    const { data: settings } = await admin.from("settings")
-      .select("agnes_key").eq("id", 1).single();
-    const key = settings &amp;&amp; settings.agnes_key;
-    if (!key) return json({ error: "key_not_set" }, 400);
-
-    const body = await req.json();
-
-    if (body.action === "prompt") {
-      const res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-        body: JSON.stringify({
-          model: "agnes-2.5-flash",
-          messages: [{ role: "user", content: [
-            { type: "text", text: String(body.instruction || "") },
-            { type: "image_url", image_url: { url: String(body.image || "") } },
-          ] }],
-        }),
-      });
-      const data = await res.json().catch(() =&gt; null);
-      if (!res.ok) return json({ error: "agnes_" + res.status }, 502);
-      const text = data &amp;&amp; data.choices &amp;&amp; data.choices[0] &amp;&amp;
-        data.choices[0].message &amp;&amp; data.choices[0].message.content;
-      if (!text) return json({ error: "no_prompt" }, 502);
-      return json({ text: String(text).trim() });
-    }
-
-    if (body.action === "edit") {
-      // Mundu count penchu (admin unlimited), fail aithe venakki
-      if (!isAdminUser) {
-        const { data: upd } = await admin.from("profiles")
-          .update({ edits_used: p.edits_used + 1 })
-          .eq("id", uid).eq("edits_used", p.edits_used).select("id");
-        if (!upd || !upd.length) return json({ error: "try_again" }, 409);
-      }
-      const refund = async () =&gt; {
-        if (isAdminUser) return;
-        const { data: cur } = await admin.from("profiles")
-          .select("edits_used").eq("id", uid).single();
-        if (cur) await admin.from("profiles")
-          .update({ edits_used: Math.max(0, cur.edits_used - 1) }).eq("id", uid);
-      };
-      const res = await fetch("https://apihub.agnes-ai.com/v1/images/generations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-        body: JSON.stringify({
-          model: "agnes-image-2.1-flash",
-          prompt: String(body.prompt || ""),
-          size: "1K",
-          ratio: String(body.ratio || "1:1"),
-          extra_body: { image: body.images || [], response_format: "url" },
-        }),
-      });
-      const data = await res.json().catch(() =&gt; null);
-      if (!res.ok) { await refund(); return json({ error: "agnes_" + res.status }, 502); }
-      const item = data &amp;&amp; data.data &amp;&amp; data.data[0];
-      const url = item &amp;&amp; (item.url ||
-        (item.b64_json ? "data:image/png;base64," + item.b64_json : null));
-      if (!url) { await refund(); return json({ error: "no_result" }, 502); }
-      await admin.from("edit_logs").insert({ user_id: uid });
-      return json({ url });
-    }
-
-    return json({ error: "bad_action" }, 400);
-  } catch (e) {
-    return json({ error: String(e &amp;&amp; e.message || e) }, 500);
-  }
-});</pre>
-      <pre class="sql hidden" id="sqlView">-- Photo Edit Website - Supabase setup SQL
--- SQL Editor lo paste chesi Run cheyie. Malli run chesina safe.
-create extension if not exists pgcrypto;
-
-create table if not exists public.settings (
-  id int primary key check (id = 1),
-  agnes_key text not null default '',
-  free_edits_default int not null default 5,
-  upi_id text not null default '',
-  payment_note text not null default ''
-);
-insert into public.settings (id) values (1) on conflict (id) do nothing;
-
-create table if not exists public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  email text not null default '',
-  name text not null default '',
-  role text not null default 'user' check (role in ('user','admin')),
-  is_active boolean not null default true,
-  free_edits int not null default 5,
-  paid_edits int not null default 0,
-  edits_used int not null default 0,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.plans (
-  id uuid primary key default gen_random_uuid(),
-  name text not null unique,
-  price_inr int not null default 0,
-  edits int not null default 10,
-  days int not null default 30,
-  is_active boolean not null default true,
-  created_at timestamptz not null default now()
-);
-insert into public.plans (name, price_inr, edits, days) values
-  ('Starter', 99, 20, 30),
-  ('Pro', 199, 50, 30),
-  ('Mega', 399, 120, 90)
-on conflict (name) do nothing;
-
-create table if not exists public.payments (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles(id) on delete cascade,
-  plan_id uuid references public.plans(id) on delete set null,
-  plan_name text not null default '',
-  amount_inr int not null default 0,
-  edits int not null default 0,
-  txn_id text not null default '',
-  status text not null default 'pending' check (status in ('pending','approved','rejected')),
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.edit_logs (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles(id) on delete cascade,
-  created_at timestamptz not null default now()
-);
-
--- Admin check
-create or replace function public.is_admin()
-returns boolean language sql security definer set search_path = public stable as $$
-  select exists (select 1 from public.profiles
-                 where id = auth.uid() and role = 'admin' and is_active);
-$$;
-
--- Register avvagane profile create (free edits settings nunchi)
-create or replace function public.handle_new_user()
-returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  insert into public.profiles (id, email, name, free_edits)
-  values (new.id, coalesce(new.email,''),
-          coalesce(new.raw_user_meta_data-&gt;&gt;'name',
-                   new.raw_user_meta_data-&gt;&gt;'full_name',''),
-          coalesce((select free_edits_default from public.settings where id = 1), 5))
-  on conflict (id) do nothing;
-  return new;
-end $$;
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
-
--- Edit balance check + Agnes key Edge Function (server) lone jaruguthundi.
--- Pata versions lo unna client functions unte teeseyie:
-drop function if exists public.consume_edit();
-drop function if exists public.refund_edit();
-drop function if exists public.get_agnes_key();
-
--- Users ki UPI details (key kanipinchadu)
-create or replace function public.get_payment_info()
-returns json language sql security definer set search_path = public stable as $$
-  select json_build_object('upi_id', upi_id, 'payment_note', payment_note)
-  from public.settings where id = 1;
-$$;
-
--- Payment approve: edits add avuthayi
-create or replace function public.approve_payment(pid uuid)
-returns text language plpgsql security definer set search_path = public as $$
-declare pay public.payments;
-begin
-  if not public.is_admin() then raise exception 'not_admin'; end if;
-  update public.payments set status = 'approved'
-  where id = pid and status = 'pending' returning * into pay;
-  if not found then return 'already_done'; end if;
-  update public.profiles set paid_edits = paid_edits + pay.edits
-  where id = pay.user_id;
-  return 'approved';
-end $$;
-
-create or replace function public.reject_payment(pid uuid)
-returns text language plpgsql security definer set search_path = public as $$
-begin
-  if not public.is_admin() then raise exception 'not_admin'; end if;
-  update public.payments set status = 'rejected'
-  where id = pid and status = 'pending';
-  return 'rejected';
-end $$;
-
--- Security rules (RLS)
-alter table public.profiles enable row level security;
-alter table public.plans enable row level security;
-alter table public.payments enable row level security;
-alter table public.settings enable row level security;
-alter table public.edit_logs enable row level security;
-
-drop policy if exists profiles_select on public.profiles;
-create policy profiles_select on public.profiles for select
-  using (id = auth.uid() or public.is_admin());
-drop policy if exists profiles_insert on public.profiles;
-create policy profiles_insert on public.profiles for insert
-  with check (id = auth.uid());
-drop policy if exists profiles_update on public.profiles;
-create policy profiles_update on public.profiles for update
-  using (public.is_admin()) with check (public.is_admin());
-
-drop policy if exists plans_select on public.plans;
-create policy plans_select on public.plans for select
-  using (auth.role() = 'authenticated');
-drop policy if exists plans_insert on public.plans;
-create policy plans_insert on public.plans for insert
-  with check (public.is_admin());
-drop policy if exists plans_update on public.plans;
-create policy plans_update on public.plans for update
-  using (public.is_admin()) with check (public.is_admin());
-drop policy if exists plans_delete on public.plans;
-create policy plans_delete on public.plans for delete
-  using (public.is_admin());
-
-drop policy if exists payments_select on public.payments;
-create policy payments_select on public.payments for select
-  using (user_id = auth.uid() or public.is_admin());
-drop policy if exists payments_insert on public.payments;
-create policy payments_insert on public.payments for insert
-  with check (user_id = auth.uid() and status = 'pending');
-drop policy if exists payments_update on public.payments;
-create policy payments_update on public.payments for update
-  using (public.is_admin()) with check (public.is_admin());
-
-drop policy if exists settings_select on public.settings;
-create policy settings_select on public.settings for select
-  using (public.is_admin());
-drop policy if exists settings_update on public.settings;
-create policy settings_update on public.settings for update
-  using (public.is_admin()) with check (public.is_admin());
-drop policy if exists settings_insert on public.settings;
-create policy settings_insert on public.settings for insert
-  with check (public.is_admin());
-
-drop policy if exists logs_select on public.edit_logs;
-create policy logs_select on public.edit_logs for select
-  using (user_id = auth.uid() or public.is_admin());
-
-grant select, insert, update, delete on public.profiles, public.plans,
-  public.payments, public.settings, public.edit_logs to authenticated;
-grant execute on function public.is_admin(),
-  public.approve_payment(uuid), public.reject_payment(uuid),
-  public.get_payment_info() to authenticated;</pre>
+      <pre class="sql hidden" id="edgeView"></pre>
+      <pre class="sql hidden" id="sqlView"></pre>
       <div class="msg" id="sqlMsg"></div>
     </div>
 
     <div class="card">
       <h2>Brevo SMTP — confirmation / forgot-password mails</h2>
-      <p class="small">Manual ga nuvve set cheyyali macha, okkasari chesthe chaalu. Brevo SMTP key website code lo eppudu paste cheyyaku — Supabase dashboard lone pettali.</p>
+      <p class="small">You need to set this up manually, just once. Never paste the Brevo SMTP key into the website code — it goes only in the Supabase dashboard.</p>
       <ol class="steps">
-        <li><a href="https://www.brevo.com" target="_blank" rel="noopener">brevo.com</a> lo free account create chesi login avvu.</li>
-        <li>Brevo lo <b>Senders, Domains &amp; Dedicated IPs → Senders</b> ki velli nee email ni <b>sender ga add chesi verify</b> cheyie (nee email ki verification mail vastundi). Ee email nunchi ne users ki mails velthayi.</li>
-        <li>Brevo lo <b>Settings → SMTP &amp; API → SMTP</b> tab open cheyie. Akkada kanipinche <b>Login</b> copy chesuko, <b>Generate a new SMTP key</b> kotti aa key kuda copy chesuko (key malli kanipinchadu, save chesuko).</li>
-        <li>Supabase lo <b>Authentication → Emails → SMTP Settings</b> ki velli <b>Enable custom SMTP</b> ON chesi, kindha values paste chesi <b>Save</b> cheyie.</li>
-        <li>Supabase <b>Authentication → Sign In / Providers → Email</b> lo <b>Confirm email ON</b> cheyie. <b>Authentication → Rate Limits</b> lo email limit kuda penchukunte ekkuva mails velthayi.</li>
-        <li>Website lo kotha email tho register ayyi test cheyie — confirmation mail Brevo nunchi ravali. Spam folder kuda chudu.</li>
+        <li>Create a free account at <a href="https://www.brevo.com" target="_blank" rel="noopener">brevo.com</a> and log in.</li>
+        <li>In Brevo, go to <b>Senders, Domains &amp; Dedicated IPs → Senders</b> and <b>add and verify your email as a sender</b> (a verification mail will come to your email). Mails to users will be sent from this email.</li>
+        <li>In Brevo, open <b>Settings → SMTP &amp; API → SMTP</b>. Copy the <b>Login</b> shown there, click <b>Generate a new SMTP key</b> and copy that key too (the key will not be shown again, so save it).</li>
+        <li>In Supabase, go to <b>Authentication → Emails → SMTP Settings</b>, turn <b>Enable custom SMTP</b> ON, paste the values below and <b>Save</b>.</li>
+        <li>Until the mail service works, keep <b>Confirm email OFF</b> in Supabase under <b>Authentication → Sign In / Providers → Email</b> and Save — users log in directly without mail verification. Once the mail suspension is removed, turn <b>Confirm email ON</b> and also turn <b>Email confirmation ON</b> in the website under <b>Admin → Settings</b>. Raising the email limit under <b>Authentication → Rate Limits</b> also lets more mails go out.</li>
+        <li>Test by registering on the website with a new email — with confirmation OFF you should go straight in. After turning confirmation ON, a confirmation mail should arrive; check the Spam folder too.</li>
       </ol>
       <dl class="kv">
         <dt>Host</dt><dd><code>smtp-relay.brevo.com</code></dd>
         <dt>Port</dt><dd><code>587</code></dd>
-        <dt>Username</dt><dd>Brevo SMTP tab lo kanipinche <b>Login</b></dd>
-        <dt>Password</dt><dd>Brevo lo generate chesina <b>SMTP key</b> (nee Brevo account password kadu)</dd>
-        <dt>Sender email</dt><dd>Brevo lo verify chesina nee sender email</dd>
+        <dt>Username</dt><dd>The <b>Login</b> shown in the Brevo SMTP tab</dd>
+        <dt>Password</dt><dd>The <b>SMTP key</b> generated in Brevo (not your Brevo account password)</dd>
+        <dt>Sender email</dt><dd>Your sender email verified in Brevo</dd>
         <dt>Sender name</dt><dd><code>Photo Edit</code></dd>
       </dl>
     </div>
 
     <div class="card">
       <h2>Google direct login setup</h2>
-      <p class="small">Website lo <b>Google tho direct login</b> button ready undi macha. Supabase + Google lo ee okka sari setup chesthe pani chesthundi. Google Client Secret kuda website code lo paste cheyyaku — Supabase lone pettali.</p>
+      <p class="small">The <b>Log in directly with Google</b> button is ready on the website. Set this up once in Supabase + Google and it will work. Never paste the Google Client Secret into the website code either — it goes only in Supabase.</p>
       <ol class="steps">
-        <li>Mundu kindha <b>Supabase connect</b> card lo nee <b>Project URL</b> paste cheyie — appudu nee Google callback URL kindha automatic ga ready avuthundi, adi copy chesuko.</li>
-        <li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console → Credentials</a> open chesi project select / create cheyie. <b>OAuth consent screen</b> adigithe <b>External</b> select chesi app name <code>Photo Edit</code>, nee email petti save chesi <b>Publish</b> cheyie.</li>
-        <li><b>Create credentials → OAuth client ID → Web application</b> select cheyie. <b>Authorized JavaScript origins</b> lo nee public website URL (Netlify URL) add cheyie. <b>Authorized redirect URIs</b> lo kindha copy chesina Supabase callback URL paste chesi <b>Create</b> cheyie.</li>
-        <li>Google ichina <b>Client ID</b> mariyu <b>Client Secret</b> copy chesuko.</li>
-        <li>Supabase lo <b>Authentication → Sign In / Providers → Google</b> open chesi <b>Enable Sign in with Google</b> ON chesi, Client ID + Client Secret paste chesi <b>Save</b> cheyie.</li>
-        <li>Supabase <b>Authentication → URL Configuration</b> lo <b>Site URL</b> = nee public URL, <b>Redirect URLs</b> lo kuda ade public URL add chesi Save cheyie.</li>
-        <li>Setup SQL kuda okkasari malli Run cheyie (safe macha, data podu — Google peru profile lo raadaniki). Tarvatha public website download chesi Netlify lo malli drop chesi, <b>Google tho direct login</b> kotti test cheyie. Google user ki kuda 5 free edits vastayi; nee Google email tho login ayyi admin SQL run chesthe nuvvu admin avuthav.</li>
+        <li>First paste your <b>Project URL</b> in the <b>Connect Supabase</b> card below — your Google callback URL will then be ready automatically below; copy it.</li>
+        <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console → Credentials</a> and select / create a project. If it asks for the <b>OAuth consent screen</b>, select <b>External</b>, enter the app name <code>Photo Edit</code> and your email, save and <b>Publish</b>.</li>
+        <li>Select <b>Create credentials → OAuth client ID → Web application</b>. Under <b>Authorized JavaScript origins</b>, add your public website URL (the Netlify URL). Under <b>Authorized redirect URIs</b>, paste the Supabase callback URL you copied below and click <b>Create</b>.</li>
+        <li>Copy the <b>Client ID</b> and <b>Client Secret</b> that Google gives you.</li>
+        <li>In Supabase, open <b>Authentication → Sign In / Providers → Google</b>, turn <b>Enable Sign in with Google</b> ON, paste the Client ID + Client Secret and <b>Save</b>.</li>
+        <li>In Supabase under <b>Authentication → URL Configuration</b>, set <b>Site URL</b> = your public URL, add the same public URL under <b>Redirect URLs</b> and Save.</li>
+        <li>Run the setup SQL once more as well (it is safe, no data is lost — this brings the Google name into the profile). Then download the public website, drop it on Netlify again, and test with <b>Log in directly with Google</b>. Google users also get 5 free edits; log in with your Google email and run the admin SQL to become admin.</li>
       </ol>
-      <label class="f">Google lo paste cheyyalsina Supabase callback URL</label>
+      <label class="f">Supabase callback URL to paste in Google</label>
       <div class="row">
-        <code id="googleCallback" style="flex:1;padding:12px;border-radius:12px">https://nee-project.supabase.co/auth/v1/callback</code>
-        <button class="btn primary" id="copyCallbackBtn" type="button">Copy cheyie</button>
+        <code id="googleCallback" style="flex:1;padding:12px;border-radius:12px">https://your-project.supabase.co/auth/v1/callback</code>
+        <button class="btn primary" id="copyCallbackBtn" type="button">Copy</button>
       </div>
       <div class="msg" id="callbackMsg"></div>
     </div>
 
     <div class="card">
-      <h2>Supabase connect cheyie</h2>
+      <h2>Connect Supabase</h2>
       <label class="f" for="sbUrl">Project URL</label>
       <input id="sbUrl" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false">
       <label class="f" for="sbAnon">anon public key</label>
@@ -475,23 +198,22 @@ grant execute on function public.is_admin(),
       <div style="height:14px"></div>
       <div class="row">
         <button class="btn" id="testBtn" type="button">Test connection</button>
-        <button class="btn primary" id="openAppBtn" type="button">Ee page lone open cheyie</button>
+        <button class="btn primary" id="openAppBtn" type="button">Open on this page</button>
       </div>
       <div style="height:10px"></div>
-      <button class="btn primary big" id="downloadSiteBtn" type="button">Public website download (index.html)</button>
-      <p class="small">Download ayina file lo nee Supabase URL + anon key already untayi. Aa file Netlify Drop lo vesthe public URL vastundi. anon key public ga undadam normal — data protection Supabase rules (RLS) chesthundi.</p>
+      <button class="btn primary big" id="downloadSiteBtn" type="button">Download public website (index.html)</button>
+      <p class="small">The downloaded file already contains your Supabase URL + anon key. Drop that file on Netlify Drop to get a public URL. It is normal for the anon key to be public — Supabase rules (RLS) protect the data.</p>
       <div class="msg" id="setupMsg"></div>
     </div>
 
     <div class="card">
-      <h2>Ninnu Admin cheyyadaniki SQL</h2>
-      <p class="small">Public URL lo register ayyaka, nee email ikkada petti SQL copy chesi Supabase SQL Editor lo Run cheyie.</p>
-      <label class="f" for="adminEmail">Nee registered email</label>
-      <input id="adminEmail" type="email" placeholder="nee@email.com" autocomplete="off" autocapitalize="off">
+      <h2>SQL to make yourself Admin</h2>
+      <p class="small">After registering on the public URL, enter your email here, copy the SQL and Run it in the Supabase SQL Editor.</p>
+      <label class="f" for="adminEmail">Your registered email</label>
+      <input id="adminEmail" type="email" placeholder="your@email.com" autocomplete="off" autocapitalize="off">
       <div style="height:12px"></div>
-      <button class="btn primary" id="copyAdminSqlBtn" type="button">Admin SQL copy cheyie</button>
-      <pre class="sql" id="adminSqlView" style="margin-top:12px">update public.profiles set role = 'admin', is_active = true
-where email = 'nee@email.com';</pre>
+      <button class="btn primary" id="copyAdminSqlBtn" type="button">Copy admin SQL</button>
+      <pre class="sql" id="adminSqlView" style="margin-top:12px"></pre>
       <div class="msg" id="adminSqlMsg"></div>
     </div>
   </section>
@@ -499,31 +221,32 @@ where email = 'nee@email.com';</pre>
   <!-- ============ AUTH ============ -->
   <section id="authView" class="hidden">
     <h1>Photo Edit</h1>
-    <p class="sub">Login mandatory macha. Kotha user ki <b>5 edits free</b>. Tarvatha plan konukkovali.</p>
+    <p class="sub">Login is required. New users get <b>5 free edits</b>. After that, buy a plan.</p>
     <div class="card" style="max-width:460px">
       <div class="tabs" style="margin-top:0">
         <button class="tab on" id="tabLogin" type="button">Login</button>
         <button class="tab" id="tabRegister" type="button">Register</button>
       </div>
       <button class="btn google" id="googleBtn" type="button">
-        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"></path><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"></path><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"></path><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 35.4 44 30 44 24c0-1.3-.1-2.6-.4-3.9z"></path></svg>
-        Google tho direct login
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 35.4 44 30 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        Log in directly with Google
       </button>
-      <div class="divider" id="authDivider">leda email tho</div>
-      <p class="small hidden" id="authHint" style="margin:4px 0 0">Nee email raayi macha, password reset link nee email ki pampistham.</p>
+      <p class="small" id="authModeNote" style="margin:12px 0 0">After registering, you log in directly without mail verification.</p>
+      <div class="divider" id="authDivider">or with email</div>
+      <p class="small hidden" id="authHint" style="margin:4px 0 0">Enter your email and we will send a password reset link to it.</p>
       <div id="nameRow" class="hidden">
         <label class="f" for="authName">Name</label>
-        <input id="authName" placeholder="Nee peru" autocomplete="name">
+        <input id="authName" placeholder="Your name" autocomplete="name">
       </div>
       <label class="f" for="authEmail">Email</label>
-      <input id="authEmail" type="email" placeholder="nee@email.com" autocomplete="email" autocapitalize="off">
+      <input id="authEmail" type="email" placeholder="your@email.com" autocomplete="email" autocapitalize="off">
       <div id="passRow">
         <label class="f" for="authPass">Password</label>
-        <input id="authPass" type="password" placeholder="Password (min 6 letters)" autocomplete="current-password">
+        <input id="authPass" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password">
       </div>
       <div class="row" style="margin-top:2px;justify-content:flex-end">
         <button class="linkbtn" id="forgotBtn" type="button">Forgot password?</button>
-        <button class="linkbtn hidden" id="backLoginBtn" type="button">← Login ki vellu</button>
+        <button class="linkbtn hidden" id="backLoginBtn" type="button">← Back to login</button>
       </div>
       <div style="height:8px"></div>
       <button class="btn primary big" id="authBtn" type="button">Login</button>
@@ -531,26 +254,26 @@ where email = 'nee@email.com';</pre>
     </div>
   </section>
 
-  <!-- ============ RESET PASSWORD (email link nunchi) ============ -->
+  <!-- ============ RESET PASSWORD (from email link) ============ -->
   <section id="resetView" class="hidden">
-    <h1>Kotha password petti</h1>
-    <p class="sub">Reset link pani chesindi macha. Kotha password petti Save kotti.</p>
+    <h1>Set a new password</h1>
+    <p class="sub">The reset link worked. Enter a new password and click Save.</p>
     <div class="card" style="max-width:460px">
-      <label class="f" for="resetPass">Kotha password</label>
-      <input id="resetPass" type="password" placeholder="Password (min 6 letters)" autocomplete="new-password">
-      <label class="f" for="resetPass2">Malli ade password</label>
+      <label class="f" for="resetPass">New password</label>
+      <input id="resetPass" type="password" placeholder="Password (min 6 characters)" autocomplete="new-password">
+      <label class="f" for="resetPass2">Same password again</label>
       <input id="resetPass2" type="password" placeholder="Confirm password" autocomplete="new-password">
       <div style="height:16px"></div>
-      <button class="btn primary big" id="resetBtn" type="button">Password save cheyie</button>
+      <button class="btn primary big" id="resetBtn" type="button">Save password</button>
       <div class="msg" id="resetMsg"></div>
     </div>
   </section>
 
   <!-- ============ BLOCKED ============ -->
   <section id="blockedView" class="hidden">
-    <h1>Access aapesaaru</h1>
+    <h1>Access blocked</h1>
     <div class="card">
-      <p>Nee account admin deactivate chesadu. Edit cheyyadaniki access ledu. Admin ni contact cheyie.</p>
+      <p>The admin has deactivated your account. You do not have access to edit. Please contact the admin.</p>
       <button class="btn" id="blockedLogout" type="button">Logout</button>
     </div>
   </section>
@@ -571,7 +294,7 @@ where email = 'nee@email.com';</pre>
     <div class="tabs">
       <button class="tab on" data-view="edit" type="button">Edit</button>
       <button class="tab" data-view="plans" type="button">Plans</button>
-      <button class="tab" data-view="mypay" type="button">Na payments</button>
+      <button class="tab" data-view="mypay" type="button">My payments</button>
       <button class="tab hidden" data-view="admin" id="adminTab" type="button">Admin</button>
     </div>
 
@@ -581,37 +304,37 @@ where email = 'nee@email.com';</pre>
         <div class="slots">
           <div>
             <div class="slotlabel">Men <span>(Photo 1)</span></div>
-            <div class="drop" id="drop-men" role="button" tabindex="0" data-empty="&lt;span class=&quot;big&quot;&gt;Men photo pettu&lt;/span&gt;&lt;span&gt;Tap chesi gallery nunchi select cheyie&lt;/span&gt;"><span class="big">Men photo pettu</span><span>Tap chesi gallery nunchi select cheyie</span></div>
+            <div class="drop" id="drop-men" role="button" tabindex="0"><span class="big">Add men photo</span><span>Tap to select from gallery</span></div>
             <input type="file" id="file-men" accept="image/*" class="hidden">
-            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-men" type="button">Teeseyie</button></div>
+            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-men" type="button">Remove</button></div>
           </div>
           <div>
             <div class="slotlabel">Female <span>(Photo 2)</span></div>
-            <div class="drop" id="drop-female" role="button" tabindex="0" data-empty="&lt;span class=&quot;big&quot;&gt;Female photo pettu&lt;/span&gt;&lt;span&gt;Tap chesi gallery nunchi select cheyie&lt;/span&gt;"><span class="big">Female photo pettu</span><span>Tap chesi gallery nunchi select cheyie</span></div>
+            <div class="drop" id="drop-female" role="button" tabindex="0"><span class="big">Add female photo</span><span>Tap to select from gallery</span></div>
             <input type="file" id="file-female" accept="image/*" class="hidden">
-            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-female" type="button">Teeseyie</button></div>
+            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-female" type="button">Remove</button></div>
           </div>
           <div>
             <div class="slotlabel">Reference</div>
-            <div class="drop" id="drop-reference" role="button" tabindex="0" data-empty="&lt;span class=&quot;big&quot;&gt;Reference photo pettu&lt;/span&gt;&lt;span&gt;Pose / dress / background kosam&lt;/span&gt;"><span class="big">Reference photo pettu</span><span>Pose / dress / background kosam</span></div>
+            <div class="drop" id="drop-reference" role="button" tabindex="0"><span class="big">Add reference photo</span><span>For pose / outfit / background</span></div>
             <input type="file" id="file-reference" accept="image/*" class="hidden">
-            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-reference" type="button">Teeseyie</button></div>
+            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-reference" type="button">Remove</button></div>
           </div>
         </div>
 
         <div class="msg" id="refMsg"></div>
         <div class="row hidden" id="refBtnRow" style="margin-top:12px">
-          <button class="btn" id="refPromptBtn" type="button">Reference prompt teesuko</button>
+          <button class="btn" id="refPromptBtn" type="button">Get reference prompt</button>
         </div>
 
         <label class="f" for="prompt">Prompt</label>
-        <textarea id="prompt" placeholder="Prompt raayi... leda Reference pettu, prompt automatic ga vastundi"></textarea>
+        <textarea id="prompt" placeholder="Write a prompt... or add a Reference and the prompt will come automatically"></textarea>
 
         <div style="height:16px"></div>
-        <button class="btn primary big" id="editBtn" type="button">Edit cheyie</button>
+        <button class="btn primary big" id="editBtn" type="button">Edit</button>
 
         <div class="progress" id="progressBox">
-          <div class="prow"><b id="progressLabel">Edit chesthunna…</b><span class="pct" id="progressPct">0%</span></div>
+          <div class="prow"><b id="progressLabel">Editing…</b><span class="pct" id="progressPct">0%</span></div>
           <div class="bar"><i id="progressBar"></i></div>
         </div>
         <div class="msg" id="editMsg"></div>
@@ -623,7 +346,7 @@ where email = 'nee@email.com';</pre>
         <div style="height:12px"></div>
         <div class="row">
           <button class="btn primary" id="downloadBtn" type="button">Download</button>
-          <button class="btn" id="againBtn" type="button">Inko edit</button>
+          <button class="btn" id="againBtn" type="button">Another edit</button>
         </div>
       </div>
     </div>
@@ -637,13 +360,13 @@ where email = 'nee@email.com';</pre>
         <div class="msg" id="plansMsg"></div>
       </div>
       <div class="card hidden" id="buyCard">
-        <h2 id="buyTitle">Plan konukko</h2>
+        <h2 id="buyTitle">Buy plan</h2>
         <div id="buyInfo" class="small"></div>
-        <label class="f" for="txnId">Payment chesaka UPI Transaction ID / UTR number</label>
+        <label class="f" for="txnId">UPI Transaction ID / UTR number after payment</label>
         <input id="txnId" placeholder="Example: 412345678901" autocomplete="off" autocapitalize="off">
         <div style="height:14px"></div>
-        <button class="btn primary big" id="buyBtn" type="button">Payment submit cheyie</button>
-        <p class="small">Submit chesaka admin check chesi approve chesthadu. Approve ayyaka edits nee account lo add avuthayi.</p>
+        <button class="btn primary big" id="buyBtn" type="button">Submit payment</button>
+        <p class="small">After you submit, the admin will check and approve it. Once approved, the edits are added to your account.</p>
         <div class="msg" id="buyMsg"></div>
       </div>
     </div>
@@ -651,7 +374,7 @@ where email = 'nee@email.com';</pre>
     <!-- MY PAYMENTS -->
     <div id="view-mypay" class="hidden">
       <div class="card">
-        <h2>Na payments</h2>
+        <h2>My payments</h2>
         <div id="myPayments"></div>
         <div class="msg" id="myPayMsg"></div>
       </div>
@@ -679,7 +402,7 @@ where email = 'nee@email.com';</pre>
 
       <div id="admin-users" class="card">
         <h2>Registered users</h2>
-        <input id="userSearch" placeholder="Name / email search cheyie" autocomplete="off">
+        <input id="userSearch" placeholder="Search name / email" autocomplete="off">
         <div id="usersList"></div>
       </div>
 
@@ -694,7 +417,7 @@ where email = 'nee@email.com';</pre>
         </div>
         <div style="height:14px"></div>
         <div class="row">
-          <button class="btn primary" id="savePlanBtn" type="button">Plan save cheyie</button>
+          <button class="btn primary" id="savePlanBtn" type="button">Save plan</button>
           <button class="btn hidden" id="cancelPlanBtn" type="button">Cancel</button>
         </div>
         <div class="msg" id="planMsg"></div>
@@ -704,25 +427,46 @@ where email = 'nee@email.com';</pre>
 
       <div id="admin-payments" class="card hidden">
         <h2>Payments manage</h2>
-        <p class="small">User UPI payment chesi Transaction ID submit chesthadu. Nee UPI / bank lo money vachindo check chesi Approve kotti — edits automatic ga add avuthayi.</p>
+        <p class="small">The user pays by UPI and submits the Transaction ID. Check that the money arrived in your UPI / bank and click Approve — the edits are added automatically.</p>
         <div id="paymentsList"></div>
       </div>
 
       <div id="admin-settings" class="card hidden">
         <h2>Settings</h2>
-        <label class="f" for="setAgnesKey">Agnes key (admin set chesthadu — users ki kanipinchadu, edit ki vaadatharu)</label>
+        <label class="f">Email confirmation (mail verification)</label>
+        <div class="tabs" style="margin-top:0" role="group" aria-label="Email confirmation">
+          <button class="tab on" id="confirmOffBtn" type="button">OFF — Direct login</button>
+          <button class="tab" id="confirmOnBtn" type="button">ON — Mail confirmation</button>
+        </div>
+        <p class="small" id="confirmStateText"></p>
+        <p class="small">When you change this option, change the same switch in Supabase too, otherwise it will not work: set <b>Authentication → Sign In / Providers → Email → Confirm email</b> to the same position as here and <b>Save</b>. Once the Mailjet suspension is removed, turn it <b>ON</b> in both places.</p>
         <div class="row">
-          <input id="setAgnesKey" type="password" placeholder="Agnes key paste cheyie" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <a class="btn" id="confirmSbLink" href="https://supabase.com/dashboard" target="_blank" rel="noopener">Open Supabase Email settings</a>
+          <button class="btn" id="copyConfirmSqlBtn" type="button">Copy SQL for this option</button>
+        </div>
+        <p class="small">For this option to work the first time, copy the SQL above and Run it once in the Supabase <b>SQL Editor</b> (it is safe, no data is lost).</p>
+        <pre class="sql" id="confirmSqlView">alter table public.settings
+  add column if not exists email_confirmation boolean not null default false;
+create or replace function public.get_auth_settings()
+returns json language sql security definer set search_path = public stable as $$
+  select json_build_object('email_confirmation', email_confirmation)
+  from public.settings where id = 1;
+$$;
+grant execute on function public.get_auth_settings() to anon, authenticated;</pre>
+        <div class="msg" id="confirmMsg"></div>
+        <label class="f" for="setAgnesKey">Agnes key (set by the admin — hidden from users, used for editing)</label>
+        <div class="row">
+          <input id="setAgnesKey" type="password" placeholder="Paste the Agnes key" autocomplete="off" autocapitalize="off" spellcheck="false">
           <button class="btn" id="showSetKey" type="button">Show</button>
         </div>
-        <label class="f" for="setFreeEdits">Kotha user ki free edits</label>
+        <label class="f" for="setFreeEdits">Free edits for a new user</label>
         <input id="setFreeEdits" type="number" min="0" placeholder="5">
-        <label class="f" for="setUpi">Nee UPI ID (plan payment kosam)</label>
-        <input id="setUpi" placeholder="neeupi@okhdfcbank" autocomplete="off" autocapitalize="off">
-        <label class="f" for="setPayNote">Payment note (users ki kanipisthundi)</label>
-        <input id="setPayNote" placeholder="Example: Payment chesaka Transaction ID submit cheyie">
+        <label class="f" for="setUpi">Your UPI ID (for plan payments)</label>
+        <input id="setUpi" placeholder="yourupi@okhdfcbank" autocomplete="off" autocapitalize="off">
+        <label class="f" for="setPayNote">Payment note (shown to users)</label>
+        <input id="setPayNote" placeholder="Example: Submit the Transaction ID after payment">
         <div style="height:16px"></div>
-        <button class="btn primary big" id="saveSettingsBtn" type="button">Settings save cheyie</button>
+        <button class="btn primary big" id="saveSettingsBtn" type="button">Save settings</button>
         <div class="msg" id="settingsMsg"></div>
       </div>
     </div>
@@ -730,7 +474,7 @@ where email = 'nee@email.com';</pre>
 </div>
 
 <script type="text/plain" id="sqlText">-- Photo Edit Website - Supabase setup SQL
--- SQL Editor lo paste chesi Run cheyie. Malli run chesina safe.
+-- Paste in the SQL Editor and Run. Safe to run again.
 create extension if not exists pgcrypto;
 
 create table if not exists public.settings (
@@ -738,8 +482,15 @@ create table if not exists public.settings (
   agnes_key text not null default '',
   free_edits_default int not null default 5,
   upi_id text not null default '',
-  payment_note text not null default ''
+  payment_note text not null default '',
+  email_confirmation boolean not null default false
 );
+-- Adds this column if an old settings table exists.
+-- false = direct login without mail verification (during mail suspension).
+-- Once mail works, turn it ON in Admin Settings, and in Supabase too:
+-- Authentication > Sign In / Providers > Email > Confirm email ON.
+alter table public.settings
+  add column if not exists email_confirmation boolean not null default false;
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
 create table if not exists public.profiles (
@@ -794,7 +545,7 @@ returns boolean language sql security definer set search_path = public stable as
                  where id = auth.uid() and role = 'admin' and is_active);
 $$;
 
--- Register avvagane profile create (free edits settings nunchi)
+-- Create a profile on registration (free edits from settings)
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -811,20 +562,27 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Edit balance check + Agnes key Edge Function (server) lone jaruguthundi.
--- Pata versions lo unna client functions unte teeseyie:
+-- Edit balance check + Agnes key happen only in the Edge Function (server).
+-- Remove client functions left over from old versions:
 drop function if exists public.consume_edit();
 drop function if exists public.refund_edit();
 drop function if exists public.get_agnes_key();
 
--- Users ki UPI details (key kanipinchadu)
+-- So the login page knows email confirmation ON/OFF (even before login)
+create or replace function public.get_auth_settings()
+returns json language sql security definer set search_path = public stable as $$
+  select json_build_object('email_confirmation', email_confirmation)
+  from public.settings where id = 1;
+$$;
+
+-- UPI details for users (key stays hidden)
 create or replace function public.get_payment_info()
 returns json language sql security definer set search_path = public stable as $$
   select json_build_object('upi_id', upi_id, 'payment_note', payment_note)
   from public.settings where id = 1;
 $$;
 
--- Payment approve: edits add avuthayi
+-- Payment approve: edits are added
 create or replace function public.approve_payment(pid uuid)
 returns text language plpgsql security definer set search_path = public as $$
 declare pay public.payments;
@@ -906,10 +664,11 @@ grant select, insert, update, delete on public.profiles, public.plans,
 grant execute on function public.is_admin(),
   public.approve_payment(uuid), public.reject_payment(uuid),
   public.get_payment_info() to authenticated;
+grant execute on function public.get_auth_settings() to anon, authenticated;
 </script>
 
 <script type="text/plain" id="edgeText">// agnes-proxy - Supabase Edge Function
-// Agnes key server lone untundi, user browser ki velladu.
+// The Agnes key stays on the server and never goes to the user browser.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = {
@@ -971,7 +730,7 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "edit") {
-      // Mundu count penchu (admin unlimited), fail aithe venakki
+      // Increment the count first (admin unlimited), roll back on failure
       if (!isAdminUser) {
         const { data: upd } = await admin.from("profiles")
           .update({ edits_used: p.edits_used + 1 })
@@ -1015,14 +774,14 @@ Deno.serve(async (req) => {
 
 <script>
 "use strict";
-/* Public website download chesinappudu ee rendu values bake avuthayi. */
+/* These two values are baked in when the public website is downloaded. */
 var CONFIG = { url: "https://shcfdmwwiukoqglmosyc.supabase.co", anon: "sb_publishable_5qCYJSkhS2yViEyopJluMQ_CeBKAl6g" };
 var configured = CONFIG.url.indexOf("__SB_") !== 0 && CONFIG.anon.indexOf("__SB_") !== 0;
 
 var $ = function(id){ return document.getElementById(id); };
 var state = {
   token: null, user: null, profile: null, plans: [], users: [], payments: [],
-  settings: null, buyPlan: null, authMode: "login",
+  settings: null, buyPlan: null, authMode: "login", emailConfirmation: false,
   photos: { men: null, female: null, reference: null },
   resultUrl: null, busy: false
 };
@@ -1101,8 +860,8 @@ function readSetupInputs(){
   var url = $("sbUrl").value.trim().replace(/\/+$/,"");
   var anon = $("sbAnon").value.trim();
   if(url.indexOf("https://") !== 0 || url.indexOf(".supabase.co") === -1)
-    throw new Error("Project URL correct ga paste cheyie. Example: https://xxxxxxxx.supabase.co");
-  if(anon.length < 30) throw new Error("anon public key full ga paste cheyie.");
+    throw new Error("Paste the Project URL correctly. Example: https://xxxxxxxx.supabase.co");
+  if(anon.length < 30) throw new Error("Paste the full anon public key.");
   return {url:url, anon:anon};
 }
 function copyText(text, msgId, okText){
@@ -1115,7 +874,7 @@ function copyText(text, msgId, okText){
     ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
     try{ document.execCommand("copy"); done(); }
-    catch(e){ msg(msgId, "Copy avvaledu. SQL chudu button kotti manual ga copy cheyie.", "err"); }
+    catch(e){ msg(msgId, "Copy failed. Click the View SQL button and copy it manually.", "err"); }
     document.body.removeChild(ta);
   }
 }
@@ -1127,7 +886,7 @@ function downloadBlob(blob, name){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
 }
 function adminSql(){
-  var email = $("adminEmail").value.trim() || "nee@email.com";
+  var email = $("adminEmail").value.trim() || "your@email.com";
   return "update public.profiles set role = 'admin', is_active = true\nwhere email = '" + email.replace(/'/g,"''") + "';";
 }
 function initSetup(){
@@ -1140,20 +899,20 @@ function initSetup(){
     var url = $("sbUrl").value.trim().replace(/\/+$/,"");
     $("googleCallback").textContent = (url.indexOf("https://") === 0 && url.indexOf(".supabase.co") !== -1)
       ? url + "/auth/v1/callback"
-      : "https://nee-project.supabase.co/auth/v1/callback";
+      : "https://your-project.supabase.co/auth/v1/callback";
   }
   $("sbUrl").addEventListener("input", refreshCallback);
   refreshCallback();
   $("copyCallbackBtn").addEventListener("click", function(){
-    if($("googleCallback").textContent.indexOf("nee-project") !== -1){
-      msg("callbackMsg", "Mundu kindha Supabase connect card lo nee Project URL paste cheyie macha, appudu nee callback URL ikkada ready avuthundi.", "err");
+    if($("googleCallback").textContent.indexOf("your-project") !== -1){
+      msg("callbackMsg", "First paste your Project URL in the Connect Supabase card below, then your callback URL will be ready here.", "err");
       return;
     }
     copyText($("googleCallback").textContent, "callbackMsg",
-      "Callback URL copy ayindi macha. Google Cloud Console lo Authorized redirect URIs lo paste cheyie.");
+      "Callback URL copied. Paste it under Authorized redirect URIs in Google Cloud Console.");
   });
   $("copySqlBtn").addEventListener("click", function(){
-    copyText(sql, "sqlMsg", "SQL copy ayindi macha. Supabase SQL Editor lo paste chesi Run cheyie.");
+    copyText(sql, "sqlMsg", "SQL copied. Paste it in the Supabase SQL Editor and Run it.");
   });
   $("downloadSqlBtn").addEventListener("click", function(){
     downloadBlob(new Blob([sql], {type:"text/plain"}), "supabase-setup.sql");
@@ -1164,30 +923,30 @@ function initSetup(){
   var edge = $("edgeText").textContent.trim();
   $("edgeView").textContent = edge;
   $("copyEdgeBtn").addEventListener("click", function(){
-    copyText(edge, "sqlMsg", "Edge Function code copy ayindi. Supabase Edge Functions lo agnes-proxy create chesi paste chesi Deploy cheyie.");
+    copyText(edge, "sqlMsg", "Edge Function code copied. Create agnes-proxy in Supabase Edge Functions, paste it and Deploy.");
   });
   $("toggleEdgeBtn").addEventListener("click", function(){
     $("edgeView").classList.toggle("hidden");
   });
   $("copyAdminSqlBtn").addEventListener("click", function(){
-    if(!$("adminEmail").value.trim()){ msg("adminSqlMsg","Mundu nee registered email raayi macha.","err"); return; }
-    copyText(adminSql(), "adminSqlMsg", "Admin SQL copy ayindi. Supabase SQL Editor lo Run cheyie, tarvatha logout chesi malli login avvu.");
+    if(!$("adminEmail").value.trim()){ msg("adminSqlMsg","First enter your registered email.","err"); return; }
+    copyText(adminSql(), "adminSqlMsg", "Admin SQL copied. Run it in the Supabase SQL Editor, then log out and log in again.");
   });
   $("testBtn").addEventListener("click", function(){
     var c;
     try{ c = readSetupInputs(); }catch(e){ msg("setupMsg", e.message, "err"); return; }
-    msg("setupMsg", "Connection test chesthunna…");
+    msg("setupMsg", "Testing connection…");
     fetch(c.url + "/rest/v1/plans?select=id&limit=1", {
       headers: {"apikey": c.anon, "Authorization": "Bearer " + c.anon}
     }).then(function(r){
       if(r.ok || r.status === 401 || r.status === 403)
-        msg("setupMsg", "Connection OK macha! Ippudu “Public website download” kotti, file Netlify Drop lo veyyi. SQL run cheyyakapothe mundu SQL run cheyie.", "ok");
+        msg("setupMsg", "Connection OK! Now click “Download public website” and drop the file on Netlify Drop. If you have not run the SQL yet, run it first.", "ok");
       else if(r.status === 404)
-        msg("setupMsg", "Connect ayindi kani tables levu. Mundu SQL copy chesi Supabase SQL Editor lo Run cheyie.", "err");
+        msg("setupMsg", "Connected, but the tables are missing. First copy the SQL and Run it in the Supabase SQL Editor.", "err");
       else
-        msg("setupMsg", "Error " + r.status + " vachindi. URL mariyu anon key check cheyie.", "err");
+        msg("setupMsg", "Got error " + r.status + ". Check the URL and anon key.", "err");
     }).catch(function(){
-      msg("setupMsg", "Connect avvaledu. Project URL check cheyie, project pause ayinda chudu (Supabase dashboard lo Restore).", "err");
+      msg("setupMsg", "Could not connect. Check the Project URL, and whether the project is paused (Restore it in the Supabase dashboard).", "err");
     });
   });
   $("openAppBtn").addEventListener("click", function(){
@@ -1206,7 +965,7 @@ function initSetup(){
     });
     clone.querySelectorAll(".msg").forEach(function(el){ el.className = "msg"; el.textContent = ""; });
     var cb = clone.querySelector("#googleCallback");
-    if(cb) cb.textContent = "https://nee-project.supabase.co/auth/v1/callback";
+    if(cb) cb.textContent = "https://your-project.supabase.co/auth/v1/callback";
     ["setupView","authView","resetView","blockedView","appView"].forEach(function(id){
       var el = clone.querySelector("#" + id);
       if(el) el.classList.add("hidden");
@@ -1214,7 +973,7 @@ function initSetup(){
     var html = "<!doctype html>\n" + clone.outerHTML;
     html = html.split("https://shcfdmwwiukoqglmosyc.supabase.co").join(c.url).split("sb_publishable_5qCYJSkhS2yViEyopJluMQ_CeBKAl6g").join(c.anon);
     downloadBlob(new Blob([html], {type:"text/html"}), "index.html");
-    msg("setupMsg", "index.html download ayindi macha. app.netlify.com/drop open chesi ee file drop cheyie — public URL vastundi. Aa URL lo register ayyi, admin SQL run cheyie.", "ok");
+    msg("setupMsg", "index.html downloaded. Open app.netlify.com/drop and drop this file — you will get a public URL. Register on that URL and run the admin SQL.", "ok");
   });
 }
 
@@ -1231,15 +990,35 @@ function setAuthMode(mode){
   $("googleBtn").classList.toggle("hidden", mode === "forgot");
   $("authDivider").classList.toggle("hidden", mode === "forgot");
   $("authBtn").textContent = mode === "login" ? "Login"
-    : mode === "register" ? "Register — 5 edits free" : "Reset link pampu";
+    : mode === "register" ? "Register — 5 edits free" : "Send reset link";
   $("authPass").autocomplete = mode === "login" ? "current-password" : "new-password";
   msg("authMsg", "");
 }
+function renderConfirmToggle(){
+  var on = !!state.emailConfirmation;
+  $("confirmOffBtn").classList.toggle("on", !on);
+  $("confirmOnBtn").classList.toggle("on", on);
+  $("confirmStateText").textContent = on
+    ? "Currently ON: after registering, users can log in only after clicking the confirmation mail link."
+    : "Currently OFF: after registering, users log in directly without mail verification.";
+  $("authModeNote").textContent = on
+    ? "After registering, a confirmation mail will arrive — click the link in the mail, then log in."
+    : "After registering, you log in directly without mail verification.";
+}
+function loadAuthSettings(){
+  /* The email confirmation option from Admin Settings, for the login page.
+     If the SQL has not been run yet, the default stays OFF (direct login). */
+  renderConfirmToggle();
+  rpc("get_auth_settings").then(function(s){
+    state.emailConfirmation = !!(s && s.email_confirmation);
+    renderConfirmToggle();
+  }).catch(function(){});
+}
 function googleLogin(){
-  /* Supabase Google provider ki vellu; login ayyaka Supabase lo set chesina
-     Site URL (public website) ki tirigi vastundi.
-     Supabase lo Google ON cheyyakapothe error tho tirigi vastundi. */
-  msg("authMsg", "Google login ki velthunna…");
+  /* Go to the Supabase Google provider; after login it returns to the
+     Site URL set in Supabase (the public website).
+     If Google is not ON in Supabase, it returns with an error. */
+  msg("authMsg", "Going to Google login…");
   location.assign(CONFIG.url.replace(/\/+$/,"") +
     "/auth/v1/authorize?provider=google");
 }
@@ -1260,12 +1039,12 @@ function doAuth(){
   var email = $("authEmail").value.trim();
   var pass = $("authPass").value;
   var name = $("authName").value.trim();
-  if(!email || email.indexOf("@") === -1){ msg("authMsg","Correct email raayi macha.","err"); return; }
+  if(!email || email.indexOf("@") === -1){ msg("authMsg","Enter a correct email.","err"); return; }
   if(state.authMode === "forgot"){ doForgot(email); return; }
-  if(pass.length < 6){ msg("authMsg","Password min 6 letters undali.","err"); return; }
-  if(state.authMode === "register" && !name){ msg("authMsg","Nee peru raayi macha.","err"); return; }
+  if(pass.length < 6){ msg("authMsg","Password must be at least 6 characters.","err"); return; }
+  if(state.authMode === "register" && !name){ msg("authMsg","Enter your name.","err"); return; }
   $("authBtn").disabled = true;
-  msg("authMsg", state.authMode === "login" ? "Login chesthunna…" : "Account create chesthunna…");
+  msg("authMsg", state.authMode === "login" ? "Logging in…" : "Creating account…");
   var path = state.authMode === "login" ? "/auth/v1/token?grant_type=password" : "/auth/v1/signup";
   var body = {email:email, password:pass};
   if(state.authMode === "register") body.data = {name:name};
@@ -1274,39 +1053,60 @@ function doAuth(){
     if(data && data.access_token){
       state.token = data.access_token; state.user = data.user;
       saveSession(); afterLogin();
-    } else if(state.authMode === "register"){
+    } else if(state.authMode === "register" && state.emailConfirmation){
       setAuthMode("login");
-      msg("authMsg","Account create ayindi macha. Confirmation mail nee email ki pampesa — inbox mariyu Spam folder chusi, mail lo link click chesi confirm cheyie. Tarvatha Login kotti, leda Google tho direct login avvu.","ok");
+      msg("authMsg","Account created. A confirmation mail has been sent to your email — check your inbox and Spam folder and click the link in the mail to confirm. Then click Login, or log in directly with Google.","ok");
+    } else if(state.authMode === "register"){
+      /* Email confirmation OFF: try direct login without mail verification */
+      msg("authMsg","Account created. Logging you in directly…");
+      sbFetch("/auth/v1/token?grant_type=password", {method:"POST",
+        body:{email:email, password:pass}}).then(function(d){
+        if(d && d.access_token){
+          state.token = d.access_token; state.user = d.user;
+          saveSession(); afterLogin();
+        } else {
+          setAuthMode("login");
+          msg("authMsg","Account created. Now click Login.","ok");
+        }
+      }).catch(function(e2){
+        setAuthMode("login");
+        if(/email not confirmed/i.test(e2.message || ""))
+          msg("authMsg","Account created, but direct login failed — Confirm email is still ON in Supabase. The super admin must turn Confirm email OFF in Supabase under Authentication → Sign In / Providers → Email and Save. Then click Login here and you will go straight in.","err");
+        else
+          msg("authMsg","Account created. Click Login and try. (" + (e2.message || "") + ")","err");
+      });
     } else {
-      msg("authMsg","Login avvaledu. Email / password check cheyie.","err");
+      msg("authMsg","Login failed. Check your email / password.","err");
     }
   }).catch(function(e){
     $("authBtn").disabled = false;
     var m = e.message || "";
-    if(/invalid login/i.test(m)) m = "Email leda password tappu macha.";
-    else if(/already registered/i.test(m)) m = "Ee email tho account already undi. Login kotti.";
-    else if(/email not confirmed/i.test(m)) m = "Email confirm cheyyaledu. Nee email lo confirmation link click cheyie, leda Google tho direct login avvu.";
-    else if(/rate|too many|429/i.test(m)) m = "Mail limit ayipoyindi macha. Konchem sepu wait chesi malli try cheyie, leda Google tho direct login avvu. Admin Brevo SMTP set chesthe ee limit radu.";
+    if(/invalid login/i.test(m)) m = "Email or password is incorrect.";
+    else if(/already registered/i.test(m)) m = "An account already exists with this email. Click Login.";
+    else if(/email not confirmed/i.test(m)) m = state.emailConfirmation
+      ? "Email not confirmed. Click the confirmation link in your email, or log in directly with Google."
+      : "Direct login failed — Confirm email is still ON in Supabase. The super admin must turn Confirm email OFF in Supabase under Authentication → Sign In / Providers → Email and Save. Then click Login.";
+    else if(/rate|too many|429/i.test(m)) m = "Mail limit reached. Wait a little and try again, or log in directly with Google.";
     msg("authMsg", m, "err");
   });
 }
 function doForgot(email){
   $("authBtn").disabled = true;
-  msg("authMsg", "Reset link pampisthunna…");
-  /* Reset link Supabase lo set chesina Site URL (public website) ki vastundi */
+  msg("authMsg", "Sending reset link…");
+  /* The reset link comes to the Site URL set in Supabase (the public website) */
   sbFetch("/auth/v1/recover", {method:"POST", body:{email:email}}).then(function(){
     $("authBtn").disabled = false;
-    msg("authMsg", "Reset link pampesa macha. Nee email inbox mariyu Spam folder chudu — link click chesi kotha password petti. Link konchem sepe pani chesthundi, expire aithe malli Forgot password kotti.", "ok");
+    msg("authMsg", "Reset link sent. Check your email inbox and Spam folder — click the link and set a new password. The link works only for a short time; if it expires, click Forgot password again.", "ok");
   }).catch(function(e){
     $("authBtn").disabled = false;
     var m = e.message || "";
-    if(/rate|too many|429/i.test(m)) m = "Chala sarlu try chesav macha. Konchem sepu wait chesi malli try cheyie.";
+    if(/rate|too many|429/i.test(m)) m = "Too many tries. Wait a little and try again.";
     msg("authMsg", m, "err");
   });
 }
 function checkRecoveryLink(){
-  /* Email confirm / forgot-password / Google login — anni link nunchi
-     #access_token tho tirigi vastayi. Error unte adi kuda ikkade vastundi. */
+  /* Email confirm / forgot-password / Google login — all return from the
+     link with #access_token. Any error also arrives here. */
   var hash = location.hash ? location.hash.slice(1) : "";
   var p = new URLSearchParams(hash);
   var q = new URLSearchParams(location.search || "");
@@ -1318,23 +1118,23 @@ function checkRecoveryLink(){
   if(isError || !token){
     show("authView"); setAuthMode("login");
     if(/provider|not enabled|unsupported/i.test(errText))
-      msg("authMsg", "Google login inka Supabase lo ON cheyyaledu macha. Admin ki cheppu — setup lo Google login steps follow chesi Supabase lo Google provider ON cheyyali. Appati varaku email tho login avvu.", "err");
+      msg("authMsg", "Google login is not ON in Supabase yet. Tell the admin — they must follow the Google login steps in setup and turn the Google provider ON in Supabase. Until then, log in with email.", "err");
     else if(/expired|otp/i.test(errText))
-      msg("authMsg", "Link expire ayindi macha. Forgot password kotti kotha link teesuko, leda malli register / login try cheyie.", "err");
+      msg("authMsg", "The link has expired. Click Forgot password to get a new link, or try registering / logging in again.", "err");
     else
-      msg("authMsg", "Login link pani cheyyaledu macha. Malli try cheyie." + (errText ? " (" + errText.replace(/\+/g," ") + ")" : ""), "err");
+      msg("authMsg", "The login link did not work. Please try again." + (errText ? " (" + errText.replace(/\+/g," ") + ")" : ""), "err");
     return true;
   }
   state.token = token;
   if(p.get("type") === "recovery"){
     show("resetView");
-    msg("resetMsg", "Kotha password petti macha, tarvatha direct ga lopala ki vellipothav.");
+    msg("resetMsg", "Set a new password, then you will go straight in.");
     sbFetch("/auth/v1/user").then(function(u){ state.user = u; }).catch(function(){});
     return true;
   }
-  /* Google login leda email confirm ayindi — direct ga lopala ki */
+  /* Google login or email confirm done — go straight in */
   show("authView");
-  msg("authMsg", "Login chesthunna…");
+  msg("authMsg", "Logging in…");
   sbFetch("/auth/v1/user").then(function(u){
     state.user = u;
     saveSession();
@@ -1342,30 +1142,30 @@ function checkRecoveryLink(){
   }).catch(function(){
     state.token = null; state.user = null; saveSession();
     setAuthMode("login");
-    msg("authMsg", "Login avvaledu macha. Malli Google tho leda email tho try cheyie.", "err");
+    msg("authMsg", "Login failed. Try again with Google or email.", "err");
   });
   return true;
 }
 function doReset(){
   var p1 = $("resetPass").value, p2 = $("resetPass2").value;
-  if(p1.length < 6){ msg("resetMsg","Password min 6 letters undali.","err"); return; }
-  if(p1 !== p2){ msg("resetMsg","Rendu passwords okela levu macha. Malli check chesi raayi.","err"); return; }
+  if(p1.length < 6){ msg("resetMsg","Password must be at least 6 characters.","err"); return; }
+  if(p1 !== p2){ msg("resetMsg","The two passwords do not match. Check and enter them again.","err"); return; }
   $("resetBtn").disabled = true;
-  msg("resetMsg", "Password change chesthunna…");
+  msg("resetMsg", "Changing password…");
   sbFetch("/auth/v1/user", {method:"PUT", body:{password:p1}}).then(function(u){
     $("resetBtn").disabled = false;
     if(u && u.id) state.user = u;
     $("resetPass").value = ""; $("resetPass2").value = "";
     saveSession();
     afterLogin();
-    msg("editMsg", "Password change ayindi macha. Ippudu kotha password tho login avvochu.", "ok");
+    msg("editMsg", "Password changed. You can now log in with the new password.", "ok");
   }).catch(function(e){
     $("resetBtn").disabled = false;
     var m = e.message || "";
     if(/expired|invalid|jwt|token/i.test(m)){
       state.token = null; state.user = null; saveSession();
       show("authView"); setAuthMode("forgot");
-      msg("authMsg", "Reset link expire ayindi macha. Email raasi kotha link teesuko.", "err");
+      msg("authMsg", "The reset link has expired. Enter your email to get a new link.", "err");
     } else msg("resetMsg", m, "err");
   });
 }
@@ -1377,7 +1177,7 @@ function logout(){
 function fetchProfile(){
   return sbFetch("/rest/v1/profiles?select=*&id=eq." + state.user.id).then(function(rows){
     if(rows && rows.length) return rows[0];
-    /* Trigger late aithe own profile create try */
+    /* If the trigger is late, try creating your own profile */
     return sbFetch("/rest/v1/profiles", {method:"POST", prefer:"return=representation",
       body:{id:state.user.id, email:state.user.email || "",
             name:(state.user.user_metadata &&
@@ -1387,7 +1187,7 @@ function fetchProfile(){
 }
 function afterLogin(){
   fetchProfile().then(function(p){
-    if(!p) throw new Error("Profile dorakaledu. Admin ki cheppu SQL run chesada leda ani.");
+    if(!p) throw new Error("Profile not found. Ask the admin whether the SQL was run.");
     state.profile = p;
     if(!p.is_active){ show("blockedView"); return; }
     show("appView");
@@ -1396,7 +1196,7 @@ function afterLogin(){
     if(isAdmin()){ $("adminTab").classList.remove("hidden"); loadAdmin(); }
   }).catch(function(e){
     show("authView");
-    msg("authMsg", e.message + " (SQL run chesava? Tables create ayyaya chudu.)", "err");
+    msg("authMsg", e.message + " (Did you run the SQL? Check whether the tables were created.)", "err");
   });
 }
 function renderHeader(){
@@ -1404,7 +1204,7 @@ function renderHeader(){
   $("whoami").textContent = (p.name ? p.name + " · " : "") + p.email + (isAdmin() ? " · Admin" : "");
   $("balancePill").innerHTML = isAdmin()
     ? "Edits: <span class='good'>Unlimited</span>"
-    : "Edits migilayi: <b>" + balance(p) + "</b> (free " + Math.max(0,(p.free_edits||0)-Math.min(p.edits_used||0,p.free_edits||0)) + " + plan " + (p.paid_edits||0) + ", vaadinavi " + (p.edits_used||0) + ")";
+    : "Edits left: <b>" + balance(p) + "</b> (free " + Math.max(0,(p.free_edits||0)-Math.min(p.edits_used||0,p.free_edits||0)) + " + plan " + (p.paid_edits||0) + ", used " + (p.edits_used||0) + ")";
 }
 
 /* ---------- Tabs ---------- */
@@ -1475,20 +1275,20 @@ function resizeToDataUri(file, maxSide, quality){
       c.getContext("2d").drawImage(img, 0, 0, w, h);
       resolve({uri: c.toDataURL("image/jpeg", quality || 0.9), w: img.naturalWidth, h: img.naturalHeight});
     };
-    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("Photo open avvaledu. Vere photo try cheyie.")); };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("The photo could not be opened. Try another photo.")); };
     img.src = url;
   });
 }
 
 /* ---------- Agnes ---------- */
 function agnesError(status, text){
-  if(status === 429) return "Limit ayipoyindi (429). Konchem sepu wait chesi malli try cheyie.";
-  if(status === 401 || status === 403) return "Agnes key pani cheyyatledu. Admin ki cheppu Settings lo key check cheyyamani.";
-  return "Edit avvaledu (" + status + "). Malli try cheyie. " + String(text || "").slice(0, 160);
+  if(status === 429) return "Limit reached (429). Wait a little and try again.";
+  if(status === 401 || status === 403) return "The Agnes key is not working. Tell the admin to check the key in Settings.";
+  return "Edit failed (" + status + "). Please try again. " + String(text || "").slice(0, 160);
 }
 function extractReferencePrompt(){
   if(!state.photos.reference) return;
-  msg("refMsg", "Reference prompt teesthunna\u2026 wait cheyie.");
+  msg("refMsg", "Getting the reference prompt\u2026 please wait.");
   var mode = personMode();
   var who = mode === "both" ? "a man and a woman together"
     : mode === "female" ? "a woman" : "a man";
@@ -1502,22 +1302,22 @@ function extractReferencePrompt(){
     return agnesProxy({action:"prompt", image:r.uri, instruction:instruction});
   }).then(function(data){
     $("prompt").value = data.text;
-    msg("refMsg", "Reference prompt ready! Kindha chusi Edit kotti.", "ok");
+    msg("refMsg", "Reference prompt ready! Check it below and click Edit.", "ok");
   }).catch(function(e){
-    msg("refMsg", friendlyRpcError(e) + " Leda prompt nuvve raayi.", "err");
+    msg("refMsg", friendlyRpcError(e) + " Or write the prompt yourself.", "err");
   });
 }
 function friendlyRpcError(e){
   var m = (e && e.message) || "";
-  if(m.indexOf("no_balance") !== -1) return "Nee edits ayipoyayi macha. Plans lo plan konukko.";
-  if(m.indexOf("key_not_set") !== -1) return "Admin inka Agnes key set cheyyaledu.";
-  if(m.indexOf("deactivated") !== -1) return "Nee account deactivate chesaru.";
-  if(m.indexOf("agnes_429") !== -1) return "Limit ayipoyindi (429). Konchem sepu wait chesi malli try cheyie.";
+  if(m.indexOf("no_balance") !== -1) return "Your edits are finished. Buy a plan under Plans.";
+  if(m.indexOf("key_not_set") !== -1) return "The admin has not set the Agnes key yet.";
+  if(m.indexOf("deactivated") !== -1) return "Your account has been deactivated.";
+  if(m.indexOf("agnes_429") !== -1) return "Limit reached (429). Wait a little and try again.";
   if(m.indexOf("agnes_401") !== -1 || m.indexOf("agnes_403") !== -1)
-    return "Agnes key pani cheyyatledu. Admin ki cheppu Settings lo key check cheyyamani.";
-  if(m.indexOf("login_required") !== -1) return "Malli login avvu macha.";
+    return "The Agnes key is not working. Tell the admin to check the key in Settings.";
+  if(m.indexOf("login_required") !== -1) return "Please log in again.";
   if(m.indexOf("Failed to fetch") !== -1)
-    return "Server connect avvaledu. Admin Edge Function (agnes-proxy) deploy chesada chudu.";
+    return "Could not connect to the server. Check whether the admin deployed the Edge Function (agnes-proxy).";
   return m;
 }
 function buildEditText(prompt){
@@ -1537,12 +1337,12 @@ function buildEditText(prompt){
 function runEdit(){
   if(state.busy) return;
   if(!state.photos.men && !state.photos.female){
-    msg("editMsg","Mundu Men leda Female photo pettu macha.","err"); return;
+    msg("editMsg","First add a Men or Female photo.","err"); return;
   }
   var prompt = $("prompt").value.trim();
-  if(!prompt){ msg("editMsg","Prompt raayi, leda Reference petti prompt teesuko.","err"); return; }
+  if(!prompt){ msg("editMsg","Write a prompt, or add a Reference to get a prompt.","err"); return; }
   if(!isAdmin() && balance(state.profile) <= 0){
-    msg("editMsg","Nee edits ayipoyayi macha. Plans tab lo plan konukko.","err");
+    msg("editMsg","Your edits are finished. Buy a plan in the Plans tab.","err");
     switchView("plans"); return;
   }
   state.busy = true;
@@ -1551,7 +1351,7 @@ function runEdit(){
   $("resultCard").classList.add("hidden");
   var pct = 0;
   $("progressBox").classList.add("show");
-  $("progressLabel").textContent = "Edit chesthunna…";
+  $("progressLabel").textContent = "Editing…";
   var timer = setInterval(function(){
     pct = Math.min(95, pct + Math.random() * 7);
     $("progressPct").textContent = Math.floor(pct) + "%";
@@ -1561,7 +1361,7 @@ function runEdit(){
     clearInterval(timer);
     $("progressPct").textContent = ok ? "100%" : Math.floor(pct) + "%";
     $("progressBar").style.width = (ok ? 100 : pct) + "%";
-    $("progressLabel").textContent = ok ? "Ayipoyindi" : "Aagindi";
+    $("progressLabel").textContent = ok ? "Done" : "Stopped";
     setTimeout(function(){ $("progressBox").classList.remove("show"); }, ok ? 900 : 400);
     state.busy = false; $("editBtn").disabled = false;
     if(text) msg("editMsg", text, ok ? "ok" : "err");
@@ -1581,7 +1381,7 @@ function runEdit(){
     $("resultImg").src = data.url;
     $("resultCard").classList.remove("hidden");
     $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
-    finish(true, isAdmin() ? "Edit ayipoyindi (Admin unlimited)." : "Edit ayipoyindi macha.");
+    finish(true, isAdmin() ? "Edit done (Admin unlimited)." : "Edit done.");
     fetchProfile().then(function(p){ state.profile = p; renderHeader(); });
   }).catch(function(e){
     finish(false, friendlyRpcError(e));
@@ -1594,15 +1394,15 @@ function loadPlans(){
   sbFetch("/rest/v1/plans?select=*&is_active=eq.true&order=price_inr.asc").then(function(plans){
     state.plans = plans || [];
     $("plansSub").textContent = isAdmin()
-      ? "Admin ki edits unlimited. Plans users ki kanipisthayi."
-      : "Nee daggara " + balance(state.profile) + " edits unnayi. Plan konukunte edits add avuthayi.";
+      ? "Admin edits are unlimited. Plans are shown to users."
+      : "You have " + balance(state.profile) + " edits. Buy a plan to add more edits.";
     $("plansGrid").innerHTML = state.plans.length ? state.plans.map(function(p, i){
       return "<div class='plan'><h3>" + esc(p.name) + "</h3>" +
         "<div class='price'>₹" + esc(p.price_inr) + "</div>" +
         "<div class='meta'>" + esc(p.edits) + " edits</div>" +
         "<div style='height:12px'></div>" +
-        "<button class='btn primary' data-buy='" + i + "' type='button'>Konukko</button></div>";
-    }).join("") : "<p class='small'>Inka plans levu. Admin plan create cheyyali.</p>";
+        "<button class='btn primary' data-buy='" + i + "' type='button'>Buy</button></div>";
+    }).join("") : "<p class='small'>No plans yet. The admin needs to create a plan.</p>";
     document.querySelectorAll("[data-buy]").forEach(function(b){
       b.addEventListener("click", function(){ openBuy(state.plans[Number(b.getAttribute("data-buy"))]); });
     });
@@ -1612,25 +1412,25 @@ function openBuy(plan){
   state.buyPlan = plan;
   $("buyCard").classList.remove("hidden");
   $("buyTitle").textContent = plan.name + " — ₹" + plan.price_inr + " (" + plan.edits + " edits)";
-  $("buyInfo").textContent = "Payment details load chesthunna…";
+  $("buyInfo").textContent = "Loading payment details…";
   msg("buyMsg","");
   rpc("get_payment_info").then(function(s){
     if(s && s.upi_id){
-      $("buyInfo").innerHTML = "Ee UPI ID ki <b>\u20B9" + esc(plan.price_inr) + "</b> pampu: <code>" +
+      $("buyInfo").innerHTML = "Send <b>\u20B9" + esc(plan.price_inr) + "</b> to this UPI ID: <code>" +
         esc(s.upi_id) + "</code>" + (s.payment_note ? "<br>" + esc(s.payment_note) : "");
     } else {
-      $("buyInfo").textContent = "Admin inka UPI ID set cheyyaledu. Admin ni contact cheyie.";
+      $("buyInfo").textContent = "The admin has not set a UPI ID yet. Please contact the admin.";
     }
   }).catch(function(){
-    $("buyInfo").textContent = "Payment details raaledu. Admin ni contact chesi, payment chesaka Transaction ID ikkada submit cheyie.";
+    $("buyInfo").textContent = "Payment details did not load. Contact the admin, and after paying, submit the Transaction ID here.";
   });
   $("buyCard").scrollIntoView({behavior:"smooth", block:"start"});
 }
 function submitPayment(){
   var plan = state.buyPlan;
   var txn = $("txnId").value.trim();
-  if(!plan){ msg("buyMsg","Mundu plan select cheyie.","err"); return; }
-  if(txn.length < 4){ msg("buyMsg","UPI Transaction ID / UTR number raayi macha.","err"); return; }
+  if(!plan){ msg("buyMsg","First select a plan.","err"); return; }
+  if(txn.length < 4){ msg("buyMsg","Enter the UPI Transaction ID / UTR number.","err"); return; }
   $("buyBtn").disabled = true;
   sbFetch("/rest/v1/payments", {method:"POST", prefer:"return=representation", body:{
     user_id: state.user.id, plan_id: plan.id, plan_name: plan.name,
@@ -1638,7 +1438,7 @@ function submitPayment(){
   }}).then(function(){
     $("buyBtn").disabled = false;
     $("txnId").value = "";
-    msg("buyMsg","Payment submit ayindi macha. Admin approve chesaka " + plan.edits + " edits add avuthayi. “Na payments” lo status chusuko.","ok");
+    msg("buyMsg","Payment submitted. Once the admin approves it, " + plan.edits + " edits will be added. Check the status under “My payments”.","ok");
   }).catch(function(e){
     $("buyBtn").disabled = false;
     msg("buyMsg", e.message, "err");
@@ -1656,7 +1456,7 @@ function loadMyPayments(){
       return "<div class='item'><b>" + esc(p.plan_name) + "</b> · ₹" + esc(p.amount_inr) +
         " · " + esc(p.edits) + " edits " + statusTag(p.status) +
         "<div class='meta'>Transaction ID: " + esc(p.txn_id) + " · " + fmtDate(p.created_at) + "</div></div>";
-    }).join("") : "<p class='small'>Inka payments levu macha.</p>";
+    }).join("") : "<p class='small'>No payments yet.</p>";
   }).catch(function(e){ msg("myPayMsg", e.message, "err"); });
 }
 
@@ -1691,25 +1491,25 @@ function renderUsers(){
   });
   $("usersList").innerHTML = list.length ? list.map(function(u){
     return "<div class='item'>" +
-      "<b>" + esc(u.name || "(peru ledu)") + "</b> " +
+      "<b>" + esc(u.name || "(no name)") + "</b> " +
       (u.role === "admin" ? "<span class='tag acc'>Admin</span>" : "<span class='tag'>User</span>") + " " +
       (u.is_active ? "<span class='tag ok'>Active</span>" : "<span class='tag bad'>Deactivated</span>") +
-      "<div class='meta'>" + esc(u.email) + " · Register: " + fmtDate(u.created_at) + "<br>" +
+      "<div class='meta'>" + esc(u.email) + " · Registered: " + fmtDate(u.created_at) + "<br>" +
       "Free edits: " + u.free_edits + " · Plan edits: " + u.paid_edits +
-      " · Vaadinavi: " + u.edits_used + " · <b>Migilayi: " + (u.role==="admin" ? "Unlimited" : balance(u)) + "</b></div>" +
+      " · Used: " + u.edits_used + " · <b>Left: " + (u.role==="admin" ? "Unlimited" : balance(u)) + "</b></div>" +
       "<div class='row' style='margin-top:10px'>" +
         "<input class='num' type='number' min='0' id='free-" + u.id + "' value='" + u.free_edits + "' aria-label='Free edits'>" +
         "<button class='btn' data-act='setfree' data-id='" + u.id + "' type='button'>Free edits set</button>" +
-        "<button class='btn' data-act='addpaid' data-id='" + u.id + "' type='button'>+10 edits ivvu</button>" +
+        "<button class='btn' data-act='addpaid' data-id='" + u.id + "' type='button'>Give +10 edits</button>" +
       "</div><div class='row' style='margin-top:8px'>" +
         (u.is_active
           ? "<button class='btn danger' data-act='deactivate' data-id='" + u.id + "' type='button'>Deactivate</button>"
           : "<button class='btn okbtn' data-act='activate' data-id='" + u.id + "' type='button'>Activate</button>") +
         (u.role === "admin"
-          ? "<button class='btn' data-act='makeuser' data-id='" + u.id + "' type='button'>User cheyie</button>"
-          : "<button class='btn' data-act='makeadmin' data-id='" + u.id + "' type='button'>Admin cheyie</button>") +
+          ? "<button class='btn' data-act='makeuser' data-id='" + u.id + "' type='button'>Make user</button>"
+          : "<button class='btn' data-act='makeadmin' data-id='" + u.id + "' type='button'>Make admin</button>") +
       "</div></div>";
-  }).join("") : "<p class='small'>Users leru.</p>";
+  }).join("") : "<p class='small'>No users.</p>";
   document.querySelectorAll("#usersList [data-act]").forEach(function(b){
     b.addEventListener("click", function(){ userAction(b.getAttribute("data-act"), b.getAttribute("data-id")); });
   });
@@ -1724,19 +1524,19 @@ function userAction(act, id){
   if(!u) return;
   if(act === "setfree"){
     var v = parseInt($("free-" + id).value, 10);
-    if(isNaN(v) || v < 0){ msg("adminMsg","Free edits number correct ga raayi.","err"); return; }
-    patchProfile(id, {free_edits:v}, u.email + " free edits " + v + " set chesa.");
+    if(isNaN(v) || v < 0){ msg("adminMsg","Enter a correct free edits number.","err"); return; }
+    patchProfile(id, {free_edits:v}, u.email + " free edits set to " + v + ".");
   }
-  else if(act === "addpaid") patchProfile(id, {paid_edits:(u.paid_edits||0)+10}, u.email + " ki 10 edits icha.");
+  else if(act === "addpaid") patchProfile(id, {paid_edits:(u.paid_edits||0)+10}, "Gave 10 edits to " + u.email + ".");
   else if(act === "deactivate"){
-    if(id === state.user.id){ msg("adminMsg","Ninnu nuvve deactivate chesukolevu macha.","err"); return; }
-    patchProfile(id, {is_active:false}, u.email + " deactivate chesa. Vadu inka edit cheyyaledu.");
+    if(id === state.user.id){ msg("adminMsg","You cannot deactivate yourself.","err"); return; }
+    patchProfile(id, {is_active:false}, u.email + " deactivated. They can no longer edit.");
   }
-  else if(act === "activate") patchProfile(id, {is_active:true}, u.email + " activate chesa.");
-  else if(act === "makeadmin") patchProfile(id, {role:"admin"}, u.email + " admin ayyadu (unlimited edits).");
+  else if(act === "activate") patchProfile(id, {is_active:true}, u.email + " activated.");
+  else if(act === "makeadmin") patchProfile(id, {role:"admin"}, u.email + " is now admin (unlimited edits).");
   else if(act === "makeuser"){
-    if(id === state.user.id){ msg("adminMsg","Nee admin nuvve teesukolevu macha.","err"); return; }
-    patchProfile(id, {role:"user"}, u.email + " malli user ayyadu.");
+    if(id === state.user.id){ msg("adminMsg","You cannot remove your own admin access.","err"); return; }
+    patchProfile(id, {role:"user"}, u.email + " is a user again.");
   }
 }
 function renderAdminPlans(plans){
@@ -1747,16 +1547,16 @@ function renderAdminPlans(plans){
       (p.is_active ? "<span class='tag ok'>Active</span>" : "<span class='tag bad'>Off</span>") +
       "<div class='row' style='margin-top:10px'>" +
       "<button class='btn' data-pedit='" + i + "' type='button'>Edit</button>" +
-      "<button class='btn' data-ptoggle='" + i + "' type='button'>" + (p.is_active ? "Off cheyie" : "On cheyie") + "</button>" +
+      "<button class='btn' data-ptoggle='" + i + "' type='button'>" + (p.is_active ? "Turn off" : "Turn on") + "</button>" +
       "<button class='btn danger' data-pdel='" + i + "' type='button'>Delete</button></div></div>";
-  }).join("") : "<p class='small'>Plans levu. Paina create cheyie.</p>";
+  }).join("") : "<p class='small'>No plans. Create one above.</p>";
   document.querySelectorAll("[data-pedit]").forEach(function(b){
     b.addEventListener("click", function(){
       var p = state.adminPlans[Number(b.getAttribute("data-pedit"))];
       $("planId").value = p.id; $("planName").value = p.name;
       $("planPrice").value = p.price_inr; $("planEdits").value = p.edits;
       $("cancelPlanBtn").classList.remove("hidden");
-      $("savePlanBtn").textContent = "Plan update cheyie";
+      $("savePlanBtn").textContent = "Update plan";
     });
   });
   document.querySelectorAll("[data-ptoggle]").forEach(function(b){
@@ -1770,7 +1570,7 @@ function renderAdminPlans(plans){
     b.addEventListener("click", function(){
       var p = state.adminPlans[Number(b.getAttribute("data-pdel"))];
       sbFetch("/rest/v1/plans?id=eq." + p.id, {method:"DELETE"})
-        .then(function(){ msg("planMsg", p.name + " plan delete chesa.", "ok"); loadAdmin(); })
+        .then(function(){ msg("planMsg", p.name + " plan deleted.", "ok"); loadAdmin(); })
         .catch(function(e){ msg("planMsg", e.message, "err"); });
     });
   });
@@ -1780,7 +1580,7 @@ function savePlan(){
   var price = parseInt($("planPrice").value, 10);
   var edits = parseInt($("planEdits").value, 10);
   if(!name || isNaN(price) || price < 0 || isNaN(edits) || edits < 1){
-    msg("planMsg","Plan name, price, edits correct ga raayi macha.","err"); return;
+    msg("planMsg","Enter the plan name, price and edits correctly.","err"); return;
   }
   var id = $("planId").value;
   var body = {name:name, price_inr:price, edits:edits, is_active:true};
@@ -1788,14 +1588,14 @@ function savePlan(){
     ? sbFetch("/rest/v1/plans?id=eq." + id, {method:"PATCH", body:body})
     : sbFetch("/rest/v1/plans", {method:"POST", body:body});
   req.then(function(){
-    msg("planMsg", name + " plan save ayindi.", "ok");
+    msg("planMsg", name + " plan saved.", "ok");
     $("planId").value = ""; $("planName").value = ""; $("planPrice").value = "";
     $("planEdits").value = "";
     $("cancelPlanBtn").classList.add("hidden");
-    $("savePlanBtn").textContent = "Plan save cheyie";
+    $("savePlanBtn").textContent = "Save plan";
     loadAdmin();
   }).catch(function(e){
-    msg("planMsg", /duplicate|unique/i.test(e.message) ? "Ee peru tho plan already undi. Vere peru petti." : e.message, "err");
+    msg("planMsg", /duplicate|unique/i.test(e.message) ? "A plan with this name already exists. Use another name." : e.message, "err");
   });
 }
 function renderPayments(){
@@ -1806,29 +1606,34 @@ function renderPayments(){
       "<br>Transaction ID: " + esc(p.txn_id) + " · " + fmtDate(p.created_at) + "</div>" +
       (p.status === "pending"
         ? "<div class='row' style='margin-top:10px'>" +
-          "<button class='btn okbtn' data-approve='" + p.id + "' type='button'>Approve — edits ivvu</button>" +
+          "<button class='btn okbtn' data-approve='" + p.id + "' type='button'>Approve — give edits</button>" +
           "<button class='btn danger' data-reject='" + p.id + "' type='button'>Reject</button></div>"
         : "") +
       "</div>";
-  }).join("") : "<p class='small'>Inka payments levu.</p>";
+  }).join("") : "<p class='small'>No payments yet.</p>";
   document.querySelectorAll("[data-approve]").forEach(function(b){
     b.addEventListener("click", function(){
       rpc("approve_payment", {pid:b.getAttribute("data-approve")}).then(function(){
-        msg("adminMsg","Payment approve chesa, edits add ayyayi.","ok"); loadAdmin();
+        msg("adminMsg","Payment approved, edits added.","ok"); loadAdmin();
       }).catch(function(e){ msg("adminMsg", e.message, "err"); });
     });
   });
   document.querySelectorAll("[data-reject]").forEach(function(b){
     b.addEventListener("click", function(){
       rpc("reject_payment", {pid:b.getAttribute("data-reject")}).then(function(){
-        msg("adminMsg","Payment reject chesa.","ok"); loadAdmin();
+        msg("adminMsg","Payment rejected.","ok"); loadAdmin();
       }).catch(function(e){ msg("adminMsg", e.message, "err"); });
     });
   });
 }
 function renderSettings(){
+  var ref = CONFIG.url.replace(/^https?:\/\//,"").split(".")[0];
+  if(ref && ref.indexOf("__SB_") !== 0)
+    $("confirmSbLink").href = "https://supabase.com/dashboard/project/" + ref + "/auth/providers";
   var s = state.settings;
   if(!s) return;
+  state.emailConfirmation = !!s.email_confirmation;
+  renderConfirmToggle();
   $("setAgnesKey").value = s.agnes_key || "";
   $("setFreeEdits").value = s.free_edits_default;
   $("setUpi").value = s.upi_id || "";
@@ -1836,21 +1641,34 @@ function renderSettings(){
 }
 function saveSettings(){
   var free = parseInt($("setFreeEdits").value, 10);
-  if(isNaN(free) || free < 0){ msg("settingsMsg","Free edits number correct ga raayi.","err"); return; }
-  sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:{
+  if(isNaN(free) || free < 0){ msg("settingsMsg","Enter a correct free edits number.","err"); return; }
+  var body = {
     agnes_key: $("setAgnesKey").value.trim(),
     free_edits_default: free,
     upi_id: $("setUpi").value.trim(),
-    payment_note: $("setPayNote").value.trim()
-  }}).then(function(){
-    msg("settingsMsg","Settings save ayyayi macha. Kotha users ki " + free + " free edits vastayi.","ok");
-  }).catch(function(e){ msg("settingsMsg", e.message, "err"); });
+    payment_note: $("setPayNote").value.trim(),
+    email_confirmation: !!state.emailConfirmation
+  };
+  sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:body}).then(function(){
+    msg("settingsMsg","Settings saved. Email confirmation is " +
+      (state.emailConfirmation ? "ON" : "OFF") + " — check that Confirm email in Supabase is also " +
+      (state.emailConfirmation ? "ON" : "OFF") + ". New users will get " + free + " free edits.","ok");
+  }).catch(function(e){
+    if(/email_confirmation|column|schema/i.test(e.message || "")){
+      /* Column does not exist yet: save the other settings and ask to run the SQL */
+      delete body.email_confirmation;
+      sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:body}).then(function(){
+        msg("settingsMsg","The other settings were saved, but the Email confirmation option was not saved yet. Click “Copy SQL for this option” above, Run it once in the Supabase SQL Editor, then save Settings again.","err");
+      }).catch(function(e2){ msg("settingsMsg", e2.message, "err"); });
+    } else msg("settingsMsg", e.message, "err");
+  });
 }
 
 /* ---------- Start ---------- */
 function startApp(){
   show("authView");
   setAuthMode("login");
+  loadAuthSettings();
   if(checkRecoveryLink()) return;
   if(loadSession() && state.user) afterLogin();
 }
@@ -1882,9 +1700,21 @@ $("cancelPlanBtn").addEventListener("click", function(){
   $("planId").value = ""; $("planName").value = ""; $("planPrice").value = "";
   $("planEdits").value = "";
   $("cancelPlanBtn").classList.add("hidden");
-  $("savePlanBtn").textContent = "Plan save cheyie";
+  $("savePlanBtn").textContent = "Save plan";
 });
 $("saveSettingsBtn").addEventListener("click", saveSettings);
+$("confirmOffBtn").addEventListener("click", function(){
+  state.emailConfirmation = false; renderConfirmToggle();
+  msg("confirmMsg","OFF selected. Click “Save settings” below, and also turn Confirm email OFF in Supabase and Save — then users log in directly.","ok");
+});
+$("confirmOnBtn").addEventListener("click", function(){
+  state.emailConfirmation = true; renderConfirmToggle();
+  msg("confirmMsg","ON selected. Click “Save settings” below, and also turn Confirm email ON in Supabase and Save — from then on, users can log in only after clicking the confirmation mail link.","ok");
+});
+$("copyConfirmSqlBtn").addEventListener("click", function(){
+  copyText($("confirmSqlView").textContent.trim(), "confirmMsg",
+    "SQL copied. Paste it in the Supabase SQL Editor and Run it, then save Settings here.");
+});
 $("showSetKey").addEventListener("click", function(){
   var i = $("setAgnesKey");
   i.type = i.type === "password" ? "text" : "password";
@@ -1904,6 +1734,5 @@ $("againBtn").addEventListener("click", function(){
 if(configured) startApp();
 else initSetup();
 </script>
-
-
-</body></html>
+</body>
+</html>
