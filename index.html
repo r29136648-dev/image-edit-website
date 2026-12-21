@@ -188,7 +188,6 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
     border-radius:999px;background:var(--bar);border:1px solid var(--line);
     box-shadow:var(--shadow);
     -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
-  #appView>.tabs{position:sticky;top:86px;z-index:24}
   .tab-ind{position:absolute;top:0;left:0;border-radius:999px;background:var(--btn-bg);
     box-shadow:var(--glow);z-index:0;pointer-events:none;
     transition:transform .55s cubic-bezier(.65,.05,.2,1),width .55s cubic-bezier(.65,.05,.2,1),
@@ -399,29 +398,38 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
   .mock-bar i:nth-child(2){background:#fbbf24;border-color:transparent}
   .mock-bar i:nth-child(3){background:#34d399;border-color:transparent}
   .mock-bar b{margin-left:8px;font-size:13px;color:var(--muted);font-weight:650}
-  .mock-canvas{position:relative;height:238px;border-radius:14px;overflow:hidden;
+  /* Before / After: same real photo, dull vs enhanced, draggable divider */
+  .mock-canvas{--ba:50%;position:relative;height:308px;border-radius:14px;overflow:hidden;
+    cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;
     background:linear-gradient(118deg,#3b0a2e,#8b1e5a 34%,#5b21b6 68%,#1d4ed8 105%)}
-  .mock-canvas::before{content:"";position:absolute;inset:0;
-    background:
-      linear-gradient(112deg,transparent 26%,rgba(255,92,92,.5) 42%,rgba(255,92,168,.42) 52%,transparent 66%),
-      linear-gradient(112deg,transparent 52%,rgba(96,165,250,.5) 68%,transparent 84%),
-      radial-gradient(46% 60% at 26% 30%,rgba(255,255,255,.4),transparent 70%)}
-  .mock-after{position:absolute;top:0;bottom:0;right:0;width:50%;overflow:hidden;
-    border-left:2px solid rgba(255,255,255,.92);
-    animation:afterSlide 5.5s ease-in-out infinite alternate}
-  .mock-after::before{content:"";position:absolute;inset:0;width:540px;max-width:none;
-    background:linear-gradient(118deg,#082f49,#0369a1 40%,#7c3aed 78%,#db2777 108%);opacity:.95}
-  .mock-after::after{content:"";position:absolute;inset:0;
-    background:radial-gradient(46% 60% at 30% 34%,rgba(255,255,255,.5),transparent 70%)}
-  @keyframes afterSlide{from{width:34%}to{width:66%}}
-  .mock-handle{position:absolute;top:50%;left:50%;width:38px;height:38px;border-radius:50%;
+  .mock-canvas:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+  .ba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    object-position:center 28%;display:block;pointer-events:none}
+  .ba-before{filter:grayscale(.92) brightness(.58) contrast(.82) sepia(.28)}
+  .ba-after{filter:saturate(1.55) contrast(1.14) brightness(1.1);
+    clip-path:inset(0 0 0 var(--ba))}
+  .ba-shine{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(112deg,transparent 55%,rgba(255,255,255,.14) 72%,transparent 88%)}
+  .ba-line{position:absolute;top:0;bottom:0;left:var(--ba);width:2.5px;z-index:3;
+    background:#fff;transform:translateX(-50%);pointer-events:none;
+    box-shadow:0 0 14px rgba(255,92,168,.9),0 0 4px rgba(0,0,0,.5)}
+  .mock-handle{position:absolute;top:50%;left:var(--ba);width:44px;height:44px;border-radius:50%;
     background:#fff;color:#111;display:flex;align-items:center;justify-content:center;
-    box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translate(-50%,-50%);z-index:3;
-    animation:handleSlide 5.5s ease-in-out infinite alternate}
-  .mock-handle svg{width:18px;height:18px}
-  @keyframes handleSlide{from{left:66%}to{left:34%}}
-  .mock-tag{position:absolute;top:12px;z-index:3;background:rgba(8,8,14,.55);color:#fff;
-    font-size:11.5px;font-weight:700;border-radius:8px;padding:4px 9px;
+    box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,.25);
+    transform:translate(-50%,-50%);z-index:4;pointer-events:none;
+    transition:box-shadow .25s}
+  .mock-canvas:active .mock-handle{box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 8px rgba(255,92,168,.35)}
+  .mock-handle svg{width:20px;height:20px}
+  .ba-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;
+    background:rgba(8,8,14,.6);color:#fff;font-size:12px;font-weight:700;border-radius:999px;
+    padding:6px 13px;white-space:nowrap;pointer-events:none;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    animation:baHint 2.4s ease-in-out infinite}
+  @keyframes baHint{0%,100%{transform:translateX(-50%)}50%{transform:translateX(calc(-50% + 7px))}}
+  .mock-canvas.ba-touched .ba-hint{display:none}
+  .mock-tag{position:absolute;top:12px;z-index:3;background:rgba(8,8,14,.62);color:#fff;
+    font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+    border-radius:8px;padding:5px 10px;pointer-events:none;
     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   .mock-tag.before{left:12px}
   .mock-tag.after{right:12px}
@@ -455,11 +463,109 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
   .auth-card .tabs .tab{flex:1}
   @media(max-width:900px){
     .auth-layout{grid-template-columns:1fr;gap:16px;margin-top:0}
-    .hero-visual{display:none}
+    .hero-visual{display:block;max-width:520px;margin:4px auto 10px}
+    .mock-canvas{height:262px}
+    .float-video{top:-16px;right:2px}
+    .float-done{display:none}
     #authView{max-width:520px;padding-top:1vh}
     .auth-hero h1{font-size:clamp(36px,10.5vw,48px)}
     .auth-hero .hero-sub{font-size:15.5px}
     .hero-chips{margin-bottom:6px}
+  }
+
+
+  /* ---------- Business landing sections ---------- */
+  .biz{margin:84px 0 0}
+  .biz-head{text-align:center;max-width:640px;margin:0 auto 30px}
+  .biz-head .kicker{display:inline-block;color:var(--pink);font-size:12.5px;font-weight:800;
+    letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+  .biz-head h2{font-size:clamp(28px,4.4vw,40px);letter-spacing:-.035em;margin:0 0 10px}
+  .biz-head p{color:var(--muted);margin:0;line-height:1.65;font-size:15.5px}
+  .biz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .biz-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:26px 24px;box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .3s}
+  .biz-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);
+    border-color:var(--line-strong)}
+  .biz-ic{width:50px;height:50px;border-radius:15px;background:var(--grad);color:#fff;
+    display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+    box-shadow:0 10px 26px -8px rgba(255,92,168,.7)}
+  .biz-ic svg{width:25px;height:25px}
+  .biz-card h3{font-size:17px;margin:0 0 7px}
+  .biz-card p{color:var(--muted);font-size:14.5px;line-height:1.65;margin:0}
+  .biz-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative}
+  .biz-step{text-align:center;padding:30px 22px;background:var(--panel);
+    border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+  .biz-step:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+  .biz-num{width:52px;height:52px;margin:0 auto 15px;border-radius:50%;
+    background:var(--grad);color:#fff;font-size:20px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 26px -8px rgba(255,92,168,.75)}
+  .biz-step h3{font-size:16.5px;margin:0 0 7px}
+  .biz-step p{color:var(--muted);font-size:14.5px;line-height:1.65;margin:0}
+  .biz-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+  .biz-price{position:relative;background:var(--panel);border:1px solid var(--line);
+    border-radius:22px;padding:30px 26px;box-shadow:var(--shadow);text-align:center;
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .3s}
+  .biz-price:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+  .biz-price.featured{border-color:transparent;
+    background:linear-gradient(var(--panel-solid),var(--panel-solid)) padding-box,
+      var(--grad) border-box;border:1.5px solid transparent;
+    box-shadow:var(--shadow-lg)}
+  .biz-price .pop{position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    background:var(--grad);color:#fff;font-size:12px;font-weight:800;letter-spacing:.05em;
+    padding:5px 14px;border-radius:999px;white-space:nowrap;
+    box-shadow:0 8px 20px -6px rgba(255,92,168,.8)}
+  .biz-price h3{font-size:16px;margin:4px 0 8px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.08em}
+  .biz-price .amt{font-size:42px;font-weight:800;letter-spacing:-.035em;margin:0;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .biz-price .per{color:var(--muted);font-size:13.5px;margin:2px 0 18px}
+  .biz-price ul{list-style:none;margin:0 0 22px;padding:0;color:var(--muted);
+    font-size:14.5px;line-height:2}
+  .biz-price ul b{color:var(--ink)}
+  .biz-why{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .biz-faq{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .faq-item{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    transition:border-color .3s}
+  .faq-item:hover{border-color:var(--line-strong)}
+  .faq-item summary{cursor:pointer;list-style:none;padding:18px 22px;font-weight:700;
+    font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .faq-item summary::-webkit-details-marker{display:none}
+  .faq-item summary::after{content:"+";font-size:22px;font-weight:600;color:var(--pink);
+    transition:transform .35s var(--ease);flex:0 0 auto}
+  .faq-item[open] summary::after{transform:rotate(45deg)}
+  .faq-item p{margin:0;padding:0 22px 19px;color:var(--muted);font-size:14.5px;line-height:1.7}
+  .biz-cta{text-align:center;background:var(--grad-soft);border:1px solid var(--line-strong);
+    border-radius:26px;padding:46px 26px;box-shadow:var(--shadow-lg)}
+  .biz-cta h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.03em;margin:0 0 10px}
+  .biz-cta p{color:var(--muted);margin:0 auto 24px;max-width:480px;line-height:1.65}
+  .biz-foot{margin:70px 0 0;padding:34px 6px 6px;border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;justify-content:space-between}
+  .biz-foot .brand h1{font-size:19px}
+  .biz-foot .tag{color:var(--muted);font-size:13.5px;margin:8px 0 0;max-width:280px;line-height:1.6}
+  .biz-foot nav{display:flex;gap:8px;flex-wrap:wrap}
+  .biz-foot nav a{color:var(--muted);text-decoration:none;font-weight:650;font-size:14px;
+    padding:9px 14px;border-radius:999px;border:1px solid var(--line);
+    transition:color .25s,border-color .25s,transform .25s var(--ease)}
+  .biz-foot nav a:hover{color:var(--ink);border-color:var(--line-strong);transform:translateY(-2px)}
+  .biz-copy{width:100%;color:var(--muted);font-size:13px;padding-top:16px;
+    border-top:1px solid var(--line);display:flex;justify-content:space-between;
+    flex-wrap:wrap;gap:8px}
+  @media(max-width:900px){
+    .biz-grid,.biz-steps,.biz-prices,.biz-why{grid-template-columns:1fr 1fr}
+    .biz{margin-top:60px}
+  }
+  @media(max-width:600px){
+    .biz-grid,.biz-steps,.biz-prices,.biz-why{grid-template-columns:1fr}
+    .biz-price.featured{order:-1}
+    .biz-foot{flex-direction:column}
   }
 
   /* ---------- Setup: centered column ---------- */
@@ -520,16 +626,78 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
     -webkit-background-clip:text;background-clip:text;color:transparent}
   .stat .l{color:var(--muted);font-size:13px;margin-top:3px;font-weight:600}
 
+
+  /* ============================================================
+     App shell — left sidebar navigation (Style 2 glass)
+     ============================================================ */
+  #appView{display:grid;grid-template-columns:252px minmax(0,1fr);gap:20px;
+    align-items:start;max-width:1280px;margin:0 auto}
+  #appView.hidden{display:none!important}
+  .app-side{position:sticky;top:16px;display:flex;flex-direction:column;gap:6px;
+    max-height:calc(100dvh - 32px);overflow-y:auto;padding:18px 14px;border-radius:22px;
+    background:var(--bar);border:1px solid var(--line);box-shadow:var(--shadow-lg);
+    -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
+  .app-side .brand{padding:2px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .app-side .brand .small{max-width:150px}
+  .side-label{color:var(--muted);font-size:11.5px;font-weight:800;letter-spacing:.09em;
+    text-transform:uppercase;padding:8px 12px 4px}
+  /* Main tabs become vertical sidebar nav */
+  .app-side .tabs{flex-direction:column;flex-wrap:nowrap;width:100%;margin:0;padding:4px;
+    border-radius:16px;background:transparent;border:0;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none;position:relative}
+  .app-side .tab{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    padding:12px 14px;border-radius:13px;font-size:15px;min-height:48px}
+  .app-side .tab svg{width:20px;height:20px;flex:0 0 auto}
+  .app-side .tab-ind{border-radius:13px}
+  .app-side .tab.on{box-shadow:var(--glow)}
+  html.js-tabs .app-side .tab.on{background:transparent}
+  .side-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);
+    display:flex;flex-direction:column;gap:10px}
+  .side-foot .pill{justify-content:center;width:100%}
+  .side-foot .theme-btn,.side-foot .btn{width:100%;justify-content:center}
+  .app-main{min-width:0}
+  @media(max-width:900px){
+    #appView{grid-template-columns:minmax(0,1fr);gap:12px}
+    .app-side{position:sticky;top:8px;z-index:26;max-height:none;overflow:visible;
+      flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:20px}
+    .app-side .brand{border-bottom:0;margin:0;padding:0;flex:1 1 auto}
+    .app-side .brand .small{display:none}
+    .side-label{display:none}
+    .app-side .tabs{flex-direction:row;flex-wrap:nowrap;order:3;overflow-x:auto;
+      scrollbar-width:none;padding:2px}
+    .app-side .tabs::-webkit-scrollbar{display:none}
+    .app-side .tab{width:auto;flex:0 0 auto;padding:10px 14px;min-height:44px;font-size:14px}
+    .app-side .tab svg{width:18px;height:18px}
+    .side-foot{margin:0;padding:0;border-top:0;flex-direction:row;align-items:center;gap:8px}
+    .side-foot .pill{width:auto}
+    .side-foot .theme-btn,.side-foot .btn{width:auto}
+    .side-foot .theme-btn span{display:none}
+  }
+  @media(max-width:560px){
+    .side-foot .pill{display:none}
+    .app-side .brand h1{font-size:18px}
+  }
+
   /* ============================================================
      Chat — floating sidebar over the beams
      ============================================================ */
   body.chat-mode{padding-bottom:0}
-  body.chat-mode .wrap{max-width:none;padding:0}
-  body.chat-mode #appView>.topbar,body.chat-mode #appView>.tabs{display:none}
-  .gpt-shell{display:flex;height:100dvh;color:var(--ink);overflow:hidden;font-size:16px;
-    animation:fadeIn .45s ease both}
+  body.chat-mode .wrap{padding-bottom:18px}
+  /* Chat sits beside the left navigation — nav never hides */
+  .gpt-shell{display:flex;height:calc(100dvh - 36px);min-height:540px;color:var(--ink);
+    overflow:hidden;font-size:16px;border:1px solid var(--line);border-radius:22px;
+    background:
+      radial-gradient(46% 34% at 88% -4%,rgba(139,92,246,.2),transparent 70%),
+      radial-gradient(38% 30% at 4% 104%,rgba(255,92,92,.14),transparent 72%),
+      var(--panel);
+    box-shadow:var(--shadow-lg);
+    -webkit-backdrop-filter:blur(18px) saturate(1.3);
+    backdrop-filter:blur(18px) saturate(1.3);
+    animation:chatIn .55s var(--ease) both}
+  @keyframes chatIn{from{opacity:0;transform:translateY(14px) scale(.995)}
+    to{opacity:1;transform:none}}
   .gpt-shell button{font-family:inherit}
-  .gpt-side{width:264px;flex:0 0 264px;display:flex;flex-direction:column;
+  .gpt-side{width:238px;flex:0 0 238px;display:flex;flex-direction:column;
     background:var(--bar);border:1px solid var(--line);border-radius:20px;
     margin:12px 0 12px 12px;
     padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -537,7 +705,7 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
     backdrop-filter:blur(20px) saturate(1.4);
     box-shadow:var(--shadow);
     transition:margin-left .35s var(--ease);z-index:30}
-  .gpt-shell.side-closed .gpt-side{margin-left:-276px}
+  .gpt-shell.side-closed .gpt-side{margin-left:-250px}
   .gpt-side-top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 12px}
   .gpt-logo{display:flex;align-items:center;gap:10px;font-weight:750;font-size:15.5px;
     color:var(--ink);padding:6px 8px;border-radius:11px;letter-spacing:-.02em}
@@ -564,6 +732,8 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
     color:var(--ink);border-radius:0;min-width:0;box-shadow:none}
   .gpt-search input::placeholder{color:var(--muted)}
   .gpt-search input:focus{border:0;box-shadow:none;background:transparent}
+  /* App left nav covers these shortcuts now — history panel stays focused */
+  .gpt-side .gpt-navitem[data-goto]{display:none!important}
   .gpt-side-label{color:var(--muted);font-size:13px;font-weight:700;padding:16px 10px 6px}
   .gpt-history{flex:1;overflow-y:auto;min-height:40px;padding-bottom:8px;
     scroll-behavior:smooth}
@@ -573,8 +743,9 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
   .gpt-hitem{display:flex;align-items:center;gap:4px;width:100%;border:0;background:transparent;
     color:var(--ink);font-size:14.5px;text-align:left;padding:8px 6px 8px 10px;
     border-radius:11px;cursor:pointer;min-height:40px;transition:background .2s}
-  .gpt-hitem:hover{background:var(--hover)}
-  .gpt-hitem.on{background:var(--grad-soft)}
+  .gpt-hitem:hover{background:var(--hover);transform:translateX(2px)}
+  .gpt-hitem{transition:background .2s,transform .25s var(--ease)}
+  .gpt-hitem.on{background:var(--grad-soft);box-shadow:inset 0 0 0 1px var(--line)}
   .gpt-hitem .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .gpt-hitem .del{border:0;background:transparent;color:var(--muted);width:28px;height:28px;
     border-radius:8px;display:none;align-items:center;justify-content:center;cursor:pointer;
@@ -722,11 +893,13 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
   .gpt-shell.is-empty .gpt-disclaimer{display:none}
   #chatMsg{max-width:768px;margin:0 auto 10px}
   @media(max-width:768px){
-    .gpt-side{position:fixed;top:0;bottom:0;left:0;margin:0;border-radius:0 20px 20px 0;
+    .gpt-shell{height:calc(100dvh - 168px);min-height:460px;border-radius:18px}
+    .gpt-side{position:fixed;top:0;bottom:0;left:0;margin:0;width:264px;flex-basis:264px;
+      border-radius:0 20px 20px 0;z-index:45;
       box-shadow:0 0 44px rgba(0,0,0,.5)}
-    .gpt-shell.side-closed .gpt-side{margin-left:-274px}
-    .gpt-scrim{display:block;position:fixed;inset:0;background:rgba(4,4,8,.55);z-index:29;
-      -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn .3s ease both}
+    .gpt-shell.side-closed .gpt-side{margin-left:-276px}
+    .gpt-scrim{display:block;position:fixed;inset:0;background:rgba(4,4,8,.55);
+      -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn .3s ease both;z-index:44}
     .gpt-shell.side-closed .gpt-scrim{display:none}
     .gpt-col{padding:12px 16px 20px}
     .gpt-composer-wrap{padding-left:12px;padding-right:12px}
@@ -744,10 +917,9 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
     .auth-card{padding:22px 18px}
     .brand h1{font-size:19px}
     .brand-mark{width:38px;height:38px;border-radius:11px}
-    .topbar{top:8px;padding:9px 10px 9px 13px;border-radius:24px}
-    #appView>.tabs{top:76px;width:100%}
     .tabs{border-radius:24px}
-    .tab{flex:1 1 30%;padding:10px 6px;font-size:13.5px}
+    .tab{padding:10px 6px;font-size:13.5px}
+    .app-side .tab{padding:10px 13px;font-size:14px}
     .result-empty{min-height:220px}
     .float-video{right:0}
     .float-done{left:0}
@@ -764,7 +936,7 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     body::before,.brand-mark,.result-empty .orb,.bar i,.gpt-typing .dot,
-    .hero-badge i,.mock-after,.mock-handle,.float-card,.mock-prompt .dots i,
+    .hero-badge i,.ba-hint,.float-card,.mock-prompt .dots i,
     .auth-hero h1 .grad-text,.gpt-empty h2,.hero-visual{animation:none}
     .rv{opacity:1}
     .rv.in,.msg.show,.progress.show,.result:not(.hidden),.gpt-msg,.gpt-menu,
@@ -777,6 +949,183 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
     .hero-visual,.hero-chips span,.gpt-suggest button{transition:none}
     .panel:hover,.card:hover,.plan:hover,.item:hover,.stat:hover,.btn:hover,
     .drop:hover{transform:none}
+  }
+
+  /* ============================================================
+     Pixora refinement layer — landing · colours · navigation · chat
+     Same Style 2 identity, tightened to one premium system.
+     ============================================================ */
+  :root{
+    --bg:#060609; --ink:#f7f7fa; --muted:#a9a9b6;
+    --panel:rgba(19,19,26,.62); --panel-solid:#121218;
+    --line:rgba(255,255,255,.1); --line-strong:rgba(255,255,255,.26);
+    --accent:#93b8ff; --accent2:#b79cff; --pink:#ff5fa8;
+    --grad:linear-gradient(92deg,#ff4d5e 0%,#ff4fa3 34%,#8b5cf6 68%,#3b82f6 100%);
+    --radius:20px;
+  }
+  html[data-theme="light"]{
+    --bg:#f7f7fa; --ink:#0e0e13; --muted:#54545f;
+    --panel:rgba(255,255,255,.86); --line:rgba(12,12,24,.1);
+    --line-strong:rgba(12,12,24,.26);
+    --accent:#1d4ed8; --accent2:#6d28d9; --pink:#db2777;
+  }
+  html{scroll-padding-top:96px}
+  .biz{scroll-margin-top:80px}
+  ::selection{background:rgba(255,79,163,.45);color:#fff}
+
+  /* ---------- Landing hero: stronger hierarchy ---------- */
+  #authView{max-width:1180px;padding-top:4vh}
+  .auth-layout{gap:24px 56px}
+  .hero-badge{font-size:13.5px;padding:8px 17px;box-shadow:var(--shadow)}
+  .auth-hero h1{font-size:clamp(48px,7vw,82px);line-height:1.02;letter-spacing:-.05em}
+  .auth-hero .hero-sub{font-size:18px;max-width:600px}
+  .hero-chips span{padding:10px 18px}
+  .hero-chips span:nth-child(2) svg{color:#ff4d5e}
+  .hero-chips span:nth-child(3) svg{color:var(--accent2)}
+  .hero-chips span:nth-child(4) svg{color:var(--accent)}
+  .hero-visual{max-width:580px}
+  .mock-window{border-radius:24px;padding:16px;
+    box-shadow:var(--shadow-lg),0 0 90px -30px rgba(255,79,163,.55)}
+  .mock-canvas{height:372px;border-radius:17px}
+  .ba-before{filter:grayscale(.95) brightness(.52) contrast(.8) sepia(.3)}
+  .ba-after{filter:saturate(1.65) contrast(1.16) brightness(1.12)}
+  .mock-tag{border-radius:999px;padding:6px 13px;backdrop-filter:blur(10px)}
+  .mock-tag.after{background:var(--grad);box-shadow:0 6px 20px -6px rgba(255,79,163,.8)}
+  .mock-handle{width:50px;height:50px;
+    box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 5px rgba(255,255,255,.22),
+      0 0 26px rgba(255,79,163,.65)}
+  .mock-prompt{padding:13px 18px;font-size:14px}
+  .float-card{border-radius:18px;padding:12px 17px 12px 12px}
+  .auth-card{border-radius:26px;padding:30px 28px;position:relative;overflow:hidden}
+  .auth-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:var(--grad);background-size:200% 100%;animation:barFlow 5s linear infinite}
+  .auth-card .btn.primary.big{font-size:16.5px;min-height:56px}
+
+  /* ---------- Business sections: rhythm + spotlight hover ---------- */
+  .biz{margin-top:104px}
+  .biz-head{margin-bottom:38px}
+  .biz-head h2{font-size:clamp(30px,4.6vw,44px)}
+  .biz-head p{font-size:16px}
+  .biz-card,.biz-step,.biz-price{position:relative;overflow:hidden;border-radius:22px}
+  .biz-card::after,.biz-step::after,.biz-price::after,.plan::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),
+      rgba(255,79,163,.14),rgba(139,92,246,.08) 45%,transparent 68%);
+    opacity:0;transition:opacity .35s}
+  .biz-card:hover::after,.biz-step:hover::after,.biz-price:hover::after,
+  .plan:hover::after{opacity:1}
+  .biz-grid .biz-card:nth-child(2) .biz-ic{filter:hue-rotate(38deg)}
+  .biz-grid .biz-card:nth-child(3) .biz-ic{filter:hue-rotate(78deg)}
+  .biz-grid .biz-card:nth-child(4) .biz-ic{filter:hue-rotate(-24deg)}
+  .biz-grid .biz-card:nth-child(5) .biz-ic{filter:hue-rotate(118deg)}
+  .biz-grid .biz-card:nth-child(6) .biz-ic{filter:hue-rotate(160deg)}
+  .biz-why .biz-card:nth-child(2) .biz-ic{filter:hue-rotate(90deg)}
+  .biz-why .biz-card:nth-child(3) .biz-ic{filter:hue-rotate(170deg)}
+  .biz-steps::before{content:"";position:absolute;top:56px;left:18%;right:18%;height:2px;
+    background:linear-gradient(90deg,transparent,rgba(255,79,163,.55),
+      rgba(139,92,246,.55),rgba(59,130,246,.55),transparent);z-index:0}
+  .biz-step{z-index:1}
+  .biz-price.featured{transform:scale(1.035)}
+  .biz-price.featured:hover{transform:scale(1.035) translateY(-5px)}
+  .biz-price .btn{width:100%;min-height:50px}
+  .faq-item[open]{border-color:var(--line-strong);background:var(--grad-soft)}
+  .faq-item summary{min-height:58px}
+  .biz-cta{position:relative;overflow:hidden;padding:56px 28px;border-radius:28px}
+  .biz-cta::before{content:"";position:absolute;inset:-40% -10%;pointer-events:none;
+    background:linear-gradient(112deg,transparent 32%,rgba(255,77,94,.22) 46%,
+      rgba(139,92,246,.22) 58%,rgba(59,130,246,.2) 68%,transparent 82%);
+    filter:blur(34px);animation:beamDrift 18s ease-in-out infinite alternate}
+  .biz-cta>*{position:relative}
+  .biz-foot{margin-top:84px}
+
+  /* ---------- Left navigation: icon chips + glowing active ---------- */
+  #appView{grid-template-columns:264px minmax(0,1fr);gap:22px;max-width:1320px}
+  .app-side{border-radius:24px;padding:20px 14px;top:18px}
+  .app-side .brand h1{font-size:22px}
+  .app-side .tab{gap:13px;padding:11px 13px;border-radius:15px;font-weight:650;
+    transition:color .25s,transform .25s var(--ease),background .25s}
+  .app-side .tab svg{width:34px;height:34px;padding:7px;border-radius:11px;
+    background:var(--inset);border:1px solid var(--line);color:var(--muted);
+    transition:color .25s,background .25s,transform .25s var(--ease),box-shadow .3s}
+  .app-side .tab:hover{transform:translateX(3px)}
+  .app-side .tab:hover svg{color:var(--ink);transform:scale(1.07)}
+  .app-side .tab.on{color:var(--ink)}
+  .app-side .tab.on svg{background:var(--grad);border-color:transparent;color:#fff;
+    box-shadow:0 8px 20px -6px rgba(255,79,163,.8)}
+  .app-side .tab-ind{border-radius:15px;background:var(--grad-soft);
+    border:1px solid var(--line-strong);box-shadow:inset 3px 0 0 var(--pink),
+      0 10px 26px -14px rgba(139,92,246,.7)}
+  html.js-tabs .app-side .tab.on{color:var(--ink)}
+  .side-foot .pill{background:var(--grad-soft);border-color:var(--line-strong);
+    font-size:14px;padding:11px 15px}
+  .side-foot .btn,.side-foot .theme-btn{min-height:46px}
+
+  /* ---------- View transitions ---------- */
+  @keyframes viewIn{from{opacity:0;transform:translateY(16px) scale(.997)}
+    to{opacity:1;transform:none}}
+  .app-main>[id^="view-"]:not(.hidden){animation:viewIn .55s var(--ease) both}
+  #authView:not(.hidden),#resetView:not(.hidden),#blockedView:not(.hidden),
+  #setupView:not(.hidden){animation:viewIn .6s var(--ease) both}
+
+  /* ---------- Chat polish ---------- */
+  .gpt-shell{border-radius:26px}
+  .gpt-side{border-radius:22px}
+  .gpt-hitem{padding:10px 8px 10px 12px;border-radius:13px;position:relative}
+  .gpt-hitem.on{box-shadow:inset 3px 0 0 var(--pink),inset 0 0 0 1px var(--line-strong)}
+  .gpt-navitem{border-radius:13px}
+  .gpt-empty h2{font-size:clamp(32px,5.4vw,44px)}
+  .gpt-msg{font-size:16.5px}
+  .gpt-msg.user .ub{background:var(--grad-soft);border-color:var(--line-strong);
+    border-radius:24px 24px 8px 24px;padding:12px 19px;
+    box-shadow:0 12px 30px -16px rgba(139,92,246,.55)}
+  .gpt-msg.assistant{position:relative;padding-left:46px}
+  .gpt-msg.assistant::before{content:"";position:absolute;left:0;top:2px;
+    width:32px;height:32px;border-radius:11px;background:var(--grad);
+    box-shadow:0 8px 20px -6px rgba(255,79,163,.8)}
+  .gpt-msg.assistant::after{content:"✦";position:absolute;left:0;top:2px;width:32px;
+    height:32px;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:15px}
+  .gpt-composer{border-radius:30px;padding:9px}
+  .gpt-round{width:44px;height:44px;transition:background .2s,transform .3s var(--ease)}
+  .gpt-plus:hover{transform:rotate(90deg)}
+  .gpt-send{background:var(--grad);color:#fff;
+    box-shadow:0 10px 26px -8px rgba(255,79,163,.75)}
+  .gpt-send:hover{background:var(--grad);transform:translateY(-2px) scale(1.06)}
+  .gpt-send:disabled{background:var(--hover);color:var(--muted);box-shadow:none}
+  .gpt-suggest button{padding:11px 18px}
+  .gpt-menu{border-radius:19px}
+  .attach-chip{border-radius:17px}
+
+  /* ---------- Micro-interactions everywhere ---------- */
+  .btn.primary:hover{transform:translateY(-2px)}
+  .drop{border-radius:18px}
+  .panel,.card{border-radius:var(--radius)}
+  input,textarea,select{border-radius:13px}
+  .plan{border-radius:22px}
+
+  @media(max-width:900px){
+    .biz{margin-top:72px}
+    .mock-canvas{height:300px}
+    .biz-steps::before{display:none}
+    .biz-price.featured{transform:none}
+    .biz-price.featured:hover{transform:translateY(-5px)}
+    #appView{grid-template-columns:minmax(0,1fr)}
+    .app-side .tab svg{width:30px;height:30px;padding:6px}
+    .app-side .tab:hover{transform:none}
+    .gpt-msg.assistant{padding-left:40px}
+  }
+  @media(max-width:600px){
+    .auth-hero h1{font-size:clamp(40px,12vw,52px)}
+    .mock-canvas{height:272px}
+    .biz{margin-top:60px}
+    .biz-cta{padding:42px 20px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .biz-cta::before,.auth-card::before{animation:none}
+    .app-main>[id^="view-"]:not(.hidden),#authView:not(.hidden),
+    #resetView:not(.hidden),#blockedView:not(.hidden),
+    #setupView:not(.hidden){animation:none}
+    .app-side .tab:hover,.gpt-plus:hover{transform:none}
   }
 </style>
 </head>
@@ -902,19 +1251,23 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>Video edit</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>AI chat</span>
         </div>
-        <div class="hero-visual" aria-hidden="true">
+        <div class="hero-visual">
           <div class="float-card float-video"><span class="fic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg></span><span>Video edit<small>Photo to video</small></span></div>
           <div class="mock-window">
             <div class="mock-bar"><i></i><i></i><i></i><b>Pixora Studio</b></div>
-            <div class="mock-canvas">
+            <div class="mock-canvas" id="baSlider" role="slider" tabindex="0" aria-label="Before and after comparison. Drag, or use left and right arrow keys, to see the difference." aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent after">
+              <img class="ba-img ba-before" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=1400&auto=format&fit=crop" alt="Portrait photo before editing, dull and faded" draggable="false" onerror="this.style.display='none'">
+              <img class="ba-img ba-after" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=1400&auto=format&fit=crop" alt="" aria-hidden="true" draggable="false" onerror="this.style.display='none'">
+              <span class="ba-shine" aria-hidden="true"></span>
               <span class="mock-tag before">Before</span>
-              <div class="mock-after"></div>
               <span class="mock-tag after">After</span>
-              <span class="mock-handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-4 6 4 6M15 6l4 6-4 6"/></svg></span>
+              <span class="ba-line" aria-hidden="true"></span>
+              <span class="mock-handle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-4 6 4 6M15 6l4 6-4 6"/></svg></span>
+              <span class="ba-hint" aria-hidden="true">Drag to see the difference</span>
             </div>
             <div class="mock-prompt">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/></svg>
-              Make it look like a studio portrait
+              Drag the slider — dull photo to studio look
               <span class="dots"><i></i><i></i><i></i></span>
             </div>
           </div>
@@ -952,6 +1305,103 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
       <div class="msg" id="authMsg"></div>
     </div>
     </div>
+    <!-- ===== Business landing sections ===== -->
+    <div class="biz" id="modules">
+      <div class="biz-head"><span class="kicker">Modules</span>
+        <h2>Everything in one studio</h2>
+        <p>Photo, video and chat tools with plans, credits and admin built in.</p></div>
+      <div class="biz-grid">
+        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><h3>Photo Edit</h3><p>Upload Photo 1, Photo 2 or a reference, describe the look, download the result.</p></article>
+        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><h3>AI Chat</h3><p>Ask, write and create with files, photos and ZIP uploads in one chat.</p></article>
+        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg></span><h3>Video</h3><p>Put your photo into a reference video and get a ready-to-share clip.</p></article>
+        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/></svg></span><h3>Plans &amp; Credits</h3><p>Start with 5 free edits. Top up credits whenever you need more.</p></article>
+        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>Admin</h3><p>Users, plans, payments and settings managed from one dashboard.</p></article>
+        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h3>Secure Login</h3><p>Email or Google sign-in. Your account and credits stay protected.</p></article>
+      </div>
+    </div>
+
+    <div class="biz" id="how">
+      <div class="biz-head"><span class="kicker">How it works</span>
+        <h2>Three simple steps</h2></div>
+      <div class="biz-steps">
+        <article class="biz-step"><span class="biz-num">1</span><h3>Upload</h3>
+          <p>Add your photo, a second photo or a reference.</p></article>
+        <article class="biz-step"><span class="biz-num">2</span><h3>Describe</h3>
+          <p>Type the look you want in one simple prompt.</p></article>
+        <article class="biz-step"><span class="biz-num">3</span><h3>Download</h3>
+          <p>Get your studio-quality result in seconds.</p></article>
+      </div>
+    </div>
+
+    <div class="biz" id="pricing">
+      <div class="biz-head"><span class="kicker">Pricing</span>
+        <h2>Simple plans, no surprises</h2>
+        <p>Every new account starts with 5 free edits.</p></div>
+      <div class="biz-prices">
+        <article class="biz-price"><h3>Starter</h3><p class="amt">₹99</p>
+          <p class="per">per 30 days</p>
+          <ul><li><b>50</b> edits</li><li>Photo &amp; video tools</li><li>AI chat included</li></ul>
+          <a class="btn" href="#authView">Get started</a></article>
+        <article class="biz-price featured"><span class="pop">Most popular</span>
+          <h3>Pro</h3><p class="amt">₹249</p>
+          <p class="per">per 30 days</p>
+          <ul><li><b>150</b> edits</li><li>Photo &amp; video tools</li><li>AI chat included</li></ul>
+          <a class="btn primary" href="#authView">Get started</a></article>
+        <article class="biz-price"><h3>Premium</h3><p class="amt">₹699</p>
+          <p class="per">per 30 days</p>
+          <ul><li><b>500</b> edits</li><li>Photo &amp; video tools</li><li>AI chat included</li></ul>
+          <a class="btn" href="#authView">Get started</a></article>
+      </div>
+    </div>
+
+    <div class="biz" id="why">
+      <div class="biz-head"><span class="kicker">Why Pixora</span>
+        <h2>Built to be easy</h2></div>
+      <div class="biz-why">
+        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg></span><h3>Fast</h3>
+          <p>Results in seconds, not hours of manual editing.</p></article>
+        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>Secure</h3>
+          <p>Protected login, and your credits are tracked on your account.</p></article>
+        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span><h3>Easy</h3>
+          <p>No design skills needed. Upload, describe, download.</p></article>
+      </div>
+    </div>
+
+    <div class="biz" id="faq">
+      <div class="biz-head"><span class="kicker">FAQ</span>
+        <h2>Common questions</h2></div>
+      <div class="biz-faq">
+        <details class="faq-item"><summary>How many free edits do I get?</summary>
+          <p>Every new account gets 5 free edits. After that, pick a plan to add more credits.</p></details>
+        <details class="faq-item"><summary>What can I create with Pixora?</summary>
+          <p>Edited photos from your uploads and references, short videos from a photo and reference video, and AI chat with file uploads.</p></details>
+        <details class="faq-item"><summary>How do plans and credits work?</summary>
+          <p>Each plan adds edit credits for 30 days — Starter 50, Pro 150, Premium 500. Your balance is always visible in the studio.</p></details>
+        <details class="faq-item"><summary>How do I log in?</summary>
+          <p>Register with your email and password, or log in directly with Google.</p></details>
+      </div>
+    </div>
+
+    <div class="biz">
+      <div class="biz-cta">
+        <h2>Your next photo is one prompt away</h2>
+        <p>Create your free account and use your first 5 edits today.</p>
+        <a class="btn primary" href="#authView" style="padding:14px 30px;font-size:15.5px">Start free</a>
+      </div>
+      <footer class="biz-foot">
+        <div>
+          <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8Z"/></svg></span><h1>Pixora</h1></div>
+          <p class="tag">AI photo studio — your photos, reimagined.</p>
+        </div>
+        <nav aria-label="Pixora">
+          <a href="#modules">Modules</a><a href="#how">How it works</a>
+          <a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+          <a href="#authView">Login</a>
+        </nav>
+        <div class="biz-copy"><span>© Pixora. All rights reserved.</span>
+          <span>Photo · Video · Chat</span></div>
+      </footer>
+    </div>
   </section>
 
   <!-- ============ RESET PASSWORD (from email link) ============ -->
@@ -981,7 +1431,7 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
 
   <!-- ============ APP ============ -->
   <section id="appView" class="hidden">
-    <div class="topbar">
+    <aside class="app-side" aria-label="Pixora navigation">
       <div class="brand">
         <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8Z"/></svg></span>
         <div>
@@ -989,21 +1439,22 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
           <div class="small" id="whoami"></div>
         </div>
       </div>
-      <div class="row" style="flex:0 1 auto">
-        <button class="theme-btn" data-theme-toggle type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span></button>
+      <div class="side-label">Studio</div>
+      <nav class="tabs" aria-label="Main">
+        <button class="tab on" data-view="edit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>Photo</button>
+        <button class="tab" data-view="video" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>Video</button>
+        <button class="tab" data-view="chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat</button>
+        <button class="tab" data-view="plans" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/></svg>Plans</button>
+        <button class="tab" data-view="mypay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>My payments</button>
+        <button class="tab hidden" data-view="admin" id="adminTab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>Admin</button>
+      </nav>
+      <div class="side-foot">
         <span class="pill" id="balancePill"></span>
+        <button class="theme-btn" data-theme-toggle type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span></button>
         <button class="btn" id="logoutBtn" type="button">Logout</button>
       </div>
-    </div>
-
-    <div class="tabs">
-      <button class="tab on" data-view="edit" type="button">Photo</button>
-      <button class="tab" data-view="video" type="button">Video</button>
-      <button class="tab" data-view="chat" type="button">Chat</button>
-      <button class="tab" data-view="plans" type="button">Plans</button>
-      <button class="tab" data-view="mypay" type="button">My payments</button>
-      <button class="tab hidden" data-view="admin" id="adminTab" type="button">Admin</button>
-    </div>
+    </aside>
+    <div class="app-main">
 
     <!-- EDIT -->
     <div id="view-edit">
@@ -1156,7 +1607,7 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
           <div class="gpt-side-top">
             <div class="gpt-logo">
               <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8Z"/></svg></span>
-              Pixora
+              Pixora Chat
             </div>
             <button class="gpt-iconbtn" id="sideCloseBtn" type="button" aria-label="Close sidebar">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/></svg>
@@ -1500,6 +1951,7 @@ grant execute on function public.get_auth_settings() to anon, authenticated;</pr
         <div class="msg" id="settingsMsg"></div>
       </div>
     </div>
+    </div>
   </section>
 </div>
 
@@ -1545,9 +1997,9 @@ create table if not exists public.plans (
   created_at timestamptz not null default now()
 );
 insert into public.plans (name, price_inr, edits, days) values
-  ('Starter', 99, 20, 30),
-  ('Pro', 199, 50, 30),
-  ('Mega', 399, 120, 90)
+  ('Starter', 99, 50, 30),
+  ('Pro', 249, 150, 30),
+  ('Premium', 699, 500, 30)
 on conflict (name) do nothing;
 
 create table if not exists public.payments (
@@ -4439,7 +4891,7 @@ else initSetup();
   }
 
   /* ---- Scroll reveal with stagger ---- */
-  var REVEAL = ".card,.panel,.plan,.stat,.item,.auth-hero > *,.brand-center,#setupView > h1,#setupView > .sub";
+  var REVEAL = ".card,.panel,.plan,.stat,.item,.biz-card,.biz-step,.biz-price,.biz-head,.faq-item,.biz-cta,.auth-hero > *,.brand-center,#setupView > h1,#setupView > .sub";
   if(!reduced && window.IntersectionObserver){
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
@@ -4541,6 +4993,74 @@ else initSetup();
     document.addEventListener("pointerleave", reset);
     window.addEventListener("blur", reset);
   }
+})();
+</script>
+<script>
+/* Before / After slider: auto-animates until the user drags or uses keys. */
+(function(){
+  var el = document.getElementById("baSlider");
+  if(!el) return;
+  var pos = 50, touched = false, dragging = false, raf = 0, t0 = null;
+  var reduced = false;
+  try{ reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  function set(v){
+    pos = Math.max(2, Math.min(98, v));
+    el.style.setProperty("--ba", pos.toFixed(1) + "%");
+    el.setAttribute("aria-valuenow", String(Math.round(pos)));
+    el.setAttribute("aria-valuetext", Math.round(100 - pos) + " percent after");
+  }
+  function stopAuto(){
+    if(touched) return;
+    touched = true;
+    el.classList.add("ba-touched");
+    if(raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+  function tick(ts){
+    if(touched) return;
+    if(t0 === null) t0 = ts;
+    /* Gentle sweep 28% <-> 72% so the dull vs vibrant difference is obvious. */
+    set(50 + Math.sin((ts - t0) / 1400) * 22);
+    raf = requestAnimationFrame(tick);
+  }
+  if(!reduced) raf = requestAnimationFrame(tick); else set(50);
+  function fromEvent(e){
+    var r = el.getBoundingClientRect();
+    if(!r.width) return;
+    set((e.clientX - r.left) / r.width * 100);
+  }
+  el.addEventListener("pointerdown", function(e){
+    stopAuto(); dragging = true;
+    try{ el.setPointerCapture(e.pointerId); }catch(err){}
+    fromEvent(e);
+    e.preventDefault();
+  });
+  el.addEventListener("pointermove", function(e){ if(dragging) fromEvent(e); });
+  function end(){ dragging = false; }
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+  el.addEventListener("keydown", function(e){
+    var step = e.shiftKey ? 10 : 4;
+    if(e.key === "ArrowLeft"){ stopAuto(); set(pos - step); e.preventDefault(); }
+    else if(e.key === "ArrowRight"){ stopAuto(); set(pos + step); e.preventDefault(); }
+    else if(e.key === "Home"){ stopAuto(); set(2); e.preventDefault(); }
+    else if(e.key === "End"){ stopAuto(); set(98); e.preventDefault(); }
+  });
+})();
+</script>
+<script>
+/* Spotlight hover for business + plan cards. Visual only. */
+(function(){
+  var fine=false;
+  try{ fine=window.matchMedia("(hover:hover) and (pointer:fine)").matches; }catch(e){}
+  if(!fine) return;
+  document.addEventListener("pointermove",function(e){
+    var card=e.target.closest&&e.target.closest(".biz-card,.biz-step,.biz-price,.plan");
+    if(!card) return;
+    var r=card.getBoundingClientRect();
+    card.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
+    card.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
+  },{passive:true});
 })();
 </script>
 </body>
