@@ -3835,6 +3835,13 @@ function msg(id, text, kind){
   el.className = "msg show" + (kind ? " " + kind : "");
   el.textContent = text;
 }
+function clearStatusMsgs(){
+  /* Every error/status box starts empty and hidden; a message is
+     shown only after an actual attempt or result in this visit. */
+  document.querySelectorAll(".msg").forEach(function(el){
+    el.className = "msg"; el.textContent = "";
+  });
+}
 function esc(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -3943,6 +3950,7 @@ function adminSql(){
 }
 function initSetup(){
   show("authView"); setAuthMode("login");
+  clearStatusMsgs();
   var sl=$("setupLinkBtn"); if(sl){ sl.classList.remove("hidden");
     sl.addEventListener("click",function(){ show("setupView"); }); }
   var bk=$("setupBackBtn"); if(bk) bk.addEventListener("click",function(){ show("authView"); });
@@ -4039,7 +4047,8 @@ function setAuthMode(mode){
   $("tabRegister").classList.toggle("on", mode === "register");
   $("nameRow").classList.toggle("hidden", mode !== "register");
   $("passRow").classList.toggle("hidden", mode === "forgot");
-  $("authHint").classList.toggle("hidden", mode !== "forgot");
+  $("authHint").classList.toggle("hidden",
+    mode !== "forgot" || !$("authHint").textContent.trim());
   $("forgotBtn").classList.toggle("hidden", mode !== "login");
   $("backLoginBtn").classList.toggle("hidden", mode !== "forgot");
   $("googleBtn").classList.toggle("hidden", mode === "forgot");
@@ -4226,6 +4235,7 @@ function logout(){
   state.chats = []; state.chat = []; state.activeChatId = null; state.chatBusy = false;
   document.body.classList.remove("chat-mode");
   saveSession();
+  clearStatusMsgs();
   show("authView"); setAuthMode("login");
 }
 function fetchProfile(){
@@ -4249,7 +4259,7 @@ function fetchProfile(){
     });
   });
 }
-function afterLogin(){
+function afterLogin(fromSavedSession){
   fetchProfile().then(function(p){
     if(!p) throw new Error("Sign-in failed. Check your email and password.");
     state.profile = p;
@@ -4260,6 +4270,19 @@ function afterLogin(){
     if(isAdmin()){ $("adminTab").classList.remove("hidden"); loadAdmin(); }
   }).catch(function(e){
     show("authView");
+    if(fromSavedSession){
+      /* Restoring a saved session on page load is not a sign-in
+         attempt by the visitor, so fail silently: no error message
+         in the form. Drop the stale session (unless it was only a
+         network failure) so it does not retry on every visit and
+         cannot interfere with a manual sign-in. */
+      if(!/failed to fetch|networkerror|load failed/i.test((e && e.message) || "")){
+        state.token = null; state.user = null; state.profile = null;
+        saveSession();
+      }
+      setAuthMode("login");
+      return;
+    }
     msg("authMsg", "Sign-in failed. Check your email and password.", "err");
   });
 }
@@ -5769,9 +5792,10 @@ function saveSettings(){
 function startApp(){
   show("authView");
   setAuthMode("login");
+  clearStatusMsgs();
   loadAuthSettings();
   if(checkRecoveryLink()) return;
-  if(loadSession() && state.user) afterLogin();
+  if(loadSession() && state.user) afterLogin(true);
 }
 $("tabLogin").addEventListener("click", function(){ setAuthMode("login"); });
 $("tabRegister").addEventListener("click", function(){ setAuthMode("register"); });
