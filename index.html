@@ -2368,6 +2368,390 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
     .home-row{padding:16px}
     .plan-banner{margin-bottom:14px}
   }
+
+  /* Mobile app scale-up: full-size phone UI, not a shrunk desktop page.
+     Phones + installed PWA only; desktop rules above are untouched. */
+  @media(max-width:768px),(display-mode:standalone) and (max-width:1024px){
+    html{font-size:16px}
+    body{font-size:16.5px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+    html[data-theme="light"] body{background:#f6f8fc!important}
+    .wrap{max-width:none;padding:0 16px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .app-main{padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.chat-mode .app-main{padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    h2{font-size:20px}
+    h3{font-size:17px}
+    .small,.sub{font-size:15px;line-height:1.6}
+    .credit-note{font-size:14px;line-height:1.55}
+    label.f{font-size:15.5px;margin:18px 0 8px}
+    input,textarea,select{font-size:16px;min-height:54px;padding:14px 16px;border-radius:14px}
+    textarea{min-height:120px;line-height:1.55}
+    .btn{min-height:52px;padding:13px 20px;font-size:16px;border-radius:14px}
+    .btn.big{min-height:56px;font-size:17px;padding:15px 20px;border-radius:16px}
+    .msg{font-size:15.5px;padding:15px 16px;border-radius:14px}
+    .card,.panel{padding:20px 18px;border-radius:18px}
+    .card{margin:16px 0}
+    html[data-theme="light"] .card,html[data-theme="light"] .panel,
+    html[data-theme="light"] .home-list,html[data-theme="light"] .plan,
+    html[data-theme="light"] .item,html[data-theme="light"] .stat,
+    html[data-theme="light"] .biz-card,html[data-theme="light"] .biz-step,
+    html[data-theme="light"] .biz-price,html[data-theme="light"] .faq-item,
+    html[data-theme="light"] .auth-card{background:#ffffff}
+    .panel-head{gap:10px;margin:0 0 18px}
+    .panel-head h2{font-size:18px}
+    .panel-head .head-note{display:none}
+    .step-chip{width:30px;height:30px;font-size:14px;border-radius:10px}
+    .page-head{margin:20px 2px 16px}
+    .page-head h2{font-size:24px;line-height:1.25;font-weight:600}
+    .page-head p{font-size:15.5px;line-height:1.55;margin-top:6px}
+
+    /* Top app bar: clean white bar, logo left, edits + avatar right */
+    .app-topbar{position:sticky;top:0;z-index:40;min-height:64px;gap:10px;
+      margin:0 -16px 4px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);
+      border-radius:0;background:var(--panel-solid);box-shadow:0 1px 10px rgba(16,24,40,.05)}
+    html[data-theme="light"] .app-topbar{background:#ffffff}
+    .mobile-brand{display:inline-flex;align-items:center;gap:10px;font-size:20px;
+      font-weight:600;letter-spacing:-.01em}
+    .mobile-brand .brand-mark{width:38px;height:38px;border-radius:11px;
+      background:#1a73e8;color:#fff;box-shadow:none;animation:none}
+    .mobile-brand .brand-mark svg{width:21px;height:21px}
+    .app-top-credits{order:2;margin-left:auto;font-size:13.5px;font-weight:600;
+      color:var(--tint-ink);background:var(--tint);border-radius:999px;
+      padding:8px 13px;min-height:36px;display:inline-flex;align-items:center}
+    .app-top-credits:empty{display:none}
+    .top-avatar-btn{order:3;width:42px;height:42px;font-size:16px}
+
+    /* Bottom navigation: real app tab bar */
+    #mobileNav{min-height:64px;padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      box-shadow:0 -2px 16px rgba(16,24,40,.07)}
+    #mobileNav button{position:relative;min-height:56px;gap:3px;font-size:12px;
+      font-weight:550;border-radius:14px;padding:6px 2px}
+    #mobileNav button svg{width:24px;height:24px}
+    #mobileNav button.on{color:#1a73e8;font-weight:650}
+    #mobileNav button.on::before{content:"";position:absolute;top:1px;left:50%;
+      transform:translateX(-50%);width:26px;height:3px;border-radius:99px;background:#1a73e8}
+    .more-panel{padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .more-head h2{font-size:21px}
+    .more-item{min-height:58px;font-size:16.5px;padding:14px 8px}
+
+    /* Photo screen */
+    .studio{gap:16px}
+    .slotlabel{font-size:15.5px;margin-bottom:9px;text-align:left}
+    .panel-photos .slots{grid-template-columns:1fr 1fr;gap:12px}
+    .panel-photos .slots>div:last-child{grid-column:1/-1}
+    .panel-photos .slots>div:nth-child(1) .drop,
+    .panel-photos .slots>div:nth-child(2) .drop{aspect-ratio:4/5;min-height:180px}
+    .panel-photos .slots>div:last-child .drop{min-height:110px}
+    .drop{border-radius:16px;padding:18px 12px;gap:10px}
+    .drop .up-ic{width:56px;height:56px}
+    .drop .up-ic svg{width:27px;height:27px}
+    .drop .big{font-size:16px}
+    .panel-photos .drop .big{font-size:16px}
+    .panel-photos .drop img{max-height:100%;width:100%;height:100%;object-fit:cover}
+    .drop img{max-height:320px}
+    .drop video{max-height:340px;width:100%}
+    #prompt{min-height:128px}
+    .mode-row{gap:10px;margin-top:18px}
+    .mode-row .mlabel{font-size:15.5px}
+    .mode-row .tab{min-height:52px;font-size:15.5px;border-radius:14px;padding:12px 10px}
+    .mode-row #safeRetryBtn{grid-column:1/-1}
+    #editBtn,#videoBtn{position:sticky;z-index:25;min-height:56px;font-size:17px;
+      bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      box-shadow:0 10px 26px rgba(26,115,232,.32)}
+    .result-empty{min-height:320px;font-size:16.5px;gap:14px;padding:28px 22px;border-radius:16px}
+    .result-empty .orb{width:72px;height:72px}
+    .result-empty .orb svg{width:34px;height:34px}
+    .empty-next{font-size:14.5px}
+    .result .row .btn{flex:1 1 auto}
+
+    /* Video screen */
+    .studio-video .grid2{grid-template-columns:1fr 1fr;gap:12px}
+    .studio-video .drop{aspect-ratio:4/5;min-height:190px}
+    .studio-video .grid2:last-of-type{grid-template-columns:1fr 1fr}
+
+    /* Home + settings */
+    .home-list{border-radius:18px;overflow:hidden}
+    .home-row{gap:14px;padding:20px 18px}
+    .home-row .hic{width:52px;height:52px;border-radius:14px}
+    .home-row .hic svg{width:26px;height:26px}
+    .home-row h3{font-size:17px}
+    .home-row p{font-size:14.5px;line-height:1.5}
+    .home-row .btn{min-height:48px;padding:11px 18px}
+    .settings-block{padding:20px 0}
+    .settings-block h3,.settings-row h3{font-size:17px}
+    .settings-block>p,.settings-row p{font-size:15px;line-height:1.55}
+    .settings-row{gap:12px;padding:20px 0}
+    .profile-avatar{width:84px;height:84px;font-size:30px}
+    .plan-banner{font-size:15.5px;padding:16px;border-radius:16px;margin:16px 0 0}
+    .legal-link{font-size:15px;min-height:46px;padding:11px 13px}
+    .legal-box{padding:24px 20px}
+    .legal-box p,.legal-box li{font-size:15.5px}
+
+    /* Chat */
+    .gpt-shell{height:calc(100dvh - 168px);min-height:440px;border-radius:18px;font-size:16px}
+    .gpt-top{min-height:60px;padding:10px 14px}
+    .gpt-model{font-size:16.5px}
+    .gpt-col{padding:20px 16px 24px}
+    .gpt-empty h2{font-size:27px;line-height:1.3}
+    .gpt-empty p{font-size:15.5px}
+    .gpt-msg{font-size:16px;line-height:1.65}
+    .gpt-composer-wrap{padding:8px 12px 12px}
+    .gpt-shell.is-empty .gpt-composer-wrap{padding-bottom:12px}
+    .gpt-composer{min-height:56px;border-radius:28px;padding:6px 8px}
+    .gpt-composer textarea{font-size:16px;min-height:44px;padding:10px 6px}
+    .gpt-send,.gpt-plus{width:44px;height:44px;flex:0 0 auto}
+    .gpt-suggest button{min-height:48px;font-size:14.5px;padding:12px 16px}
+    .gpt-navitem,.gpt-hitem{min-height:48px;font-size:15px}
+
+    /* Plans, payments, admin, creations */
+    #plansGrid{grid-template-columns:1fr;gap:14px}
+    .plan{padding:22px 20px;border-radius:18px}
+    .plan h3{font-size:18px}
+    .plan .price{font-size:28px}
+    .plan .meta{font-size:15px;line-height:1.6}
+    .plan .btn{width:100%;min-height:54px}
+    .item{padding:18px;border-radius:16px;margin:12px 0;font-size:15.5px}
+    .item .meta{font-size:14.5px;line-height:1.6}
+    .item .btn{min-height:48px;font-size:15px;padding:11px 17px}
+    .stats{grid-template-columns:1fr 1fr;gap:12px}
+    .stat{padding:18px 16px;border-radius:16px}
+    .stat .n{font-size:28px}
+    .stat .l{font-size:14px}
+    #view-admin>.tabs{width:100%;margin:16px 0}
+    #view-admin>.tabs .tab{flex:1 1 0;min-height:52px;font-size:15px;padding:12px 6px}
+    .tabs .tab{min-height:50px;font-size:15.5px}
+    .creations-grid{grid-template-columns:1fr 1fr;gap:12px}
+    .creation{border-radius:16px}
+    .creation .cbody{padding:14px}
+    .creation .cmeta{font-size:13.5px}
+    .creation .btn{min-height:46px;font-size:14.5px}
+    .receipt-rows{font-size:15.5px;grid-template-columns:118px 1fr}
+
+    /* Landing / sign-in */
+    .landing-top{position:sticky;top:0;z-index:40;min-height:64px;flex-wrap:nowrap;
+      margin:0 -16px 8px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);
+      border-radius:0;box-shadow:0 1px 10px rgba(16,24,40,.05)}
+    .landing-links{display:none!important}
+    .landing-brand{font-size:20px;gap:10px}
+    .landing-brand .brand-mark{width:38px;height:38px;border-radius:11px;
+      background:#1a73e8;box-shadow:none;animation:none}
+    .landing-brand .brand-mark svg{width:21px;height:21px}
+    .landing-top .pwa-install{min-height:44px;font-size:14.5px;padding:10px 15px;margin-left:auto}
+    .landing-top .theme-btn{min-height:44px;padding:9px 13px}
+    .auth-layout{gap:22px;margin-top:14px}
+    .auth-hero h1{font-size:32px;line-height:1.2;font-weight:600}
+    .auth-hero .hero-sub{font-size:16.5px;line-height:1.6}
+    .hero-chips{gap:9px}
+    .hero-chips span{font-size:14.5px;padding:10px 15px;min-height:44px}
+    .hero-strip{width:100%}
+    .hero-strip span{flex:1;padding:12px 6px}
+    .hero-strip b{font-size:19px}
+    .hero-strip small{font-size:12.5px;white-space:normal;text-align:center}
+    .hero-visual{max-width:none;width:100%}
+    .mock-canvas{height:340px;border-radius:18px}
+    .mock-prompt{font-size:14.5px;padding:14px 16px}
+    .float-card{font-size:14px;padding:11px 14px 11px 11px}
+    .auth-card{padding:24px 20px;border-radius:20px;max-width:none}
+    .auth-head h2{font-size:24px}
+    .auth-head p{font-size:15.5px}
+    .auth-card .tabs{width:100%}
+    .auth-card .tabs .tab{flex:1;min-height:52px}
+    #authBtn,.auth-card .btn.primary.big,.btn.google{min-height:56px;font-size:16.5px;width:100%}
+    .biz{margin-top:44px}
+    .biz-head h2{font-size:26px;line-height:1.25}
+    .biz-head p{font-size:15.5px;line-height:1.6}
+    .biz-grid,.biz-steps,.biz-prices{grid-template-columns:1fr;gap:14px}
+    .biz-card,.biz-step,.biz-price{padding:22px 20px;border-radius:18px}
+    .biz-card h3,.biz-step h3{font-size:17px}
+    .biz-card p,.biz-step p{font-size:15px;line-height:1.6}
+    .biz-price .amt{font-size:34px}
+    .biz-price .btn{width:100%;min-height:54px}
+    .faq-item summary{font-size:16px;padding:18px 20px;min-height:56px}
+    .faq-item p{font-size:15px;padding:0 20px 20px}
+    .biz-cta{padding:26px 22px;border-radius:20px}
+    .biz-cta h2{font-size:25px}
+    .biz-cta .btn{width:100%;min-height:56px;font-size:16.5px}
+    .biz-foot{padding-bottom:28px}
+    .biz-foot nav a,.biz-foot .legal-link{font-size:15px;min-height:46px;
+      display:inline-flex;align-items:center}
+  }
+  @media(max-width:380px){
+    .app-top-credits{font-size:12.5px;padding:7px 10px}
+    .panel-photos .slots>div:nth-child(1) .drop,
+    .panel-photos .slots>div:nth-child(2) .drop{min-height:168px}
+    .studio-video .drop{min-height:176px}
+    .home-row .btn{padding:11px 14px}
+  }
+
+  /* ============================================================
+     Mobile screen positions: app-style order per screen.
+     Phones + installed PWA only; desktop layout is untouched.
+     ============================================================ */
+  .m-only,.v-chips{display:none}
+  @media(max-width:768px),(display-mode:standalone) and (max-width:1024px){
+    .m-only{display:block}
+    .panel,.card,.home-row,.plan{scroll-margin-top:78px}
+    #resultCard,#vResultCard{scroll-margin-top:150px}
+
+    /* ---- Home: greeting/edits, actions, creations, plans ---- */
+    #view-home{display:flex;flex-direction:column;gap:14px}
+    #view-home .page-head{display:none}
+    .m-home-hero{order:1;background:#1a73e8;color:#fff;border-radius:20px;
+      padding:22px 20px;box-shadow:0 12px 28px -12px rgba(26,115,232,.55)}
+    html[data-theme="dark"] .m-home-hero{background:#174ea6}
+    .m-home-hero .m-greet{font-size:24px;font-weight:650;line-height:1.25;margin:0}
+    .m-home-hero .m-plan{font-size:14.5px;opacity:.88;margin:6px 0 0;line-height:1.5}
+    .m-home-hero .m-edits{display:flex;align-items:baseline;gap:8px;margin-top:16px;
+      background:rgba(255,255,255,.16);border-radius:14px;padding:14px 16px}
+    .m-home-hero .m-edits b{font-size:34px;line-height:1;font-weight:700}
+    .m-home-hero .m-edits span{font-size:15px;font-weight:550}
+    #view-home .home-list{display:contents}
+    #view-home .home-row{order:2;background:var(--panel-solid);
+      border:1px solid var(--line);border-radius:18px;padding:20px 18px;
+      min-height:92px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    #view-home .home-row:active{background:var(--hover)}
+    #view-home .home-row>div{flex:1;min-width:0}
+    #view-home .home-row .btn{display:none}
+    #view-home .home-row .m-arrow{display:block;font-size:28px;line-height:1;
+      color:var(--muted);flex:0 0 auto;margin-left:auto}
+    #view-home .home-row:nth-child(4){display:none}
+    .m-home-creations{order:3;background:var(--panel-solid);
+      border:1px solid var(--line);border-radius:18px;padding:18px}
+    .m-home-creations .m-sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .m-home-creations h3{margin:0;font-size:17px;flex:1}
+    .m-home-creations .m-sec-head .btn{min-height:42px;padding:8px 14px;font-size:14.5px}
+    .m-preview-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .m-preview-row .m-thumb{aspect-ratio:1;border-radius:12px;overflow:hidden;
+      background:var(--panel2);border:1px solid var(--line)}
+    .m-preview-row .m-thumb img,.m-preview-row .m-thumb video{
+      width:100%;height:100%;object-fit:cover;display:block}
+    .m-preview-empty{color:var(--muted);font-size:15px;line-height:1.55;margin:0}
+    #view-home .home-row:nth-child(5){order:4}
+
+    /* ---- Photo / Video: result first when ready, sticky Generate ---- */
+    .studio-edit,.studio-video{display:flex;flex-direction:column;
+      padding-bottom:78px}
+    #editBtn,#videoBtn{position:fixed;left:16px;right:16px;width:auto;
+      bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .studio-edit .panel,.studio-video .panel{width:100%}
+    .studio-edit:has(#resultCard:not(.hidden)) .panel-result,
+    .studio-video:has(#vResultCard:not(.hidden)) .panel-result{order:-1}
+    .panel-photos .slots>div:last-child .drop{flex-direction:row;
+      justify-content:flex-start;text-align:left;min-height:88px;padding:14px 16px}
+    .panel-photos .slots>div:last-child .drop .up-ic{width:46px;height:46px;flex:0 0 auto}
+    .panel-photos .slots>div:last-child .drop:has(img){justify-content:center}
+    .panel-photos .slots>div:last-child .drop img{width:auto;height:auto;max-height:150px}
+    .mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .mode-row .mlabel{grid-column:1/-1}
+    .mode-row .tab{width:100%}
+    .mode-row #safeRetryBtn{grid-column:1/-1}
+    .studio-video .v-options{grid-template-columns:1fr;gap:4px}
+    .studio-video .v-options select{display:none}
+    .v-chips{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 8px}
+    .v-chip{flex:1 1 0;min-width:70px;min-height:54px;border-radius:14px;
+      border:1px solid var(--line-strong);background:var(--panel-solid);
+      color:var(--ink);font:inherit;font-size:15.5px;font-weight:600;
+      cursor:pointer;padding:12px 8px}
+    .v-chip.on{background:#1a73e8;border-color:#1a73e8;color:#fff}
+    html[data-theme="dark"] .v-chip.on{background:#8ab4f8;border-color:#8ab4f8;color:#202124}
+
+    /* ---- Chat: full height, history chips, composer above nav ---- */
+    body.chat-mode .app-main{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.chat-mode .wrap{padding-bottom:0}
+    .gpt-shell{height:calc(100dvh - 148px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      min-height:420px}
+    .gpt-main{min-height:0}
+    .gpt-scroll{flex:1;min-height:0}
+    .gpt-composer-wrap{flex:0 0 auto}
+    #mChatChips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px;
+      scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    #mChatChips::-webkit-scrollbar{display:none}
+    #mChatChips .m-chat-chip{flex:0 0 auto;max-width:190px;min-height:42px;
+      border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+      border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;font-weight:550;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+    #mChatChips .m-chat-chip.on{background:var(--tint);color:var(--tint-ink);
+      border-color:transparent}
+    #mChatChips .m-chat-chip.m-new{background:#1a73e8;color:#fff;border-color:#1a73e8}
+
+    /* ---- Plans: current plan first, stacked cards, big price ---- */
+    #view-plans{display:flex;flex-direction:column;gap:14px}
+    #view-plans .page-head{order:1;margin-bottom:0}
+    .m-current-plan{order:2;background:var(--tint);color:var(--tint-ink);
+      border:1px solid var(--line);border-radius:18px;padding:20px 18px}
+    .m-current-plan .m-cp-label{font-size:13px;font-weight:700;
+      letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:0 0 6px}
+    .m-current-plan .m-cp-text{font-size:19px;font-weight:650;line-height:1.4;margin:0}
+    .m-current-plan .m-cp-note{font-size:14.5px;line-height:1.55;margin:8px 0 0;opacity:.85}
+    #view-plans>.card{order:3;margin:0}
+    #view-plans>#buyCard{order:4}
+    .plan .price{font-size:38px;margin:10px 0 4px}
+    .plan .meta{font-size:16px}
+    .plan .btn{min-height:56px;font-size:16.5px}
+
+    /* ---- More sheet: profile header, icon rows, red sign out ---- */
+    .more-panel{border-radius:24px 24px 0 0;padding-top:14px}
+    .more-panel::before{content:"";display:block;width:44px;height:5px;
+      border-radius:99px;background:var(--line-strong);margin:0 auto 14px}
+    .more-profile{display:flex;align-items:center;gap:14px;padding:4px 4px 16px}
+    .more-avatar{width:58px;height:58px;border-radius:50%;background:var(--tint);
+      color:var(--tint-ink);display:flex;align-items:center;justify-content:center;
+      font-size:23px;font-weight:650;overflow:hidden;flex:0 0 auto}
+    .more-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    .more-profile .m-who{flex:1;min-width:0}
+    .more-profile .m-name{font-size:18px;font-weight:650;line-height:1.3;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .more-profile .m-email{font-size:14px;color:var(--muted);line-height:1.45;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .more-profile .legal-close{margin-left:auto;flex:0 0 auto}
+    .more-item{gap:14px;border-top:0;border-radius:14px;padding:10px 8px;min-height:60px}
+    .more-item:active{background:var(--hover)}
+    .more-item .more-ic{width:42px;height:42px;border-radius:12px;background:var(--tint);
+      color:var(--tint-ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+    .more-item .more-ic svg{width:22px;height:22px}
+    .more-item .more-label{flex:1;text-align:left}
+    .more-item .more-chev{color:var(--muted);font-size:24px;line-height:1;flex:0 0 auto}
+    .more-item[data-theme-toggle] svg{width:22px;height:22px;flex:0 0 auto;
+      background:var(--tint);color:var(--tint-ink);border-radius:12px;
+      padding:10px;box-sizing:content-box}
+    .more-item[data-theme-toggle] span{flex:1;text-align:left}
+    .more-item[data-theme-toggle]::after{content:"Off";font-size:13px;font-weight:650;
+      color:var(--muted);background:var(--panel2);border-radius:999px;padding:5px 12px}
+    html[data-theme="dark"] .more-item[data-theme-toggle]::after{
+      content:"On";background:#1a73e8;color:#fff}
+    .more-install-hint{color:var(--muted);font-size:14.5px;line-height:1.55;
+      margin:2px 8px 10px}
+    .more-item.more-signout{color:var(--bad);margin-top:10px;
+      border-top:1px solid var(--line);border-radius:0;padding-top:16px}
+    .more-item.more-signout .more-ic{background:rgba(217,48,37,.1);color:var(--bad)}
+
+    /* ---- Settings: profile first, grouped cards, delete last ---- */
+    #view-settings>.card{display:flex;flex-direction:column;gap:14px;
+      background:transparent;border:0;box-shadow:none;padding:0}
+    #view-settings .settings-block,#view-settings .settings-row{
+      background:var(--panel-solid);border:1px solid var(--line);
+      border-radius:18px;padding:20px 18px}
+    #view-settings .settings-block+.settings-block,
+    #view-settings .settings-block+.settings-row,
+    #view-settings .settings-row+.settings-block,
+    #view-settings .settings-row+.settings-row{border-top:1px solid var(--line)}
+    #view-settings .card>*:nth-child(1){order:1}
+    #view-settings .card>*:nth-child(2){order:2}
+    #view-settings .card>*:nth-child(3){order:3}
+    #view-settings .card>*:nth-child(6){order:4}
+    #view-settings .card>*:nth-child(5){order:5}
+    #view-settings .card>*:nth-child(4){order:6}
+    #view-settings .card>*:nth-child(7){order:7}
+    #view-settings .card>*:nth-child(8){order:8}
+    #view-settings .profile-head{flex-direction:column;align-items:flex-start}
+    #view-settings .profile-fields{width:100%}
+    #view-settings .row .btn{flex:1 1 auto}
+    #view-settings .settings-row{flex-direction:column;align-items:stretch}
+    #view-settings .settings-row .btn,#view-settings .settings-row .theme-btn{
+      width:100%;justify-content:center;margin-left:0}
+    #view-settings .legal-row{margin-left:0}
+    #view-settings .danger-zone{border-color:rgba(217,48,37,.45)}
+    #deleteAccountBtn{width:100%;min-height:56px}
+  }
 </style>
 </head>
 <body>
@@ -2715,19 +3099,25 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
       <div id="moreSheet" class="hidden" role="dialog" aria-modal="true" aria-label="More">
         <div class="more-backdrop" id="moreBackdrop"></div>
         <div class="more-panel">
-          <div class="more-head"><h2>More</h2><button class="legal-close" id="moreClose" type="button" aria-label="Close">&times;</button></div>
-          <button class="more-item" data-goto="creations" type="button">My creations</button>
-          <button class="more-item" data-goto="plans" type="button">Plans</button>
-          <button class="more-item" data-goto="mypay" type="button">Payments</button>
-          <button class="more-item hidden" data-goto="admin" id="moreAdmin" type="button">Admin</button>
-          <button class="more-item" data-goto="settings" type="button">Profile</button>
-          <button class="more-item" data-goto="settings" type="button">Settings</button>
-          <button class="more-item" data-theme-toggle type="button"><span>Theme</span></button>
-          <button class="more-item" id="moreLogout" type="button">Sign out</button>
+          <div class="more-profile">
+            <span class="more-avatar"><span id="moreAvatarInitial">?</span><img id="moreAvatarImg" class="hidden" alt=""></span>
+            <span class="m-who"><span class="m-name" id="moreName">Account</span><br><span class="m-email" id="moreEmail"></span></span>
+            <button class="legal-close" id="moreClose" type="button" aria-label="Close">&times;</button>
+          </div>
+          <button class="more-item" data-goto="creations" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="more-label">My creations</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
+          <button class="more-item" data-goto="plans" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 3H5a2 2 0 0 0-2 2v7.6a2 2 0 0 0 .6 1.4l8 8a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8l-8-8A2 2 0 0 0 12.6 3Z"/><circle cx="8" cy="8" r="1.6"/></svg></span><span class="more-label">Plans</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
+          <button class="more-item" data-goto="mypay" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></span><span class="more-label">Payments</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
+          <button class="more-item hidden" data-goto="admin" id="moreAdmin" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="more-label">Admin</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
+          <button class="more-item" data-goto="settings" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.9-4 4-6 8-6s7.1 2 8 6"/></svg></span><span class="more-label">Profile</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
+          <button class="more-item" data-goto="settings" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></span><span class="more-label">Settings</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
+          <button class="more-item" data-theme-toggle type="button"><span>Dark</span></button>
+          <button class="more-item" id="moreInstallBtn" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><span class="more-label">Install app</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
+          <p class="more-install-hint hidden" id="moreInstallHint">Open your browser menu and tap <b>Install app</b> or <b>Add to Home screen</b>. On iPhone: tap Share, then Add to Home Screen.</p>
+          <button class="more-item more-signout" id="moreLogout" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg></span><span class="more-label">Sign out</span></button>
         </div>
       </div>
       <div class="app-topbar">
-        <span class="mobile-brand">Pixora</span>
+        <span class="mobile-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span>Pixora</span>
         <label class="app-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="appSearch" type="search" placeholder="Search Pixora" aria-label="Search Pixora"></label>
         <button class="top-avatar-btn" id="topAvatarBtn" type="button" title="Profile" aria-label="Open profile settings"><span id="topAvatarInitial">?</span><img id="topAvatar" class="hidden" alt=""></button>
         <span class="app-top-credits" id="topCredits"></span>
@@ -2742,12 +3132,21 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
     <!-- HOME -->
     <div id="view-home" class="hidden">
       <div class="page-head"><div><h2>Home</h2><p>Choose what you want to do.</p></div></div>
+      <div class="m-only m-home-hero">
+        <p class="m-greet" id="mHomeGreeting">Hello</p>
+        <p class="m-plan" id="mHomePlan"></p>
+        <div class="m-edits"><b id="mHomeEdits">–</b><span id="mHomeEditsLabel">edits left</span></div>
+      </div>
       <div class="home-list">
-        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><div><h3>Photo</h3><p>Edit a photo using Photo 1, Photo 2 or a reference.</p></div><button class="btn" data-goto="edit" type="button">Open</button></div>
-        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg></span><div><h3>Video</h3><p>Create a short video from your photo and a reference video.</p></div><button class="btn" data-goto="video" type="button">Open</button></div>
-        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><div><h3>Chat</h3><p>Ask questions and attach photos or files.</p></div><button class="btn" data-goto="chat" type="button">Open</button></div>
-        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><div><h3>My creations</h3><p>Photos and videos you made on this device.</p></div><button class="btn" data-goto="creations" type="button">Open</button></div>
-        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span><div><h3>Plans</h3><p>Buy credits and see your payment history.</p></div><button class="btn" data-goto="plans" type="button">Open</button></div>
+        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><div><h3>Photo</h3><p>Edit a photo using Photo 1, Photo 2 or a reference.</p></div><span class="m-only m-arrow" aria-hidden="true">&rsaquo;</span><button class="btn" data-goto="edit" type="button">Open</button></div>
+        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg></span><div><h3>Video</h3><p>Create a short video from your photo and a reference video.</p></div><span class="m-only m-arrow" aria-hidden="true">&rsaquo;</span><button class="btn" data-goto="video" type="button">Open</button></div>
+        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><div><h3>Chat</h3><p>Ask questions and attach photos or files.</p></div><span class="m-only m-arrow" aria-hidden="true">&rsaquo;</span><button class="btn" data-goto="chat" type="button">Open</button></div>
+        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><div><h3>My creations</h3><p>Photos and videos you made on this device.</p></div><span class="m-only m-arrow" aria-hidden="true">&rsaquo;</span><button class="btn" data-goto="creations" type="button">Open</button></div>
+        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span><div><h3>Plans</h3><p>Buy credits and see your payment history.</p></div><span class="m-only m-arrow" aria-hidden="true">&rsaquo;</span><button class="btn" data-goto="plans" type="button">Open</button></div>
+      </div>
+      <div class="m-only m-home-creations">
+        <div class="m-sec-head"><h3>My creations</h3><button class="btn" data-goto="creations" type="button">View all</button></div>
+        <div id="mHomePreview"></div>
       </div>
     </div>
 
@@ -2915,9 +3314,15 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
 
           <div class="msg" id="vRefMsg"></div>
 
-          <div class="grid2">
+          <div class="grid2 v-options">
             <div>
               <label class="f" for="vDuration">Duration</label>
+              <div class="v-chips" role="group" aria-label="Duration">
+                <button class="v-chip on" type="button" data-vchip="vDuration" data-value="5">5 sec</button>
+                <button class="v-chip" type="button" data-vchip="vDuration" data-value="8">8 sec</button>
+                <button class="v-chip" type="button" data-vchip="vDuration" data-value="10">10 sec</button>
+                <button class="v-chip" type="button" data-vchip="vDuration" data-value="12">12 sec</button>
+              </div>
               <select id="vDuration">
                 <option value="5" selected>5 sec</option>
                 <option value="8">8 sec</option>
@@ -2927,6 +3332,12 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
             </div>
             <div>
               <label class="f" for="vSize">Size</label>
+              <div class="v-chips" role="group" aria-label="Size">
+                <button class="v-chip on" type="button" data-vchip="vSize" data-value="auto">Auto</button>
+                <button class="v-chip" type="button" data-vchip="vSize" data-value="9:16">Portrait</button>
+                <button class="v-chip" type="button" data-vchip="vSize" data-value="16:9">Landscape</button>
+                <button class="v-chip" type="button" data-vchip="vSize" data-value="1:1">Square</button>
+              </div>
               <select id="vSize">
                 <option value="auto" selected>Auto</option>
                 <option value="9:16">Portrait</option>
@@ -3052,6 +3463,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
             <div class="note">Chat does not use your edit balance.</div>
           </div>
 
+          <div class="m-only" id="mChatChips" aria-label="Recent chats"></div>
           <div class="gpt-scroll" id="chatScroll">
             <div class="gpt-col">
               <div class="gpt-empty" id="chatEmpty"><span class="chat-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><h2>How can I help?</h2><p>Type your question below, or attach a photo or file. Chat does not use your edits.</p></div>
@@ -3142,6 +3554,11 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
     <!-- PLANS -->
     <div id="view-plans" class="hidden">
       <div class="page-head"><div><h2>Choose a plan</h2><p>Plans add credits to your account. One photo edit or one video uses 1 edit. Chat does not use edits.</p></div></div>
+      <div class="m-only m-current-plan">
+        <p class="m-cp-label">Your current plan</p>
+        <p class="m-cp-text" id="mCurrentPlanText">Free plan</p>
+        <p class="m-cp-note">No expiry date; edits stay on your account until you use them.</p>
+      </div>
       <div class="card">
         <h2>Available plans</h2>
         <p class="sub" id="plansSub"></p>
@@ -4599,6 +5016,49 @@ function renderHeader(){
   renderAvatar();
   renderPlanInfo();
   renderProfileSettings();
+  renderMobileShell();
+}
+/* Mobile app screens: greeting/edits hero, creations preview,
+   current-plan card and the More-sheet profile header. */
+function renderMobileShell(){
+  if(!state.profile) return;
+  var name = displayName();
+  var first = name && name.indexOf("@") === -1 ? name.trim().split(/\s+/)[0] : "";
+  var h = new Date().getHours();
+  var greet = h < 12 ? "Good morning" : (h < 17 ? "Good afternoon" : "Good evening");
+  if($("mHomeGreeting"))
+    $("mHomeGreeting").textContent = greet + (first ? ", " + first : "");
+  if($("mHomePlan")) $("mHomePlan").textContent = planText();
+  if($("mHomeEdits"))
+    $("mHomeEdits").textContent = isAdmin() ? "\u221e" : balance(state.profile);
+  if($("mHomeEditsLabel"))
+    $("mHomeEditsLabel").textContent = isAdmin() ? "unlimited edits" : "edits left";
+  if($("mCurrentPlanText")) $("mCurrentPlanText").textContent = planText();
+  if($("moreName")) $("moreName").textContent = name;
+  if($("moreEmail"))
+    $("moreEmail").textContent = (state.profile.email ||
+      (state.user && state.user.email) || "") + (isAdmin() ? " \u00b7 Admin" : "");
+  var src = currentAvatar();
+  var mImg = $("moreAvatarImg"), mIni = $("moreAvatarInitial");
+  if(mImg){ mImg.src = src || ""; mImg.classList.toggle("hidden", !src); }
+  if(mIni){
+    mIni.textContent = (name.trim().charAt(0) || "?").toUpperCase();
+    mIni.classList.toggle("hidden", !!src);
+  }
+  renderHomePreview();
+}
+function renderHomePreview(){
+  var box = $("mHomePreview");
+  if(!box) return;
+  var list = loadCreations().slice(0, 4);
+  box.innerHTML = list.length
+    ? "<div class='m-preview-row'>" + list.map(function(c){
+        return "<span class='m-thumb'>" + (c.type === "video"
+          ? "<video src='" + esc(c.url) + "' preload='metadata' muted playsinline></video>"
+          : "<img src='" + esc(c.url) + "' alt='Your edited photo' loading='lazy'>") +
+          "</span>";
+      }).join("") + "</div>"
+    : "<p class='m-preview-empty'>Nothing here yet. Edit a photo or create a video and it will show here.</p>";
 }
 
 
@@ -4834,9 +5294,11 @@ function addCreation(type, url){
   list.unshift({id:Date.now() + "-" + Math.random().toString(36).slice(2, 8),
     type:type, url:url, ts:Date.now()});
   saveCreations(list);
+  renderHomePreview();
   if(!$("view-creations").classList.contains("hidden")) renderCreations();
 }
 function renderCreations(){
+  renderHomePreview();
   var list = loadCreations();
   $("creationsCount").textContent = list.length
     ? list.length + (list.length === 1 ? " creation" : " creations") +
@@ -5013,6 +5475,7 @@ function switchView(name){
     renderChat(); renderChatHistory();
     if(window.innerWidth > 768) $("chatInput").focus();
   }
+  if(name === "home") renderMobileShell();
   if(name === "creations") renderCreations();
   if(name === "settings") renderProfileSettings();
   if(name === "plans") loadPlans();
@@ -6067,6 +6530,7 @@ function renderChatHistory(){
   var list = state.chats.filter(function(c){
     return c.messages.length && (!q || c.title.toLowerCase().indexOf(q) !== -1);
   });
+  renderChatChips(list);
   $("chatHistory").innerHTML = list.length ? list.map(function(c){
     return "<div class='gpt-hitem" + (c.id === state.activeChatId ? " on" : "") +
       "' data-chat='" + esc(c.id) + "' role='button' tabindex='0'>" +
@@ -6075,6 +6539,15 @@ function renderChatHistory(){
       "' aria-label='Delete chat' title='Delete chat'>" + ICON_TRASH + "</button></div>";
   }).join("") : "<div class='gpt-nohist'>" +
     (q ? "No chats match your search." : "No chats yet. Start a new chat above.") + "</div>";
+}
+function renderChatChips(list){
+  var box = $("mChatChips");
+  if(!box) return;
+  box.innerHTML = "<button class='m-chat-chip m-new' type='button' data-mnew='1'>+ New chat</button>" +
+    (list || []).slice(0, 8).map(function(c){
+      return "<button class='m-chat-chip" + (c.id === state.activeChatId ? " on" : "") +
+        "' type='button' data-mchat='" + esc(c.id) + "'>" + esc(c.title) + "</button>";
+    }).join("");
 }
 function renderChat(){
   var empty = !state.chat.length && !state.chatBusy;
@@ -6979,6 +7452,55 @@ document.querySelectorAll("#moreSheet [data-goto]").forEach(function(b){
 $("moreLogout").addEventListener("click", function(){
   setMoreSheet(false); logout();
 });
+if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+  $("moreInstallBtn").classList.add("hidden");
+$("moreInstallBtn").addEventListener("click", function(){
+  var btns = document.querySelectorAll("[data-pwa-install]");
+  for(var i = 0; i < btns.length; i++){
+    if(!btns[i].classList.contains("hidden")){
+      setMoreSheet(false); btns[i].click(); return;
+    }
+  }
+  $("moreInstallHint").classList.remove("hidden");
+});
+if($("mChatChips")) $("mChatChips").addEventListener("click", function(e){
+  var t = e.target.closest ? e.target.closest("[data-mnew],[data-mchat]") : null;
+  if(!t) return;
+  if(t.hasAttribute("data-mnew")){ newChat(); return; }
+  state.chatGen++; state.chatBusy = false;
+  state.activeChatId = t.getAttribute("data-mchat");
+  var c = activeChat();
+  state.chat = c ? c.messages : [];
+  msg("chatMsg", "");
+  renderChat(); renderChatHistory();
+});
+/* Mobile Home action rows: whole row opens the screen. */
+document.querySelectorAll("#view-home .home-row").forEach(function(row){
+  row.addEventListener("click", function(e){
+    if(e.target.closest && e.target.closest("button")) return;
+    if(!window.matchMedia("(max-width:768px),(display-mode:standalone) and (max-width:1024px)").matches) return;
+    var b = row.querySelector("[data-goto]");
+    if(b) switchView(b.getAttribute("data-goto"));
+  });
+});
+/* Video Duration/Size chips (mobile) stay in sync with the selects. */
+function syncVideoChips(){
+  document.querySelectorAll("[data-vchip]").forEach(function(chip){
+    var sel = $(chip.getAttribute("data-vchip"));
+    chip.classList.toggle("on", !!sel && sel.value === chip.getAttribute("data-value"));
+  });
+}
+document.querySelectorAll("[data-vchip]").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    var sel = $(chip.getAttribute("data-vchip"));
+    if(sel) sel.value = chip.getAttribute("data-value");
+    syncVideoChips();
+  });
+});
+["vDuration","vSize"].forEach(function(id){
+  if($(id)) $(id).addEventListener("change", syncVideoChips);
+});
+syncVideoChips();
 document.addEventListener("keydown", function(e){
   if(e.key === "Escape") setMoreSheet(false);
 });
