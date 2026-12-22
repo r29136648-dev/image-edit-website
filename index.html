@@ -2318,6 +2318,79 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
     .settings-row .btn,.settings-row .theme-btn{margin-left:0}
     .legal-row{margin-left:0}
   }
+  /* Photo screen: sidebar shell, chips, templates, before/after, recent */
+  @media(min-width:769px){
+    #appView{grid-template-columns:240px minmax(0,1fr)!important;gap:20px}
+    .app-side{position:sticky;top:20px;flex-direction:column;flex-wrap:nowrap;
+      align-items:stretch;max-height:calc(100dvh - 40px);overflow-y:auto}
+    .app-side .brand{flex:none}
+    .app-side .brand .small{display:block}
+    .side-label{display:block}
+    .app-side .tabs{flex-direction:column;flex-wrap:nowrap;width:100%;overflow:visible}
+    .app-side .tab{width:100%;flex:none}
+    .side-foot{margin-top:auto;flex-direction:column;align-items:stretch}
+    .side-foot .pill,.side-foot .theme-btn,.side-foot .btn{width:100%}
+    .app-top-credits{display:none}
+    .app-topbar{justify-content:flex-end}
+    .panel-photos .drop{min-height:172px}
+    .panel-photos .drop:has(img){padding:0;overflow:hidden;position:relative}
+    .panel-photos .drop img{width:100%;height:190px;max-height:190px;object-fit:cover;display:block}
+    .panel-photos .drop .conv{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);
+      color:#fff;padding:3px 9px;border-radius:999px;font-size:12px}
+    #view-edit .result-empty{min-height:150px}
+  }
+  .app-search{display:none!important}
+  .dnd-hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+  @media(max-width:768px){.dnd-hint{display:none}}
+  .drop.drag{border-color:var(--accent);background:var(--tint)}
+  .slot-actions{gap:8px;margin-top:8px}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .prompt-chip{border:1px solid var(--line);background:var(--panel-solid);color:var(--ink);
+    border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;min-height:38px}
+  .prompt-chip:hover{border-color:var(--accent);color:var(--accent)}
+  .template-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;width:100%}
+  .template-btn{border:1px solid var(--line);background:var(--panel-solid);color:var(--ink);
+    border-radius:12px;padding:12px;text-align:left;font:inherit;cursor:pointer;min-height:64px}
+  .template-btn b{display:block;font-size:14.5px;font-weight:600}
+  .template-btn span{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+  .template-btn.on{background:var(--tint);border-color:var(--accent);color:var(--tint-ink)}
+  .template-btn.on span{color:var(--tint-ink)}
+  @media(max-width:768px){.template-gallery{grid-template-columns:repeat(2,1fr)}}
+  .ba{--ba:50%;position:relative;overflow:hidden;border-radius:8px;touch-action:pan-y}
+  .ba>img{width:100%;display:block}
+  .ba-before{position:absolute;inset:0;height:100%;object-fit:cover;
+    clip-path:inset(0 calc(100% - var(--ba)) 0 0)}
+  .ba-line{position:absolute;top:0;bottom:0;left:var(--ba);width:2px;background:#fff;
+    box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+  .ba-tag{position:absolute;top:10px;background:rgba(0,0,0,.55);color:#fff;
+    padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;pointer-events:none}
+  .ba-tag-before{left:10px}.ba-tag-after{right:10px}
+  .ba-controls{margin-top:12px}
+  .ba-controls label{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500}
+  .ba-controls input{flex:1;accent-color:var(--accent)}
+  .recent-panel{margin-top:16px}
+  .recent-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .recent-thumb{position:relative;width:132px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;
+    border:1px solid var(--line);background:var(--panel2);cursor:pointer;padding:0}
+  .recent-thumb img,.recent-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+  .recent-thumb .wm-badge{right:6px;bottom:6px;font-size:10.5px;padding:2px 7px}
+  @media(max-width:768px){.recent-thumb{width:calc(50% - 6px)}}
+  /* Referral, watermark, generation progress */
+  .wm-wrap{position:relative}
+  .wm-badge{position:absolute;right:10px;bottom:10px;z-index:2;background:rgba(0,0,0,.48);color:#fff;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.02em;pointer-events:none}
+  .wm-badge.hidden{display:none}
+  .creation .thumb{position:relative}
+  .creation .wm-badge{right:8px;bottom:8px;font-size:11.5px;padding:3px 8px}
+  .m-thumb{position:relative}
+  .m-thumb .wm-badge{right:6px;bottom:6px;font-size:10.5px;padding:2px 7px}
+  .progress-meta{display:flex;justify-content:space-between;gap:12px;margin-top:8px;color:var(--muted);font-size:13px}
+  .ref-link-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .ref-link-row input{flex:1 1 220px;min-width:0}
+  .wm-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .wm-compare>div{border:1px solid var(--line);border-radius:12px;padding:14px}
+  .wm-compare h3{margin:0 0 4px;font-size:15px}
+  .wm-compare p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  @media(max-width:640px){.wm-compare{grid-template-columns:1fr}.ref-link-row .btn{flex:1}}
   /* Mobile app layout (phones + installed PWA); desktop unchanged */
   .mobile-brand{display:none;font-size:19px;font-weight:600;color:var(--ink)}
   #mobileNav{display:none}
@@ -2920,6 +2993,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
       </div>
       <p class="small hidden" id="authModeNote"></p>
       <p class="small hidden" id="authHint"></p>
+      <p class="small hidden" id="refInviteNote"></p>
       <div id="nameRow" class="hidden">
         <label class="f" for="authName">Name</label>
         <input id="authName" placeholder="Your name" autocomplete="name">
@@ -2975,20 +3049,20 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
     <div class="biz" id="pricing">
       <div class="biz-head">
         <h2>Pricing</h2>
-        <p>Every new account starts with 5 free edits.</p></div>
+        <p>Every new account starts with 5 free edits. Free edits have a small Pixora watermark. Paid plans have no watermark. Invite a friend and you both get +5 free edits.</p></div>
       <div class="biz-prices">
         <article class="biz-price"><h3>Starter</h3><p class="amt">₹99</p>
           <p class="per">one-time</p>
-          <ul><li><b>50</b> edits</li><li>Photo and video</li><li>Chat included</li></ul>
+          <ul><li><b>50</b> edits</li><li>Photo and video</li><li>Chat included</li><li>No watermark</li></ul>
           <a class="btn" href="#authView">Create account</a></article>
         <article class="biz-price featured"><span class="pop">Popular</span>
           <h3>Pro</h3><p class="amt">₹249</p>
           <p class="per">one-time</p>
-          <ul><li><b>150</b> edits</li><li>Photo and video</li><li>Chat included</li></ul>
+          <ul><li><b>150</b> edits</li><li>Photo and video</li><li>Chat included</li><li>No watermark</li></ul>
           <a class="btn primary" href="#authView">Create account</a></article>
         <article class="biz-price"><h3>Max</h3><p class="amt">₹699</p>
           <p class="per">one-time</p>
-          <ul><li><b>500</b> edits</li><li>Photo and video</li><li>Chat included</li></ul>
+          <ul><li><b>500</b> edits</li><li>Photo and video</li><li>Chat included</li><li>No watermark</li></ul>
           <a class="btn" href="#authView">Create account</a></article>
       </div>
     </div>
@@ -3118,11 +3192,9 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
       </div>
       <div class="app-topbar">
         <span class="mobile-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span>Pixora</span>
-        <label class="app-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="appSearch" type="search" placeholder="Search Pixora" aria-label="Search Pixora"></label>
         <button class="top-avatar-btn" id="topAvatarBtn" type="button" title="Profile" aria-label="Open profile settings"><span id="topAvatarInitial">?</span><img id="topAvatar" class="hidden" alt=""></button>
         <span class="app-top-credits" id="topCredits"></span>
-        <span class="app-top-account" id="topAccount"></span>
-      </div>
+              </div>
 
     <div class="plan-banner hidden" id="planBanner" role="status">
       <span id="planBannerText"></span>
@@ -3177,6 +3249,18 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
           <p class="hidden" id="settingsAccount"></p>
         </div>
         <div class="settings-row"><div><h3>Plan and credits</h3><p id="settingsPlan"></p><p id="settingsCredits"></p><p class="credit-note">1 photo edit = 1 edit. 1 video = 1 edit. Chat does not use edits.</p></div><button class="btn" data-goto="plans" type="button">Buy credits</button></div>
+        <div class="settings-block" id="referralBlock">
+          <h3>Invite a friend, get +5 free edits</h3>
+          <p>Share your link. When a friend creates a new Pixora account with it, you both get <b>+5 free edits</b>. One bonus per new account.</p>
+          <label class="f" for="refLinkSettings">Your referral link</label>
+          <div class="ref-link-row">
+            <input id="refLinkSettings" class="ref-link" readonly aria-readonly="true">
+            <button class="btn primary" data-ref-copy="refMsgSettings" type="button">Copy</button>
+            <button class="btn" data-ref-wa type="button">Share on WhatsApp</button>
+          </div>
+          <p class="small" style="margin-top:8px">Your code: <b class="ref-code"></b></p>
+          <div class="msg" id="refMsgSettings"></div>
+        </div>
         <div class="settings-block" id="passwordBlock">
           <h3>Change password</h3>
           <p id="passwordNote">Set a new password for signing in with email.</p>
@@ -3221,24 +3305,25 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
       <div class="studio studio-edit">
         <div class="panel panel-photos">
           <div class="panel-head"><span class="step-chip">1</span><h2>Photos</h2><span class="head-note">Upload</span></div>
+          <p class="dnd-hint">Drag and drop photos onto the boxes, or click a box to upload.</p>
           <div class="slots">
           <div>
             <div class="slotlabel">Photo 1</div>
             <div class="drop" id="drop-men" role="button" tabindex="0"><span class="up-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><span class="big">Upload photo</span></div>
             <input type="file" id="file-men" accept="image/*" class="filepick">
-            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-men" type="button">Remove</button></div>
+            <div class="row slot-actions"><button class="btn hidden" id="ch-men" type="button">Change</button><button class="btn danger hidden" id="rm-men" type="button">Remove</button></div>
           </div>
           <div>
             <div class="slotlabel">Photo 2</div>
             <div class="drop" id="drop-female" role="button" tabindex="0"><span class="up-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2"/><circle cx="12.5" cy="12.5" r="1.6"/><path d="m21 17.5-3-3L13 19.5"/></svg></span><span class="big">Upload photo</span></div>
             <input type="file" id="file-female" accept="image/*" class="filepick">
-            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-female" type="button">Remove</button></div>
+            <div class="row slot-actions"><button class="btn hidden" id="ch-female" type="button">Change</button><button class="btn danger hidden" id="rm-female" type="button">Remove</button></div>
           </div>
           <div>
             <div class="slotlabel">Reference photo</div>
             <div class="drop" id="drop-reference" role="button" tabindex="0"><span class="up-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><span class="big">Add reference</span></div>
             <input type="file" id="file-reference" accept="image/*" class="filepick">
-            <div class="row" style="margin-top:8px"><button class="btn danger hidden" id="rm-reference" type="button">Remove</button></div>
+            <div class="row slot-actions"><button class="btn hidden" id="ch-reference" type="button">Change</button><button class="btn danger hidden" id="rm-reference" type="button">Remove</button></div>
           </div>
           </div>
         </div>
@@ -3252,11 +3337,24 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
 
           <label class="f" for="prompt">Prompt</label>
           <textarea id="prompt" placeholder="Describe the change. Example: black suit, plain background, bright light"></textarea>
+          <div class="chip-row" aria-label="Example prompts">
+            <button class="prompt-chip" data-chip="black suit" type="button">Black suit</button>
+            <button class="prompt-chip" data-chip="studio background" type="button">Studio background</button>
+            <button class="prompt-chip" data-chip="bright light" type="button">Bright light</button>
+            <button class="prompt-chip" data-chip="wedding look" type="button">Wedding look</button>
+            <button class="prompt-chip" data-chip="professional headshot" type="button">Professional headshot</button>
+          </div>
 
-          <div class="mode-row" role="group" aria-label="Edit mode">
-            <span class="mlabel">Style</span>
-            <button class="tab on" id="modeNormalBtn" type="button">Standard</button>
-            <button class="tab" id="modeBoldBtn" type="button">Fashion</button>
+          <div class="mode-row" role="group" aria-label="Style templates">
+            <span class="mlabel">Style templates</span>
+            <div class="template-gallery">
+              <button class="template-btn on" id="modeNormalBtn" type="button"><b>Standard</b><span>Clean, natural edit</span></button>
+              <button class="template-btn" id="modeBoldBtn" type="button"><b>Fashion</b><span>Bold editorial look</span></button>
+              <button class="template-btn" data-template="professional" data-hint="professional headshot, clean background, soft studio light" type="button"><b>Professional</b><span>Headshot, clean background</span></button>
+              <button class="template-btn" data-template="wedding" data-hint="elegant wedding look, festive background, warm light" type="button"><b>Wedding</b><span>Elegant, festive, warm light</span></button>
+              <button class="template-btn" data-template="studio" data-hint="studio background, bright professional light" type="button"><b>Studio</b><span>Studio background, bright light</span></button>
+              <button class="template-btn" data-template="cinematic" data-hint="cinematic look, dramatic light, film colours" type="button"><b>Cinematic</b><span>Dramatic light, film colours</span></button>
+            </div>
             <button class="tab on" id="safeRetryBtn" type="button" aria-pressed="true">Retry if blocked: On</button>
           </div>
 
@@ -3265,8 +3363,9 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
           <p class="credit-note" data-credit-note>Uses 1 edit. If the edit does not finish, your edit is returned.</p>
 
           <div class="progress" id="progressBox">
-            <div class="prow"><b id="progressLabel">Editing…</b><span class="pct" id="progressPct">0%</span></div>
+            <div class="prow"><b id="progressLabel">Uploading…</b><span class="pct" id="progressPct">about 0%</span></div>
             <div class="bar"><i id="progressBar"></i></div>
+            <div class="progress-meta"><span id="progressElapsed">0s</span><span>Percent is an estimate</span></div>
           </div>
           <div class="msg" id="editMsg"></div>
         </div>
@@ -3279,7 +3378,9 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
             <span class="empty-next">Upload a photo and describe the change to start.</span>
           </div>
           <div class="result hidden" id="resultCard">
-            <img id="resultImg" alt="Edited photo result">
+            <div class="wm-wrap ba" id="resultBa"><img id="resultImg" alt="Edited photo result"><img id="resultBeforeImg" class="ba-before hidden" alt="Your original photo"><span class="ba-line hidden" id="baLine"></span><span class="ba-tag ba-tag-before hidden" id="baTagBefore">Before</span><span class="ba-tag ba-tag-after hidden" id="baTagAfter">After</span><span class="wm-badge hidden" id="resultWm">Pixora</span></div>
+            <div class="ba-controls hidden" id="baControls"><label for="baRange">Before / After<input id="baRange" type="range" min="0" max="100" value="50" aria-label="Before and after comparison"></label></div>
+            <p class="small" id="resultWmNote" style="margin:10px 0 0"></p>
             <div style="height:12px"></div>
             <div class="row">
               <button class="btn primary" id="downloadBtn" type="button">Download</button>
@@ -3288,6 +3389,10 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
             </div>
           </div>
         </div>
+      </div>
+      <div class="panel recent-panel">
+        <div class="panel-head"><h2>Recent edits</h2><button class="btn" data-goto="creations" type="button">View all</button></div>
+        <div id="recentEditsRow"></div>
       </div>
     </div>
 
@@ -3352,8 +3457,9 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
           <p class="credit-note" data-credit-note>Uses 1 edit. If the video fails, the edit is normally returned once the failure is confirmed.</p>
 
           <div class="progress" id="vProgressBox">
-            <div class="prow"><b id="vProgressLabel">Making video…</b><span class="pct" id="vProgressPct">0%</span></div>
+            <div class="prow"><b id="vProgressLabel">Uploading…</b><span class="pct" id="vProgressPct">about 0%</span></div>
             <div class="bar"><i id="vProgressBar"></i></div>
+            <div class="progress-meta"><span id="vProgressElapsed">0s</span><span>Percent is an estimate</span></div>
           </div>
           <div class="msg" id="videoMsg"></div>
           <div class="admin-detail hidden" id="vAdminDetail"></div>
@@ -3368,7 +3474,8 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
             <span class="empty-next">Add your photo and a reference video to start.</span>
           </div>
           <div class="result hidden" id="vResultCard">
-            <video id="vResultVideo" controls playsinline preload="metadata"></video>
+            <div class="wm-wrap"><video id="vResultVideo" controls playsinline preload="metadata"></video><span class="wm-badge hidden" id="vResultWm">Pixora</span></div>
+            <p class="small" id="vWmNote" style="margin:10px 0 0"></p>
             <div style="height:12px"></div>
             <div class="row">
               <button class="btn primary" id="vDownloadBtn" type="button">Download</button>
@@ -3562,8 +3669,24 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
       <div class="card">
         <h2>Available plans</h2>
         <p class="sub" id="plansSub"></p>
+        <div class="wm-compare">
+          <div><h3>Free plan</h3><p>Watermark on free edits. Photo previews, downloads and shares show a small Pixora watermark.</p></div>
+          <div><h3>Paid plans</h3><p>No watermark. Photo downloads and shares are clean.</p></div>
+        </div>
         <div class="grid2" id="plansGrid"></div>
         <div class="msg" id="plansMsg"></div>
+      </div>
+      <div class="card" id="referralCard">
+        <h2>Invite a friend, get +5 free edits</h2>
+        <p class="sub">When a friend creates a new Pixora account with your link, you both get <b>+5 free edits</b>. One bonus per new account.</p>
+        <label class="f" for="refLinkPlans">Your referral link</label>
+        <div class="ref-link-row">
+          <input id="refLinkPlans" class="ref-link" readonly aria-readonly="true">
+          <button class="btn primary" data-ref-copy="refMsgPlans" type="button">Copy</button>
+          <button class="btn" data-ref-wa type="button">Share on WhatsApp</button>
+        </div>
+        <p class="small" style="margin-top:8px">Your code: <b class="ref-code"></b></p>
+        <div class="msg" id="refMsgPlans"></div>
       </div>
       <div class="card hidden" id="buyCard">
         <h2 id="buyTitle">Payment</h2>
@@ -3766,6 +3889,94 @@ create policy video_tasks_select on public.video_tasks for select
   using (user_id = auth.uid() or public.is_admin());
 grant select on public.video_tasks to authenticated;</pre></details>
         <div class="msg" id="videoSqlMsg"></div>
+        <h3 style="margin-top:18px">Referral SQL (run once)</h3>
+        <p class="small">Turns on referral links: a new account that joins with a friend's link gives <b>+5 free edits to both</b>. One bonus per new account, no self-referral. Until this SQL is run, referral links can be copied but no bonus is added.</p>
+        <div class="row">
+          <button class="btn primary" id="copyReferralSqlBtn" type="button">Copy referral SQL</button>
+          <button class="btn" id="downloadReferralSqlBtn" type="button">Download referral SQL</button>
+        </div>
+        <details class="codebox"><summary>Referral SQL code</summary><pre class="sql" id="referralSqlView">-- Referral: invite a friend, both get +5 free edits.
+-- Run once in the Supabase SQL Editor. Safe to run again. No data is lost.
+-- One bonus per new account (unique invitee), no self-referral,
+-- and only accounts created in the last 30 days can redeem.
+alter table public.profiles
+  add column if not exists referral_code text;
+
+-- Every existing user gets a code: PIX + first 10 characters of their id.
+update public.profiles
+   set referral_code = &#x27;PIX&#x27; || upper(substr(replace(id::text, &#x27;-&#x27;, &#x27;&#x27;), 1, 10))
+ where referral_code is null or referral_code = &#x27;&#x27;;
+
+create unique index if not exists profiles_referral_code_key
+  on public.profiles (referral_code)
+  where referral_code is not null;
+
+create table if not exists public.referrals (
+  id uuid primary key default gen_random_uuid(),
+  inviter_id uuid not null references public.profiles(id) on delete cascade,
+  invitee_id uuid not null unique references public.profiles(id) on delete cascade,
+  code text not null default &#x27;&#x27;,
+  reward_edits int not null default 5,
+  created_at timestamptz not null default now()
+);
+alter table public.referrals enable row level security;
+drop policy if exists referrals_select on public.referrals;
+create policy referrals_select on public.referrals for select
+  using (inviter_id = auth.uid() or invitee_id = auth.uid()
+         or public.is_admin());
+grant select on public.referrals to authenticated;
+
+-- The website calls this after a new user signs in with a ?ref= link.
+-- The reward is granted here on the server only, never in the browser.
+create or replace function public.redeem_referral(ref_code text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  code text := upper(trim(coalesce(ref_code, &#x27;&#x27;)));
+  inviter public.profiles;
+  invitee public.profiles;
+  inserted int := 0;
+begin
+  if me is null then raise exception &#x27;login_required&#x27;; end if;
+  if code = &#x27;&#x27; then
+    return jsonb_build_object(&#x27;status&#x27;, &#x27;invalid&#x27;, &#x27;reward&#x27;, 0);
+  end if;
+  select * into invitee from public.profiles where id = me;
+  if not found then
+    return jsonb_build_object(&#x27;status&#x27;, &#x27;invalid&#x27;, &#x27;reward&#x27;, 0);
+  end if;
+  select * into inviter from public.profiles
+   where upper(coalesce(referral_code, &#x27;&#x27;)) = code
+      or &#x27;PIX&#x27; || upper(substr(replace(id::text, &#x27;-&#x27;, &#x27;&#x27;), 1, 10)) = code
+   limit 1;
+  if not found then
+    return jsonb_build_object(&#x27;status&#x27;, &#x27;invalid&#x27;, &#x27;reward&#x27;, 0);
+  end if;
+  if inviter.id = me then
+    return jsonb_build_object(&#x27;status&#x27;, &#x27;self&#x27;, &#x27;reward&#x27;, 0);
+  end if;
+  if exists (select 1 from public.referrals where invitee_id = me) then
+    return jsonb_build_object(&#x27;status&#x27;, &#x27;already&#x27;, &#x27;reward&#x27;, 0);
+  end if;
+  if invitee.created_at &lt; now() - interval &#x27;30 days&#x27; then
+    return jsonb_build_object(&#x27;status&#x27;, &#x27;not_new&#x27;, &#x27;reward&#x27;, 0);
+  end if;
+  insert into public.referrals (inviter_id, invitee_id, code, reward_edits)
+  values (inviter.id, me, code, 5)
+  on conflict (invitee_id) do nothing;
+  get diagnostics inserted = row_count;
+  if inserted = 0 then
+    return jsonb_build_object(&#x27;status&#x27;, &#x27;already&#x27;, &#x27;reward&#x27;, 0);
+  end if;
+  update public.profiles
+     set free_edits = free_edits + 5,
+         referral_code = coalesce(nullif(referral_code, &#x27;&#x27;),
+           &#x27;PIX&#x27; || upper(substr(replace(id::text, &#x27;-&#x27;, &#x27;&#x27;), 1, 10)))
+   where id in (me, inviter.id);
+  return jsonb_build_object(&#x27;status&#x27;, &#x27;ok&#x27;, &#x27;reward&#x27;, 5);
+end $$;
+grant execute on function public.redeem_referral(text) to authenticated;</pre></details>
+        <div class="msg" id="referralSqlMsg"></div>
         <label class="f">Email confirmation</label>
         <div class="tabs" style="margin-top:0" role="group" aria-label="Email confirmation">
           <button class="tab on" id="confirmOffBtn" type="button">OFF</button>
@@ -3834,6 +4045,7 @@ create table if not exists public.profiles (
   free_edits int not null default 5,
   paid_edits int not null default 0,
   edits_used int not null default 0,
+  referral_code text,
   created_at timestamptz not null default now()
 );
 
@@ -3994,6 +4206,88 @@ begin
   where id = pid and status = 'pending';
   return 'rejected';
 end $$;
+
+-- Referral: invite a friend, both get +5 free edits.
+-- Run once in the Supabase SQL Editor. Safe to run again. No data is lost.
+-- One bonus per new account (unique invitee), no self-referral,
+-- and only accounts created in the last 30 days can redeem.
+alter table public.profiles
+  add column if not exists referral_code text;
+
+-- Every existing user gets a code: PIX + first 10 characters of their id.
+update public.profiles
+   set referral_code = 'PIX' || upper(substr(replace(id::text, '-', ''), 1, 10))
+ where referral_code is null or referral_code = '';
+
+create unique index if not exists profiles_referral_code_key
+  on public.profiles (referral_code)
+  where referral_code is not null;
+
+create table if not exists public.referrals (
+  id uuid primary key default gen_random_uuid(),
+  inviter_id uuid not null references public.profiles(id) on delete cascade,
+  invitee_id uuid not null unique references public.profiles(id) on delete cascade,
+  code text not null default '',
+  reward_edits int not null default 5,
+  created_at timestamptz not null default now()
+);
+alter table public.referrals enable row level security;
+drop policy if exists referrals_select on public.referrals;
+create policy referrals_select on public.referrals for select
+  using (inviter_id = auth.uid() or invitee_id = auth.uid()
+         or public.is_admin());
+grant select on public.referrals to authenticated;
+
+-- The website calls this after a new user signs in with a ?ref= link.
+-- The reward is granted here on the server only, never in the browser.
+create or replace function public.redeem_referral(ref_code text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  code text := upper(trim(coalesce(ref_code, '')));
+  inviter public.profiles;
+  invitee public.profiles;
+  inserted int := 0;
+begin
+  if me is null then raise exception 'login_required'; end if;
+  if code = '' then
+    return jsonb_build_object('status', 'invalid', 'reward', 0);
+  end if;
+  select * into invitee from public.profiles where id = me;
+  if not found then
+    return jsonb_build_object('status', 'invalid', 'reward', 0);
+  end if;
+  select * into inviter from public.profiles
+   where upper(coalesce(referral_code, '')) = code
+      or 'PIX' || upper(substr(replace(id::text, '-', ''), 1, 10)) = code
+   limit 1;
+  if not found then
+    return jsonb_build_object('status', 'invalid', 'reward', 0);
+  end if;
+  if inviter.id = me then
+    return jsonb_build_object('status', 'self', 'reward', 0);
+  end if;
+  if exists (select 1 from public.referrals where invitee_id = me) then
+    return jsonb_build_object('status', 'already', 'reward', 0);
+  end if;
+  if invitee.created_at < now() - interval '30 days' then
+    return jsonb_build_object('status', 'not_new', 'reward', 0);
+  end if;
+  insert into public.referrals (inviter_id, invitee_id, code, reward_edits)
+  values (inviter.id, me, code, 5)
+  on conflict (invitee_id) do nothing;
+  get diagnostics inserted = row_count;
+  if inserted = 0 then
+    return jsonb_build_object('status', 'already', 'reward', 0);
+  end if;
+  update public.profiles
+     set free_edits = free_edits + 5,
+         referral_code = coalesce(nullif(referral_code, ''),
+           'PIX' || upper(substr(replace(id::text, '-', ''), 1, 10)))
+   where id in (me, inviter.id);
+  return jsonb_build_object('status', 'ok', 'reward', 5);
+end $$;
+grant execute on function public.redeem_referral(text) to authenticated;
 
 -- Security rules (RLS)
 alter table public.profiles enable row level security;
@@ -4499,7 +4793,8 @@ var state = {
   myPayments: [], receiptPayment: null, todayEdits: null,
   photos: { men: null, female: null, reference: null },
   resultUrl: null, busy: false, chat: [], chatBusy: false, chats: [], activeChatId: null, chatGen: 0,
-  chatAttachments: [], editMode: "normal", safeRetry: true,
+  chatAttachments: [], editMode: "normal", safeRetry: true, template: "",
+  photoUrls: {},
   photoSeq: { men: 0, female: 0, reference: 0 }, converting: {},
   video: { photo: null, photoUrl: null, refUrl: null, refFile: null, frames: [],
            duration: 0, fullDuration: 0, trimSeconds: 5, prompt: "", reading: false,
@@ -4569,6 +4864,119 @@ function balance(p){
   return Math.max(0, (p.free_edits||0) + (p.paid_edits||0) - (p.edits_used||0));
 }
 function isAdmin(){ return state.profile && state.profile.role === "admin"; }
+/* Paid = bought a plan at any time (plans have no expiry).
+   Admin and paid users never get a watermark; free-plan users do. */
+function isPaidUser(){
+  if(isAdmin()) return true;
+  if(state.profile && (state.profile.paid_edits || 0) > 0) return true;
+  return !!latestApprovedPayment();
+}
+function needsWatermark(){ return !!state.profile && !isPaidUser(); }
+function renderWatermark(){
+  var wm = needsWatermark();
+  ["resultWm","vResultWm"].forEach(function(id){
+    if($(id)) $(id).classList.toggle("hidden", !wm);
+  });
+  if($("resultWmNote")) $("resultWmNote").textContent = wm
+    ? "Free plan: this preview, the download and shares include a small Pixora watermark. Paid plans have no watermark."
+    : (state.profile ? "No watermark on your plan." : "");
+  if($("vWmNote")) $("vWmNote").textContent = wm
+    ? "Free plan: the Pixora badge is shown on the video player here. The downloaded video file does not have a watermark added."
+    : (state.profile ? "No watermark on your plan." : "");
+  renderHomePreview();
+  renderRecentEdits();
+}
+
+/* ---------- Referral: invite a friend, both get +5 free edits ---------- */
+function storedRef(){
+  try{ return localStorage.getItem("pe_ref_code") || ""; }catch(e){ return ""; }
+}
+function captureReferral(){
+  /* ?ref=CODE is saved before Google/email redirects can drop it. */
+  try{
+    var ref = (new URLSearchParams(location.search).get("ref") || "")
+      .trim().toUpperCase();
+    if(/^[A-Z0-9-]{4,32}$/.test(ref))
+      localStorage.setItem("pe_ref_code", ref);
+  }catch(e){}
+  renderRefInvite();
+  return storedRef();
+}
+function renderRefInvite(){
+  var el = $("refInviteNote");
+  if(!el) return;
+  var ref = storedRef();
+  el.classList.toggle("hidden", !ref);
+  el.textContent = ref
+    ? "A friend invited you. Create your account and you both get +5 free edits."
+    : "";
+}
+function myReferralCode(){
+  if(state.profile && state.profile.referral_code)
+    return String(state.profile.referral_code).toUpperCase();
+  var id = (state.user && state.user.id) ||
+           (state.profile && state.profile.id) || "";
+  id = id.replace(/-/g, "").slice(0, 10).toUpperCase();
+  return id ? "PIX" + id : "";
+}
+function myReferralLink(){
+  var code = myReferralCode();
+  if(!code) return "";
+  /* The public Pixora site, so the link works wherever it is shared. */
+  return "https://image-edit-website.vercel.app/?ref=" + code;
+}
+function renderReferral(){
+  var link = myReferralLink(), code = myReferralCode();
+  document.querySelectorAll(".ref-link").forEach(function(i){ i.value = link; });
+  document.querySelectorAll(".ref-code").forEach(function(el){
+    el.textContent = code;
+  });
+}
+function showBanner(text){
+  if(!$("planBanner")) return;
+  $("planBanner").dataset.kind = "info";
+  $("planBannerText").textContent = text;
+  $("planBanner").classList.remove("hidden");
+}
+function redeemReferral(){
+  /* Server-side only: the redeem_referral SQL function checks
+     one-time-per-account and no-self-referral, then adds +5 to both.
+     If that SQL is not run yet, nothing is granted here; the code
+     stays saved and is checked again at the next sign-in. */
+  var ref = storedRef();
+  if(!ref || state.refRedeemTried) return;
+  state.refRedeemTried = true;
+  rpc("redeem_referral", {ref_code: ref}).then(function(r){
+    var status = r && r.status;
+    function clearRef(){
+      try{ localStorage.removeItem("pe_ref_code"); }catch(e){}
+      renderRefInvite();
+    }
+    if(status === "ok"){
+      clearRef();
+      showBanner("Referral bonus added: +5 free edits for you, and +5 for your friend.");
+      fetchProfile().then(function(p){
+        state.profile = p; renderHeader();
+      }).catch(function(){});
+    } else if(status === "already"){
+      clearRef();
+      showBanner("The referral bonus was already added to this account. It is one bonus per new account.");
+    } else if(status === "self"){
+      clearRef();
+      showBanner("That is your own referral link, so no bonus was added. Share it with a friend instead.");
+    } else if(status === "not_new"){
+      clearRef();
+      showBanner("The referral bonus is only for new accounts, so no bonus was added to this account.");
+    } else if(status === "invalid"){
+      clearRef();
+      showBanner("That referral link was not recognised, so no bonus was added.");
+    } else {
+      showBanner("Your referral bonus is not ready yet. It will be checked again when you sign in next time.");
+    }
+  }).catch(function(){
+    showBanner("Your referral bonus is not ready yet. It will be checked again when you sign in next time.");
+  });
+}
 
 /* ---------- Supabase REST ---------- */
 function sbFetch(path, opts){
@@ -4769,6 +5177,7 @@ function setAuthMode(mode){
     : mode === "register" ? "Create account" : "Send reset link";
   $("authPass").autocomplete = mode === "login" ? "current-password" : "new-password";
   msg("authMsg", "");
+  renderRefInvite();
 }
 function renderConfirmToggle(){
   var on = !!state.emailConfirmation;
@@ -4820,7 +5229,10 @@ function doAuth(){
   msg("authMsg", state.authMode === "login" ? "Logging in…" : "Creating account…");
   var path = state.authMode === "login" ? "/auth/v1/token?grant_type=password" : "/auth/v1/signup";
   var body = {email:email, password:pass};
-  if(state.authMode === "register") body.data = {name:name};
+  if(state.authMode === "register"){
+    body.data = {name:name};
+    if(storedRef()) body.data.ref_code = storedRef();
+  }
   sbFetch(path, {method:"POST", body:body}).then(function(data){
     $("authBtn").disabled = false;
     if(data && data.access_token){
@@ -4982,6 +5394,7 @@ function afterLogin(fromSavedSession){
     show("appView");
     renderHeader();
     loadPlans(); loadMyPayments();
+    redeemReferral();
     if(isAdmin()){ $("adminTab").classList.remove("hidden"); loadAdmin(); }
   }).catch(function(e){
     show("authView");
@@ -5017,6 +5430,8 @@ function renderHeader(){
   renderPlanInfo();
   renderProfileSettings();
   renderMobileShell();
+  renderReferral();
+  renderWatermark();
 }
 /* Mobile app screens: greeting/edits hero, creations preview,
    current-plan card and the More-sheet profile header. */
@@ -5056,6 +5471,7 @@ function renderHomePreview(){
         return "<span class='m-thumb'>" + (c.type === "video"
           ? "<video src='" + esc(c.url) + "' preload='metadata' muted playsinline></video>"
           : "<img src='" + esc(c.url) + "' alt='Your edited photo' loading='lazy'>") +
+          (needsWatermark() ? "<span class='wm-badge'>Pixora</span>" : "") +
           "</span>";
       }).join("") + "</div>"
     : "<p class='m-preview-empty'>Nothing here yet. Edit a photo or create a video and it will show here.</p>";
@@ -5295,7 +5711,26 @@ function addCreation(type, url){
     type:type, url:url, ts:Date.now()});
   saveCreations(list);
   renderHomePreview();
+  renderRecentEdits();
   if(!$("view-creations").classList.contains("hidden")) renderCreations();
+}
+function renderRecentEdits(){
+  var box = $("recentEditsRow");
+  if(!box) return;
+  var list = loadCreations().slice(0, 6);
+  box.innerHTML = list.length
+    ? "<div class='recent-row'>" + list.map(function(c){
+        return "<button class='recent-thumb' data-recent='1' type='button' " +
+          "aria-label='Open My creations'>" + (c.type === "video"
+          ? "<video src='" + esc(c.url) + "' preload='metadata' muted playsinline></video>"
+          : "<img src='" + esc(c.url) + "' alt='Your recent edited photo' loading='lazy'>") +
+          (needsWatermark() ? "<span class='wm-badge'>Pixora</span>" : "") +
+          "</button>";
+      }).join("") + "</div>"
+    : "<p class='small' style='margin:10px 0 0'>Nothing here yet. Your edited photos will show here.</p>";
+  box.querySelectorAll("[data-recent]").forEach(function(b){
+    b.addEventListener("click", function(){ switchView("creations"); });
+  });
 }
 function renderCreations(){
   renderHomePreview();
@@ -5313,7 +5748,9 @@ function renderCreations(){
       var thumb = c.type === "video"
         ? "<video src='" + esc(c.url) + "' preload='metadata' muted playsinline></video>"
         : "<img src='" + esc(c.url) + "' alt='Your edited photo' loading='lazy'>";
-      return "<div class='creation'><div class='thumb'>" + thumb + "</div>" +
+      return "<div class='creation'><div class='thumb'>" + thumb +
+        (needsWatermark() ? "<span class='wm-badge'>Pixora</span>" : "") +
+        "</div>" +
         "<div class='cbody'><b>" + (c.type === "video" ? "Video" : "Photo") + "</b>" +
         "<div class='cmeta'>" + esc(when) + "</div>" +
         "<div class='row'>" +
@@ -5328,7 +5765,7 @@ function renderCreations(){
       var item = loadCreations()[Number(b.getAttribute("data-i"))];
       if(!item) return;
       var act = b.getAttribute("data-cact");
-      if(act === "download") downloadUrl(item.url, item.type);
+      if(act === "download") downloadUrl(item.url, item.type, "creationsMsg");
       else if(act === "share") shareUrl(item.url, item.type, "creationsMsg");
       else if(act === "delete"){
         saveCreations(loadCreations().filter(function(c){ return c.id !== item.id; }));
@@ -5338,14 +5775,82 @@ function renderCreations(){
     });
   });
 }
-function downloadUrl(url, type){
+/* Free plan: the Pixora watermark is drawn into the photo file
+   itself (bottom-right), so downloads and shares carry it.
+   Paid plan and admin files are never touched. */
+function watermarkedPhotoBlob(url){
+  return fetch(url).then(function(r){
+    if(!r.ok) throw new Error("fetch_failed");
+    return r.blob();
+  }).then(function(blob){
+    return decodeImage(blob);
+  }).then(function(decoded){
+    var c = document.createElement("canvas");
+    c.width = decoded.w; c.height = decoded.h;
+    var ctx = c.getContext("2d");
+    ctx.drawImage(decoded.source, 0, 0, c.width, c.height);
+    var fs = Math.max(18, Math.round(c.width * 0.035));
+    ctx.font = "700 " + fs + "px Arial, sans-serif";
+    var tw = ctx.measureText("Pixora").width;
+    var padX = Math.round(fs * 0.7), padY = Math.round(fs * 0.45);
+    var bw = tw + padX * 2, bh = fs + padY * 2;
+    var bx = c.width - bw - Math.round(fs * 0.6);
+    var by = c.height - bh - Math.round(fs * 0.6);
+    ctx.fillStyle = "rgba(0,0,0,0.48)";
+    if(ctx.roundRect){
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, bh / 2);
+      ctx.fill();
+    } else ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = "#ffffff";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Pixora", bx + padX, by + bh / 2 + 1);
+    return new Promise(function(resolve, reject){
+      c.toBlob(function(blob){
+        decoded.close();
+        if(blob) resolve(blob);
+        else reject(new Error("watermark_failed"));
+      }, "image/jpeg", 0.92);
+    });
+  });
+}
+function downloadUrl(url, type, msgId){
   var name = type === "video" ? "pixora-video.mp4" : "pixora-photo.jpg";
+  if(type === "photo" && needsWatermark()){
+    watermarkedPhotoBlob(url).then(function(b){
+      downloadBlob(b, name);
+    }).catch(function(){
+      fetch(url).then(function(r){ return r.blob(); }).then(function(b){
+        downloadBlob(b, name);
+        if(msgId) msg(msgId,
+          "Downloaded. The watermark could not be added to this file.", "err");
+      }).catch(function(){ window.open(url, "_blank"); });
+    });
+    return;
+  }
   fetch(url).then(function(r){ return r.blob(); }).then(function(b){
     downloadBlob(b, name);
   }).catch(function(){ window.open(url, "_blank"); });
 }
 function shareUrl(url, type, msgId){
   if(!url) return;
+  if(type === "photo" && needsWatermark()){
+    /* Share the watermarked file, never the clean result link. */
+    if(!(navigator.share && navigator.canShare)){
+      msg(msgId, "Download the photo first, then share the downloaded file.", "err");
+      return;
+    }
+    watermarkedPhotoBlob(url).then(function(b){
+      var file = new File([b], "pixora-photo.jpg", {type:"image/jpeg"});
+      if(navigator.canShare({files:[file]}))
+        return navigator.share({files:[file], title:"My Pixora photo"});
+      msg(msgId, "Download the photo first, then share the downloaded file.", "err");
+    }).catch(function(e){
+      if(e && e.name === "AbortError") return;
+      msg(msgId, "Sharing did not work. Download the photo and share the file.", "err");
+    });
+    return;
+  }
   var title = type === "video" ? "My Pixora video" : "My Pixora photo";
   var fileName = type === "video" ? "pixora-video.mp4" : "pixora-photo.jpg";
   function whatsApp(){
@@ -5398,6 +5903,7 @@ function checkPlanBanner(){
   var fresh = approved.filter(function(p){ return seen.indexOf(p.id) === -1; });
   if(!fresh.length) return;
   var p = fresh[0];
+  $("planBanner").dataset.kind = "payment";
   $("planBannerText").textContent = "Your plan is active: " + p.plan_name +
     " plan, " + p.edits + " edits added. " +
     (isAdmin() ? "You have unlimited edits."
@@ -5405,6 +5911,10 @@ function checkPlanBanner(){
   $("planBanner").classList.remove("hidden");
 }
 function closePlanBanner(){
+  if($("planBanner").dataset.kind === "info"){
+    $("planBanner").classList.add("hidden");
+    return;
+  }
   try{
     var ids = state.myPayments.filter(function(p){
       return p.status === "approved";
@@ -5476,6 +5986,7 @@ function switchView(name){
     if(window.innerWidth > 768) $("chatInput").focus();
   }
   if(name === "home") renderMobileShell();
+  if(name === "edit") renderRecentEdits();
   if(name === "creations") renderCreations();
   if(name === "settings") renderProfileSettings();
   if(name === "plans") loadPlans();
@@ -5570,7 +6081,7 @@ function convertPhoto(file){
   return decodeImage(file).then(function(decoded){
     var keepPng = (file.type || "").toLowerCase() === "image/png" ||
       (file.name || "").toLowerCase().slice(-4) === ".png";
-    var canvas = drawToCanvas(decoded, 2048, keepPng);
+    var canvas = drawToCanvas(decoded, 1600, keepPng);
     var type = keepPng ? "image/png" : "image/jpeg";
     return new Promise(function(resolve, reject){
       canvas.toBlob(function(blob){
@@ -5589,16 +6100,36 @@ function convertPhoto(file){
 }
 function setupSlot(role){
   var drop = $("drop-" + role), file = $("file-" + role), rm = $("rm-" + role);
+  var ch = $("ch-" + role);
   drop.dataset.empty = drop.innerHTML;
   drop.addEventListener("click", function(){ file.value = ""; file.click(); });
   drop.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); file.click(); } });
+  if(ch) ch.addEventListener("click", function(){ file.value = ""; file.click(); });
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){
+      e.preventDefault(); drop.classList.add("drag");
+    });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){
+      e.preventDefault(); drop.classList.remove("drag");
+    });
+  });
+  drop.addEventListener("drop", function(e){
+    var f = e.dataTransfer && e.dataTransfer.files &&
+            e.dataTransfer.files[0];
+    if(f) handleSlotFile(f);
+  });
   file.addEventListener("change", function(){
     var f = file.files && file.files[0];
-    if(!f) return;
+    if(f) handleSlotFile(f);
+  });
+  function handleSlotFile(f){
     var seq = ++state.photoSeq[role];
     state.converting[role] = true;
     state.photos[role] = null;
     rm.classList.add("hidden");
+    if(ch) ch.classList.add("hidden");
     drop.innerHTML = "<span class='big'>Wait\u2026</span>";
     msg("editMsg", "");
     convertPhoto(f).then(function(converted){
@@ -5606,6 +6137,7 @@ function setupSlot(role){
       state.converting[role] = false;
       state.photos[role] = converted;
       var url = URL.createObjectURL(converted);
+      state.photoUrls[role] = url;
       drop.innerHTML = "";
       var img = document.createElement("img");
       img.src = url; img.alt = role + " photo";
@@ -5615,6 +6147,7 @@ function setupSlot(role){
       note.textContent = "Converted to " + (converted.type === "image/png" ? "PNG" : "JPG");
       drop.appendChild(note);
       rm.classList.remove("hidden");
+      if(ch) ch.classList.remove("hidden");
       if(role === "reference"){
         $("refBtnRow").classList.remove("hidden");
         extractReferencePrompt();
@@ -5623,16 +6156,20 @@ function setupSlot(role){
       if(seq !== state.photoSeq[role]) return;
       state.converting[role] = false;
       state.photos[role] = null; file.value = "";
+      state.photoUrls[role] = null;
       drop.innerHTML = drop.dataset.empty;
       rm.classList.add("hidden");
+      if(ch) ch.classList.add("hidden");
       msg("editMsg", e.message || "The photo could not be opened. Try another photo.", "err");
     });
-  });
+  }
   rm.addEventListener("click", function(){
     state.photoSeq[role]++; state.converting[role] = false;
     state.photos[role] = null; file.value = "";
+    state.photoUrls[role] = null;
     drop.innerHTML = drop.dataset.empty;
     rm.classList.add("hidden");
+    if(ch) ch.classList.add("hidden");
     if(role === "reference"){ $("refBtnRow").classList.add("hidden"); msg("refMsg",""); }
   });
 }
@@ -5765,28 +6302,42 @@ function runEdit(){
   $("editBtn").disabled = true;
   msg("editMsg","");
   $("resultCard").classList.add("hidden");
-  var pct = 0;
+  $("resultEmpty").classList.remove("hidden");
+  var pct = 2, started = Date.now(), sentAt = 0;
   $("progressBox").classList.add("show");
-  $("progressLabel").textContent = "Editing…";
-  var timer = setInterval(function(){
-    pct = Math.min(95, pct + Math.random() * 7);
-    $("progressPct").textContent = Math.floor(pct) + "%";
+  function tickProgress(){
+    var sec = Math.floor((Date.now() - started) / 1000);
+    /* Honest estimate: rises fast at first, then slows, and stays
+       below 100 until the result actually arrives. */
+    pct = Math.min(95, 2 + 93 * (1 - Math.exp(-sec / 16)));
+    var stage = (!sentAt || Date.now() - sentAt < 3000) ? "Uploading"
+      : (pct > 85 ? "Finishing" : "Creating");
+    $("progressLabel").textContent = stage + "…";
+    $("progressPct").textContent = "about " + Math.floor(pct) + "%";
     $("progressBar").style.width = pct + "%";
-  }, 600);
+    $("progressElapsed").textContent = sec + "s";
+  }
+  tickProgress();
+  var timer = setInterval(tickProgress, 250);
   function finish(ok, text){
     clearInterval(timer);
-    $("progressPct").textContent = ok ? "100%" : Math.floor(pct) + "%";
+    $("progressPct").textContent = ok ? "100%" : "about " + Math.floor(pct) + "%";
     $("progressBar").style.width = (ok ? 100 : pct) + "%";
+    $("progressElapsed").textContent =
+      Math.floor((Date.now() - started) / 1000) + "s";
     $("progressLabel").textContent = ok ? "Done" : "Stopped";
     setTimeout(function(){ $("progressBox").classList.remove("show"); }, ok ? 900 : 400);
     state.busy = false; $("editBtn").disabled = false;
     if(text) msg("editMsg", text, ok ? "ok" : "err");
   }
   var jobs = [];
-  if(state.photos.men) jobs.push(resizeToDataUri(state.photos.men, 1536, 0.9));
-  if(state.photos.female) jobs.push(resizeToDataUri(state.photos.female, 2048, 0.93));
+  /* Uploads are resized to max 1600px JPEG before sending: much
+     smaller and faster, with no visible quality loss in the result. */
+  if(state.photos.men) jobs.push(resizeToDataUri(state.photos.men, 1600, 0.9));
+  if(state.photos.female) jobs.push(resizeToDataUri(state.photos.female, 1600, 0.9));
   if(state.photos.reference) jobs.push(resizeToDataUri(state.photos.reference, 768, 0.85));
   Promise.all(jobs).then(function(parts){
+    sentAt = Date.now();
     var ratio = "1:1";
     var w = parts[0].w, h = parts[0].h;
     if(w > h * 1.2) ratio = "4:3"; else if(h > w * 1.2) ratio = "3:4";
@@ -5797,7 +6348,18 @@ function runEdit(){
     state.resultUrl = data.url;
     addCreation("photo", data.url);
     $("resultImg").src = data.url;
+    var beforeUrl = state.photoUrls.men || state.photoUrls.female || "";
+    var hasBefore = !!beforeUrl;
+    if(hasBefore) $("resultBeforeImg").src = beforeUrl;
+    ["resultBeforeImg","baLine","baTagBefore","baTagAfter","baControls"]
+      .forEach(function(id){
+        $(id).classList.toggle("hidden", !hasBefore);
+      });
+    $("baRange").value = 50;
+    $("resultBa").style.setProperty("--ba", "50%");
+    $("resultEmpty").classList.add("hidden");
     $("resultCard").classList.remove("hidden");
+    renderWatermark();
     $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
     finish(true, "Done \u2713");
     fetchProfile().then(function(p){ state.profile = p; renderHeader(); });
@@ -6278,16 +6840,26 @@ function runVideo(){
   $("vCancelBtn").classList.add("hidden");
   vMsg("");
   $("vResultCard").classList.add("hidden");
-  var pct = 2;
+  var pct = 2, vStarted = Date.now();
   $("vProgressBox").classList.add("show");
   function setProgress(p, label){
-    pct = Math.max(pct, Math.min(100, p));
-    $("vProgressPct").textContent = Math.floor(pct) + "%";
+    /* Estimate stays below 100 until the video is really done. */
+    pct = Math.max(pct, Math.min(label === "Done" ? 100 : 97, p));
+    $("vProgressPct").textContent = pct >= 100
+      ? "100%" : "about " + Math.floor(pct) + "%";
     $("vProgressBar").style.width = pct + "%";
     if(label) $("vProgressLabel").textContent = label;
   }
-  setProgress(2, "Preparing\u2026");
+  function tickElapsed(){
+    $("vProgressElapsed").textContent =
+      Math.floor((Date.now() - vStarted) / 1000) + "s";
+  }
+  tickElapsed();
+  var elapsedTimer = setInterval(tickElapsed, 500);
+  setProgress(2, "Uploading…");
   function finish(ok, text, err){
+    clearInterval(elapsedTimer);
+    tickElapsed();
     setProgress(ok ? 100 : pct, ok ? "Done" : "Stopped");
     setTimeout(function(){ $("vProgressBox").classList.remove("show"); }, ok ? 900 : 600);
     state.video.busy = false; $("videoBtn").disabled = false;
@@ -6347,12 +6919,21 @@ function runVideo(){
           full.isQueueTimeout = true; full.raw = e.message;
           throw full;
         }
-        setProgress(8, "Waiting for a free video slot\u2026");
-        vMsg("Video queue is full. Retrying automatically\u2026 attempt " +
-          (attempt + 1) + ". Keep this page open.");
+        var waitMs = Math.min(30000, remaining);
+        var nextAt = Date.now() + waitMs;
+        function tickRetry(){
+          var left = Math.max(0, Math.ceil((nextAt - Date.now()) / 1000));
+          setProgress(8, "Waiting for a free video slot\u2026 retry in " +
+            left + "s");
+          vMsg("Video queue is full. Retrying automatically in " + left +
+            "s (attempt " + (attempt + 1) + "). Keep this page open.");
+        }
+        tickRetry();
+        var retryTimer = setInterval(tickRetry, 500);
         vAdminDetail(e);
         $("vCancelBtn").classList.remove("hidden");
-        return waitOrCancel(Math.min(30000, remaining)).then(function(){
+        return waitOrCancel(waitMs).then(function(){
+          clearInterval(retryTimer);
           if(state.video.cancelled) throw cancelledError(lastErr.message);
           return tryOnce();
         });
@@ -6365,7 +6946,7 @@ function runVideo(){
     : getVideoMotionPrompt("", state.video.seq);
   promptReady.then(function(){
     var prompt = state.video.prompt || fallbackVideoPrompt();
-    setProgress(6, "Sending your photo\u2026");
+    setProgress(6, "Uploading your photo…");
     return resizeToDataUri(state.video.photo, 1280, 0.9).then(function(r){
       var size = $("vSize").value, aspect;
       if(size === "auto" || ["9:16","16:9","1:1"].indexOf(size) === -1){
@@ -6386,7 +6967,7 @@ function runVideo(){
         frame_rate: 24});
     });
   }).then(function(created){
-    setProgress(12, "Video is being made\u2026");
+    setProgress(12, "Creating your video…");
     var polls = 0, errors = 0, pollStart = Date.now();
     function poll(){
       polls++;
@@ -6407,8 +6988,8 @@ function runVideo(){
           throw new Error("This is taking longer than usual and may still finish. Wait a few minutes, then try again. If it fails, your edit is normally returned once the failure is confirmed.");
         var serverPct = (st.progress != null && st.progress > 0)
           ? 12 + st.progress * 0.85 : pct + 1.5;
-        setProgress(Math.min(96, serverPct), "Video is being made\u2026 (" +
-          Math.round((Date.now() - pollStart) / 6000) / 10 + " min)");
+        setProgress(Math.min(96, serverPct),
+          serverPct > 88 ? "Finishing…" : "Creating your video…");
         return new Promise(function(res){ setTimeout(res, 5000); }).then(poll);
       }).catch(function(e){
         if(e && (/did not finish|taking longer than usual/.test(e.message || "") ||
@@ -6820,7 +7401,7 @@ function loadPlans(){
     $("plansGrid").innerHTML = state.plans.length ? state.plans.map(function(p, i){
       return "<div class='plan'><h3>" + esc(p.name) + "</h3>" +
         "<div class='price'>₹" + esc(p.price_inr) + "</div>" +
-        "<div class='meta'>" + esc(p.edits) + " edits</div>" +
+        "<div class='meta'>" + esc(p.edits) + " edits<br>No watermark</div>" +
         "<div style='height:12px'></div>" +
         "<button class='btn primary' data-buy='" + i + "' type='button'>Buy</button></div>";
     }).join("") : "<p class='small'>No plans.</p>";
@@ -6875,6 +7456,7 @@ function loadMyPayments(){
   .then(function(rows){
     state.myPayments = rows || [];
     renderPlanInfo();
+    renderWatermark();
     checkPlanBanner();
     $("myPayments").innerHTML = rows && rows.length ? rows.map(function(p, i){
       return "<div class='item'><b>" + esc(p.plan_name) + "</b> · ₹" + esc(p.amount_inr) +
@@ -7132,7 +7714,7 @@ function saveSettings(){
 /* ---------- Start ---------- */
 function startApp(){
   show("authView");
-  setAuthMode("login");
+  setAuthMode(captureReferral() ? "register" : "login");
   clearStatusMsgs();
   loadAuthSettings();
   if(checkRecoveryLink()) return;
@@ -7295,15 +7877,69 @@ $("chatInput").addEventListener("paste", function(e){
   });
 });
 /* Edit mode: Normal / Bold fashion + Safe retry */
+function appendPrompt(text){
+  var box = $("prompt"), cur = box.value.trim();
+  if(cur.toLowerCase().indexOf(text.toLowerCase()) !== -1) return;
+  box.value = cur ? cur.replace(/[,\s]+$/, "") + ", " + text : text;
+  box.focus();
+}
 function renderEditMode(){
-  $("modeNormalBtn").classList.toggle("on", state.editMode === "normal");
+  $("modeNormalBtn").classList.toggle("on",
+    state.editMode === "normal" && !state.template);
   $("modeBoldBtn").classList.toggle("on", state.editMode === "bold");
+  document.querySelectorAll("[data-template]").forEach(function(b){
+    b.classList.toggle("on",
+      b.getAttribute("data-template") === state.template);
+  });
   $("safeRetryBtn").classList.toggle("on", state.safeRetry);
   $("safeRetryBtn").textContent = "Retry if blocked: " + (state.safeRetry ? "On" : "Off");
   $("safeRetryBtn").setAttribute("aria-pressed", state.safeRetry ? "true" : "false");
 }
-$("modeNormalBtn").addEventListener("click", function(){ state.editMode = "normal"; renderEditMode(); });
-$("modeBoldBtn").addEventListener("click", function(){ state.editMode = "bold"; renderEditMode(); });
+$("modeNormalBtn").addEventListener("click", function(){
+  state.editMode = "normal"; state.template = ""; renderEditMode();
+});
+$("modeBoldBtn").addEventListener("click", function(){
+  state.editMode = "bold"; state.template = ""; renderEditMode();
+});
+document.querySelectorAll("[data-template]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.editMode = "normal";
+    state.template = b.getAttribute("data-template");
+    appendPrompt(b.getAttribute("data-hint"));
+    renderEditMode();
+  });
+});
+document.querySelectorAll("[data-chip]").forEach(function(b){
+  b.addEventListener("click", function(){
+    appendPrompt(b.getAttribute("data-chip"));
+  });
+});
+/* Before/After slider: drag on the photo or use the range */
+(function(){
+  var ba = $("resultBa"), range = $("baRange");
+  if(!ba || !range) return;
+  function setBa(v){
+    v = Math.max(0, Math.min(100, v));
+    ba.style.setProperty("--ba", v + "%");
+    range.value = Math.round(v);
+  }
+  range.addEventListener("input", function(){ setBa(Number(range.value)); });
+  var dragging = false;
+  function fromEvent(e){
+    var r = ba.getBoundingClientRect();
+    if(r.width) setBa((e.clientX - r.left) / r.width * 100);
+  }
+  ba.addEventListener("pointerdown", function(e){
+    if($("baControls").classList.contains("hidden")) return;
+    dragging = true; fromEvent(e);
+  });
+  ba.addEventListener("pointermove", function(e){
+    if(dragging) fromEvent(e);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    ba.addEventListener(ev, function(){ dragging = false; });
+  });
+})();
 $("safeRetryBtn").addEventListener("click", function(){ state.safeRetry = !state.safeRetry; renderEditMode(); });
 renderEditMode();
 document.addEventListener("click", function(e){
@@ -7369,12 +8005,11 @@ $("showSetKey").addEventListener("click", function(){
 });
 $("downloadBtn").addEventListener("click", function(){
   if(!state.resultUrl) return;
-  fetch(state.resultUrl).then(function(r){ return r.blob(); }).then(function(b){
-    downloadBlob(b, "edited-photo.jpg");
-  }).catch(function(){ window.open(state.resultUrl, "_blank"); });
+  downloadUrl(state.resultUrl, "photo", "editMsg");
 });
 $("againBtn").addEventListener("click", function(){
   $("resultCard").classList.add("hidden");
+  $("resultEmpty").classList.remove("hidden");
   window.scrollTo({top:0, behavior:"smooth"});
 });
 
@@ -7504,12 +8139,53 @@ syncVideoChips();
 document.addEventListener("keydown", function(e){
   if(e.key === "Escape") setMoreSheet(false);
 });
+/* Referral link copy + WhatsApp share (Settings and Plans) */
+document.querySelectorAll("[data-ref-copy]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var msgId = b.getAttribute("data-ref-copy");
+    var link = myReferralLink();
+    if(!link){ msg(msgId, "Sign in first to get your referral link.", "err"); return; }
+    function done(){
+      msg(msgId, "Referral link copied. Send it to a friend \u2014 when they create a new account, you both get +5 free edits.", "ok");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(done, function(){
+        var input = b.parentElement.querySelector(".ref-link");
+        if(input){ input.select(); try{ document.execCommand("copy"); done(); return; }catch(e){} }
+        msg(msgId, "Copy did not work. Select the link and copy it manually.", "err");
+      });
+    } else {
+      var input = b.parentElement.querySelector(".ref-link");
+      if(input){ input.select(); try{ document.execCommand("copy"); done(); return; }catch(e){} }
+      msg(msgId, "Copy did not work. Select the link and copy it manually.", "err");
+    }
+  });
+});
+document.querySelectorAll("[data-ref-wa]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var link = myReferralLink();
+    if(!link) return;
+    window.open("https://wa.me/?text=" + encodeURIComponent(
+      "Join Pixora with my link and we both get +5 free edits: " + link),
+      "_blank");
+  });
+});
+$("copyReferralSqlBtn").addEventListener("click", function(){
+  copyText($("referralSqlView").textContent.trim(), "referralSqlMsg",
+    "Referral SQL copied. Paste it in the Supabase SQL Editor and Run it once \u2014 then referral bonuses (+5 free edits to both) start working. Safe, no data is lost.");
+});
+$("downloadReferralSqlBtn").addEventListener("click", function(){
+  downloadBlob(new Blob([$("referralSqlView").textContent.trim()],
+    {type:"text/plain"}), "pixora-referral.sql");
+  msg("referralSqlMsg", "Referral SQL file downloaded.", "ok");
+});
 $("copyAccountSqlBtn").addEventListener("click", function(){
   copyText($("accountSqlView").textContent.trim(), "accountSqlMsg",
     "Account SQL copied. Paste it in the Supabase SQL Editor and Run it once \u2014 then profile name saving also updates the admin users list.");
 });
 
 initTheme();
+captureReferral();
 if(configured) startApp();
 else initSetup();
 </script>
@@ -7770,7 +8446,8 @@ else initSetup();
     var unlimited=b&&b.textContent.indexOf("Unlimited")!==-1;
     document.querySelectorAll("[data-credit-note]").forEach(function(n){
       if(!n.dataset.normal) n.dataset.normal=n.textContent;
-      n.textContent=unlimited?"Admin account: edits are unlimited.":n.dataset.normal;
+      n.textContent=n.dataset.normal;
+      n.style.display=unlimited?"none":"";
     });
     if(w&&sa)sa.textContent=w.textContent.trim();
     if(b&&sc)sc.textContent=b.textContent.trim();
