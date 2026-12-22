@@ -1865,6 +1865,9 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
     font-size:14px}
   .msg.ok{background:var(--panel2);border-color:var(--ok);color:var(--ink)}
   .msg.err{background:var(--panel2);border-color:var(--bad);color:var(--bad)}
+  .admin-detail{margin-top:8px;font-size:12px;line-height:1.5;color:var(--muted);
+    word-break:break-word}
+  #vCancelBtn{margin-top:12px}
   .tag{background:var(--panel2);border:1px solid var(--line);border-radius:4px;font-weight:500}
   code{background:var(--panel2);border:1px solid var(--line);border-radius:4px}
   pre.sql{background:#202124;color:#e8eaed;border:1px solid var(--line);border-radius:8px}
@@ -2745,6 +2748,8 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
             <div class="bar"><i id="vProgressBar"></i></div>
           </div>
           <div class="msg" id="videoMsg"></div>
+          <div class="admin-detail hidden" id="vAdminDetail"></div>
+          <button class="btn hidden" id="vCancelBtn" type="button">Cancel</button>
         </div>
 
         <div class="panel panel-result">
@@ -3654,38 +3659,36 @@ Deno.serve(async (req) => {
         if (cur) await admin.from("profiles")
           .update({ edits_used: Math.max(0, cur.edits_used - 1) }).eq("id", uid);
       };
-      // Retry busy/unavailable responses (429/500/503) a few times before
-      // giving up, so one busy moment does not fail the whole video.
-      let r = null, d = null, videoId = null;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        if (attempt) await new Promise((res) =>
-          setTimeout(res, attempt * 6000));
-        r = await fetch("https://apihub.agnes-ai.com/v1/videos", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-          body: JSON.stringify({
-            model: "agnes-video-2.5-flash",
-            prompt: promptText,
-            mode: "reference",
-            images: [image],
-            seconds: String(seconds),
-            size: "720P",
-            aspect_ratio: aspect,
-            n: 1,
-          }),
-        });
-        d = await r.json().catch(() => null);
-        videoId = d && (d.video_id || d.id || d.task_id);
-        if (r.ok && videoId) break;
-        if (![429, 500, 502, 503].includes(r.status)) break;
-      }
+      // ONE creation attempt only. The free video queue is often full
+      // (503 video_queue_full) and allows about 1 request/minute, so
+      // the website retries busy responses itself every 30-60 seconds
+      // for up to 10 minutes. Retrying here too would multiply the
+      // attempts and hit the rate limit. A busy rejection refunds the
+      // edit below, so only a successfully created video uses 1 edit.
+      const r = await fetch("https://apihub.agnes-ai.com/v1/videos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({
+          model: "agnes-video-2.5-flash",
+          prompt: promptText,
+          mode: "reference",
+          images: [image],
+          seconds: String(seconds),
+          size: "720P",
+          aspect_ratio: aspect,
+          n: 1,
+        }),
+      });
+      const d = await r.json().catch(() => null);
+      const videoId = d && (d.video_id || d.id || d.task_id);
       if (!r.ok || !videoId) {
         await refundVideo();
         const blocked = r.status === 400 || r.status === 403 || r.status === 422;
+        const code = d && (d.code || (d.error && d.error.code) || "");
+        const text = d && (d.detail ||
+          (d.error && (d.error.message || d.error)) || d.message) || "";
         return json({ error: blocked ? "agnes_blocked" : "agnes_" + r.status,
-          detail: String((d && (d.detail ||
-            (d.error && (d.error.message || d.error)) || d.message)) || "")
-            .slice(0, 300) }, 502);
+          detail: String((code ? code + " " : "") + text).slice(0, 300) }, 502);
       }
       // Track the task (if the video_tasks table exists) so a video that
       // later fails refunds its 1 edit automatically. Missing table is OK.
@@ -3719,11 +3722,13 @@ Deno.serve(async (req) => {
         const r = await fetch("https://apihub.agnes-ai.com/v1/videos/" +
           encodeURIComponent(id), { headers: auth });
         d = await r.json().catch(() => null);
-        if (!r.ok || !d)
+        if (!r.ok || !d) {
+          const code = d && (d.code || (d.error && d.error.code) || "");
+          const text = d && (d.detail ||
+            (d.error && (d.error.message || d.error)) || d.message) || "";
           return json({ error: "agnes_" + r.status,
-            detail: String((d && (d.detail ||
-              (d.error && (d.error.message || d.error)) || d.message)) || "")
-              .slice(0, 300) }, 502);
+            detail: String((code ? code + " " : "") + text).slice(0, 300) }, 502);
+        }
       }
       const url = d.video_url || d.url ||
         (typeof d.remixed_from_video_id === "string" &&
@@ -4642,7 +4647,38 @@ function runEdit(){
 }
 
 /* ---------- Video: image + reference video -> final video ---------- */
-function vMsg(text, kind){ msg("videoMsg", text, kind); }
+function vMsg(text, kind){
+  msg("videoMsg", text, kind);
+  var d = $("vAdminDetail");
+  if(d){ d.textContent = ""; d.classList.add("hidden"); }
+}
+/* Admin only: raw server error (e.g. agnes_503 :: video_queue_full)
+   in small text under the plain message, so the owner can report the
+   exact cause. Normal users never see it. */
+function vAdminDetail(e){
+  var d = $("vAdminDetail");
+  if(!d) return;
+  if(isAdmin() && e && (e.raw || e.message)){
+    d.textContent = "Admin detail: " + (e.raw || e.message);
+    d.classList.remove("hidden");
+  } else {
+    d.textContent = ""; d.classList.add("hidden");
+  }
+}
+/* Busy queue / rate-limit rejections from video creation. The free
+   video queue is often full (503 video_queue_full) and allows about
+   1 request/minute, so these are retried slowly instead of failing. */
+function isBusyVideoError(e){
+  var m = String((e && e.message) || "").toLowerCase();
+  return /(agnes_|server_)(429|500|502|503)/.test(m) ||
+    m.indexOf("video_queue_full") !== -1 ||
+    m.indexOf("queue") !== -1 ||
+    m.indexOf("busy") !== -1 ||
+    m.indexOf("temporarily unavailable") !== -1 ||
+    m.indexOf("rate limit") !== -1 ||
+    m.indexOf("too many requests") !== -1 ||
+    m.indexOf("try_again") !== -1;
+}
 function selectedVideoSeconds(){
   /* Agnes Video 2.5 Flash makes 4-12 second clips (max 12). */
   var s = Math.round(Number($("vDuration").value) || 5);
@@ -5075,7 +5111,10 @@ function runVideo(){
     switchView("plans"); return;
   }
   state.video.busy = true;
+  state.video.cancelled = false;
+  state.video.cancelWait = null;
   $("videoBtn").disabled = true;
+  $("vCancelBtn").classList.add("hidden");
   vMsg("");
   $("vResultCard").classList.add("hidden");
   var pct = 2;
@@ -5087,12 +5126,78 @@ function runVideo(){
     if(label) $("vProgressLabel").textContent = label;
   }
   setProgress(2, "Preparing\u2026");
-  function finish(ok, text){
+  function finish(ok, text, err){
     setProgress(ok ? 100 : pct, ok ? "Done" : "Stopped");
     setTimeout(function(){ $("vProgressBox").classList.remove("show"); }, ok ? 900 : 600);
     state.video.busy = false; $("videoBtn").disabled = false;
+    state.video.cancelWait = null;
+    $("vCancelBtn").classList.add("hidden");
     if(text) vMsg(text, ok ? "ok" : "err");
+    if(err) vAdminDetail(err);
     fetchProfile().then(function(p){ state.profile = p; renderHeader(); }).catch(function(){});
+  }
+  function waitOrCancel(ms){
+    return new Promise(function(resolve){
+      var timer = setTimeout(function(){
+        state.video.cancelWait = null; resolve();
+      }, ms);
+      state.video.cancelWait = function(){
+        clearTimeout(timer); state.video.cancelWait = null; resolve();
+      };
+    });
+  }
+  function cancelledError(raw){
+    var e = new Error("Cancelled. The video was not created and no edit was used.");
+    e.isCancel = true; e.raw = raw || "";
+    return e;
+  }
+  /* Create the video, retrying a full queue / rate limit slowly.
+     The free video queue is often full (503 video_queue_full) and
+     allows about 1 request/minute, so attempts are spaced 30 seconds
+     apart for up to 10 minutes instead of failing at once. Each busy
+     rejection is refunded on the server, so only a successfully
+     created video uses 1 edit - retries never double-charge. */
+  function createWithRetry(payload){
+    var attempt = 0, lastErr = null;
+    var deadline = Date.now() + 10 * 60 * 1000;
+    function tryOnce(){
+      attempt++;
+      if(attempt > 1){
+        setProgress(8, "Trying again\u2026 attempt " + attempt);
+        vMsg("Video queue is full. Retrying automatically\u2026 attempt " +
+          attempt + ". Keep this page open.");
+        if(lastErr) vAdminDetail(lastErr);
+        $("vCancelBtn").classList.remove("hidden");
+      }
+      return agnesProxy(payload).then(function(created){
+        $("vCancelBtn").classList.add("hidden");
+        vMsg("");
+        return created;
+      }).catch(function(e){
+        if(state.video.cancelled)
+          throw cancelledError(lastErr ? lastErr.message : (e && e.message));
+        if(!isBusyVideoError(e)) throw e;
+        lastErr = e;
+        var remaining = deadline - Date.now();
+        if(remaining <= 0){
+          var full = new Error("The video queue stayed full for 10 minutes, " +
+            "so this video was not created. No edit was used. " +
+            "Please try again later.");
+          full.isQueueTimeout = true; full.raw = e.message;
+          throw full;
+        }
+        setProgress(8, "Waiting for a free video slot\u2026");
+        vMsg("Video queue is full. Retrying automatically\u2026 attempt " +
+          (attempt + 1) + ". Keep this page open.");
+        vAdminDetail(e);
+        $("vCancelBtn").classList.remove("hidden");
+        return waitOrCancel(Math.min(30000, remaining)).then(function(){
+          if(state.video.cancelled) throw cancelledError(lastErr.message);
+          return tryOnce();
+        });
+      });
+    }
+    return tryOnce();
   }
   var promptReady = state.video.prompt
     ? Promise.resolve(state.video.prompt)
@@ -5112,7 +5217,7 @@ function runVideo(){
          copy still understands the request; the new server uses
          seconds + aspect_ratio (Agnes Video 2.5 Flash, max 12 sec). */
       var dims = {"9:16":[768,1152], "16:9":[1152,768], "1:1":[768,768]}[aspect];
-      return agnesProxy({action: "video_create",
+      return createWithRetry({action: "video_create",
         prompt: buildVideoText(prompt), image: r.uri,
         seconds: seconds, aspect_ratio: aspect,
         width: dims[0], height: dims[1],
@@ -5121,7 +5226,7 @@ function runVideo(){
     });
   }).then(function(created){
     setProgress(12, "Video is being made\u2026");
-    var polls = 0, errors = 0;
+    var polls = 0, errors = 0, pollStart = Date.now();
     function poll(){
       polls++;
       return agnesProxy({action: "video_status",
@@ -5129,22 +5234,39 @@ function runVideo(){
       .then(function(st){
         errors = 0;
         if(st.status === "completed" && st.url) return st;
-        if(st.status === "failed")
-          throw new Error("This video did not finish." +
+        if(st.status === "failed"){
+          var failed = new Error("This video did not finish." +
             (st.refunded ? " Your 1 edit was returned." : "") +
             " Try a clearer photo or a shorter reference video, then generate again.");
-        if(polls >= 180)
+          failed.raw = "video_status failed" +
+            (st.detail ? " :: " + st.detail : "");
+          throw failed;
+        }
+        if(Date.now() - pollStart >= 15 * 60 * 1000)
           throw new Error("This is taking longer than usual and may still finish. Wait a few minutes, then try again. If it fails, your edit is normally returned once the failure is confirmed.");
         var serverPct = (st.progress != null && st.progress > 0)
           ? 12 + st.progress * 0.85 : pct + 1.5;
         setProgress(Math.min(96, serverPct), "Video is being made\u2026 (" +
-          Math.round(polls * 5 / 60 * 10) / 10 + " min)");
+          Math.round((Date.now() - pollStart) / 6000) / 10 + " min)");
         return new Promise(function(res){ setTimeout(res, 5000); }).then(poll);
       }).catch(function(e){
-        if(e && /did not finish|taking longer than usual/.test(e.message || "")) throw e;
+        if(e && (/did not finish|taking longer than usual/.test(e.message || "") ||
+                 e.raw)) throw e;
+        /* Early polls can hit 429 / 404 while the task registers.
+           Back off (5s, 10s, 20s, then 30s) and keep polling instead
+           of failing the video. */
         errors++;
-        if(errors >= 5 || polls >= 180) throw e;
-        return new Promise(function(res){ setTimeout(res, 5000); }).then(poll);
+        var m = String((e && e.message) || "");
+        var transient = isBusyVideoError(e) ||
+          /(agnes_|server_)404/.test(m) ||
+          m.indexOf("no_video_id") !== -1 ||
+          m.indexOf("Failed to fetch") !== -1 ||
+          m.indexOf("NetworkError") !== -1;
+        if(errors > (transient ? 30 : 5) ||
+           Date.now() - pollStart >= 15 * 60 * 1000) throw e;
+        var delay = Math.min(30000,
+          5000 * Math.pow(2, Math.min(errors - 1, 3)));
+        return new Promise(function(res){ setTimeout(res, delay); }).then(poll);
       });
     }
     return poll();
@@ -5157,7 +5279,10 @@ function runVideo(){
     finish(true, "Final video ready! Play it above or Download video." +
       (isAdmin() ? " (Admin unlimited)" : ""));
   }).catch(function(e){
-    finish(false, friendlyGenError(e, true));
+    if(e && (e.isCancel || e.isQueueTimeout || e.raw))
+      finish(false, e.message, e);
+    else
+      finish(false, friendlyGenError(e, true), e);
   });
 }
 
@@ -5825,6 +5950,12 @@ $("vDuration").addEventListener("change", function(){
     processReferenceVideo(state.video.refFile);
 });
 $("videoBtn").addEventListener("click", runVideo);
+$("vCancelBtn").addEventListener("click", function(){
+  /* Stops the queue retry wait; a creation already sent may still
+     finish on the server, in which case its result is shown. */
+  state.video.cancelled = true;
+  if(state.video.cancelWait) state.video.cancelWait();
+});
 $("vDownloadBtn").addEventListener("click", function(){
   if(!state.video.resultUrl) return;
   fetch(state.video.resultUrl).then(function(r){ return r.blob(); }).then(function(b){
@@ -6013,7 +6144,7 @@ $("downloadProfileFixSqlBtn").addEventListener("click", function(){
 });
 $("copyEdgeBtn2").addEventListener("click", function(){
   copyText($("edgeText").textContent.trim(), "profileFixMsg",
-    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This latest code fixes the Video error (old Agnes video model was retired; new model makes max 12 sec videos) and is also needed for Chat photo / files / ZIP uploads and Edit Safe retry.");
+    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This latest code makes one video attempt per request so the website can retry a full video queue slowly (30 seconds apart, up to 10 minutes) without hitting the rate limit, and is also needed for Chat photo / files / ZIP uploads and Edit Safe retry.");
 });
 $("showSetKey").addEventListener("click", function(){
   var i = $("setAgnesKey");
