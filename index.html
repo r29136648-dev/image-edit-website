@@ -2271,6 +2271,103 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
     .wrap{padding-bottom:calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .landing-top .pwa-install{padding:7px 10px;font-size:13px}
   }
+  /* Profile, creations, plan banner, receipt, today stats */
+  .top-avatar-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);
+    background:var(--tint);color:var(--tint-ink);font:inherit;font-weight:600;font-size:14px;
+    display:inline-flex;align-items:center;justify-content:center;overflow:hidden;
+    cursor:pointer;flex:0 0 auto;padding:0}
+  .top-avatar-btn img{width:100%;height:100%;object-fit:cover;display:block}
+  .gpt-avatar{overflow:hidden}
+  .gpt-avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+  .settings-block{padding:18px 0}
+  .settings-block+.settings-block,.settings-block+.settings-row,
+  .settings-row+.settings-block{border-top:1px solid var(--line)}
+  .settings-block h3{margin:0 0 2px;font-size:15px}
+  .settings-block>p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.55}
+  .profile-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .profile-avatar{width:72px;height:72px;border-radius:50%;background:var(--tint);
+    color:var(--tint-ink);display:flex;align-items:center;justify-content:center;
+    font-size:26px;font-weight:600;overflow:hidden;flex:0 0 auto}
+  .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .profile-fields{flex:1 1 260px;min-width:0}
+  .danger-zone h3{color:var(--bad)}
+  .btn.danger-solid{background:var(--bad);border-color:var(--bad);color:#fff}
+  .btn.danger-solid:disabled{opacity:.45;cursor:not-allowed}
+  .plan-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:var(--tint);color:var(--tint-ink);border:1px solid var(--line);
+    border-radius:12px;padding:14px 16px;margin:0 0 16px;font-size:14.5px;line-height:1.5}
+  .plan-banner .btn{margin-left:auto;flex:0 0 auto}
+  .creations-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .creation{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel-solid)}
+  .creation .thumb{aspect-ratio:4/3;background:var(--panel2);display:flex;
+    align-items:center;justify-content:center;overflow:hidden}
+  .creation .thumb img,.creation .thumb video{width:100%;height:100%;object-fit:cover;display:block}
+  .creation .cbody{padding:12px 14px}
+  .creation .cmeta{color:var(--muted);font-size:13px;margin:2px 0 10px}
+  .creation .row{gap:8px}
+  .creation .btn{padding:8px 12px;min-height:38px;font-size:13.5px}
+  .receipt-rows{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;
+    font-size:14.5px;margin:12px 0 16px}
+  .receipt-rows dt{color:var(--muted)}
+  .receipt-rows dd{margin:0;word-break:break-all}
+  .today-label{margin:18px 0 10px;font-size:15px}
+  @media(max-width:760px){
+    .creations-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+    .receipt-rows{grid-template-columns:110px 1fr}
+    .settings-row{flex-wrap:wrap}
+    .settings-row .btn,.settings-row .theme-btn{margin-left:0}
+    .legal-row{margin-left:0}
+  }
+  /* Mobile app layout (phones + installed PWA); desktop unchanged */
+  .mobile-brand{display:none;font-size:19px;font-weight:600;color:var(--ink)}
+  #mobileNav{display:none}
+  #moreSheet{display:none}
+  @media(max-width:768px),(display-mode:standalone) and (max-width:1024px){
+    #appView{grid-template-columns:minmax(0,1fr)!important;gap:0}
+    .app-side{display:none!important}
+    .app-main{min-width:0;padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.chat-mode .app-main{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .app-topbar{position:sticky;top:8px;z-index:30;flex-wrap:nowrap;gap:10px;
+      padding:8px 12px;margin-bottom:14px;min-height:52px}
+    .mobile-brand{display:block}
+    .app-search{display:none!important}
+    .app-top-account{display:none!important}
+    .app-top-credits{margin-left:auto;white-space:nowrap;font-size:13px}
+    #mobileNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;
+      background:var(--panel-solid);border-top:1px solid var(--line);
+      padding:6px 6px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #mobileNav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;
+      justify-content:center;gap:2px;min-height:54px;border:0;background:none;
+      color:var(--muted);font:inherit;font-size:11.5px;font-weight:500;cursor:pointer;
+      border-radius:12px;padding:4px 2px}
+    #mobileNav button svg{width:23px;height:23px}
+    #mobileNav button.on{color:var(--accent)}
+    #moreSheet{display:block;position:fixed;inset:0;z-index:70}
+    #moreSheet.hidden{display:none}
+    .more-backdrop{position:absolute;inset:0;background:rgba(32,33,36,.48)}
+    .more-panel{position:absolute;left:0;right:0;bottom:0;background:var(--panel-solid);
+      border-radius:20px 20px 0 0;padding:18px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      max-height:86dvh;overflow:auto}
+    .more-head{display:flex;align-items:center;margin-bottom:8px}
+    .more-head h2{margin:0;font-size:19px;font-weight:500}
+    .more-head .legal-close{margin-left:auto}
+    .more-item{display:flex;align-items:center;width:100%;min-height:52px;padding:12px 10px;
+      border:0;border-top:1px solid var(--line);background:none;color:var(--ink);
+      font:inherit;font-size:16px;text-align:left;cursor:pointer}
+    .more-item.hidden{display:none}
+    .studio-edit,.studio-video{grid-template-columns:minmax(0,1fr)!important}
+    .panel,.card{padding:16px}
+    .panel-photos .slots{grid-template-columns:1fr 1fr;gap:10px}
+    .panel-photos .slots>div:last-child{grid-column:1/-1}
+    .btn{min-height:46px}
+    input,textarea,select{font-size:16px}
+    #editBtn,#videoBtn{position:sticky;z-index:20;
+      bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      box-shadow:0 8px 24px rgba(26,115,232,.28)}
+    .gpt-shell{height:calc(100dvh - 196px);min-height:420px}
+    .home-row{padding:16px}
+    .plan-banner{margin-bottom:14px}
+  }
 </style>
 </head>
 <body>
@@ -2406,7 +2503,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
         <div class="hero-strip" aria-label="Pixora highlights">
           <span><b>5</b><small>Free edits to start</small></span>
           <span><b>3</b><small>Photo · Video · Chat</small></span>
-          <span><b>30 days</b><small>Plan validity</small></span>
+          <span><b>No expiry</b><small>Edits stay until used</small></span>
         </div>
         <div class="hero-visual">
           <div class="float-card float-video"><span class="fic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg></span><span>Video<small>Create from a photo</small></span></div>
@@ -2497,16 +2594,16 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
         <p>Every new account starts with 5 free edits.</p></div>
       <div class="biz-prices">
         <article class="biz-price"><h3>Starter</h3><p class="amt">₹99</p>
-          <p class="per">per 30 days</p>
+          <p class="per">one-time</p>
           <ul><li><b>50</b> edits</li><li>Photo and video</li><li>Chat included</li></ul>
           <a class="btn" href="#authView">Create account</a></article>
         <article class="biz-price featured"><span class="pop">Popular</span>
           <h3>Pro</h3><p class="amt">₹249</p>
-          <p class="per">per 30 days</p>
+          <p class="per">one-time</p>
           <ul><li><b>150</b> edits</li><li>Photo and video</li><li>Chat included</li></ul>
           <a class="btn primary" href="#authView">Create account</a></article>
         <article class="biz-price"><h3>Max</h3><p class="amt">₹699</p>
-          <p class="per">per 30 days</p>
+          <p class="per">one-time</p>
           <ul><li><b>500</b> edits</li><li>Photo and video</li><li>Chat included</li></ul>
           <a class="btn" href="#authView">Create account</a></article>
       </div>
@@ -2521,7 +2618,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
         <details class="faq-item"><summary>What can I create with Pixora?</summary>
           <p>Edited photos, short videos made from a photo and a reference video, and chat with file attachments.</p></details>
         <details class="faq-item"><summary>How do plans and credits work?</summary>
-          <p>Each plan adds credits for 30 days: Starter 50, Pro 150 and Max 500. One photo edit uses 1 edit, one video uses 1 edit, and chat does not use edits. Your balance is shown at the top after you sign in.</p></details>
+          <p>Each plan adds credits that stay on your account until you use them: Starter 50, Pro 150 and Max 500. One photo edit uses 1 edit, one video uses 1 edit, and chat does not use edits. Your balance is shown at the top after you sign in.</p></details>
         <details class="faq-item"><summary>How do I sign in?</summary>
           <p>Create an account with your email and password, or continue with Google.</p></details>
       </div>
@@ -2595,6 +2692,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
         <button class="tab on" data-view="edit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>Photo</button>
         <button class="tab" data-view="video" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>Video</button>
         <button class="tab" data-view="chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat</button>
+        <button class="tab" data-view="creations" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Creations</button>
         <button class="tab" data-view="plans" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 3H5a2 2 0 0 0-2 2v7.6a2 2 0 0 0 .6 1.4l8 8a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8l-8-8A2 2 0 0 0 12.6 3Z"/><circle cx="8" cy="8" r="1.6"/></svg>Plans</button>
         <button class="tab" data-view="mypay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>Payments</button>
         <button class="tab hidden" data-view="admin" id="adminTab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>Admin</button>
@@ -2607,11 +2705,39 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
       </div>
     </aside>
     <div class="app-main">
+      <nav id="mobileNav" aria-label="Pixora">
+        <button type="button" data-mview="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button>
+        <button type="button" data-mview="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg><span>Photo</span></button>
+        <button type="button" data-mview="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg><span>Video</span></button>
+        <button type="button" data-mview="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Chat</span></button>
+        <button type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>More</span></button>
+      </nav>
+      <div id="moreSheet" class="hidden" role="dialog" aria-modal="true" aria-label="More">
+        <div class="more-backdrop" id="moreBackdrop"></div>
+        <div class="more-panel">
+          <div class="more-head"><h2>More</h2><button class="legal-close" id="moreClose" type="button" aria-label="Close">&times;</button></div>
+          <button class="more-item" data-goto="creations" type="button">My creations</button>
+          <button class="more-item" data-goto="plans" type="button">Plans</button>
+          <button class="more-item" data-goto="mypay" type="button">Payments</button>
+          <button class="more-item hidden" data-goto="admin" id="moreAdmin" type="button">Admin</button>
+          <button class="more-item" data-goto="settings" type="button">Profile</button>
+          <button class="more-item" data-goto="settings" type="button">Settings</button>
+          <button class="more-item" data-theme-toggle type="button"><span>Theme</span></button>
+          <button class="more-item" id="moreLogout" type="button">Sign out</button>
+        </div>
+      </div>
       <div class="app-topbar">
+        <span class="mobile-brand">Pixora</span>
         <label class="app-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="appSearch" type="search" placeholder="Search Pixora" aria-label="Search Pixora"></label>
+        <button class="top-avatar-btn" id="topAvatarBtn" type="button" title="Profile" aria-label="Open profile settings"><span id="topAvatarInitial">?</span><img id="topAvatar" class="hidden" alt=""></button>
         <span class="app-top-credits" id="topCredits"></span>
         <span class="app-top-account" id="topAccount"></span>
       </div>
+
+    <div class="plan-banner hidden" id="planBanner" role="status">
+      <span id="planBannerText"></span>
+      <button class="btn" id="planBannerClose" type="button">OK</button>
+    </div>
 
     <!-- HOME -->
     <div id="view-home" class="hidden">
@@ -2620,6 +2746,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
         <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><div><h3>Photo</h3><p>Edit a photo using Photo 1, Photo 2 or a reference.</p></div><button class="btn" data-goto="edit" type="button">Open</button></div>
         <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg></span><div><h3>Video</h3><p>Create a short video from your photo and a reference video.</p></div><button class="btn" data-goto="video" type="button">Open</button></div>
         <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><div><h3>Chat</h3><p>Ask questions and attach photos or files.</p></div><button class="btn" data-goto="chat" type="button">Open</button></div>
+        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><div><h3>My creations</h3><p>Photos and videos you made on this device.</p></div><button class="btn" data-goto="creations" type="button">Open</button></div>
         <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span><div><h3>Plans</h3><p>Buy credits and see your payment history.</p></div><button class="btn" data-goto="plans" type="button">Open</button></div>
       </div>
     </div>
@@ -2628,8 +2755,44 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
     <div id="view-settings" class="hidden">
       <div class="page-head"><div><h2>Settings</h2><p>Your account and display options.</p></div></div>
       <div class="card" style="margin:0">
-        <div class="settings-row"><div><h3>Account</h3><p id="settingsAccount"></p></div></div>
-        <div class="settings-row"><div><h3>Credits</h3><p id="settingsCredits"></p><p class="credit-note">1 photo edit = 1 edit. 1 video = 1 edit. Chat does not use edits.</p></div><button class="btn" data-goto="plans" type="button">Buy credits</button></div>
+        <div class="settings-block">
+          <h3>Profile</h3>
+          <p>Your name and photo are shown in Pixora.</p>
+          <div class="profile-head">
+            <span class="profile-avatar" id="profileAvatar"><span id="profileAvatarInitial">?</span><img id="profileAvatarImg" class="hidden" alt="Your profile photo"></span>
+            <div class="profile-fields">
+              <label class="f" for="profileName">Name</label>
+              <input id="profileName" placeholder="Your name" autocomplete="name" maxlength="60">
+              <label class="f" for="profileEmail">Email</label>
+              <input id="profileEmail" readonly aria-readonly="true">
+            </div>
+          </div>
+          <div style="height:14px"></div>
+          <div class="row">
+            <button class="btn primary" id="saveProfileBtn" type="button">Save profile</button>
+            <button class="btn" id="changePhotoBtn" type="button">Change photo</button>
+            <button class="btn danger hidden" id="removePhotoBtn" type="button">Remove photo</button>
+            <input type="file" id="profilePhotoInput" accept="image/*" class="filepick">
+          </div>
+          <div class="msg" id="profileMsg"></div>
+          <p class="hidden" id="settingsAccount"></p>
+        </div>
+        <div class="settings-row"><div><h3>Plan and credits</h3><p id="settingsPlan"></p><p id="settingsCredits"></p><p class="credit-note">1 photo edit = 1 edit. 1 video = 1 edit. Chat does not use edits.</p></div><button class="btn" data-goto="plans" type="button">Buy credits</button></div>
+        <div class="settings-block" id="passwordBlock">
+          <h3>Change password</h3>
+          <p id="passwordNote">Set a new password for signing in with email.</p>
+          <div id="passwordFields">
+            <div class="grid2">
+              <div><label class="f" for="newPassword">New password</label>
+              <input id="newPassword" type="password" placeholder="New password" autocomplete="new-password"></div>
+              <div><label class="f" for="newPassword2">Confirm new password</label>
+              <input id="newPassword2" type="password" placeholder="Confirm new password" autocomplete="new-password"></div>
+            </div>
+            <div style="height:14px"></div>
+            <button class="btn primary" id="changePasswordBtn" type="button">Change password</button>
+          </div>
+          <div class="msg" id="passwordMsg"></div>
+        </div>
         <div class="settings-row"><div><h3>Privacy, terms and contact</h3><p>How Pixora handles your photos, payments and account.</p></div><div class="legal-row">
           <button class="legal-link" data-legal="privacy" type="button">Privacy</button>
           <button class="legal-link" data-legal="terms" type="button">Terms</button>
@@ -2639,6 +2802,17 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
         <div class="settings-row hidden" id="pwaInstallRow"><div><h3>Install app</h3><p id="pwaInstallText">Add Pixora to your home screen.</p><p class="hidden" id="pwaIosHint">On iPhone: tap Share, then Add to Home Screen.</p></div><button class="btn primary pwa-install hidden" data-pwa-install type="button">Install app</button></div>
         <div class="settings-row"><div><h3>Appearance</h3><p>Light or dark display.</p></div><button class="theme-btn" data-theme-toggle type="button" aria-label="Switch theme"><span>Theme</span></button></div>
         <div class="settings-row"><div><h3>Sign out</h3><p>Sign out of Pixora on this device.</p></div><button class="btn" id="settingsLogout" type="button">Sign out</button></div>
+        <div class="settings-block danger-zone">
+          <h3>Delete account</h3>
+          <p id="deleteNote">This permanently deletes your Pixora account, your edit balance and your payment history. This cannot be undone. Download anything you want to keep first.</p>
+          <div id="deleteFields">
+            <label class="f" for="deleteConfirm">Type DELETE to confirm</label>
+            <input id="deleteConfirm" placeholder="DELETE" autocomplete="off" autocapitalize="characters">
+            <div style="height:14px"></div>
+            <button class="btn danger-solid" id="deleteAccountBtn" type="button" disabled>Delete my account</button>
+          </div>
+          <div class="msg" id="deleteMsg"></div>
+        </div>
       </div>
     </div>
 
@@ -2710,6 +2884,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
             <div style="height:12px"></div>
             <div class="row">
               <button class="btn primary" id="downloadBtn" type="button">Download</button>
+              <button class="btn" id="shareBtn" type="button">Share</button>
               <button class="btn" id="againBtn" type="button">Try again</button>
             </div>
           </div>
@@ -2786,6 +2961,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
             <div style="height:12px"></div>
             <div class="row">
               <button class="btn primary" id="vDownloadBtn" type="button">Download</button>
+              <button class="btn" id="vShareBtn" type="button">Share</button>
               <button class="btn" id="vAgainBtn" type="button">Try again</button>
             </div>
           </div>
@@ -2949,9 +3125,23 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
       </div>
     </div>
 
+    <!-- MY CREATIONS -->
+    <div id="view-creations" class="hidden">
+      <div class="page-head"><div><h2>My creations</h2><p>Photos and videos you made in Pixora. Saved on this device only.</p></div></div>
+      <div class="card" style="margin:0">
+        <div class="row" style="justify-content:space-between">
+          <p class="small" id="creationsCount" style="margin:0"></p>
+          <button class="btn danger hidden" id="clearCreationsBtn" type="button">Clear all</button>
+        </div>
+        <div class="msg" id="creationsMsg"></div>
+        <div style="height:12px"></div>
+        <div id="creationsList"></div>
+      </div>
+    </div>
+
     <!-- PLANS -->
     <div id="view-plans" class="hidden">
-      <div class="page-head"><div><h2>Choose a plan</h2><p>Plans add credits to your account and are valid for 30 days. One photo edit or one video uses 1 edit. Chat does not use edits.</p></div></div>
+      <div class="page-head"><div><h2>Choose a plan</h2><p>Plans add credits to your account. One photo edit or one video uses 1 edit. Chat does not use edits.</p></div></div>
       <div class="card">
         <h2>Available plans</h2>
         <p class="sub" id="plansSub"></p>
@@ -2977,6 +3167,14 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
         <div id="myPayments"></div>
         <div class="msg" id="myPayMsg"></div>
       </div>
+      <div class="card hidden" id="receiptCard">
+        <h2>Receipt</h2>
+        <dl class="receipt-rows" id="receiptRows"></dl>
+        <div class="row">
+          <button class="btn primary" id="downloadReceiptBtn" type="button">Download receipt</button>
+          <button class="btn" id="closeReceiptBtn" type="button">Close</button>
+        </div>
+      </div>
     </div>
 
     <!-- ADMIN -->
@@ -2990,6 +3188,13 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
           <div class="stat"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><div class="n" id="stPending">–</div><div class="l">Pending payments</div></div>
           <div class="stat"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/></svg></span><div class="n" id="stEdits">–</div><div class="l">Total edits</div></div>
         </div>
+        <h3 class="today-label">Today</h3>
+        <div class="stats">
+          <div class="stat"><div class="n" id="stTodayUsers">–</div><div class="l">New users today</div></div>
+          <div class="stat"><div class="n" id="stTodayEdits">–</div><div class="l">Edits today</div></div>
+          <div class="stat"><div class="n" id="stTodayPayments">–</div><div class="l">Payments today</div></div>
+          <div class="stat"><div class="n" id="stTodayPending">–</div><div class="l">Pending payments</div></div>
+        </div>
         <div class="msg" id="adminMsg"></div>
       </div>
 
@@ -3002,7 +3207,8 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
 
       <div id="admin-users" class="card">
         <h2>Users</h2>
-        <input id="userSearch" placeholder="Search name / email" autocomplete="off">
+        <input id="userSearch" type="search" placeholder="Search by name or email" autocomplete="off" aria-label="Search users by name or email">
+        <p class="small" id="usersCount"></p>
         <div id="usersList"></div>
       </div>
 
@@ -3033,7 +3239,25 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
 
       <div id="admin-settings" class="card hidden">
         <h2>Settings</h2>
-        <h3 style="margin-top:4px">Profile-fix SQL</h3>
+        <h3 style="margin-top:4px">Account update SQL (run once)</h3>
+        <p class="small">Lets a user save their profile name to the users list. Safe to run again. Delete account needs the latest Edge Function code below to be pasted into agnes-proxy and deployed.</p>
+        <div class="row">
+          <button class="btn primary" id="copyAccountSqlBtn" type="button">Copy account SQL</button>
+        </div>
+        <details class="codebox"><summary>Account SQL code</summary><pre class="sql" id="accountSqlView">-- Account update: a signed-in user can save only their own name.
+-- Safe to run again. No data is lost.
+create or replace function public.update_profile_name(new_name text)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'login_required'; end if;
+  update public.profiles
+     set name = left(trim(coalesce(new_name, '')), 60)
+   where id = auth.uid();
+  return 'saved';
+end $$;
+grant execute on function public.update_profile_name(text) to authenticated;</pre></details>
+        <div class="msg" id="accountSqlMsg"></div>
+        <h3>Profile-fix SQL</h3>
         <div class="row">
           <button class="btn primary" id="copyProfileFixSqlBtn" type="button">Copy profile-fix SQL</button>
           <button class="btn" id="downloadProfileFixSqlBtn" type="button">Download profile-fix SQL</button>
@@ -3091,7 +3315,19 @@ begin
   select * into p from public.profiles where id = auth.uid();
   return to_jsonb(p);
 end $$;
-grant execute on function public.ensure_profile() to authenticated;</pre></details>
+grant execute on function public.ensure_profile() to authenticated;
+
+-- A signed-in user can save only their own profile name (Settings page).
+create or replace function public.update_profile_name(new_name text)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'login_required'; end if;
+  update public.profiles
+     set name = left(trim(coalesce(new_name, '')), 60)
+   where id = auth.uid();
+  return 'saved';
+end $$;
+grant execute on function public.update_profile_name(text) to authenticated;</pre></details>
         <div class="msg" id="profileFixMsg"></div>
         <h3 style="margin-top:18px">Video SQL</h3>
         <div class="row">
@@ -3287,6 +3523,18 @@ begin
 end $$;
 grant execute on function public.ensure_profile() to authenticated;
 
+-- A signed-in user can save only their own profile name (Settings page).
+create or replace function public.update_profile_name(new_name text)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'login_required'; end if;
+  update public.profiles
+     set name = left(trim(coalesce(new_name, '')), 60)
+   where id = auth.uid();
+  return 'saved';
+end $$;
+grant execute on function public.update_profile_name(text) to authenticated;
+
 -- Edit balance check + Agnes key happen only in the Edge Function (server).
 -- Remove client functions left over from old versions:
 drop function if exists public.consume_edit();
@@ -3430,7 +3678,7 @@ Deno.serve(async (req) => {
     // checking a running video (video_status) do not use the edit balance.
     // video_create uses 1 edit, like a photo edit. Existing actions unchanged.
     const isFreeAction = isChat || body.action === "video_prompt" ||
-      body.action === "video_status";
+      body.action === "video_status" || body.action === "delete_account";
 
     // maybeSingle: no error when the row is simply missing.
     let { data: p } = await admin.from("profiles")
@@ -3451,6 +3699,25 @@ Deno.serve(async (req) => {
       const retry = await admin.from("profiles")
         .select("*").eq("id", uid).maybeSingle();
       p = retry.data;
+    }
+    if (body.action === "delete_account") {
+      // Delete my account (Settings page). Service role deletes the
+      // auth user; profiles / payments / edit_logs / video_tasks rows
+      // cascade from it, and any leftovers are removed below. The
+      // admin account cannot be deleted this way. This runs before
+      // the balance and Agnes key checks, so it works even when the
+      // key is not set or the balance is empty.
+      if (p && p.role === "admin")
+        return json({ error: "admin_cannot_delete" }, 403);
+      const { error: delErr } = await admin.auth.admin.deleteUser(uid);
+      if (delErr)
+        return json({ error: "delete_failed",
+          detail: String(delErr.message || delErr).slice(0, 300) }, 500);
+      try { await admin.from("edit_logs").delete().eq("user_id", uid); } catch (e) {}
+      try { await admin.from("video_tasks").delete().eq("user_id", uid); } catch (e) {}
+      try { await admin.from("payments").delete().eq("user_id", uid); } catch (e) {}
+      try { await admin.from("profiles").delete().eq("id", uid); } catch (e) {}
+      return json({ deleted: true });
     }
     // Chat only needs a valid login - it does not use the edit balance,
     // so a missing / failed profile lookup must never block Chat.
@@ -3812,6 +4079,7 @@ var $ = function(id){ return document.getElementById(id); };
 var state = {
   token: null, user: null, profile: null, plans: [], users: [], payments: [],
   settings: null, buyPlan: null, authMode: "login", emailConfirmation: false,
+  myPayments: [], receiptPayment: null, todayEdits: null,
   photos: { men: null, female: null, reference: null },
   resultUrl: null, busy: false, chat: [], chatBusy: false, chats: [], activeChatId: null, chatGen: 0,
   chatAttachments: [], editMode: "normal", safeRetry: true,
@@ -4259,6 +4527,9 @@ function doReset(){
 }
 function logout(){
   state.token = null; state.user = null; state.profile = null;
+  state.myPayments = []; state.receiptPayment = null;
+  var banner = $("planBanner");
+  if(banner) banner.classList.add("hidden");
   state.chats = []; state.chat = []; state.activeChatId = null; state.chatBusy = false;
   document.body.classList.remove("chat-mode");
   saveSession();
@@ -4316,15 +4587,411 @@ function afterLogin(fromSavedSession){
 function renderHeader(){
   var p = state.profile;
   if(!p) return;
-  $("whoami").textContent = (p.name ? p.name + " \u00b7 " : "") + p.email + (isAdmin() ? " \u00b7 Admin" : "");
+  var label = displayName();
+  $("whoami").textContent = (label && label !== p.email ? label + " \u00b7 " : "") +
+    p.email + (isAdmin() ? " \u00b7 Admin" : "");
   $("balancePill").innerHTML = isAdmin()
     ? "Unlimited edits" : "<b>" + balance(p) + "</b> edits left";
-  var label = p.name || p.email || "Account";
   $("sideName").textContent = label;
-  $("sideAvatar").textContent = label.trim().charAt(0) || "?";
-  $("sidePlan").textContent = isAdmin() ? "Admin \u00b7 Unlimited edits" : balance(p) + " edits left";
   $("chatBalance").textContent = isAdmin() ? "Unlimited edits" : balance(p) + " edits left";
   $("sideAdminBtn").classList.toggle("hidden", !isAdmin());
+  if($("moreAdmin")) $("moreAdmin").classList.toggle("hidden", !isAdmin());
+  renderAvatar();
+  renderPlanInfo();
+  renderProfileSettings();
+}
+
+
+/* ---------- Profile, plan, creations, share, receipt ---------- */
+function userMeta(){
+  return (state.user && state.user.user_metadata) || {};
+}
+function displayName(){
+  var m = userMeta(), p = state.profile || {};
+  return m.name || m.full_name || p.name || p.email ||
+    (state.user && state.user.email) || "Account";
+}
+function avatarKey(){
+  return "pe_avatar_" + (state.user ? state.user.id : "guest");
+}
+function currentAvatar(){
+  var m = userMeta(), local = "";
+  try{ local = localStorage.getItem(avatarKey()) || ""; }catch(e){}
+  if(local) return local;
+  if(m.avatar_data === "removed") return "";
+  if(m.avatar_data) return m.avatar_data;
+  return m.avatar_url || m.picture || "";
+}
+function renderAvatar(){
+  var src = currentAvatar();
+  var initial = (displayName().trim().charAt(0) || "?").toUpperCase();
+  var top = $("topAvatar"), topI = $("topAvatarInitial");
+  if(top){ top.src = src || ""; top.classList.toggle("hidden", !src); }
+  if(topI){ topI.textContent = initial; topI.classList.toggle("hidden", !!src); }
+  var img = $("profileAvatarImg"), ini = $("profileAvatarInitial");
+  if(img){ img.src = src || ""; img.classList.toggle("hidden", !src); }
+  if(ini){ ini.textContent = initial; ini.classList.toggle("hidden", !!src); }
+  var side = $("sideAvatar");
+  if(side){
+    if(src) side.innerHTML = "<img src='" + esc(src) + "' alt=''>";
+    else side.textContent = initial;
+  }
+  var rm = $("removePhotoBtn");
+  if(rm) rm.classList.toggle("hidden", !src);
+}
+function latestApprovedPayment(){
+  for(var i = 0; i < state.myPayments.length; i++)
+    if(state.myPayments[i].status === "approved") return state.myPayments[i];
+  return null;
+}
+function planText(){
+  if(isAdmin()) return "Admin plan \u00b7 Unlimited edits";
+  var pay = latestApprovedPayment();
+  var left = balance(state.profile) + " edits left";
+  return pay ? pay.plan_name + " plan \u00b7 " + left : "Free plan \u00b7 " + left;
+}
+function renderPlanInfo(){
+  if(!state.profile) return;
+  var t = planText();
+  if($("plansSub")) $("plansSub").textContent = isAdmin() ? t :
+    t + " \u00b7 No expiry date; edits stay on your account until you use them.";
+  if($("settingsPlan")) $("settingsPlan").textContent = isAdmin() ? t :
+    t + ". No expiry date; edits stay on your account until you use them.";
+  if($("sidePlan")) $("sidePlan").textContent = t;
+}
+function isGoogleOnly(){
+  var u = state.user || {}, app = u.app_metadata || {};
+  var providers = app.providers || (app.provider ? [app.provider] : []);
+  if(u.identities && u.identities.length)
+    providers = u.identities.map(function(i){ return i.provider; });
+  return providers.length > 0 && providers.indexOf("email") === -1 &&
+    providers.indexOf("google") !== -1;
+}
+function renderProfileSettings(){
+  if(!state.profile) return;
+  var nameInput = $("profileName");
+  if(nameInput && document.activeElement !== nameInput &&
+     (!nameInput.value || nameInput.value === state._shownName)){
+    nameInput.value = displayName() === (state.profile.email || "") ? "" : displayName();
+    state._shownName = nameInput.value;
+  }
+  if($("profileEmail"))
+    $("profileEmail").value = state.profile.email ||
+      (state.user && state.user.email) || "";
+  var googleOnly = isGoogleOnly();
+  if($("passwordFields")) $("passwordFields").classList.toggle("hidden", googleOnly);
+  if($("passwordNote")) $("passwordNote").textContent = googleOnly
+    ? "You sign in with Google, so there is no Pixora password to change."
+    : "Set a new password for signing in with email.";
+  if($("deleteFields")) $("deleteFields").classList.toggle("hidden", isAdmin());
+  if($("deleteNote") && isAdmin())
+    $("deleteNote").textContent =
+      "This is the admin account, so it cannot be deleted here. Sign in with a normal user account to test account deletion.";
+  renderAvatar();
+  renderPlanInfo();
+}
+function saveProfile(){
+  var name = $("profileName").value.trim();
+  if(!name){ msg("profileMsg", "Enter your name.", "err"); return; }
+  $("saveProfileBtn").disabled = true;
+  msg("profileMsg", "Saving\u2026");
+  sbFetch("/auth/v1/user", {method:"PUT",
+    body:{data:{name:name, full_name:name}}}).then(function(u){
+    if(u && u.id) state.user = u;
+    if(state.profile) state.profile.name = name;
+    state._shownName = name;
+    saveSession();
+    /* Also save to the profiles table (admin users list). If the
+       account SQL has not been run yet, the name is still saved on
+       the account above, so this step must not fail the save. */
+    return rpc("update_profile_name", {new_name:name}).catch(function(){});
+  }).then(function(){
+    $("saveProfileBtn").disabled = false;
+    renderHeader();
+    msg("profileMsg", "Profile saved.", "ok");
+  }).catch(function(e){
+    $("saveProfileBtn").disabled = false;
+    msg("profileMsg", "Your profile could not be saved. Try again in a minute.", "err");
+  });
+}
+function saveAvatarData(dataUrl){
+  try{ localStorage.setItem(avatarKey(), dataUrl); }catch(e){}
+  renderAvatar();
+  if(dataUrl.length < 45000){
+    sbFetch("/auth/v1/user", {method:"PUT", body:{data:{avatar_data:dataUrl}}})
+      .then(function(u){ if(u && u.id){ state.user = u; saveSession(); } })
+      .catch(function(){});
+  }
+}
+function handleProfilePhoto(file){
+  if(!file) return;
+  msg("profileMsg", "Saving photo\u2026");
+  decodeImage(file).then(function(decoded){
+    function make(size, quality){
+      var c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size);
+      var side = Math.min(decoded.w, decoded.h);
+      ctx.drawImage(decoded.source, (decoded.w - side) / 2,
+        (decoded.h - side) / 2, side, side, 0, 0, size, size);
+      return c.toDataURL("image/jpeg", quality);
+    }
+    var uri = make(256, 0.82);
+    if(uri.length > 70000) uri = make(192, 0.7);
+    decoded.close();
+    saveAvatarData(uri);
+    msg("profileMsg", "Profile photo saved.", "ok");
+  }).catch(function(){
+    msg("profileMsg", "That photo could not be read. Choose a JPG or PNG photo.", "err");
+  });
+}
+function removeProfilePhoto(){
+  try{ localStorage.removeItem(avatarKey()); }catch(e){}
+  if(state.user && state.user.user_metadata)
+    state.user.user_metadata.avatar_data = "removed";
+  renderAvatar();
+  sbFetch("/auth/v1/user", {method:"PUT", body:{data:{avatar_data:"removed"}}})
+    .then(function(u){ if(u && u.id){ state.user = u; saveSession(); renderAvatar(); } })
+    .catch(function(){});
+  msg("profileMsg", "Profile photo removed.", "ok");
+}
+function changePassword(){
+  var p1 = $("newPassword").value, p2 = $("newPassword2").value;
+  if(p1.length < 6){ msg("passwordMsg", "Password must be at least 6 characters.", "err"); return; }
+  if(p1 !== p2){ msg("passwordMsg", "Passwords do not match.", "err"); return; }
+  $("changePasswordBtn").disabled = true;
+  msg("passwordMsg", "Changing password\u2026");
+  sbFetch("/auth/v1/user", {method:"PUT", body:{password:p1}}).then(function(u){
+    $("changePasswordBtn").disabled = false;
+    if(u && u.id) state.user = u;
+    $("newPassword").value = ""; $("newPassword2").value = "";
+    saveSession();
+    msg("passwordMsg", "Password changed. Use the new password next time you sign in.", "ok");
+  }).catch(function(e){
+    $("changePasswordBtn").disabled = false;
+    var m = (e && e.message) || "";
+    if(/reauth|recent|nonce|current password/i.test(m))
+      m = "For safety, sign out and sign in again, then change your password.";
+    else if(/expired|invalid|jwt|token/i.test(m))
+      m = "Your sign-in has expired. Sign out and sign in again.";
+    else m = "Your password could not be changed. Try again in a minute.";
+    msg("passwordMsg", m, "err");
+  });
+}
+function deleteAccount(){
+  if($("deleteConfirm").value.trim() !== "DELETE") return;
+  $("deleteAccountBtn").disabled = true;
+  msg("deleteMsg", "Deleting your account\u2026");
+  agnesProxy({action:"delete_account"}).then(function(){
+    try{
+      localStorage.removeItem(creationsKey());
+      localStorage.removeItem(avatarKey());
+      localStorage.removeItem(seenPaymentsKey());
+    }catch(e){}
+    logout();
+    msg("authMsg", "Your account has been deleted.", "ok");
+  }).catch(function(e){
+    $("deleteAccountBtn").disabled = false;
+    var m = (e && e.message) || "";
+    if(m.indexOf("admin_cannot_delete") !== -1)
+      m = "The admin account cannot be deleted here.";
+    else if(m.indexOf("bad_action") !== -1 || m.indexOf("key_not_set") !== -1)
+      m = "Account deletion is not ready yet. Please contact the Pixora admin to delete your account.";
+    else
+      m = "Your account could not be deleted. Try again in a minute.";
+    msg("deleteMsg", m, "err");
+  });
+}
+
+/* My creations: result links kept on this device only. */
+function creationsKey(){
+  return "pe_creations_" + (state.user ? state.user.id : "guest");
+}
+function loadCreations(){
+  try{
+    var list = JSON.parse(localStorage.getItem(creationsKey()) || "[]");
+    if(Array.isArray(list))
+      return list.filter(function(c){ return c && c.url; });
+  }catch(e){}
+  return [];
+}
+function saveCreations(list){
+  list = list.slice(0, 30);
+  try{ localStorage.setItem(creationsKey(), JSON.stringify(list)); return; }
+  catch(e){}
+  try{
+    localStorage.setItem(creationsKey(),
+      JSON.stringify(list.slice(0, Math.ceil(list.length / 2))));
+  }catch(e2){}
+}
+function addCreation(type, url){
+  if(!url) return;
+  if(url.indexOf("data:") === 0 && url.length > 180000) return;
+  var list = loadCreations().filter(function(c){
+    return !(c.type === type && c.url === url);
+  });
+  list.unshift({id:Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+    type:type, url:url, ts:Date.now()});
+  saveCreations(list);
+  if(!$("view-creations").classList.contains("hidden")) renderCreations();
+}
+function renderCreations(){
+  var list = loadCreations();
+  $("creationsCount").textContent = list.length
+    ? list.length + (list.length === 1 ? " creation" : " creations") +
+      " \u00b7 Saved on this device only."
+    : "Saved on this device only.";
+  $("clearCreationsBtn").classList.toggle("hidden", !list.length);
+  $("creationsList").innerHTML = list.length ?
+    "<div class='creations-grid'>" + list.map(function(c, i){
+      var when = new Date(c.ts).toLocaleString("en-IN",
+        {day:"numeric", month:"short", year:"numeric",
+         hour:"numeric", minute:"2-digit"});
+      var thumb = c.type === "video"
+        ? "<video src='" + esc(c.url) + "' preload='metadata' muted playsinline></video>"
+        : "<img src='" + esc(c.url) + "' alt='Your edited photo' loading='lazy'>";
+      return "<div class='creation'><div class='thumb'>" + thumb + "</div>" +
+        "<div class='cbody'><b>" + (c.type === "video" ? "Video" : "Photo") + "</b>" +
+        "<div class='cmeta'>" + esc(when) + "</div>" +
+        "<div class='row'>" +
+        "<button class='btn primary' data-cact='download' data-i='" + i + "' type='button'>Download</button>" +
+        "<button class='btn' data-cact='share' data-i='" + i + "' type='button'>Share</button>" +
+        "<button class='btn danger' data-cact='delete' data-i='" + i + "' type='button'>Delete</button>" +
+        "</div></div></div>";
+    }).join("") + "</div>"
+    : "<p class='small'>Nothing here yet. Edit a photo or create a video and it will appear here.</p>";
+  document.querySelectorAll("#creationsList [data-cact]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var item = loadCreations()[Number(b.getAttribute("data-i"))];
+      if(!item) return;
+      var act = b.getAttribute("data-cact");
+      if(act === "download") downloadUrl(item.url, item.type);
+      else if(act === "share") shareUrl(item.url, item.type, "creationsMsg");
+      else if(act === "delete"){
+        saveCreations(loadCreations().filter(function(c){ return c.id !== item.id; }));
+        renderCreations();
+        msg("creationsMsg", "Removed from this device.", "ok");
+      }
+    });
+  });
+}
+function downloadUrl(url, type){
+  var name = type === "video" ? "pixora-video.mp4" : "pixora-photo.jpg";
+  fetch(url).then(function(r){ return r.blob(); }).then(function(b){
+    downloadBlob(b, name);
+  }).catch(function(){ window.open(url, "_blank"); });
+}
+function shareUrl(url, type, msgId){
+  if(!url) return;
+  var title = type === "video" ? "My Pixora video" : "My Pixora photo";
+  var fileName = type === "video" ? "pixora-video.mp4" : "pixora-photo.jpg";
+  function whatsApp(){
+    window.open("https://wa.me/?text=" +
+      encodeURIComponent(title + ": " + url), "_blank");
+  }
+  function fallbackLink(){
+    if(/^https?:\/\//.test(url)){
+      if(navigator.share){
+        navigator.share({title:title, text:title, url:url}).catch(function(){});
+        return;
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){
+          msg(msgId, "Link copied. Paste it in WhatsApp or anywhere to share.", "ok");
+        }, whatsApp);
+        return;
+      }
+      whatsApp();
+    } else {
+      msg(msgId, "Sharing is not available for this result. Download it and share the file.", "err");
+    }
+  }
+  if(navigator.share && navigator.canShare){
+    fetch(url).then(function(r){ return r.blob(); }).then(function(b){
+      var file = new File([b], fileName,
+        {type:b.type || (type === "video" ? "video/mp4" : "image/jpeg")});
+      if(navigator.canShare({files:[file]}))
+        return navigator.share({files:[file], title:title});
+      fallbackLink();
+    }).catch(function(e){
+      if(e && e.name === "AbortError") return;
+      fallbackLink();
+    });
+  } else fallbackLink();
+}
+
+/* Payment confirmation + receipt */
+function seenPaymentsKey(){
+  return "pe_seen_payments_" + (state.user ? state.user.id : "guest");
+}
+function checkPlanBanner(){
+  var approved = state.myPayments.filter(function(p){
+    return p.status === "approved";
+  });
+  if(!approved.length) return;
+  var seen = [];
+  try{ seen = JSON.parse(localStorage.getItem(seenPaymentsKey()) || "[]"); }
+  catch(e){}
+  var fresh = approved.filter(function(p){ return seen.indexOf(p.id) === -1; });
+  if(!fresh.length) return;
+  var p = fresh[0];
+  $("planBannerText").textContent = "Your plan is active: " + p.plan_name +
+    " plan, " + p.edits + " edits added. " +
+    (isAdmin() ? "You have unlimited edits."
+               : "You now have " + balance(state.profile) + " edits left.");
+  $("planBanner").classList.remove("hidden");
+}
+function closePlanBanner(){
+  try{
+    var ids = state.myPayments.filter(function(p){
+      return p.status === "approved";
+    }).map(function(p){ return p.id; });
+    localStorage.setItem(seenPaymentsKey(), JSON.stringify(ids));
+  }catch(e){}
+  $("planBanner").classList.add("hidden");
+}
+function openReceipt(p){
+  state.receiptPayment = p;
+  var rows = [
+    ["Plan", p.plan_name],
+    ["Amount", "\u20B9" + p.amount_inr],
+    ["Edits", p.edits + " edits"],
+    ["Transaction ID", p.txn_id],
+    ["Date", fmtDate(p.created_at)],
+    ["Status", p.status === "approved" ? "Approved" :
+      p.status === "rejected" ? "Rejected" : "Pending"],
+    ["Account", state.profile ? state.profile.email : ""]
+  ];
+  $("receiptRows").innerHTML = rows.map(function(r){
+    return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>";
+  }).join("");
+  $("receiptCard").classList.remove("hidden");
+  $("receiptCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function receiptHtml(){
+  var p = state.receiptPayment;
+  if(!p) return "";
+  var rows = [
+    ["Plan", p.plan_name], ["Amount", "\u20B9" + p.amount_inr],
+    ["Edits", p.edits + " edits"], ["Transaction ID", p.txn_id],
+    ["Date", fmtDate(p.created_at)],
+    ["Status", p.status === "approved" ? "Approved" :
+      p.status === "rejected" ? "Rejected" : "Pending"],
+    ["Account", state.profile ? state.profile.email : ""]
+  ].map(function(r){
+    return "<tr><td style='color:#5f6368;padding:6px 16px 6px 0'>" + esc(r[0]) +
+      "</td><td style='padding:6px 0'>" + esc(r[1]) + "</td></tr>";
+  }).join("");
+  return "<!doctype html><html><head><meta charset='utf-8'>" +
+    "<title>Pixora receipt</title></head>" +
+    "<body style='font-family:Arial,sans-serif;color:#202124;max-width:560px;" +
+    "margin:40px auto;padding:0 20px'>" +
+    "<h1 style='font-size:24px;font-weight:500'>Pixora receipt</h1>" +
+    "<table style='border-collapse:collapse;font-size:15px'>" + rows + "</table>" +
+    "<p style='color:#5f6368;font-size:13px;margin-top:24px'>" +
+    "One photo edit uses 1 edit. One video uses 1 edit. Chat does not use edits.</p>" +
+    "</body></html>";
 }
 
 /* ---------- Tabs ---------- */
@@ -4332,7 +4999,13 @@ function switchView(name){
   document.querySelectorAll("[data-view]").forEach(function(t){
     t.classList.toggle("on", t.getAttribute("data-view") === name);
   });
-  ["home","edit","video","chat","plans","mypay","admin","settings"].forEach(function(v){
+  document.querySelectorAll("[data-mview]").forEach(function(t){
+    t.classList.toggle("on", t.getAttribute("data-mview") === name);
+  });
+  var moreBtn = $("moreBtn");
+  if(moreBtn) moreBtn.classList.toggle("on",
+    ["creations","plans","mypay","admin","settings"].indexOf(name) !== -1);
+  ["home","edit","video","chat","creations","plans","mypay","admin","settings"].forEach(function(v){
     $("view-" + v).classList.toggle("hidden", v !== name);
   });
   document.body.classList.toggle("chat-mode", name === "chat");
@@ -4340,6 +5013,8 @@ function switchView(name){
     renderChat(); renderChatHistory();
     if(window.innerWidth > 768) $("chatInput").focus();
   }
+  if(name === "creations") renderCreations();
+  if(name === "settings") renderProfileSettings();
   if(name === "plans") loadPlans();
   if(name === "mypay") loadMyPayments();
   if(name === "admin" && isAdmin()) loadAdmin();
@@ -4657,6 +5332,7 @@ function runEdit(){
       images:parts.map(function(p){ return p.uri; })});
   }).then(function(data){
     state.resultUrl = data.url;
+    addCreation("photo", data.url);
     $("resultImg").src = data.url;
     $("resultCard").classList.remove("hidden");
     $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
@@ -5294,6 +5970,7 @@ function runVideo(){
     return poll();
   }).then(function(st){
     state.video.resultUrl = st.url;
+    addCreation("video", st.url);
     var v = $("vResultVideo");
     v.src = st.url;
     $("vResultCard").classList.remove("hidden");
@@ -5666,7 +6343,7 @@ function hideMenus(){
 function loadPlans(){
   sbFetch("/rest/v1/plans?select=*&is_active=eq.true&order=price_inr.asc").then(function(plans){
     state.plans = plans || [];
-    $("plansSub").textContent = "";
+    renderPlanInfo();
     $("plansGrid").innerHTML = state.plans.length ? state.plans.map(function(p, i){
       return "<div class='plan'><h3>" + esc(p.name) + "</h3>" +
         "<div class='price'>₹" + esc(p.price_inr) + "</div>" +
@@ -5723,11 +6400,21 @@ function statusTag(s){
 function loadMyPayments(){
   sbFetch("/rest/v1/payments?select=*&user_id=eq." + state.user.id + "&order=created_at.desc")
   .then(function(rows){
-    $("myPayments").innerHTML = rows && rows.length ? rows.map(function(p){
+    state.myPayments = rows || [];
+    renderPlanInfo();
+    checkPlanBanner();
+    $("myPayments").innerHTML = rows && rows.length ? rows.map(function(p, i){
       return "<div class='item'><b>" + esc(p.plan_name) + "</b> · ₹" + esc(p.amount_inr) +
         " · " + esc(p.edits) + " edits " + statusTag(p.status) +
-        "<div class='meta'>" + esc(p.txn_id) + " · " + fmtDate(p.created_at) + "</div></div>";
+        "<div class='meta'>Transaction ID: " + esc(p.txn_id) + " · " + fmtDate(p.created_at) + "</div>" +
+        "<div class='row' style='margin-top:10px'>" +
+        "<button class='btn' data-receipt='" + i + "' type='button'>Receipt</button></div></div>";
     }).join("") : "<p class='small'>No payments.</p>";
+    document.querySelectorAll("#myPayments [data-receipt]").forEach(function(b){
+      b.addEventListener("click", function(){
+        openReceipt(state.myPayments[Number(b.getAttribute("data-receipt"))]);
+      });
+    });
   }).catch(function(e){ msg("myPayMsg", "Your payments could not be loaded. Try again in a minute.", "err"); });
 }
 
@@ -5743,13 +6430,43 @@ function loadAdmin(){
     state.users = r[0] || []; state.payments = r[2] || [];
     state.settings = (r[3] && r[3][0]) || null;
     renderStats(); renderUsers(); renderAdminPlans(r[1] || []); renderPayments(); renderSettings();
+    loadTodayEdits();
   }).catch(function(e){ msg("adminMsg", e.message, "err"); });
+}
+function isToday(s){
+  if(!s) return false;
+  var d = new Date(s), now = new Date();
+  return !isNaN(d) && d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
 }
 function renderStats(){
   $("stUsers").textContent = state.users.length;
   $("stActive").textContent = state.users.filter(function(u){ return u.is_active; }).length;
   $("stPending").textContent = state.payments.filter(function(p){ return p.status === "pending"; }).length;
   $("stEdits").textContent = state.users.reduce(function(a,u){ return a + (u.edits_used||0); }, 0);
+  $("stTodayUsers").textContent =
+    state.users.filter(function(u){ return isToday(u.created_at); }).length;
+  $("stTodayEdits").textContent =
+    state.todayEdits == null ? "\u2013" : state.todayEdits;
+  $("stTodayPayments").textContent =
+    state.payments.filter(function(p){ return isToday(p.created_at); }).length;
+  $("stTodayPending").textContent =
+    state.payments.filter(function(p){ return p.status === "pending"; }).length;
+}
+function loadTodayEdits(){
+  /* Edits today come from edit_logs (one row per photo / video).
+     If that table is not available, the card shows a dash instead
+     of a guessed number. */
+  var start = new Date();
+  start.setHours(0, 0, 0, 0);
+  sbFetch("/rest/v1/edit_logs?select=id&created_at=gte." +
+    encodeURIComponent(start.toISOString())).then(function(rows){
+    state.todayEdits = rows ? rows.length : 0;
+    renderStats();
+  }).catch(function(){
+    state.todayEdits = null;
+    renderStats();
+  });
 }
 function userById(id){
   for(var i=0;i<state.users.length;i++) if(state.users[i].id === id) return state.users[i];
@@ -5780,7 +6497,11 @@ function renderUsers(){
           ? "<button class='btn' data-act='makeuser' data-id='" + u.id + "' type='button'>Make user</button>"
           : "<button class='btn' data-act='makeadmin' data-id='" + u.id + "' type='button'>Make admin</button>") +
       "</div></div>";
-  }).join("") : "<p class='small'>No users.</p>";
+  }).join("") : "<p class='small'>" + (q
+      ? "No users match your search." : "No users.") + "</p>";
+  $("usersCount").textContent = list.length +
+    (list.length === 1 ? " user" : " users") +
+    (q ? " matching \u201c" + $("userSearch").value.trim() + "\u201d" : "");
   document.querySelectorAll("#usersList [data-act]").forEach(function(b){
     b.addEventListener("click", function(){ userAction(b.getAttribute("data-act"), b.getAttribute("data-id")); });
   });
@@ -6166,7 +6887,7 @@ $("downloadProfileFixSqlBtn").addEventListener("click", function(){
 });
 $("copyEdgeBtn2").addEventListener("click", function(){
   copyText($("edgeText").textContent.trim(), "profileFixMsg",
-    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This latest code makes one video attempt per request so the website can retry a full video queue slowly (30 seconds apart, up to 10 minutes) without hitting the rate limit, and is also needed for Chat photo / files / ZIP uploads and Edit Safe retry.");
+    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This latest code makes one video attempt per request so the website can retry a full video queue slowly (30 seconds apart, up to 10 minutes) without hitting the rate limit, and is also needed for Chat photo / files / ZIP uploads, Edit Safe retry and Delete account.");
 });
 $("showSetKey").addEventListener("click", function(){
   var i = $("setAgnesKey");
@@ -6182,6 +6903,88 @@ $("downloadBtn").addEventListener("click", function(){
 $("againBtn").addEventListener("click", function(){
   $("resultCard").classList.add("hidden");
   window.scrollTo({top:0, behavior:"smooth"});
+});
+
+/* Profile, password, delete, creations, share, receipt */
+$("topAvatarBtn").addEventListener("click", function(){ switchView("settings"); });
+$("saveProfileBtn").addEventListener("click", saveProfile);
+$("profileName").addEventListener("keydown", function(e){
+  if(e.key === "Enter") saveProfile();
+});
+$("changePhotoBtn").addEventListener("click", function(){
+  $("profilePhotoInput").value = "";
+  $("profilePhotoInput").click();
+});
+$("profilePhotoInput").addEventListener("change", function(){
+  handleProfilePhoto(this.files && this.files[0]);
+  this.value = "";
+});
+$("removePhotoBtn").addEventListener("click", removeProfilePhoto);
+$("changePasswordBtn").addEventListener("click", changePassword);
+$("newPassword2").addEventListener("keydown", function(e){
+  if(e.key === "Enter") changePassword();
+});
+$("deleteConfirm").addEventListener("input", function(){
+  $("deleteAccountBtn").disabled = this.value.trim() !== "DELETE";
+});
+$("deleteAccountBtn").addEventListener("click", deleteAccount);
+$("shareBtn").addEventListener("click", function(){
+  shareUrl(state.resultUrl, "photo", "editMsg");
+});
+$("vShareBtn").addEventListener("click", function(){
+  shareUrl(state.video.resultUrl, "video", "videoMsg");
+});
+$("clearCreationsBtn").addEventListener("click", function(){
+  if(this.dataset.armed){
+    this.dataset.armed = "";
+    this.textContent = "Clear all";
+    saveCreations([]);
+    renderCreations();
+    msg("creationsMsg", "All creations removed from this device.", "ok");
+  } else {
+    this.dataset.armed = "1";
+    this.textContent = "Tap again to clear all";
+    var btn = this;
+    setTimeout(function(){
+      btn.dataset.armed = ""; btn.textContent = "Clear all";
+    }, 4000);
+  }
+});
+$("planBannerClose").addEventListener("click", closePlanBanner);
+$("closeReceiptBtn").addEventListener("click", function(){
+  $("receiptCard").classList.add("hidden");
+});
+$("downloadReceiptBtn").addEventListener("click", function(){
+  var p = state.receiptPayment;
+  if(!p) return;
+  downloadBlob(new Blob([receiptHtml()], {type:"text/html"}),
+    "pixora-receipt-" + String(p.txn_id || "payment").replace(/[^\w-]/g, "") + ".html");
+});
+document.querySelectorAll("[data-mview]").forEach(function(b){
+  b.addEventListener("click", function(){
+    switchView(b.getAttribute("data-mview"));
+    window.scrollTo({top:0});
+  });
+});
+function setMoreSheet(open){
+  $("moreSheet").classList.toggle("hidden", !open);
+  $("moreBtn").setAttribute("aria-expanded", open ? "true" : "false");
+}
+$("moreBtn").addEventListener("click", function(){ setMoreSheet(true); });
+$("moreClose").addEventListener("click", function(){ setMoreSheet(false); });
+$("moreBackdrop").addEventListener("click", function(){ setMoreSheet(false); });
+document.querySelectorAll("#moreSheet [data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){ setMoreSheet(false); });
+});
+$("moreLogout").addEventListener("click", function(){
+  setMoreSheet(false); logout();
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape") setMoreSheet(false);
+});
+$("copyAccountSqlBtn").addEventListener("click", function(){
+  copyText($("accountSqlView").textContent.trim(), "accountSqlMsg",
+    "Account SQL copied. Paste it in the Supabase SQL Editor and Run it once \u2014 then profile name saving also updates the admin users list.");
 });
 
 initTheme();
@@ -6457,7 +7260,9 @@ else initSetup();
     if(e.key!=="Enter")return;
     var v=q.value.trim().toLowerCase();if(!v)return;
     var map=[["photo","edit"],["edit","edit"],["video","video"],["chat","chat"],
-      ["plan","plans"],["credit","plans"],["buy","plans"],["payment","mypay"],["admin","admin"],["setting","admin"]];
+      ["creation","creations"],["history","creations"],["profile","settings"],
+      ["password","settings"],["plan","plans"],["credit","plans"],["buy","plans"],
+      ["payment","mypay"],["receipt","mypay"],["admin","admin"],["setting","settings"]];
     for(var i=0;i<map.length;i++){if(v.indexOf(map[i][0])!==-1){
       var t=document.querySelector('.app-side .tab[data-view="'+map[i][1]+'"]');
       if(t&&!t.classList.contains("hidden")){t.click();q.blur();}return;}}
@@ -6488,11 +7293,11 @@ else initSetup();
       <p>When you create an account, Pixora stores your name, email address, your edit balance and whether your account is active. If you sign in with Google, Pixora receives your name and email from Google. Pixora does not receive your Google password.</p>
       <h3>Photos, videos and chat</h3>
       <p>When you edit a photo, create a video or send a chat message, the photos, reference video frames, files and text you provide are sent to our AI provider so it can create your result or reply. Only upload photos and files you have the right to use.</p>
-      <p>Your result is shown in Pixora so you can download it. Download anything you want to keep, as results may not be stored in your account for later.</p>
+      <p>Your result is shown in Pixora so you can download or share it. Recent results are also listed under My creations on the same device only. Download anything you want to keep.</p>
       <h3>Payments</h3>
       <p>Plans are paid by UPI. When you submit a payment, Pixora stores the plan, amount, edits, your transaction ID and the payment status, so the admin can check the payment and add your edits.</p>
       <h3>Deleting your data</h3>
-      <p>To ask for your account and its data to be deleted, contact the Pixora admin as described on the Contact tab and share the email address on your account. Payment records may be kept where needed for accounts and dispute checks.</p>
+      <p>You can delete your account yourself in Settings, under Delete account. That permanently deletes your account, edit balance and payment history. You can also contact the Pixora admin as described on the Contact tab and share the email address on your account.</p>
     </div>
 
     <div data-legal-panel="terms" class="hidden">
@@ -6512,7 +7317,7 @@ else initSetup();
       <h3>Edits and plans</h3>
       <ul>
         <li>New accounts include free edits. One photo edit uses 1 edit and one video uses 1 edit. Chat does not use edits.</li>
-        <li>Plans add edits for 30 days. Payment is by UPI, and edits are added after the admin checks and approves your payment.</li>
+        <li>Plans add edits that stay on your account until you use them. Payment is by UPI, and edits are added after the admin checks and approves your payment.</li>
         <li>If a photo edit or video does not finish, the edit used for it is normally returned to your balance once the failure is confirmed. If it is not returned, contact the Pixora admin.</li>
       </ul>
       <h3>The service</h3>
@@ -6632,7 +7437,8 @@ else initSetup();
       if(!deferredPrompt) return;
       var promptEvent=deferredPrompt;
       deferredPrompt=null;
-      promptEvent.prompt();
+      var showInstallPrompt=promptEvent.prompt.bind(promptEvent);
+      showInstallPrompt();
       if(promptEvent.userChoice && promptEvent.userChoice.then){
         promptEvent.userChoice.then(function(choice){
           if(choice && choice.outcome==="accepted") hideAll();
