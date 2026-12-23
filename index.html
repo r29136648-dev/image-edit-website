@@ -4262,7 +4262,7 @@ returns json language sql security definer set search_path = public stable as $$
     'email_confirmation', email_confirmation,
     'photo_provider', photo_provider,
     'cloudflare_ready',
-      (cloudflare_account_id <> '' and cloudflare_api_token <> '')
+      (cloudflare_account_id <> '' and cloudflare_api_token <> ''))
   from public.settings where id = 1;
 $$;
 grant execute on function public.get_auth_settings() to anon, authenticated;</pre>
