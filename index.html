@@ -2159,6 +2159,15 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
   .home-row h3{margin:0 0 2px;font-size:15px}
   .home-row p{margin:0;color:var(--muted);font-size:14px}
   .home-row .btn{margin-left:auto;flex:0 0 auto}
+  .provider-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .provider-switch button{border:1px solid var(--line);background:var(--inset);color:var(--ink);
+    border-radius:14px;padding:14px 10px;min-height:64px;cursor:pointer;font-family:inherit;
+    font-weight:750;font-size:15px;line-height:1.35}
+  .provider-switch button small{display:block;font-weight:550;color:var(--muted);font-size:12.5px;margin-top:3px}
+  .provider-switch button.on{background:var(--btn-bg);color:var(--btn-ink);border-color:transparent;box-shadow:var(--glow)}
+  .provider-switch button.on small{color:inherit;opacity:.75}
+  .provider-current{font-weight:750;margin:8px 0 2px}
+  @media(max-width:560px){.provider-switch{grid-template-columns:1fr}.provider-switch button{min-height:52px}}
   .settings-row{display:flex;align-items:center;gap:16px;padding:16px 0}
   .settings-row+.settings-row{border-top:1px solid var(--line)}
   .settings-row h3{margin:0 0 2px;font-size:15px}
@@ -3053,7 +3062,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
         <li>Click <b>Test connection</b>, then <b>Download public website</b>. Drop that <code>index.html</code> file at <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> to get a <b>public URL</b> (Netlify may ask for a free signup). That is the URL to send to users.</li>
         <li><b>For Forgot password + Google:</b> once you have the public URL, set it as the <b>Site URL</b> in Supabase under <b>Authentication → URL Configuration</b>, add the same public URL under <b>Redirect URLs</b>, and <b>Save</b>. Only then will the password reset link and Google login return to the website correctly.</li>
         <li>Open the public URL and <b>register yourself first</b>. Then enter your email below, copy the admin SQL and Run it in the Supabase SQL Editor — you will become the <b>Admin</b>.</li>
-        <li>Log in as Admin and set your <b>Agnes key</b> and <b>UPI ID</b> under <b>Admin → Settings</b>, and check / create the <b>Plans</b>. That's it — the website is live.</li>
+        <li>Log in as Admin and set your <b>Agnes key</b>, <b>UPI ID</b> and <b>Photo provider</b> (Agnes / Cloudflare backup / Auto) under <b>Admin → Settings</b>, and check / create the <b>Plans</b>. That's it — the website is live.</li>
       </ol>
       <div class="row">
         <button class="btn primary" id="copySqlBtn" type="button">Copy SQL</button>
@@ -4208,6 +4217,56 @@ returns json language sql security definer set search_path = public stable as $$
 $$;
 grant execute on function public.get_auth_settings() to anon, authenticated;</pre></details>
         <div class="msg" id="confirmMsg"></div>
+        <h3 style="margin-top:22px">Photo provider — Agnes / Cloudflare backup</h3>
+        <p class="small">Cloudflare is a <b>Photo backup only</b>. Video and Chat always stay on Agnes. Click a button, then click <b>Save settings</b> below — photo edits switch to that provider.</p>
+        <p class="provider-current" id="providerCurrent">Current provider: Auto</p>
+        <div class="provider-switch" role="group" aria-label="Photo provider">
+          <button type="button" data-provider="agnes">Agnes<small>Main provider only</small></button>
+          <button type="button" data-provider="cloudflare">Cloudflare<small>Backup provider only</small></button>
+          <button type="button" data-provider="auto" class="on">Auto<small>Agnes first, Cloudflare if it fails</small></button>
+        </div>
+        <p class="small">Cloudflare model: <b>FLUX.2 klein 4B</b> with your uploaded photo as a reference image — a real reference-based photo edit, but the face can change a little more than Agnes. Best as backup.</p>
+        <label class="f" for="setCfAccount">Cloudflare Account ID</label>
+        <input id="setCfAccount" placeholder="Paste the Cloudflare Account ID" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <label class="f" for="setCfToken">Cloudflare API Token</label>
+        <div class="row">
+          <input id="setCfToken" type="password" placeholder="Paste the Cloudflare API Token" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="btn" id="showCfToken" type="button">Show</button>
+        </div>
+        <p class="small">The token is saved only in your Supabase settings (admin-only) and is used only on the server. It is never shown to users.</p>
+        <div class="row">
+          <button class="btn" id="testCfBtn" type="button">Test Cloudflare connection</button>
+          <button class="btn" id="copyCfSqlBtn" type="button">Copy Cloudflare SQL (run once)</button>
+        </div>
+        <div class="msg" id="cfMsg"></div>
+        <details class="codebox"><summary>Cloudflare setup steps + SQL code</summary>
+          <ol class="steps">
+            <li>Go to <b>cloudflare.com</b> and create a free account (no card needed for Workers AI free use).</li>
+            <li>Open the Cloudflare dashboard. Copy your <b>Account ID</b> (shown on the dashboard / Workers AI page) and paste it above.</li>
+            <li>Go to <b>My Profile → API Tokens → Create Token → Create Custom Token</b>.</li>
+            <li>Add permission: <b>Account → Workers AI → Edit</b> (Write). Select your account, then <b>Create Token</b>.</li>
+            <li>Copy the token once and paste it above. Click <b>Test Cloudflare connection</b>, then <b>Save settings</b>.</li>
+            <li>One time only: click <b>Copy Cloudflare SQL</b>, Run it in the Supabase SQL Editor, and paste the latest Edge Function code into <b>agnes-proxy</b> and Deploy (Verify JWT OFF).</li>
+          </ol>
+          <pre class="sql" id="cfSqlView">-- Cloudflare Photo backup + provider switch (run once, safe to run again)
+alter table public.settings
+  add column if not exists photo_provider text not null default 'auto',
+  add column if not exists cloudflare_account_id text not null default '',
+  add column if not exists cloudflare_api_token text not null default '';
+alter table public.settings drop constraint if exists settings_photo_provider_check;
+alter table public.settings add constraint settings_photo_provider_check
+  check (photo_provider in ('agnes','cloudflare','auto'));
+create or replace function public.get_auth_settings()
+returns json language sql security definer set search_path = public stable as $$
+  select json_build_object(
+    'email_confirmation', email_confirmation,
+    'photo_provider', photo_provider,
+    'cloudflare_ready',
+      (cloudflare_account_id <> '' and cloudflare_api_token <> '')
+  from public.settings where id = 1;
+$$;
+grant execute on function public.get_auth_settings() to anon, authenticated;</pre>
+        </details>
         <label class="f" for="setAgnesKey">Agnes key</label>
         <div class="row">
           <input id="setAgnesKey" type="password" placeholder="Paste the Agnes key" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -4238,7 +4297,11 @@ create table if not exists public.settings (
   free_edits_default int not null default 5,
   upi_id text not null default '',
   payment_note text not null default '',
-  email_confirmation boolean not null default false
+  email_confirmation boolean not null default false,
+  photo_provider text not null default 'auto'
+    check (photo_provider in ('agnes','cloudflare','auto')),
+  cloudflare_account_id text not null default '',
+  cloudflare_api_token text not null default ''
 );
 -- Adds this column if an old settings table exists.
 -- false = direct login without mail verification (during mail suspension).
@@ -4246,6 +4309,10 @@ create table if not exists public.settings (
 -- Authentication > Sign In / Providers > Email > Confirm email ON.
 alter table public.settings
   add column if not exists email_confirmation boolean not null default false;
+alter table public.settings
+  add column if not exists photo_provider text not null default 'auto',
+  add column if not exists cloudflare_account_id text not null default '',
+  add column if not exists cloudflare_api_token text not null default '';
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
 create table if not exists public.profiles (
@@ -4385,7 +4452,10 @@ drop function if exists public.get_agnes_key();
 -- So the login page knows email confirmation ON/OFF (even before login)
 create or replace function public.get_auth_settings()
 returns json language sql security definer set search_path = public stable as $$
-  select json_build_object('email_confirmation', email_confirmation)
+  select json_build_object('email_confirmation', email_confirmation,
+    'photo_provider', photo_provider,
+    'cloudflare_ready',
+      (cloudflare_account_id <> '' and cloudflare_api_token <> '')
   from public.settings where id = 1;
 $$;
 
@@ -4601,7 +4671,8 @@ Deno.serve(async (req) => {
     // checking a running video (video_status) do not use the edit balance.
     // video_create uses 1 edit, like a photo edit. Existing actions unchanged.
     const isFreeAction = isChat || body.action === "video_prompt" ||
-      body.action === "video_status" || body.action === "delete_account";
+      body.action === "video_status" || body.action === "delete_account" ||
+      body.action === "test_cloudflare";
 
     // maybeSingle: no error when the row is simply missing.
     let { data: p } = await admin.from("profiles")
@@ -4653,10 +4724,100 @@ Deno.serve(async (req) => {
         p.edits_used >= p.free_edits + p.paid_edits) {
       return json({ error: "no_balance" }, 403);
     }
-    const { data: settings } = await admin.from("settings")
-      .select("agnes_key").eq("id", 1).maybeSingle();
+    // Photo provider switch (Admin Settings). If the Cloudflare SQL
+    // has not been run yet, fall back to the Agnes key only so the
+    // existing Photo / Video / Chat keep working unchanged.
+    let settings = null;
+    const fullSettings = await admin.from("settings")
+      .select("agnes_key, photo_provider, cloudflare_account_id, cloudflare_api_token")
+      .eq("id", 1).maybeSingle();
+    if (fullSettings.data) settings = fullSettings.data;
+    else {
+      const basic = await admin.from("settings")
+        .select("agnes_key").eq("id", 1).maybeSingle();
+      settings = basic.data;
+    }
     const key = settings && settings.agnes_key;
-    if (!key) return json({ error: "key_not_set" }, 400);
+    const photoProvider = ["agnes", "cloudflare", "auto"]
+      .includes(settings && settings.photo_provider)
+      ? settings.photo_provider : "auto";
+    const cfAccount = String((settings && settings.cloudflare_account_id) || "").trim();
+    const cfToken = String((settings && settings.cloudflare_api_token) || "").trim();
+    const cfReady = !!(cfAccount && cfToken);
+    // Cloudflare-only Photo edits do not need the Agnes key.
+    // Chat / Video / prompt always stay on Agnes.
+    if (!key && !(body.action === "edit" && photoProvider === "cloudflare") &&
+        body.action !== "test_cloudflare")
+      return json({ error: "key_not_set" }, 400);
+
+    // Cloudflare Workers AI photo edit: FLUX.2 klein 4B takes the
+    // uploaded photo(s) as reference images (multipart, each input
+    // under 512x512 - the website sends small copies for this).
+    // Real reference-based edit; the token stays on the server.
+    const tryCloudflare = async (promptText, account, token) => {
+      const acct = String(account || cfAccount).trim();
+      const tok = String(token || cfToken).trim();
+      if (!acct || !tok)
+        return { ok: false, status: 400, detail: "cloudflare_not_set" };
+      const form = new FormData();
+      form.append("prompt", String(promptText || "").slice(0, 4000));
+      const ratio = String(body.ratio || "1:1");
+      form.append("width", ratio === "4:3" ? "1024" : ratio === "3:4" ? "768" : "1024");
+      form.append("height", ratio === "4:3" ? "768" : ratio === "3:4" ? "1024" : "1024");
+      const imgs = (Array.isArray(body.images_small) && body.images_small.length
+        ? body.images_small : (body.images || [])).slice(0, 4);
+      let added = 0;
+      for (const u of imgs) {
+        if (typeof u !== "string") continue;
+        const m = u.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
+        if (!m) continue;
+        const bin = atob(m[2]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        form.append("input_image_" + added,
+          new Blob([bytes], { type: m[1] }), "photo" + added + ".jpg");
+        added++;
+      }
+      const r = await fetch("https://api.cloudflare.com/client/v4/accounts/" +
+        encodeURIComponent(acct) +
+        "/ai/run/@cf/black-forest-labs/flux-2-klein-4b", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + tok },
+        body: form,
+      });
+      const ctype = r.headers.get("content-type") || "";
+      if (r.ok && ctype.indexOf("image/") === 0) {
+        const buf = new Uint8Array(await r.arrayBuffer());
+        let b64 = "";
+        for (let i = 0; i < buf.length; i += 32768)
+          b64 += btoa(String.fromCharCode.apply(null, buf.subarray(i, i + 32768)));
+        return { ok: true, url: "data:" + ctype.split(";")[0] + ";base64," + b64,
+          status: r.status, detail: "" };
+      }
+      const d = await r.json().catch(() => null);
+      const img = d && ((d.result && d.result.image) || d.image || null);
+      if (r.ok && img)
+        return { ok: true,
+          url: String(img).indexOf("data:") === 0 ? img
+            : "data:image/png;base64," + img,
+          status: r.status, detail: "" };
+      const errs = d && Array.isArray(d.errors)
+        ? d.errors.map((e) => e && e.message).filter(Boolean).join("; ") : "";
+      return { ok: false, status: r.status,
+        detail: String(errs || (d && d.message) || "").slice(0, 300) };
+    };
+
+    if (body.action === "test_cloudflare") {
+      if (!isAdminUser) return json({ error: "not_admin" }, 403);
+      // Typed-but-unsaved values win, so Test works before Save.
+      // One tiny test image proves account + token + permission.
+      const out = await tryCloudflare("a small blue circle on a white background",
+        body.account_id, body.api_token);
+      if (!out.ok)
+        return json({ error: "cloudflare_" + out.status, detail: out.detail }, 502);
+      return json({ ok: true, provider: "cloudflare",
+        model: "@cf/black-forest-labs/flux-2-klein-4b" });
+    }
 
     if (body.action === "chat") {
       const history = Array.isArray(body.messages) ? body.messages.slice(-20) : [];
@@ -4755,8 +4916,18 @@ Deno.serve(async (req) => {
           d.message)) || "").slice(0, 300);
         return { ok: !!u, url: u || null, status: r.status, detail };
       };
-      let out = await tryEdit(String(body.prompt || ""));
-      let retried = false;
+      // Provider switch: the saved Admin setting decides. In Auto,
+      // the website may ask for one side at a time (force_provider)
+      // so the user sees "Trying backup" - honoured only in Auto.
+      const forced = ["agnes", "cloudflare"].includes(body.force_provider)
+        ? body.force_provider : null;
+      const useProvider = photoProvider === "auto" && forced
+        ? forced : photoProvider;
+      let out, retried = false, usedProvider = useProvider;
+      if (useProvider === "cloudflare") {
+        out = await tryCloudflare(String(body.prompt || ""));
+      } else {
+      out = await tryEdit(String(body.prompt || ""));
       // Agnes safety runs on the Agnes server and cannot be removed here.
       // If it blocks the edit, Safe retry re-asks once with tasteful,
       // fully-clothed fashion wording so a result still comes.
@@ -4768,14 +4939,23 @@ Deno.serve(async (req) => {
           "modest outfit with full coverage, same pose, outfit colors, " +
           "background and lighting. Family-friendly, no nudity, no revealing clothing.");
       }
+      // Auto (single request, no force): Agnes failed -> Cloudflare.
+      if (!out.ok && photoProvider === "auto" && !forced && cfReady) {
+        const cfOut = await tryCloudflare(String(body.prompt || ""));
+        if (cfOut.ok) { out = cfOut; usedProvider = "cloudflare"; }
+      }
+      }
       if (!out.ok) {
         await refund();
+        if (usedProvider === "cloudflare")
+          return json({ error: "cloudflare_" + out.status,
+            detail: out.detail }, 502);
         const blocked = out.status === 400 || out.status === 403 || out.status === 422;
         return json({ error: blocked ? "agnes_blocked" : "agnes_" + out.status,
           detail: out.detail }, 502);
       }
       await admin.from("edit_logs").insert({ user_id: uid });
-      return json({ url: out.url, retried });
+      return json({ url: out.url, retried, provider: usedProvider });
     }
 
 
@@ -5002,6 +5182,7 @@ var $ = function(id){ return document.getElementById(id); };
 var state = {
   token: null, user: null, profile: null, plans: [], users: [], payments: [],
   settings: null, buyPlan: null, authMode: "login", emailConfirmation: false,
+  photoProvider: "auto", cloudflareReady: false, providerChoice: "auto",
   myPayments: [], receiptPayment: null, todayEdits: null,
   photos: { men: null, female: null, reference: null },
   resultUrl: null, busy: false, chat: [], chatBusy: false, chats: [], activeChatId: null, chatGen: 0,
@@ -5405,6 +5586,9 @@ function loadAuthSettings(){
   renderConfirmToggle();
   rpc("get_auth_settings").then(function(s){
     state.emailConfirmation = !!(s && s.email_confirmation);
+    if(s && ["agnes","cloudflare","auto"].indexOf(s.photo_provider) !== -1)
+      state.photoProvider = s.photo_provider;
+    state.cloudflareReady = !!(s && s.cloudflare_ready);
     renderConfirmToggle();
   }).catch(function(){});
 }
@@ -6474,6 +6658,8 @@ function friendlyRpcError(e){
      m.indexOf("agnes_503") !== -1 ||
      m.indexOf("temporarily unavailable") !== -1)
     return "The service is busy right now. Wait a minute and try again.";
+  if(m.indexOf("cloudflare_") !== -1)
+    return "The backup photo service could not finish this edit. Please try again in a minute.";
   if(m.indexOf("agnes_blocked") !== -1 || m.indexOf("agnes_400") !== -1)
     return "This request could not be completed. Try a different photo or wording.";
   if(m.indexOf("login_required") !== -1 || m.indexOf("profile_not_found") !== -1)
@@ -6544,7 +6730,7 @@ function runEdit(){
   msg("editMsg","");
   $("resultCard").classList.add("hidden");
   $("resultEmpty").classList.remove("hidden");
-  var pct = 2, started = Date.now(), sentAt = 0;
+  var pct = 2, started = Date.now(), sentAt = 0, stageOverride = "";
   $("progressBox").classList.add("show");
   function tickProgress(){
     var sec = Math.floor((Date.now() - started) / 1000);
@@ -6553,7 +6739,7 @@ function runEdit(){
     pct = Math.min(95, 2 + 93 * (1 - Math.exp(-sec / 16)));
     var stage = (!sentAt || Date.now() - sentAt < 3000) ? "Uploading"
       : (pct > 85 ? "Finishing" : "Creating");
-    $("progressLabel").textContent = stage + "…";
+    $("progressLabel").textContent = stageOverride || (stage + "…");
     $("progressPct").textContent = "about " + Math.floor(pct) + "%";
     $("progressBar").style.width = pct + "%";
     $("progressElapsed").textContent = sec + "s";
@@ -6577,14 +6763,36 @@ function runEdit(){
   if(state.photos.men) jobs.push(resizeToDataUri(state.photos.men, 1600, 0.9));
   if(state.photos.female) jobs.push(resizeToDataUri(state.photos.female, 1600, 0.9));
   if(state.photos.reference) jobs.push(resizeToDataUri(state.photos.reference, 768, 0.85));
-  Promise.all(jobs).then(function(parts){
+  /* Small copies too: Cloudflare reference inputs must be under
+     512x512. Agnes uses the full-size copies as before. */
+  var smallJobs = [];
+  if(state.photos.men) smallJobs.push(resizeToDataUri(state.photos.men, 512, 0.85));
+  if(state.photos.female) smallJobs.push(resizeToDataUri(state.photos.female, 512, 0.85));
+  if(state.photos.reference) smallJobs.push(resizeToDataUri(state.photos.reference, 512, 0.85));
+  Promise.all([Promise.all(jobs), Promise.all(smallJobs)]).then(function(both){
+    var parts = both[0], small = both[1];
     sentAt = Date.now();
     var ratio = "1:1";
     var w = parts[0].w, h = parts[0].h;
     if(w > h * 1.2) ratio = "4:3"; else if(h > w * 1.2) ratio = "3:4";
-    return agnesProxy({action:"edit", prompt:buildEditText(prompt), ratio:ratio,
+    var payload = {action:"edit", prompt:buildEditText(prompt), ratio:ratio,
       safe_retry: state.safeRetry,
-      images:parts.map(function(p){ return p.uri; })});
+      images:parts.map(function(p){ return p.uri; }),
+      images_small:small.map(function(p){ return p.uri; })};
+    /* Auto: Agnes first. If it fails, the edit is refunded on the
+       server, then Cloudflare backup runs and uses the same 1 edit.
+       The server honours force_provider only while Auto is saved. */
+    if(state.photoProvider === "auto" && state.cloudflareReady){
+      payload.force_provider = "agnes";
+      return agnesProxy(payload).catch(function(e){
+        stageOverride = "Trying backup…";
+        tickProgress();
+        var backup = {}; for(var k in payload) backup[k] = payload[k];
+        backup.force_provider = "cloudflare";
+        return agnesProxy(backup);
+      });
+    }
+    return agnesProxy(payload);
   }).then(function(data){
     state.resultUrl = data.url;
     addCreation("photo", data.url);
@@ -6602,7 +6810,8 @@ function runEdit(){
     $("resultCard").classList.remove("hidden");
     renderWatermark();
     $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
-    finish(true, "Done \u2713");
+    finish(true, data.provider === "cloudflare"
+      ? "Done ✓ (backup)" : "Done ✓");
     fetchProfile().then(function(p){ state.profile = p; renderHeader(); });
   }).catch(function(e){
     finish(false, friendlyGenError(e));
@@ -7926,15 +8135,40 @@ function renderSettings(){
   if(!s) return;
   state.emailConfirmation = !!s.email_confirmation;
   renderConfirmToggle();
+  state.providerChoice =
+    ["agnes","cloudflare","auto"].indexOf(s.photo_provider) !== -1
+    ? s.photo_provider : "auto";
+  state.photoProvider = state.providerChoice;
+  renderProviderSwitch();
+  $("setCfAccount").value = s.cloudflare_account_id || "";
+  $("setCfToken").value = s.cloudflare_api_token || "";
+  state.cloudflareReady = !!(s.cloudflare_account_id && s.cloudflare_api_token);
   $("setAgnesKey").value = s.agnes_key || "";
   $("setFreeEdits").value = s.free_edits_default;
   $("setUpi").value = s.upi_id || "";
   $("setPayNote").value = s.payment_note || "";
 }
+function providerLabel(v){
+  return v === "agnes" ? "Agnes" : v === "cloudflare" ? "Cloudflare" : "Auto";
+}
+function renderProviderSwitch(){
+  document.querySelectorAll("[data-provider]").forEach(function(b){
+    var on = b.getAttribute("data-provider") === state.providerChoice;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("providerCurrent").textContent =
+    "Current provider: " + providerLabel(state.providerChoice) +
+    (state.providerChoice === "auto"
+      ? " (Agnes first, Cloudflare backup if it fails)" : "");
+}
 function saveSettings(){
   var free = parseInt($("setFreeEdits").value, 10);
   if(isNaN(free) || free < 0){ msg("settingsMsg","Enter a correct free edits number.","err"); return; }
   var body = {
+    photo_provider: state.providerChoice,
+    cloudflare_account_id: $("setCfAccount").value.trim(),
+    cloudflare_api_token: $("setCfToken").value.trim(),
     agnes_key: $("setAgnesKey").value.trim(),
     free_edits_default: free,
     upi_id: $("setUpi").value.trim(),
@@ -7942,15 +8176,21 @@ function saveSettings(){
     email_confirmation: !!state.emailConfirmation
   };
   sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:body}).then(function(){
-    msg("settingsMsg","Settings saved. Email confirmation is " +
+    state.photoProvider = state.providerChoice;
+    state.cloudflareReady = !!(body.cloudflare_account_id && body.cloudflare_api_token);
+    msg("settingsMsg","Settings saved. Photo provider: " +
+      providerLabel(state.providerChoice) + ". Email confirmation is " +
       (state.emailConfirmation ? "ON" : "OFF") + " — check that Confirm email in Supabase is also " +
       (state.emailConfirmation ? "ON" : "OFF") + ". New users will get " + free + " free edits.","ok");
   }).catch(function(e){
-    if(/email_confirmation|column|schema/i.test(e.message || "")){
+    if(/email_confirmation|photo_provider|cloudflare|column|schema/i.test(e.message || "")){
       /* Column does not exist yet: save the other settings and ask to run the SQL */
       delete body.email_confirmation;
+      delete body.photo_provider;
+      delete body.cloudflare_account_id;
+      delete body.cloudflare_api_token;
       sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:body}).then(function(){
-        msg("settingsMsg","The other settings were saved, but the Email confirmation option was not saved yet. Click “Copy SQL for this option” above, Run it once in the Supabase SQL Editor, then save Settings again.","err");
+        msg("settingsMsg","The other settings were saved, but the new options were not saved yet. Run the Cloudflare SQL (and Email confirmation SQL if needed) once in the Supabase SQL Editor, paste the latest Edge Function code into agnes-proxy and Deploy, then save Settings again.","err");
       }).catch(function(e2){ msg("settingsMsg", e2.message, "err"); });
     } else msg("settingsMsg", e.message, "err");
   });
@@ -8248,7 +8488,41 @@ $("downloadProfileFixSqlBtn").addEventListener("click", function(){
 });
 $("copyEdgeBtn2").addEventListener("click", function(){
   copyText($("edgeText").textContent.trim(), "profileFixMsg",
-    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This latest code makes one video attempt per request so the website can retry a full video queue slowly (30 seconds apart, up to 10 minutes) without hitting the rate limit, and is also needed for Chat photo / files / ZIP uploads, Edit Safe retry and Delete account.");
+    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This latest code adds the Cloudflare Photo backup + provider switch and makes one video attempt per request so the website can retry a full video queue slowly (30 seconds apart, up to 10 minutes) without hitting the rate limit, and is also needed for Chat photo / files / ZIP uploads, Edit Safe retry and Delete account.");
+});
+document.querySelectorAll("[data-provider]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.providerChoice = b.getAttribute("data-provider");
+    renderProviderSwitch();
+    msg("cfMsg", providerLabel(state.providerChoice) +
+      " selected. Click \u201cSave settings\u201d below to switch photo edits.", "ok");
+  });
+});
+$("showCfToken").addEventListener("click", function(){
+  var i = $("setCfToken");
+  i.type = i.type === "password" ? "text" : "password";
+  $("showCfToken").textContent = i.type === "password" ? "Show" : "Hide";
+});
+$("copyCfSqlBtn").addEventListener("click", function(){
+  copyText($("cfSqlView").textContent.trim(), "cfMsg",
+    "Cloudflare SQL copied. Paste it in the Supabase SQL Editor and Run it once, then paste the latest Edge Function code into agnes-proxy (Verify JWT OFF) and Deploy.");
+});
+$("testCfBtn").addEventListener("click", function(){
+  var account = $("setCfAccount").value.trim();
+  var token = $("setCfToken").value.trim();
+  if(!account || !token){
+    msg("cfMsg","Paste the Cloudflare Account ID and API Token first, then test.","err");
+    return;
+  }
+  $("testCfBtn").disabled = true;
+  msg("cfMsg","Testing Cloudflare connection\u2026 (makes one tiny test image)");
+  agnesProxy({action:"test_cloudflare", account_id:account, api_token:token})
+    .then(function(){
+      msg("cfMsg","Cloudflare connection works \u2713 Now click \u201cSave settings\u201d below.","ok");
+    }).catch(function(e){
+      msg("cfMsg","Cloudflare test failed. Check the Account ID, token, and Workers AI permission, and that the latest Edge Function code is deployed. " +
+        ((e && e.raw) ? "(" + e.raw + ")" : ""),"err");
+    }).then(function(){ $("testCfBtn").disabled = false; });
 });
 $("showSetKey").addEventListener("click", function(){
   var i = $("setAgnesKey");
