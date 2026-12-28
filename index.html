@@ -3307,6 +3307,10 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
         <label class="f" for="authPass">Password</label>
         <input id="authPass" type="password" placeholder="Password" autocomplete="current-password">
       </div>
+      <div id="otpRow" class="hidden">
+        <label class="f" for="authOtp">Verification code</label>
+        <input id="authOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="8">
+      </div>
       <div class="row" style="margin-top:2px;justify-content:flex-end">
         <button class="linkbtn" id="forgotBtn" type="button">Forgot password?</button>
         <button class="linkbtn hidden" id="backLoginBtn" type="button">Back to sign in</button>
@@ -5842,8 +5846,10 @@ function setAuthMode(mode){
   $("backLoginBtn").classList.toggle("hidden", mode !== "forgot");
   $("googleBtn").classList.toggle("hidden", mode === "forgot");
   $("authDivider").classList.toggle("hidden", mode === "forgot");
+  $("otpRow").classList.toggle("hidden", mode !== "otp");
   $("authBtn").textContent = mode === "login" ? "Sign in"
-    : mode === "register" ? "Create account" : "Send reset link";
+    : mode === "register" ? "Send code"
+    : mode === "otp" ? "Verify & create account" : "Send reset link";
   $("authPass").autocomplete = mode === "login" ? "current-password" : "new-password";
   msg("authMsg", "");
   renderRefInvite();
@@ -5895,6 +5901,18 @@ function doAuth(){
   var name = $("authName").value.trim();
   if(!email || email.indexOf("@") === -1){ msg("authMsg","Enter a correct email.","err"); return; }
   if(state.authMode === "forgot"){ doForgot(email); return; }
+  if(state.authMode === "otp"){
+    var code = $("authOtp").value.trim();
+    if(code.length < 6){ msg("authMsg","Enter the code from your email.","err"); return; }
+    $("authBtn").disabled = true;
+    msg("authMsg","Verifying code…");
+    sbFetch("/auth/v1/verify", {method:"POST", body:{type:"signup", email:email, token:code}}).then(function(d){
+      $("authBtn").disabled = false;
+      if(d && d.access_token){ state.token=d.access_token; state.user=d.user; saveSession(); afterLogin(); }
+      else { setAuthMode("login"); msg("authMsg","Verified. Sign in to continue.","ok"); }
+    }).catch(function(e){ $("authBtn").disabled=false; msg("authMsg","Code is wrong or expired. Try again.","err"); });
+    return;
+  }
   if(pass.length < 6){ msg("authMsg","Password must be at least 6 characters.","err"); return; }
   if(state.authMode === "register" && !name){ msg("authMsg","Enter your name.","err"); return; }
   $("authBtn").disabled = true;
@@ -5910,9 +5928,9 @@ function doAuth(){
     if(data && data.access_token){
       state.token = data.access_token; state.user = data.user;
       saveSession(); afterLogin();
-    } else if(state.authMode === "register" && state.emailConfirmation){
-      setAuthMode("login");
-      msg("authMsg","Check your email, then sign in.","ok");
+    } else if(state.authMode === "register"){
+      setAuthMode("otp");
+      msg("authMsg","Code sent to your email. Enter it to create your account.","ok");
     } else if(state.authMode === "register"){
       /* Email confirmation OFF: try direct login without mail verification */
       msg("authMsg","Logging in…");
