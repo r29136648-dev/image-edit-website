@@ -5847,6 +5847,10 @@ function setAuthMode(mode){
   $("googleBtn").classList.toggle("hidden", mode === "forgot");
   $("authDivider").classList.toggle("hidden", mode === "forgot");
   $("otpRow").classList.toggle("hidden", mode !== "otp");
+  $("nameRow").classList.toggle("hidden", mode !== "register");
+  $("passRow").classList.toggle("hidden", mode === "forgot" || mode === "otp");
+  document.querySelector(".auth-head h2").textContent = mode === "otp" ? "Verify email" : "Welcome";
+  document.querySelector(".auth-head p").textContent = mode === "otp" ? "Enter the code sent to your email." : "Sign in or create an account to continue.";
   $("authBtn").textContent = mode === "login" ? "Sign in"
     : mode === "register" ? "Send code"
     : mode === "otp" ? "Verify & create account" : "Send reset link";
