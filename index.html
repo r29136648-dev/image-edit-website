@@ -3128,7 +3128,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
       transition-duration:.01ms!important;scroll-behavior:auto!important}
   }
-.side-invite,.side-foot{display:none!important} @media(min-width:900px){.tabs{width:180px!important}} .prompt-chip{display:none!important} .drop{min-height:120px!important;padding:14px!important} @media(min-width:900px){body{overflow:hidden} .drop{min-height:90px!important} textarea{min-height:70px!important}} #progressBox .progress-meta,#progressBox .progress-stages,#progressLabel{display:none!important} #progressBox{text-align:center} #progressPct{font-size:42px} </style>
+.side-invite,.side-foot{display:none!important} @media(min-width:900px){.tabs{width:180px!important}} .prompt-chip{display:none!important} .drop{min-height:120px!important;padding:14px!important} @media(min-width:900px){body{overflow:hidden} .drop{min-height:90px!important} textarea{min-height:70px!important}} #progressBox .progress-meta,#progressBox .progress-stages,#progressLabel{display:none!important} #progressBox{text-align:center} #progressPct{font-size:42px} .progress.show ~ #resultEmpty{display:none!important} </style>
 </head>
 <body>
 <div class="wrap">
@@ -3704,7 +3704,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
         <div class="panel panel-result">
           <div class="panel-head"><span class="step-chip">3</span><h2>Result</h2><span class="head-note">Download</span></div>
                     <div class="progress" id="progressBox">
-            <div class="prow"><b id="progressLabel">Uploading…</b><span class="pct" id="progressPct">about 0%</span></div>
+            <div class="prow"><b id="progressLabel">Uploading…</b><span class="pct" id="progressPct">0%</span></div>
             <div class="bar"><i id="progressBar"></i></div>
             <div class="progress-meta"><span id="progressElapsed">0s</span><span>Percent is an estimate</span></div>
             <ol class="progress-stages" id="progressStages" aria-label="Photo progress"><li class="on">Uploading</li><li>Creating</li><li>Finishing</li></ol>
@@ -3802,7 +3802,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
           <p class="credit-note" data-credit-note>Uses 1 edit. If the video fails, the edit is normally returned once the failure is confirmed.</p>
 
           <div class="progress" id="vProgressBox">
-            <div class="prow"><b id="vProgressLabel">Uploading…</b><span class="pct" id="vProgressPct">about 0%</span></div>
+            <div class="prow"><b id="vProgressLabel">Uploading…</b><span class="pct" id="vProgressPct">0%</span></div>
             <div class="bar"><i id="vProgressBar"></i></div>
             <div class="progress-meta"><span id="vProgressElapsed">0s</span><span>Percent is an estimate</span></div>
             <ol class="progress-stages" id="vProgressStages" aria-label="Video progress"><li class="on">Uploading</li><li>Queue</li><li>Creating</li><li>Finishing</li></ol>
@@ -7072,7 +7072,7 @@ function runEdit(){
     $("progressLabel").textContent = stageOverride || (stage + "…");
     setProgressStages("progressStages",
       stage === "Uploading" ? 0 : stage === "Finishing" ? 2 : 1);
-    $("progressPct").textContent = "about " + Math.floor(pct) + "%";
+    $("progressPct").textContent = Math.floor(pct) + "%";
     $("progressBar").style.width = pct + "%";
     $("progressElapsed").textContent = sec + "s";
   }
@@ -7082,7 +7082,7 @@ function runEdit(){
   var timer = setInterval(tickProgress, 250);
   function finish(ok, text){
     clearInterval(timer);
-    $("progressPct").textContent = ok ? "100%" : "about " + Math.floor(pct) + "%";
+    $("progressPct").textContent = ok ? "100%" : Math.floor(pct) + "%";
     $("progressBar").style.width = (ok ? 100 : pct) + "%";
     $("progressElapsed").textContent =
       Math.floor((Date.now() - started) / 1000) + "s";
@@ -7636,7 +7636,7 @@ function runVideo(){
     /* Estimate stays below 100 until the video is really done. */
     pct = Math.max(pct, Math.min(label === "Done" ? 100 : 97, p));
     $("vProgressPct").textContent = pct >= 100
-      ? "100%" : "about " + Math.floor(pct) + "%";
+      ? "100%" : Math.floor(pct) + "%";
     $("vProgressBar").style.width = pct + "%";
     if(label) $("vProgressLabel").textContent = label;
     var stageText = String(label || $("vProgressLabel").textContent || "");
