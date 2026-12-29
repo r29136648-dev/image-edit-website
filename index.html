@@ -3341,6 +3341,8 @@ img{object-position:center top}
           <input class="otp-box" maxlength="1" inputmode="numeric" style="width:44px;height:52px;text-align:center;font-size:20px">
           <input class="otp-box" maxlength="1" inputmode="numeric" style="width:44px;height:52px;text-align:center;font-size:20px">
           <input class="otp-box" maxlength="1" inputmode="numeric" style="width:44px;height:52px;text-align:center;font-size:20px">
+          <input class="otp-box" maxlength="1" inputmode="numeric" style="width:44px;height:52px;text-align:center;font-size:20px">
+          <input class="otp-box" maxlength="1" inputmode="numeric" style="width:44px;height:52px;text-align:center;font-size:20px">
         </div>
         <input id="authOtp" type="hidden">
         <p class="small">Didn't receive code? <button class="linkbtn" id="resendOtpBtn" type="button">Resend</button></p>
@@ -5943,7 +5945,7 @@ function doAuth(){
   if(state.authMode === "forgot"){ doForgot(email); return; }
   if(state.authMode === "otp"){
     var code = $("authOtp").value.trim();
-    if(code.length < 6){ msg("authMsg","Enter the code from your email.","err"); return; }
+    if(code.length < 8){ msg("authMsg","Enter the code from your email.","err"); return; }
     $("authBtn").disabled = true;
     msg("authMsg","Verifying code…");
     sbFetch("/auth/v1/verify", {method:"POST", body:{type:(state.otpType||"signup"), email:email, token:code}}).then(function(d){
