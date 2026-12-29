@@ -3154,6 +3154,11 @@ img{object-position:center top}
 textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
 .quality,.seg{width:100%!important;display:grid!important;grid-template-columns:1fr 1fr}
 .app-side{height:100vh!important}
+
+.app-side{height:100vh!important;position:sticky!important;top:0!important;width:240px!important;border-right:1px solid #E2E8F0!important}
+.app-side .tab{color:#475569!important;font-weight:500!important}
+.app-side .tab.on{background:#EFF6FF!important;color:#1D6FF2!important;font-weight:600!important;border-radius:10px!important}
+.app-side .tab:hover{background:#F1F5F9!important;color:#0F172A!important}
 </style>
 </head>
 <body>
@@ -3371,7 +3376,7 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
         <h2>What you can do</h2>
         <p>Photo, video and chat in one account, with credits you can top up when you need more.</p></div>
       <div class="biz-grid">
-        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><h3>Photo</h3><p>Add Photo 1, Photo 2 or a reference photo, describe the change, and download the edited photo.</p></article>
+        <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><h3>Photo</h3><p>Add Main photo *, Second photo (optional) or a reference photo, describe the change, and download the edited photo.</p></article>
         <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><h3>Chat</h3><p>Ask questions and attach photos, files or ZIP folders to your message.</p></article>
         <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg></span><h3>Video</h3><p>Create a short video from your photo and a reference video.</p></article>
         <article class="biz-card"><span class="biz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/></svg></span><h3>Plans</h3><p>Start with 5 free edits, then buy credits when you need more.</p></article>
@@ -3385,7 +3390,7 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
         <h2>How it works</h2></div>
       <div class="biz-steps">
         <article class="biz-step"><span class="biz-num">1</span><h3>Upload</h3>
-          <p>Add Photo 1, Photo 2 or a reference photo.</p></article>
+          <p>Add Main photo *, Second photo (optional) or a reference photo.</p></article>
         <article class="biz-step"><span class="biz-num">2</span><h3>Describe</h3>
           <p>Write what you want to change.</p></article>
         <article class="biz-step"><span class="biz-num">3</span><h3>Download</h3>
@@ -3563,7 +3568,7 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
         <div class="m-edits"><b id="mHomeEdits">–</b><span id="mHomeEditsLabel">edits left</span></div>
       </div>
       <div class="home-list">
-        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><div><h3>Photo</h3><p>Edit a photo using Photo 1, Photo 2 or a reference.</p></div><span class="m-only m-arrow" aria-hidden="true">&rsaquo;</span><button class="btn" data-goto="edit" type="button">Open</button></div>
+        <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><div><h3>Photo</h3><p>Edit a photo using Main photo *, Second photo (optional) or a reference.</p></div><span class="m-only m-arrow" aria-hidden="true">&rsaquo;</span><button class="btn" data-goto="edit" type="button">Open</button></div>
         <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg></span><div><h3>Video</h3><p>Create a short video from your photo and a reference video.</p></div><span class="m-only m-arrow" aria-hidden="true">&rsaquo;</span><button class="btn" data-goto="video" type="button">Open</button></div>
         <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><div><h3>Chat</h3><p>Ask questions and attach photos or files.</p></div><span class="m-only m-arrow" aria-hidden="true">&rsaquo;</span><button class="btn" data-goto="chat" type="button">Open</button></div>
         <div class="home-row"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><div><h3>My creations</h3><p>Photos and videos you made on this device.</p></div><span class="m-only m-arrow" aria-hidden="true">&rsaquo;</span><button class="btn" data-goto="creations" type="button">Open</button></div>
@@ -3661,20 +3666,20 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
           <p class="dnd-hint">Drag and drop photos onto the boxes, or click a box to upload.</p>
           <div class="slots">
           <div>
-            <div class="slotlabel">Photo 1</div>
+            <div class="slotlabel">Main photo *</div>
             <div class="drop" id="drop-men" role="button" tabindex="0"><span class="up-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><span class="big">Upload photo</span></div>
             <input type="file" id="file-men" accept="image/*" class="filepick">
             <div class="row slot-actions"><button class="btn hidden" id="ch-men" type="button">Change</button><button class="btn danger hidden" id="rm-men" type="button">Remove</button></div>
           </div>
           <div>
-            <div class="slotlabel">Photo 2</div>
+            <div class="slotlabel">Second photo (optional)</div>
             <div class="drop" id="drop-female" role="button" tabindex="0"><span class="up-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2"/><circle cx="12.5" cy="12.5" r="1.6"/><path d="m21 17.5-3-3L13 19.5"/></svg></span><span class="big">Upload photo</span></div>
             <input type="file" id="file-female" accept="image/*" class="filepick">
             <div class="row slot-actions"><button class="btn hidden" id="ch-female" type="button">Change</button><button class="btn danger hidden" id="rm-female" type="button">Remove</button></div>
           </div>
           <div>
-            <div class="slotlabel">Reference photo</div>
-            <div class="drop" id="drop-reference" role="button" tabindex="0"><span class="up-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><span class="big">Add reference</span></div>
+            <div class="slotlabel">Reference photo (optional)</div>
+            <div class="drop" id="drop-reference" role="button" tabindex="0"><span class="up-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span><span class="big">Upload reference</span></div>
             <input type="file" id="file-reference" accept="image/*" class="filepick">
             <div class="row slot-actions"><button class="btn hidden" id="ch-reference" type="button">Change</button><button class="btn danger hidden" id="rm-reference" type="button">Remove</button></div>
           </div>
@@ -7055,7 +7060,7 @@ function friendlyGenError(e, isVideo){
 function buildEditText(prompt){
   var mode = personMode();
   var who = mode === "both"
-    ? "Photo 1 is the man and Photo 2 is the woman. From their photos take ONLY their original faces, original skin (tone and texture) and original hairstyles, exactly as in their photos - nothing else from those photos."
+    ? "Main photo * is the man and Second photo (optional) is the woman. From their photos take ONLY their original faces, original skin (tone and texture) and original hairstyles, exactly as in their photos - nothing else from those photos."
     : mode === "female"
     ? "The input photo is the woman. From her photo take ONLY her original face, original skin (tone and texture) and original hairstyle, exactly as in her photo - nothing else from that photo."
     : "The input photo is the man. From his photo take ONLY his original face, original skin (tone and texture) and original hairstyle, exactly as in his photo - nothing else from that photo.";
