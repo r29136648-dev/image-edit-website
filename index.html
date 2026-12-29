@@ -3140,6 +3140,12 @@ footer.biz{display:block!important}
 .mock-prompt{display:none!important}
 @media(max-width:640px){nav{display:flex!important;flex-wrap:wrap;gap:8px}}
 img{object-position:center top}
+
+.field-error{color:#d93025;font-size:13px;margin:4px 0 8px;min-height:0}
+.field-error:empty{display:none}
+.auth-card{max-height:none!important;overflow:visible!important;padding:20px!important}
+.auth-card .tabs{display:flex!important;width:100%!important;flex-wrap:nowrap!important}
+.auth-card .tabs .tab{flex:1 1 50%!important;white-space:nowrap!important}
 </style>
 </head>
 <body>
@@ -3311,13 +3317,13 @@ img{object-position:center top}
       <p class="small hidden" id="refInviteNote"></p>
       <div id="nameRow" class="hidden">
         <label class="f" for="authName">Name</label>
-        <input id="authName" placeholder="Your name" autocomplete="name">
+        <input id="authName" placeholder="Your name" autocomplete="name"><p class="field-error" id="nameError"></p>
       </div>
       <label class="f" for="authEmail">Email</label>
-      <input id="authEmail" type="email" placeholder="your@email.com" autocomplete="email" autocapitalize="off">
+      <input id="authEmail" type="email" placeholder="your@email.com" autocomplete="email" autocapitalize="off"><p class="field-error" id="emailError"></p>
       <div id="passRow">
         <label class="f" for="authPass">Password</label>
-        <input id="authPass" type="password" placeholder="Password" autocomplete="current-password">
+        <input id="authPass" type="password" placeholder="Password" autocomplete="current-password"><p class="field-error" id="passError"></p>
       </div>
       <div id="otpRow" class="hidden" style="text-align:center">
         <div style="width:84px;height:84px;border-radius:50%;background:#eef2ff;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:34px">✉️</div>
