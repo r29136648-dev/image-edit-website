@@ -3166,6 +3166,9 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
 *{scrollbar-color:#CBD5E1 transparent!important}.app-side .tab.on{margin:0 8px!important;width:calc(100% - 16px)!important;box-sizing:border-box!important}
 .drop,.upload-box{border-color:#CBD5E1!important;color:#94A3B8!important}
 .drop:hover{border-color:#1D6FF2!important}
+
+.composer textarea{border:none!important;outline:none!important;background:transparent!important;min-height:52px!important}
+.composer:focus-within{border-color:#1D6FF2!important;box-shadow:0 0 0 3px rgba(29,111,242,.12)}
 </style>
 </head>
 <body>
@@ -3947,7 +3950,7 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
           <div class="m-only" id="mChatChips" aria-label="Recent chats"></div>
           <div class="gpt-scroll" id="chatScroll">
             <div class="gpt-col">
-              <div class="gpt-empty" id="chatEmpty"><span class="chat-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><h2>How can I help?</h2><p>Type your question below, or attach a photo or file. Chat does not use your edits.</p></div>
+              <div class="gpt-empty" id="chatEmpty"><span class="chat-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><h2>How can I help?</h2><p>Ask anything or attach a photo/file. Chat is free and doesn't use your edits.</p></div>
               <div id="chatLog" aria-live="polite"></div>
             </div>
           </div>
