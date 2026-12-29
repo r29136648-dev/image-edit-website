@@ -3775,7 +3775,7 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
 
     <!-- VIDEO: image + reference video -> final video -->
     <div id="view-video" class="hidden">
-      <div class="page-head"><div><h2>Create a video</h2><p>Add your photo and a reference video, choose the length and size, then generate. One video uses 1 edit.</p></div></div>
+      <div class="page-head"><div><h2>Create a video</h2><p>Add your photo and a reference video, choose the length and size, then generate. Uses 1 edit per video.</p></div></div>
       <div class="studio studio-video">
         <div class="panel">
           <div class="panel-head"><span class="step-chip">1</span><h2>Photo and reference</h2></div>
@@ -3838,7 +3838,7 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
             <p class="quality-note">High detail asks for sharper, stable, realistic motion with the same face in every frame. Exact identity cannot be guaranteed.</p>
           </div>
           <div style="height:16px"></div>
-          <button class="btn primary big" id="videoBtn" type="button">Generate video</button>
+          <button class="btn primary big" id="videoBtn" type="button">Generate video · 1 edit</button>
           <p class="credit-note" data-credit-note>Uses 1 edit. If the video fails, the edit is normally returned once the failure is confirmed.</p>
 
           <div class="progress" id="vProgressBox">
@@ -6502,7 +6502,7 @@ function renderRecentEdits(){
           (needsWatermark() ? "<span class='wm-badge'>Pixora</span>" : "") +
           "</button>";
       }).join("") + "</div>"
-    : "<p class='small' style='margin:10px 0 0'>Nothing here yet. Your edited photos will show here.</p>";
+    : "<p class='small' style='margin:10px 0 0'>No creations yet — your generated photos and videos will appear here.</p>";
   box.querySelectorAll("[data-recent]").forEach(function(b){
     b.addEventListener("click", function(){ switchView("creations"); });
   });
@@ -6741,7 +6741,7 @@ function receiptHtml(){
     "<h1 style='font-size:24px;font-weight:500'>Pixora receipt</h1>" +
     "<table style='border-collapse:collapse;font-size:15px'>" + rows + "</table>" +
     "<p style='color:#5f6368;font-size:13px;margin-top:24px'>" +
-    "Uses 1 edit per photo. One video uses 1 edit. Chat does not use edits.</p>" +
+    "Uses 1 edit per photo. Uses 1 edit per video. Chat does not use edits.</p>" +
     "</body></html>";
 }
 
