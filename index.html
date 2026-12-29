@@ -3128,7 +3128,12 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
       transition-duration:.01ms!important;scroll-behavior:auto!important}
   }
-.side-invite,.side-foot{display:none!important} @media(min-width:900px){.tabs{width:180px!important}} .prompt-chip{display:none!important} .drop{min-height:120px!important;padding:14px!important} @media(min-width:900px){body{overflow:hidden} .drop{min-height:90px!important} textarea{min-height:70px!important}} #progressBox .progress-meta,#progressBox .progress-stages,#progressLabel{display:none!important} #progressBox{text-align:center} #progressPct{font-size:42px} .progress.show ~ #resultEmpty{display:none!important} </style>
+.side-invite,.side-foot{display:none!important} @media(min-width:900px){.tabs{width:180px!important}} .prompt-chip{display:none!important} .drop{min-height:120px!important;padding:14px!important} @media(min-width:900px){body{overflow:hidden} .drop{min-height:90px!important} textarea{min-height:70px!important}} #progressBox .progress-meta,#progressBox .progress-stages,#progressLabel{display:none!important} #progressBox{text-align:center} #progressPct{font-size:42px} .progress.show ~ #resultEmpty{display:none!important} 
+.biz{display:block!important}
+#tabRegister{white-space:nowrap}
+.auth-card{max-height:92vh;overflow:auto}
+.mock-prompt{display:none!important}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -5916,7 +5921,7 @@ function doAuth(){
   var email = $("authEmail").value.trim();
   var pass = $("authPass").value;
   var name = $("authName").value.trim();
-  if(!email || email.indexOf("@") === -1){ msg("authMsg","Enter a correct email.","err"); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.split("@")[0].length>64){ msg("authMsg","Enter a correct email.","err"); return; }
   if(state.authMode === "forgot"){ doForgot(email); return; }
   if(state.authMode === "otp"){
     var code = $("authOtp").value.trim();
