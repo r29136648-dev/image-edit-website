@@ -5934,7 +5934,7 @@ function doAuth(){
   var email = $("authEmail").value.trim();
   var pass = $("authPass").value;
   var name = $("authName").value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.split("@")[0].length>64){ msg("authMsg","Enter a correct email.","err"); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.split("@")[0].length>64){ document.getElementById("emailError").textContent="Enter a correct email."; return; }
   if(state.authMode === "forgot"){ doForgot(email); return; }
   if(state.authMode === "otp"){
     var code = $("authOtp").value.trim();
@@ -5948,7 +5948,7 @@ function doAuth(){
     }).catch(function(e){ $("authBtn").disabled=false; msg("authMsg","Code is wrong or expired. Try again.","err"); });
     return;
   }
-  if(pass.length < 6){ msg("authMsg","Password must be at least 6 characters.","err"); return; }
+  if(pass.length < 6){ document.getElementById("passError").textContent="Password must be at least 6 characters."; return; }
   if(state.authMode === "register" && !name){ msg("authMsg","Enter your name.","err"); return; }
   $("authBtn").disabled = true;
   msg("authMsg", state.authMode === "login" ? "Logging in…" : "Creating account…");
