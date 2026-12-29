@@ -9576,5 +9576,5 @@ else initSetup();
   }
 })();
 </script>
-</body>
+<script>["authEmail","authPass","authName"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",function(){var m={authEmail:"emailError",authPass:"passError",authName:"nameError"};var x=document.getElementById(m[id]);if(x)x.textContent=""})});</script></body>
 </html>
