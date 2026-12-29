@@ -3150,6 +3150,10 @@ img{object-position:center top}
 .auth-card input{height:40px!important;border-radius:8px!important}
 .auth-card .btn.primary{background:#1677ff!important;border-radius:8px!important;height:40px}
 .field-error{font-size:12px!important}
+
+textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
+.quality,.seg{width:100%!important;display:grid!important;grid-template-columns:1fr 1fr}
+.app-side{height:100vh!important}
 </style>
 </head>
 <body>
@@ -3650,7 +3654,7 @@ img{object-position:center top}
 
     <!-- EDIT -->
     <div id="view-edit">
-      <div class="page-head"><div><h2>Edit a photo</h2><p>Add your photos, describe the change, then download the result. One photo edit uses 1 edit.</p></div></div>
+      <div class="page-head"><div><h2>Edit a photo</h2><p>Add your photos, describe the change, then download the result. Uses 1 edit per photo.</p></div></div>
       <div class="studio studio-edit">
         <div class="panel panel-photos">
           <div class="panel-head"><span class="step-chip">1</span><h2>Photos</h2><span class="head-note">Upload</span></div>
@@ -3719,7 +3723,7 @@ img{object-position:center top}
             <p class="quality-note">High detail asks for a larger, sharper, more realistic result and may take a little longer. It improves clarity, but an exact face match cannot be guaranteed.</p>
           </div>
           <div style="height:16px"></div>
-          <button class="btn primary big" id="editBtn" type="button">Generate</button>
+          <button class="btn primary big" id="editBtn" type="button">Generate · 1 edit</button>
           <p class="credit-note" data-credit-note>Uses 1 edit. If the edit does not finish, your edit is returned.</p>
 
           <div class="msg" id="editMsg"></div>
@@ -6725,7 +6729,7 @@ function receiptHtml(){
     "<h1 style='font-size:24px;font-weight:500'>Pixora receipt</h1>" +
     "<table style='border-collapse:collapse;font-size:15px'>" + rows + "</table>" +
     "<p style='color:#5f6368;font-size:13px;margin-top:24px'>" +
-    "One photo edit uses 1 edit. One video uses 1 edit. Chat does not use edits.</p>" +
+    "Uses 1 edit per photo. One video uses 1 edit. Chat does not use edits.</p>" +
     "</body></html>";
 }
 
