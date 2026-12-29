@@ -5883,12 +5883,12 @@ function setAuthMode(mode){
   $("otpRow").classList.toggle("hidden", mode !== "otp");
   $("nameRow").classList.toggle("hidden", mode !== "register");
   $("passRow").classList.toggle("hidden", mode === "forgot" || mode === "otp");
-  document.querySelector(".auth-head h2").textContent = mode === "otp" ? "Verify email" : "Welcome";
+  document.querySelector(".auth-head h2").textContent = mode === "otp" ? "Check your email" : mode === "forgot" ? "Forgot Password" : "Welcome";
   document.querySelector(".auth-head p").textContent = mode === "otp" ? "Enter the code sent to your email." : "Sign in or create an account to continue.";
   if(mode==="otp") $("otpEmail").textContent = $("authEmail").value.trim();
   $("authBtn").textContent = mode === "login" ? "Sign in"
     : mode === "register" ? "Send code"
-    : mode === "otp" ? "Verify Email" : "Send reset link";
+    : mode === "otp" ? "Verify Email" : "Continue";
   $("authPass").autocomplete = mode === "login" ? "current-password" : "new-password";
   msg("authMsg", "");
   renderRefInvite();
@@ -5945,7 +5945,7 @@ function doAuth(){
     if(code.length < 6){ msg("authMsg","Enter the code from your email.","err"); return; }
     $("authBtn").disabled = true;
     msg("authMsg","Verifying code…");
-    sbFetch("/auth/v1/verify", {method:"POST", body:{type:"signup", email:email, token:code}}).then(function(d){
+    sbFetch("/auth/v1/verify", {method:"POST", body:{type:(state.otpType||"signup"), email:email, token:code}}).then(function(d){
       $("authBtn").disabled = false;
       if(d && d.access_token){ state.token=d.access_token; state.user=d.user; saveSession(); afterLogin(); }
       else { setAuthMode("login"); msg("authMsg","Verified. Sign in to continue.","ok"); }
@@ -6006,11 +6006,11 @@ function doAuth(){
 }
 function doForgot(email){
   $("authBtn").disabled = true;
-  msg("authMsg", "Sending reset link…");
+  msg("authMsg", "Sending code…"); document.getElementById("emailError").textContent="";
   /* The reset link comes to the Site URL set in Supabase (the public website) */
   sbFetch("/auth/v1/recover", {method:"POST", body:{email:email}}).then(function(){
     $("authBtn").disabled = false;
-    msg("authMsg", "Reset link sent. Check email.", "ok");
+    state.otpType="recovery"; setAuthMode("otp"); msg("authMsg", "Code sent. Enter OTP.", "ok");
   }).catch(function(e){
     $("authBtn").disabled = false;
     var m = e.message || "";
