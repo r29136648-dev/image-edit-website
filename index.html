@@ -3173,7 +3173,7 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
 .composer{border:1px solid #E2E8F0!important;box-shadow:none!important}
 .composer:focus-within{border-color:#CBD5E1!important;box-shadow:none!important}
 .composer textarea{min-height:40px!important;height:40px}
-textarea:focus,input:focus{outline:none!important;border-color:transparent!important;box-shadow:none!important}.composer:focus-within{border-color:#E2E8F0!important;box-shadow:none!important}.composer{border-radius:999px!important;padding:6px 10px!important}.composer textarea{min-height:36px!important;height:36px!important}.composer{max-width:760px;margin:0 auto;border-radius:28px!important;background:#fff!important;box-shadow:0 2px 12px rgba(0,0,0,.08)!important}.gpt-composer{border-radius:28px!important;padding:6px 10px!important}.gpt-composer textarea{min-height:36px!important;height:36px!important;border:none!important;outline:none!important}.gpt-composer textarea{padding-top:8px!important;line-height:20px!important}.gpt-composer{align-items:center!important}.gpt-composer textarea{display:flex;align-items:center;padding:10px 0!important;margin:0!important}.gpt-chips,.chat-chips{display:none!important}.chip-row{display:none!important}#chatSuggest{display:none!important}</style>
+textarea:focus,input:focus{outline:none!important;border-color:transparent!important;box-shadow:none!important}.composer:focus-within{border-color:#E2E8F0!important;box-shadow:none!important}.composer{border-radius:999px!important;padding:6px 10px!important}.composer textarea{min-height:36px!important;height:36px!important}.composer{max-width:760px;margin:0 auto;border-radius:28px!important;background:#fff!important;box-shadow:0 2px 12px rgba(0,0,0,.08)!important}.gpt-composer{border-radius:28px!important;padding:6px 10px!important}.gpt-composer textarea{min-height:36px!important;height:36px!important;border:none!important;outline:none!important}.gpt-composer textarea{padding-top:8px!important;line-height:20px!important}.gpt-composer{align-items:center!important}.gpt-composer textarea{display:flex;align-items:center;padding:10px 0!important;margin:0!important}.gpt-chips,.chat-chips{display:none!important}.chip-row{display:none!important}#chatSuggest{display:none!important}.utable{width:100%;border-collapse:collapse}.utable th{background:#F8FAFC;text-align:left;padding:10px;font-size:12px;text-transform:uppercase;color:#64748B}.utable td{padding:10px;border-bottom:1px solid #E2E8F0}</style>
 </head>
 <body>
 <div class="wrap">
@@ -8384,37 +8384,12 @@ function userById(id){
 }
 function renderUsers(){
   var q = ($("userSearch").value || "").toLowerCase();
-  var list = state.users.filter(function(u){
-    return !q || (u.name||"").toLowerCase().indexOf(q) !== -1 || (u.email||"").toLowerCase().indexOf(q) !== -1;
-  });
-  $("usersList").innerHTML = list.length ? list.map(function(u){
-    return "<div class='item'>" +
-      "<b>" + esc(u.name || "(no name)") + "</b> " +
-      (u.role === "admin" ? "<span class='tag acc'>Admin</span>" : "<span class='tag'>User</span>") + " " +
-      (u.is_active ? "<span class='tag ok'>Active</span>" : "<span class='tag bad'>Deactivated</span>") +
-      "<div class='meta'>" + esc(u.email) + " · Registered: " + fmtDate(u.created_at) + "<br>" +
-      "Free edits: " + u.free_edits + " · Plan edits: " + u.paid_edits +
-      " · Used: " + u.edits_used + " · <b>Left: " + (u.role==="admin" ? "Unlimited" : balance(u)) + "</b></div>" +
-      "<div class='row' style='margin-top:10px'>" +
-        "<input class='num' type='number' min='0' id='free-" + u.id + "' value='" + u.free_edits + "' aria-label='Free edits'>" +
-        "<button class='btn' data-act='setfree' data-id='" + u.id + "' type='button'>Save</button>" +
-        "<button class='btn' data-act='addpaid' data-id='" + u.id + "' type='button'>Give +10 edits</button>" +
-      "</div><div class='row' style='margin-top:8px'>" +
-        (u.is_active
-          ? "<button class='btn danger' data-act='deactivate' data-id='" + u.id + "' type='button'>Deactivate</button>"
-          : "<button class='btn okbtn' data-act='activate' data-id='" + u.id + "' type='button'>Activate</button>") +
-        (u.role === "admin"
-          ? "<button class='btn' data-act='makeuser' data-id='" + u.id + "' type='button'>Make user</button>"
-          : "<button class='btn' data-act='makeadmin' data-id='" + u.id + "' type='button'>Make admin</button>") +
-      "</div></div>";
-  }).join("") : "<p class='small'>" + (q
-      ? "No users match your search." : "No users.") + "</p>";
-  $("usersCount").textContent = list.length +
-    (list.length === 1 ? " user" : " users") +
-    (q ? " matching \u201c" + $("userSearch").value.trim() + "\u201d" : "");
-  document.querySelectorAll("#usersList [data-act]").forEach(function(b){
-    b.addEventListener("click", function(){ userAction(b.getAttribute("data-act"), b.getAttribute("data-id")); });
-  });
+  var list = state.users.filter(function(u){return !q || (u.name||"").toLowerCase().indexOf(q)!==-1 || (u.email||"").toLowerCase().indexOf(q)!==-1;});
+  $("usersList").innerHTML = list.length ? "<div style='overflow-x:auto'><table class='utable'><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Registered</th><th>Free</th><th>Plan</th><th>Used</th><th>Left</th><th>Actions</th></tr></thead><tbody>" + list.map(function(u){
+    return "<tr><td><b>"+esc(u.name||"(no name)")+"</b><br><span class='meta'>"+esc(u.email)+"</span></td><td>"+(u.role==="admin"?"Admin":"User")+"</td><td>"+(u.is_active?"Active":"Deactivated")+"</td><td>"+fmtDate(u.created_at)+"</td><td>"+u.free_edits+"</td><td>"+u.paid_edits+"</td><td>"+u.edits_used+"</td><td><b>"+(u.role==="admin"?"Unlimited":balance(u))+"</b></td><td><details><summary class='btn'>Edit</summary><div class='row'><input class='num' type='number' min='0' id='free-"+u.id+"' value='"+u.free_edits+"'><button class='btn' data-act='setfree' data-id='"+u.id+"' type='button'>Save</button><button class='btn' data-act='addpaid' data-id='"+u.id+"' type='button'>Give +10 edits</button>"+(u.is_active?"<button class='btn danger' data-act='deactivate' data-id='"+u.id+"' type='button'>Deactivate</button>":"<button class='btn okbtn' data-act='activate' data-id='"+u.id+"' type='button'>Activate</button>")+(u.role==="admin"?"<button class='btn' data-act='makeuser' data-id='"+u.id+"' type='button'>Make user</button>":"<button class='btn' data-act='makeadmin' data-id='"+u.id+"' type='button'>Make admin</button>")+"</div></details></td></tr>";
+  }).join("") + "</tbody></table></div>" : "<p class='small'>No users.</p>";
+  $("usersCount").textContent = list.length + (list.length===1?" user":" users");
+  document.querySelectorAll("#usersList [data-act]").forEach(function(b){b.addEventListener("click",function(){userAction(b.getAttribute("data-act"),b.getAttribute("data-id"));});});
 }
 function patchProfile(id, patch, okText){
   sbFetch("/rest/v1/profiles?id=eq." + id, {method:"PATCH", prefer:"return=representation", body:patch})
