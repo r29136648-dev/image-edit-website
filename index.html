@@ -5935,6 +5935,7 @@ function loadSession(){
   return false;
 }
 function doAuth(){
+  ["emailError","passError","nameError"].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=""});
   var email = $("authEmail").value.trim();
   var pass = $("authPass").value;
   var name = $("authName").value.trim();
@@ -5953,7 +5954,7 @@ function doAuth(){
     return;
   }
   if(pass.length < 6){ document.getElementById("passError").textContent="Password must be at least 6 characters."; return; }
-  if(state.authMode === "register" && !name){ msg("authMsg","Enter your name.","err"); return; }
+  if(state.authMode === "register" && !name){ document.getElementById("nameError").textContent="Enter your name."; return; }
   $("authBtn").disabled = true;
   msg("authMsg", state.authMode === "login" ? "Logging in…" : "Creating account…");
   var path = state.authMode === "login" ? "/auth/v1/token?grant_type=password" : "/auth/v1/signup";
