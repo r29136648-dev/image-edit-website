@@ -3169,7 +3169,7 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
 
 .composer textarea{border:none!important;outline:none!important;background:transparent!important;min-height:52px!important}
 .composer:focus-within{border-color:#1D6FF2!important;box-shadow:0 0 0 3px rgba(29,111,242,.12)}
-</style>
+.gpt-typing{display:flex;align-items:center;gap:6px}.gpt-typing .dot{animation:pulse 1s infinite alternate}@keyframes pulse{from{opacity:.3;transform:translateY(0)}to{opacity:1;transform:translateY(-4px)}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -8006,7 +8006,7 @@ function renderChat(){
         : "") +
       "</div></div>";
   }).join("") + (state.chatBusy
-    ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span></div></div>" : "");
+    ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span><span class='dot'></span><span class='dot'></span> Thinking…</div></div>" : "");
   updateSendBtn();
   var sc = $("chatScroll");
   sc.scrollTop = sc.scrollHeight;
