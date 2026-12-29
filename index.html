@@ -8397,7 +8397,7 @@ function renderUsers(){
       " · Used: " + u.edits_used + " · <b>Left: " + (u.role==="admin" ? "Unlimited" : balance(u)) + "</b></div>" +
       "<div class='row' style='margin-top:10px'>" +
         "<input class='num' type='number' min='0' id='free-" + u.id + "' value='" + u.free_edits + "' aria-label='Free edits'>" +
-        "<button class='btn' data-act='setfree' data-id='" + u.id + "' type='button'>Free edits set</button>" +
+        "<button class='btn' data-act='setfree' data-id='" + u.id + "' type='button'>Save</button>" +
         "<button class='btn' data-act='addpaid' data-id='" + u.id + "' type='button'>Give +10 edits</button>" +
       "</div><div class='row' style='margin-top:8px'>" +
         (u.is_active
