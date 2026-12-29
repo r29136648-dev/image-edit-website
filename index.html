@@ -6706,16 +6706,7 @@ function receiptHtml(){
     "<table style='border-collapse:collapse;font-size:15px'>" + rows + "</table>" +
     "<p style='color:#5f6368;font-size:13px;margin-top:24px'>" +
     "One photo edit uses 1 edit. One video uses 1 edit. Chat does not use edits.</p>" +
-    "<script>
-document.addEventListener('DOMContentLoaded',function(){
- var g=document.getElementById('googleBtn');
- if(g && !document.getElementById('authLegal')){var d=document.createElement('p');d.id='authLegal';d.className='small';d.innerHTML='By continuing you agree to <a href="/privacy.html">Privacy policy</a> and Terms.';g.after(d);}
- var pass=document.getElementById('authPass');
- if(pass && !document.getElementById('showPass')){var b=document.createElement('button');b.id='showPass';b.type='button';b.className='linkbtn';b.textContent='Show password';b.onclick=function(){pass.type=pass.type==='password'?'text':'password';b.textContent=pass.type==='password'?'Show password':'Hide password'};pass.after(b);}
- document.querySelectorAll('a[href="#modules"],a[href="#pricing"]').forEach(function(a){a.addEventListener('click',function(e){var t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}})});
- document.querySelectorAll('button').forEach(function(b){if(/Install app/i.test(b.textContent))b.onclick=function(){alert('Use browser menu > Install app / Add to Home screen')}});
-});
-</script></body></html>";
+    "</body></html>";
 }
 
 /* ---------- Tabs ---------- */
