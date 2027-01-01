@@ -7809,13 +7809,7 @@ function runVideo(){
          copy still understands the request; the new server uses
          seconds + aspect_ratio (Agnes Video 2.5 Flash, max 12 sec). */
       var dims = {"9:16":[768,1152], "16:9":[1152,768], "1:1":[768,768]}[aspect];
-      return kaggleSwap().catch(function(){return createWithRetry({action: "video_create",
-        prompt: buildVideoText(prompt), image: r.uri,
-        quality: state.videoQuality,
-        seconds: seconds, aspect_ratio: aspect,
-        width: dims[0], height: dims[1],
-        num_frames: Math.min(441, seconds * 24 + 1),
-        frame_rate: 24})});
+      return kaggleSwap();
     });
   }).then(function(created){
     if(created.url) return created;
