@@ -3254,9 +3254,11 @@ background:transparent;color:var(--ink);font:500 15px inherit;cursor:pointer;tex
 }
 /* ===== ChatX exact: login header/card, sidebar profile, composer pills ===== */
 body:has(#authView:not(.hidden)) .wrap{max-width:none;padding:0}
-#authView{min-height:100dvh;background:var(--cx-main)}
-#authView .landing-top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;
-padding:13px 22px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;
+#authView{min-height:100dvh;background:var(--cx-main);padding-top:68px;box-sizing:border-box}
+html{scroll-padding-top:84px}
+#authView .landing-top{position:fixed;top:0;left:0;right:0;width:100%;height:68px;box-sizing:border-box;
+z-index:1000;display:flex;align-items:center;gap:10px;
+padding:0 28px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;
 background:var(--cx-main);box-shadow:none;backdrop-filter:none}
 #authView .landing-brand{display:flex;align-items:center;margin-right:auto;color:var(--ink);
 font-size:29px;font-weight:800;letter-spacing:-.045em;text-decoration:none}
@@ -3330,7 +3332,7 @@ html[data-theme="light"] .cx-balance-pill{background:rgba(0,158,120,.1);color:#0
 .gpt-composer #chatSendBtn{grid-area:send;width:42px;height:42px;border-radius:50%!important;
 background:var(--ink)!important;color:var(--bg)!important}
 @media(max-width:640px){
- #authView .landing-top{padding:11px 14px;gap:6px}
+ #authView .landing-top{padding:0 14px;gap:6px}
  #authView .landing-brand{font-size:24px}
  .cx-head-google{display:none}
  .cx-head-login{padding:9px 8px}
