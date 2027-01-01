@@ -4134,6 +4134,36 @@ img,video,canvas,iframe{max-width:100%}
 </style>
 </head>
 <body>
+<div id="vizlunaLoading" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;color:#0f172a;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <div style="font-size:34px;font-weight:800;letter-spacing:-.02em">Vizlun<span style="color:#2563eb">a</span></div>
+  <div style="width:42px;height:42px;border-radius:50%;border:4px solid #dbeafe;border-top-color:#2563eb;animation:vizlunaSpin .8s linear infinite"></div>
+  <div style="font-size:15px;color:#475569">Opening your tool…</div>
+  <style>@keyframes vizlunaSpin{to{transform:rotate(360deg)}}</style>
+</div>
+<script>
+/* Never leave a blank page while the large app script loads/restores.
+   Hide the shell as soon as a real main view is visible; if nothing
+   appears, force the landing view visible. */
+(function(){
+  var started=Date.now();
+  function vis(el){if(!el||el.classList.contains("hidden"))return false;
+    var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
+    return r.width>0&&r.height>0&&cs.display!=="none"&&cs.visibility!=="hidden"&&parseFloat(cs.opacity||"1")>0.05;}
+  function tick(){
+    var ids=["authView","appView","setupView","resetView","blockedView"];
+    var any=ids.some(function(id){return vis(document.getElementById(id))});
+    var shell=document.getElementById("vizlunaLoading");
+    if(any){if(shell)shell.remove();return;}
+    if(Date.now()-started>5000){
+      ids.forEach(function(id){var el=document.getElementById(id);if(el)el.classList.toggle("hidden",id!=="authView")});
+      document.querySelectorAll(".rv,.rv-late").forEach(function(el){el.classList.remove("rv","rv-late")});
+      if(shell)shell.remove();return;
+    }
+    setTimeout(tick,150);
+  }
+  tick();
+})();
+</script>
 <div class="wrap">
 
   <!-- ============ SETUP (before connecting Supabase) ============ -->
@@ -19368,7 +19398,21 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
       if(tool){
         var b=document.querySelector('#cxTools .cx-tool[data-tool="'+tool.replace(/[^a-z0-9-]/gi,"")+'"]')
              || document.querySelector('[data-tool="'+tool.replace(/[^a-z0-9-]/gi,"")+'"]');
-        if(b){ b.click(); return; }
+        if(b){
+          if(typeof switchView==="function") switchView("chat");
+          b.click();
+          /* Mobile drawer/modal state must never cover the opened tool */
+          setTimeout(function(){
+            document.body.classList.remove("cx-modal-open");
+            document.body.style.overflow="";
+            var app2=document.getElementById("appView");
+            if(app2)app2.classList.remove("hidden");
+            var chat=document.getElementById("view-chat");
+            if(chat && chat.classList.contains("hidden") && typeof switchView==="function")switchView("chat");
+            window.scrollTo(0,0);
+          },350);
+          return;
+        }
       }
       if(view && ["home","edit","video","chat","creations","plans"].indexOf(view)>-1
          && typeof switchView==="function") switchView(view);
