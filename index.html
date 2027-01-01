@@ -5099,8 +5099,23 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
         <p class="small" id="logsCount"></p>
         <div class="msg" id="logsMsg" role="status" aria-live="polite"></div>
         <pre id="liveLogs" aria-label="Live request logs"></pre></div><div id="admin-users" class="card">
-        <input id="userSearch" type="search" placeholder="Search by name or email" autocomplete="off" aria-label="Search users by name or email">
+        <div id="usersSummary" class="users-summary" aria-label="User summary"></div>
+        <div class="users-toolbar">
+          <input id="userSearch" type="search" placeholder="Search by name or email" autocomplete="off" aria-label="Search users by name or email">
+          <select id="userRoleFilter" aria-label="Filter users by role">
+            <option value="">All roles</option>
+            <option value="admin">Admins</option>
+            <option value="user">Users</option>
+          </select>
+          <select id="userStatusFilter" aria-label="Filter users by status">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="deactivated">Deactivated</option>
+          </select>
+          <button class="btn" id="exportUsersBtn" type="button">Export CSV</button>
+        </div>
         <p class="small" id="usersCount"></p>
+        <div class="msg" id="usersMsg" role="status" aria-live="polite"></div>
         <div id="usersList"></div>
       </div>
 
@@ -10108,15 +10123,77 @@ function userById(id){
   for(var i=0;i<state.users.length;i++) if(state.users[i].id === id) return state.users[i];
   return null;
 }
+function userIsAdmin(u){
+  var r = String((u && u.role) || "").trim().toLowerCase().replace(/[\s-]+/g,"_");
+  return r === "admin" || r === "superadmin" || r === "super_admin";
+}
+function filteredUsers(){
+  var q = (($("userSearch") && $("userSearch").value) || "").trim().toLowerCase();
+  var role = ($("userRoleFilter") && $("userRoleFilter").value) || "";
+  var status = ($("userStatusFilter") && $("userStatusFilter").value) || "";
+  return (state.users || []).filter(function(u){
+    if(q && (u.name||"").toLowerCase().indexOf(q)===-1 && (u.email||"").toLowerCase().indexOf(q)===-1) return false;
+    if(role === "admin" && !userIsAdmin(u)) return false;
+    if(role === "user" && userIsAdmin(u)) return false;
+    if(status === "active" && !u.is_active) return false;
+    if(status === "deactivated" && u.is_active) return false;
+    return true;
+  }).slice().sort(function(a,b){
+    return (new Date(b.created_at||0) - new Date(a.created_at||0)) ||
+      String(a.email||"").localeCompare(String(b.email||""));
+  });
+}
 function renderUsers(){
-  var q = ($("userSearch").value || "").toLowerCase();
-  var list = state.users.filter(function(u){return !q || (u.name||"").toLowerCase().indexOf(q)!==-1 || (u.email||"").toLowerCase().indexOf(q)!==-1;});
-  $("usersList").innerHTML = list.length ? "<div style='overflow-x:auto'><table class='utable'><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Registered</th><th>Free tokens</th><th>Plan tokens</th><th>Used tokens</th><th>Tokens left</th><th>Actions</th></tr></thead><tbody>" + list.map(function(u){
-    return "<tr><td><b>"+esc(u.name||"(no name)")+"</b><br><span class='meta'>"+esc(u.email)+"</span></td><td>"+(u.role==="admin"?"Admin":"User")+"</td><td>"+(u.is_active?"Active":"Deactivated")+"</td><td>"+fmtDate(u.created_at)+"</td><td>"+(u.free_edits*10)+"</td><td>"+(u.paid_edits*10)+"</td><td>"+(u.edits_used*10)+"</td><td><b>"+(u.role==="admin"?"Unlimited":balance(u))+"</b></td><td><button class='btn' data-edituser='"+u.id+"' type='button'>Edit</button></td></tr>";
-  }).join("") + "</tbody></table></div>" : "<p class='small'>No users.</p>";
-  $("usersCount").textContent = list.length + (list.length===1?" user":" users");
-  document.querySelectorAll("#usersList [data-act]").forEach(function(b){b.addEventListener("click",function(){userAction(b.getAttribute("data-act"),b.getAttribute("data-id"));});});
+  var all = state.users || [];
+  var list = filteredUsers();
+  var active = all.filter(function(u){return !!u.is_active;}).length;
+  var admins = all.filter(userIsAdmin).length;
+  var deactivated = all.length - active;
+  if($("usersSummary")) $("usersSummary").innerHTML =
+    [["Total users",all.length],["Active",active],["Admins",admins],["Deactivated",deactivated]]
+    .map(function(x){return "<div class='stat'><div class='n'>"+x[1]+"</div><div class='l'>"+x[0]+"</div></div>";}).join("");
+  var filtering = (($("userSearch").value||"").trim() || $("userRoleFilter").value || $("userStatusFilter").value);
+  $("usersList").innerHTML = list.length ? "<div class='users-table-wrap'><table class='utable'><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Registered</th><th>Free tokens</th><th>Plan tokens</th><th>Used tokens</th><th>Tokens left</th><th>Actions</th></tr></thead><tbody>" + list.map(function(u){
+    var adm = userIsAdmin(u), left = balance(u);
+    var leftCell = adm ? "<b>Unlimited</b>" :
+      left === 0 ? "<span class='tag bad' title='No tokens left'>0 · Empty</span>" :
+      left <= 20 ? "<span class='tag warn' title='Low tokens'>"+left+" · Low</span>" :
+      "<b>"+left+"</b>";
+    return "<tr"+(!u.is_active?" class='user-row-off'":"")+"><td><b>"+esc(u.name||"(no name)")+"</b><br><span class='meta'>"+esc(u.email)+"</span></td>"+
+      "<td><span class='tag "+(adm?"acc":"")+"'>"+(adm?"Admin":"User")+"</span></td>"+
+      "<td><span class='tag "+(u.is_active?"ok":"bad")+"'>"+(u.is_active?"Active":"Deactivated")+"</span></td>"+
+      "<td>"+fmtDate(u.created_at)+"</td><td>"+((u.free_edits||0)*10)+"</td><td>"+((u.paid_edits||0)*10)+"</td><td>"+((u.edits_used||0)*10)+"</td>"+
+      "<td>"+leftCell+"</td><td><button class='btn' data-edituser='"+esc(u.id)+"' type='button'>Edit</button></td></tr>";
+  }).join("") + "</tbody></table></div>" :
+    "<div class='users-empty'><p>"+(all.length ? "No users match your search or filters." : "No users yet.")+"</p>"+
+    (filtering ? "<button class='btn' id='clearUserFiltersBtn' type='button'>Clear search &amp; filters</button>" : "")+"</div>";
+  $("usersCount").textContent = "Showing " + list.length + " of " + all.length + (all.length===1?" user":" users");
+  var exp = $("exportUsersBtn"); if(exp) exp.disabled = !list.length;
   document.querySelectorAll("#usersList [data-edituser]").forEach(function(b){b.addEventListener("click",function(){if(window.openCxEditUser)openCxEditUser(b.getAttribute("data-edituser"));});});
+  var clr = $("clearUserFiltersBtn");
+  if(clr) clr.addEventListener("click", function(){
+    $("userSearch").value = ""; $("userRoleFilter").value = ""; $("userStatusFilter").value = "";
+    renderUsers(); $("userSearch").focus();
+  });
+}
+function exportUsersCsv(){
+  var list = filteredUsers();
+  if(!list.length){ msg("usersMsg","No users to export.","err"); return; }
+  function cell(v){ return '"' + String(v==null?"":v).replace(/"/g,'""') + '"'; }
+  var rows = [["Name","Email","Role","Status","Registered","Free tokens","Plan tokens","Used tokens","Tokens left"]];
+  list.forEach(function(u){
+    rows.push([u.name||"", u.email||"", userIsAdmin(u)?"Admin":"User",
+      u.is_active?"Active":"Deactivated", fmtDate(u.created_at),
+      (u.free_edits||0)*10, (u.paid_edits||0)*10, (u.edits_used||0)*10,
+      userIsAdmin(u)?"Unlimited":balance(u)]);
+  });
+  var csv = "\ufeff" + rows.map(function(r){return r.map(cell).join(",");}).join("\r\n");
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download = "pixora-users.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  msg("usersMsg","Exported " + list.length + (list.length===1?" user":" users") + " to CSV.","ok");
 }
 function patchProfile(id, patch, okText){
   sbFetch("/rest/v1/profiles?id=eq." + id, {method:"PATCH", prefer:"return=representation", body:patch})
@@ -11094,6 +11171,9 @@ $("chatMicBtn").addEventListener("click", function(){
 renderChat(); renderChatHistory();
 $("buyBtn").addEventListener("click", submitPayment);
 $("userSearch").addEventListener("input", debounce(renderUsers, 140));
+$("userRoleFilter").addEventListener("change", renderUsers);
+$("userStatusFilter").addEventListener("change", renderUsers);
+$("exportUsersBtn").addEventListener("click", exportUsersCsv);
 $("paymentSearch").addEventListener("input", debounce(renderPayments, 140));
 $("paymentStatusFilter").addEventListener("change", renderPayments);
 $("savePlanBtn").addEventListener("click", savePlan);
@@ -17163,6 +17243,21 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
 #cxAdminModal .utable summary.btn,#cxAdminModal .utable button.btn{display:inline-flex;justify-content:center;min-width:64px;padding:8px 12px;box-sizing:border-box;white-space:nowrap}
 #cxAdminModal #usersList>div{overflow-x:visible!important}
 #cxAdminModal pre.sql,#cxAdminModal #liveLogs{max-width:100%;overflow:auto}
+#cxAdminModal #admin-users{padding:20px}
+#cxAdminModal .users-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+#cxAdminModal .users-summary .stat{min-width:0}
+#cxAdminModal .users-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+#cxAdminModal .users-toolbar input{flex:1 1 260px;height:44px;min-height:44px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:14px}
+#cxAdminModal .users-toolbar select{flex:0 1 170px;height:44px;min-height:44px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:14px}
+#cxAdminModal .users-toolbar .btn{min-height:44px;padding:10px 16px;box-sizing:border-box}
+#cxAdminModal .users-toolbar .btn:disabled{opacity:.55;cursor:not-allowed}
+#cxAdminModal #usersCount{margin:10px 0 0;color:var(--muted)}
+#cxAdminModal #admin-users #usersMsg{margin-top:12px}
+#cxAdminModal .users-table-wrap{overflow-x:visible;margin-top:12px}
+#cxAdminModal .utable .tag{white-space:nowrap}
+#cxAdminModal .utable tr.user-row-off td{opacity:.62}
+#cxAdminModal .users-empty{text-align:center;padding:28px 16px;color:var(--muted)}
+#cxAdminModal .users-empty .btn{margin-top:12px;min-height:40px;padding:9px 16px}
 #cxAdminModal #admin-plans{padding:20px}
 #cxAdminModal #admin-plans #planFormTitle{margin:0 0 4px}
 #cxAdminModal .plan-form-grid{display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(130px,1fr));gap:14px;align-items:start}
@@ -17275,6 +17370,10 @@ html[data-theme="dark"] #cxAdminModal #liveLogs .log-slow{color:#fcd34d}
  #cxAdminModal .settings-savebar{align-items:stretch}
  #cxAdminModal #settingsDirtyText{flex:1 1 100%}
  #cxAdminModal #saveSettingsBtn{flex:1 1 100%}
+ #cxAdminModal #admin-users{padding:14px}
+ #cxAdminModal .users-summary{grid-template-columns:1fr 1fr}
+ #cxAdminModal .users-toolbar input,#cxAdminModal .users-toolbar select,#cxAdminModal .users-toolbar .btn{flex:1 1 100%}
+ #cxAdminModal .users-table-wrap{overflow-x:auto!important}
  #cxAdminModal #admin-logs{padding:14px}
  #cxAdminModal .logs-summary{grid-template-columns:1fr 1fr}
  #cxAdminModal .logs-toolbar input,#cxAdminModal .logs-toolbar select{flex:1 1 100%}
