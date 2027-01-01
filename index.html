@@ -18910,5 +18910,89 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape")document.b
  document.addEventListener('focusin',function(){setTimeout(upd,100);setTimeout(upd,400)});
  document.addEventListener('focusout',function(){setTimeout(upd,400)});upd();})();
 </script>
-<style id="pixora-tool-icons">#cxTools .cx-tool .cx-tool-ic{display:inline-flex!important;width:20px!important;height:20px!important;flex:0 0 20px!important}#cxTools .cx-tool svg{width:20px!important;height:20px!important;flex:0 0 20px!important;color:var(--muted)}#cxTools .cx-tool:hover svg,#cxTools .cx-tool.on svg{color:var(--cx-accent,#009e7a)}@media(max-width:639px){#cxTools .cx-tool .cx-tool-ic{display:inline-flex!important;width:20px!important;height:20px!important;flex:0 0 20px!important}#cxTools .cx-tool svg{width:21px!important;height:21px!important;flex-basis:21px!important}}</style></body>
+<style id="pixora-tool-icons">#cxTools .cx-tool .cx-tool-ic{display:inline-flex!important;width:20px!important;height:20px!important;flex:0 0 20px!important}#cxTools .cx-tool svg{width:20px!important;height:20px!important;flex:0 0 20px!important;color:var(--muted)}#cxTools .cx-tool:hover svg,#cxTools .cx-tool.on svg{color:var(--cx-accent,#009e7a)}@media(max-width:639px){#cxTools .cx-tool .cx-tool-ic{display:inline-flex!important;width:20px!important;height:20px!important;flex:0 0 20px!important}#cxTools .cx-tool svg{width:21px!important;height:21px!important;flex-basis:21px!important}}</style>
+<script id="pixora-auto-refresh">
+(function(){
+ var TTL={profile:15000,plans:30000,payments:15000,support:30000,admin:15000,chats:30000,settings:30000};
+ var last={},busy={},counts={};
+ function logged(){try{return !!(window.state&&state.user&&state.token)}catch(e){return false}}
+ function run(key,fn,force){
+  if(!logged()||typeof fn!=="function")return false;
+  var now=Date.now();
+  if(busy[key])return false;
+  if(!force&&last[key]&&now-last[key]<TTL[key])return false;
+  busy[key]=true;last[key]=now;counts[key]=(counts[key]||0)+1;
+  try{var r=fn();if(r&&r.then)r.then(done,done);else setTimeout(done,800);}catch(e){done()}
+  function done(){busy[key]=false}
+  return true;
+ }
+ function profile(force){return run("profile",function(){
+   return fetchProfile().then(function(p){if(p){state.profile=p;renderHeader();
+     if(window.cxAcctPaint)cxAcctPaint();}}).catch(function(){});
+ },force)}
+ function plans(force){return run("plans",function(){loadPlans()},force)}
+ function payments(force){return run("payments",function(){loadMyPayments()},force)}
+ function support(force){return run("support",function(){
+   if(window.checkSupportReplies)checkSupportReplies();
+   if(window.loadAdminSupport&&typeof isAdmin==="function"&&isAdmin())loadAdminSupport();
+ },force)}
+ function admin(force){return run("admin",function(){
+   if(typeof isAdmin==="function"&&isAdmin())return loadAdmin(!!force);
+ },force)}
+ function chats(force){return run("chats",function(){loadChatsFromDb()},force)}
+ function settings(force){return run("settings",function(){
+   if(window.loadAuthSettings)loadAuthSettings();
+ },force)}
+ function forView(name,force){
+   profile(force);
+   if(name==="plans"){plans(force);payments(force)}
+   else if(name==="mypay"){payments(force);plans(force)}
+   else if(name==="chat"){chats(force);support(force)}
+   else if(name==="settings"){payments(force);support(force)}
+   else if(name==="edit"||name==="video"||name==="home"){plans(force)}
+ }
+ function visibleRefresh(force){
+   if(document.hidden||!logged())return;
+   profile(force);support(force);
+   var v=document.querySelector("[data-view].on,[data-mview].on");
+   if(v)forView(v.getAttribute("data-view")||v.getAttribute("data-mview"),force);
+   var adm=document.getElementById("cxAdminModal");
+   if(adm&&!adm.classList.contains("hidden"))admin(force);
+   var acct=document.getElementById("cxAcctModal");
+   if(acct&&!acct.classList.contains("hidden")){payments(force);plans(force);support(force)}
+ }
+ /* Navigation hooks */
+ if(typeof switchView==="function"){var _sv=switchView;
+   switchView=function(name){var r=_sv.apply(this,arguments);
+     setTimeout(function(){forView(name,false)},50);return r};}
+ if(typeof switchAdmin==="function"){var _sa=switchAdmin;
+   switchAdmin=function(name){var r=_sa.apply(this,arguments);
+     setTimeout(function(){admin(false);if(name==="support")support(false)},50);return r};}
+ if(window.openCxAdmin){var _oa=window.openCxAdmin;
+   window.openCxAdmin=function(){var r=_oa.apply(this,arguments);
+     setTimeout(function(){admin(false);support(false)},80);return r};}
+ /* Profile/account modal open + pane clicks */
+ document.addEventListener("click",function(e){
+   var t=e.target.closest&&e.target.closest("[data-acct],[data-cxacct],#sideProfile,#whoami,.cx-side-profile,[data-admin]");
+   if(t)setTimeout(function(){visibleRefresh(false)},120);
+   /* After mutating actions, refresh reflected data (debounced) */
+   var b=e.target.closest&&e.target.closest("button");
+   if(b&&/save|submit|approve|reject|delete|update|send|buy|generate|create|edit|activate|deactivate|reply|close/i.test(b.textContent||"")){
+     clearTimeout(window._pxRefT);
+     window._pxRefT=setTimeout(function(){visibleRefresh(true)},1800);
+   }
+ },true);
+ /* Focus / visibility return */
+ document.addEventListener("visibilitychange",function(){
+   if(!document.hidden)visibleRefresh(false);});
+ window.addEventListener("focus",function(){visibleRefresh(false)});
+ window.addEventListener("online",function(){visibleRefresh(true)});
+ /* Polling: 60s, visible tab only, TTL dedupe prevents spam */
+ setInterval(function(){visibleRefresh(false)},60000);
+ window.pixoraRefresh={profile:profile,plans:plans,payments:payments,
+   support:support,admin:admin,chats:chats,all:function(f){visibleRefresh(!!f)},
+   counts:counts,last:last};
+})();
+</script>
+</body>
 </html>
