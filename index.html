@@ -5099,7 +5099,7 @@ Deno.serve(async (req) => {
       const res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-        body: JSON.stringify({ model: "agnes-2.5-flash", messages }),
+        body: JSON.stringify({ model: "agnes-3.0-flash", messages }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) return json({ error: "agnes_" + res.status,
@@ -5118,7 +5118,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
         body: JSON.stringify({
-          model: "agnes-2.5-flash",
+          model: "agnes-3.0-flash",
           messages: [{ role: "user", content: [
             { type: "text", text: cleanText(body.instruction, 4000) +
               " Include photorealistic, sharp, natural-skin detail and " +
@@ -5284,7 +5284,7 @@ Deno.serve(async (req) => {
       const res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-        body: JSON.stringify({ model: "agnes-2.5-flash",
+        body: JSON.stringify({ model: "agnes-3.0-flash",
           messages: [{ role: "user", content: parts }] }),
       });
       const data = await res.json().catch(() => null);
