@@ -3758,6 +3758,31 @@ html[data-theme="dark"] .cx-balance-pill{border-color:rgba(0,200,150,.4);backgro
 .cx-think-item svg{width:16px;height:16px;display:none}
 .cx-think-item.on svg{display:block}
 .cx-input-wrap{position:relative}
+/* AI translator tool banner (ChatX): mx-3 mt-1, rounded-xl, brand-50, px-3 py-1.5, text-xs */
+.cx-tool-banner{margin:4px 12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
+ border-radius:12px;background:#e6f7f2;color:#075e4a;padding:6px 12px;font-size:12px;line-height:1.4}
+.cx-tool-banner.hidden{display:none!important}
+html[data-theme="dark"] .cx-tool-banner{background:rgba(0,168,132,.16);color:#a7f3d0}
+.cx-tool-banner-ic{width:16px;height:16px;flex:0 0 auto;display:inline-flex}
+.cx-tool-banner-ic svg{width:16px;height:16px}
+.cx-tool-banner-name{font-weight:500}
+.cx-tool-banner-note{color:rgba(7,94,74,.8)}
+html[data-theme="dark"] .cx-tool-banner-note{color:rgba(167,243,208,.8)}
+.cx-tool-banner-opt{display:inline-flex;align-items:center;gap:4px;margin:0;font-size:12px;font-weight:400}
+.cx-tool-banner select{width:auto!important;max-width:160px;min-height:0!important;height:auto!important;
+ border-radius:6px!important;border:1px solid #a7e8d5!important;background-color:rgba(255,255,255,.7)!important;
+ background-position:right 6px center;padding:2px 24px 2px 6px!important;font-size:12px!important;
+ font-weight:500;color:#064e3b!important;cursor:pointer;box-shadow:none!important}
+html[data-theme="dark"] .cx-tool-banner select{border-color:rgba(0,200,150,.35)!important;
+ background-color:rgba(0,0,0,.25)!important;color:#d1fae5!important}
+.cx-tool-banner select:focus{border-color:#00a884!important;outline:none;box-shadow:0 0 0 1px #00a884!important}
+.cx-tool-off{margin-left:auto;border:0;background:none;color:inherit;border-radius:6px;padding:2px;
+ display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:0}
+.cx-tool-off:hover{background:rgba(0,168,132,.14)}
+html[data-theme="dark"] .cx-tool-off:hover{background:rgba(0,200,150,.2)}
+.cx-tool-off svg{width:16px;height:16px}
+.cx-tool-off:focus-visible{outline:2px solid #00a884;outline-offset:1px}
+@media(max-width:639px){.cx-tool-banner-note,.cx-tool-banner-label{display:none}}
 .gpt-composer.cx-composer textarea{display:block;width:100%;box-sizing:border-box;resize:none;
  background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;
  color:var(--ink);font:inherit;font-size:16px;line-height:1.5;min-height:52px;max-height:240px;
@@ -4869,7 +4894,8 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
                   </div>
                 </div>
                 <div class="cx-input-wrap">
-                  <textarea id="chatInput" placeholder="What would you like to know?" rows="1" aria-label="Chat message"></textarea>
+                  <div class="cx-tool-banner hidden" id="cxToolBanner" data-tool-banner="translate"><span class="cx-tool-banner-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></span><span class="cx-tool-banner-name">AI translator</span><span class="cx-tool-banner-note">&middot; Every message in this chat goes through this tool</span><label class="cx-tool-banner-opt"><span class="cx-tool-banner-label">Target language</span><select id="cxTranslateLang" data-tool-opt="lang" aria-label="Target language"><option value="de">German</option><option value="en" selected>English</option><option value="te">Telugu</option><option value="fr">French</option><option value="es">Spanish</option><option value="it">Italian</option><option value="pt">Portuguese</option><option value="nl">Dutch</option><option value="pl">Polish</option><option value="tr">Turkish</option><option value="ru">Russian</option><option value="uk">Ukrainian</option><option value="zh">Chinese</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="ta">Tamil</option><option value="kn">Kannada</option><option value="ml">Malayalam</option><option value="bn">Bengali</option><option value="mr">Marathi</option><option value="ur">Urdu</option><option value="sv">Swedish</option><option value="da">Danish</option><option value="no">Norwegian</option><option value="fi">Finnish</option><option value="cs">Czech</option><option value="el">Greek</option><option value="hu">Hungarian</option><option value="ro">Romanian</option></select></label><label class="cx-tool-banner-opt"><span class="cx-tool-banner-label">Tone</span><select id="cxTranslateTone" data-tool-opt="tone" aria-label="Tone"><option value="neutral" selected>Neutral</option><option value="formal">Formal</option><option value="casual">Casual</option></select></label><button type="button" class="cx-tool-off" id="cxToolOff" aria-label="End tool, stay in chat" title="End tool, stay in chat" data-tool-off><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+                  <textarea id="chatInput" placeholder="What would you like to know?" data-placeholder="What would you like to know?" rows="1" aria-label="Chat message" spellcheck="false"></textarea>
                   <button type="button" class="cx-clear hidden" id="cxClearInput" aria-label="Clear text" title="Clear text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
                 </div>
                 <div class="cx-tool-row">
@@ -4880,6 +4906,7 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
                       <span class="cx-pop-head">AI tools</span>
                       <button type="button" class="cx-pop-item" data-goto="edit"><span class="cx-pop-main"><span class="cx-pop-name">Photo edit</span><span class="cx-pop-desc">Edit a photo from a description</span></span></button>
                       <button type="button" class="cx-pop-item" data-goto="video"><span class="cx-pop-main"><span class="cx-pop-name">Video edit</span><span class="cx-pop-desc">Face swap into a reference video</span></span></button>
+                      <button type="button" class="cx-pop-item" id="cxMenuTranslator"><span class="cx-pop-main"><span class="cx-pop-name">AI translator</span><span class="cx-pop-desc">Every message in this chat gets translated</span></span></button>
                       <button type="button" class="cx-pop-item" data-goto="creations"><span class="cx-pop-main"><span class="cx-pop-name">My media</span><span class="cx-pop-desc">Your saved photos and videos</span></span></button>
                       <button type="button" class="cx-pop-item" data-goto="plans"><span class="cx-pop-main"><span class="cx-pop-name">Buy tokens</span><span class="cx-pop-desc">Plans and token packs</span></span></button>
                     </span>
@@ -9136,6 +9163,7 @@ function loadChatsFromDb(retried){
   });
 }
 function newChat(){
+  if(window.cxEndTool) window.cxEndTool(true, true);
   state.chatGen++; state.chatBusy = false;
   state.activeChatId = null; state.chat = [];
   state.chatAttachments = []; renderAttachChips();
@@ -9318,6 +9346,7 @@ function renderChatChips(list){
     }).join("");
 }
 function renderChat(){
+  if(window.cxSyncToolBanner) window.cxSyncToolBanner();
   var empty = !state.chat.length && !state.chatBusy;
   $("gptShell").classList.toggle("is-empty", empty);
   $("chatEmpty").classList.toggle("hidden", !empty);
@@ -9529,6 +9558,12 @@ function askAssistant(){
     }
     return out;
   });
+  var cxToolIns = window.cxToolInstruction ? window.cxToolInstruction() : "";
+  if(cxToolIns && payload.length){
+    var cxToolLast = payload[payload.length - 1];
+    payload[payload.length - 1] = {role: cxToolLast.role,
+      content: cxToolIns + "\n\n" + cxToolLast.content, images: cxToolLast.images};
+  }
   var cxSys = [];
   if(cxCtx.thinking === "medium") cxSys.push("Think step by step briefly before answering, then give a clear, well-structured answer.");
   if(cxCtx.thinking === "high") cxSys.push("Think very carefully and in depth before answering. Consider edge cases, then give a thorough, well-structured answer.");
@@ -13032,11 +13067,6 @@ function runChat(prompt){close();if(window.switchView)switchView("chat");
 
 /* ---- AI prompt tools (run in Pixora Chat) ---- */
 var PROMPTS={
- translate:{t:"AI translator",d:"Translate text with AI Chat. The source language is detected automatically.",opt:"Translate to",
-   langs:["English","Telugu","Hindi","Tamil","Kannada","Malayalam","Urdu","Bengali","Marathi","Spanish","French","German","Arabic","Japanese","Chinese"],
-   ph:"Type or paste text to translate",
-   make:function(v,o){return "Translate the following text to "+(o||"English")+
-     ". Keep the meaning, tone and line breaks. Give only the translation, nothing else:\n\n"+v;}},
  grammar:{t:"Grammar Check",d:"Fix grammar and spelling with AI Chat.",ph:"Type or paste text to check",
    make:function(v){return "Correct the grammar and spelling of this text. Give the corrected text first, then a short list of what changed:\n\n"+v;}},
  paraphrase:{t:"Paraphrase text",d:"Rewrite text in fresh words with AI Chat.",opt:"Tone (e.g. simple, formal, friendly)",ph:"Type or paste text to rewrite",
@@ -13200,9 +13230,107 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
     if(p){p.value=preset;setTimeout(function(){p.focus();
       p.setSelectionRange(p.value.length,p.value.length);},80);}return;}
   var id=b.getAttribute("data-tool");if(!id)return;
+  if(id==="translate"){if(window.cxStartTranslator)window.cxStartTranslator();return;}
   if(PROMPTS[id])promptTool(id);
   else if(IMG[id])imageTool(id);
   else if(TOOLS[id])TOOLS[id]();});});
+})();
+</script>
+
+<script>
+/* AI translator composer banner (ChatX): no popup. Clicking the tool shows
+   the banner above the textarea; every message in this chat is translated
+   to the target language / tone until the tool is ended with the x. */
+(function(){
+ var banner=document.getElementById("cxToolBanner"),
+     input=document.getElementById("chatInput"),
+     langSel=document.getElementById("cxTranslateLang"),
+     toneSel=document.getElementById("cxTranslateTone"),
+     offBtn=document.getElementById("cxToolOff");
+ if(!banner||!input||!langSel||!toneSel||!offBtn)return;
+ var KEY="pixoraTranslator", CHATKEY="pixoraChatTools";
+ var active=false, toolChatId=null, pending=false;
+ try{var saved=JSON.parse(localStorage.getItem(KEY)||"{}");
+   if(saved.lang)langSel.value=saved.lang;
+   if(saved.tone)toneSel.value=saved.tone;}catch(e){}
+ if(!langSel.value)langSel.value="en";
+ if(!toneSel.value)toneSel.value="neutral";
+ function savePrefs(){try{localStorage.setItem(KEY,JSON.stringify(
+   {lang:langSel.value,tone:toneSel.value}));}catch(e){}}
+ function chatTools(){try{var m=JSON.parse(localStorage.getItem(CHATKEY)||"{}");
+   return (m&&typeof m==="object")?m:{};}catch(e){return{};}}
+ function rememberForChat(){
+   if(!toolChatId)return;
+   var m=chatTools();m[toolChatId]={tool:"translate",lang:langSel.value,tone:toneSel.value};
+   try{localStorage.setItem(CHATKEY,JSON.stringify(m));}catch(e){}}
+ function forgetChat(id){
+   if(!id)return;var m=chatTools();delete m[id];
+   try{localStorage.setItem(CHATKEY,JSON.stringify(m));}catch(e){}}
+ function langName(){
+   var o=langSel.options[langSel.selectedIndex];
+   return o?o.textContent.trim():"English";}
+ function render(){
+   banner.classList.toggle("hidden",!active);
+   input.placeholder=active?"Enter text to translate\u2026":
+     (input.getAttribute("data-placeholder")||"What would you like to know?");
+   document.querySelectorAll('#cxTools .cx-tool[data-tool="translate"]')
+     .forEach(function(b){b.classList.toggle("on",active);});
+ }
+ function start(){
+   active=true;
+   toolChatId=(window.state&&state.activeChatId)||null;
+   pending=!toolChatId;
+   if(toolChatId)rememberForChat();
+   if(window.switchView)switchView("chat");
+   /* switchView -> renderChat -> sync must not kill the tool we just started */
+   active=true;render();
+   setTimeout(function(){input.focus();},60);
+ }
+ function end(silent,keepMemory){
+   if(!active&&banner.classList.contains("hidden"))return;
+   if(toolChatId&&!keepMemory)forgetChat(toolChatId);
+   active=false;toolChatId=null;pending=false;render();
+   if(!silent)input.focus();
+ }
+ window.cxStartTranslator=start;
+ window.cxEndTool=end;
+ /* Keep banner tied to its chat: opening another chat restores that
+    chat's tool (or none); a plain new chat has no banner. */
+ window.cxSyncToolBanner=function(){
+   var cid=(window.state&&state.activeChatId)||null;
+   if(window.state&&!state.user){if(active)end(true,true);return;}
+   if(active&&pending&&cid){toolChatId=cid;pending=false;rememberForChat();render();return;}
+   if(active&&toolChatId&&cid!==toolChatId){
+     var m=chatTools()[cid];
+     if(m&&m.tool==="translate"){toolChatId=cid;
+       if(m.lang)langSel.value=m.lang;if(m.tone)toneSel.value=m.tone;render();}
+     else end(true,true);
+     return;}
+   if(!active&&cid){
+     var s=chatTools()[cid];
+     if(s&&s.tool==="translate"){active=true;toolChatId=cid;pending=false;
+       if(s.lang)langSel.value=s.lang;if(s.tone)toneSel.value=s.tone;render();}}
+ };
+ /* Instruction wrapped around every sent message (user bubble keeps the
+    original text; only the AI payload gets the translate instruction). */
+ window.cxToolInstruction=function(){
+   if(!active)return "";
+   var cid=(window.state&&state.activeChatId)||null;
+   if(pending&&cid){toolChatId=cid;pending=false;rememberForChat();}
+   if(toolChatId&&cid&&toolChatId!==cid)return "";
+   return "[AI translator tool: Translate the user's message below into "+
+     langName()+" with a "+toneSel.value+" tone. The source language is "+
+     "detected automatically. Keep the meaning, names, numbers and line "+
+     "breaks. Reply with only the translation, nothing else.]";
+ };
+ langSel.addEventListener("change",function(){
+   savePrefs();rememberForChat();input.focus();});
+ toneSel.addEventListener("change",function(){
+   savePrefs();rememberForChat();input.focus();});
+ offBtn.addEventListener("click",function(){end(false);});
+ var menuBtn=document.getElementById("cxMenuTranslator");
+ if(menuBtn)menuBtn.addEventListener("click",start);
+ render();
 })();
 </script>
 
