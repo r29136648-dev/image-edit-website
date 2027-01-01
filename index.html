@@ -5104,7 +5104,7 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
           <div class="plan-field"><label class="f" for="planDays">Days</label><input id="planDays" type="number" min="0" max="3650" step="1" inputmode="numeric" placeholder="30" value="30" autocomplete="off" aria-describedby="planDaysHint"><p class="small plan-hint" id="planDaysHint">0 means no expiry.</p></div>
         </div>
         <div class="row plan-form-actions">
-          <button class="btn primary" id="savePlanBtn" type="button">Save plan</button>
+          <button class="btn primary" id="savePlanBtn" type="button">Create plan</button>
           <button class="btn hidden" id="cancelPlanBtn" type="button">Cancel editing</button>
         </div>
         <div class="msg" id="planMsg" role="status" aria-live="polite"></div>
@@ -10024,7 +10024,7 @@ function resetPlanForm(focusName){
   $("planEdits").value = ""; $("planDays").value = "30";
   ["planName","planPrice","planEdits","planDays"].forEach(function(id){ setPlanFieldError(id,false); });
   $("cancelPlanBtn").classList.add("hidden");
-  $("savePlanBtn").textContent = "Save plan";
+  $("savePlanBtn").textContent = "Create plan";
   $("savePlanBtn").disabled = false;
   $("planFormTitle").textContent = "Create plan";
   document.querySelectorAll("#adminPlansList .plan-card.editing").forEach(function(card){
@@ -10040,7 +10040,7 @@ function editPlan(p){
   $("planDays").value = (p.days == null ? 30 : p.days);
   ["planName","planPrice","planEdits","planDays"].forEach(function(id){ setPlanFieldError(id,false); });
   $("cancelPlanBtn").classList.remove("hidden");
-  $("savePlanBtn").textContent = "Update plan";
+  $("savePlanBtn").textContent = "Save changes";
   $("planFormTitle").textContent = "Edit plan — " + (p.name || "Plan");
   msg("planMsg", "Editing " + (p.name || "plan") + ". Save or cancel editing.", "ok");
   document.querySelectorAll("#adminPlansList .plan-card").forEach(function(card){
@@ -10145,7 +10145,7 @@ function savePlan(){
     is_active: existing ? !!existing.is_active : true};
   var saveBtn = $("savePlanBtn");
   saveBtn.disabled = true;
-  saveBtn.textContent = id ? "Updating..." : "Saving...";
+  saveBtn.textContent = id ? "Saving changes..." : "Creating plan...";
   var req = id
     ? sbFetch("/rest/v1/plans?id=eq." + encodeURIComponent(id), {method:"PATCH", body:body})
     : sbFetch("/rest/v1/plans", {method:"POST", body:body});
@@ -10156,7 +10156,7 @@ function savePlan(){
     $("planName").focus();
   }).catch(function(e){
     saveBtn.disabled = false;
-    saveBtn.textContent = id ? "Update plan" : "Save plan";
+    saveBtn.textContent = id ? "Save changes" : "Create plan";
     msg("planMsg", /duplicate|unique/i.test(e.message) ? "A plan with this name already exists. Use another name." : e.message, "err");
   });
 }
