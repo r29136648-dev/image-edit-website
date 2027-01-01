@@ -4145,7 +4145,7 @@ textarea:focus,input:focus{outline:none!important;border-color:transparent!impor
         <button class="tab" data-admin="settings" type="button">Settings</button><button class="tab" data-admin="logs" type="button">Logs</button>
       </div>
 
-      <div id="admin-logs" class="card hidden"><h2>Live Logs</h2><pre id="liveLogs"></pre></div><div id="admin-users" class="card">
+      <div id="admin-logs" class="card hidden"><h2>Live Logs</h2><button onclick="navigator.clipboard.writeText(_logs.join(String.fromCharCode(10)))">Copy all logs</button><pre id="liveLogs"></pre></div><div id="admin-users" class="card">
         <h2>Users</h2>
         <input id="userSearch" type="search" placeholder="Search by name or email" autocomplete="off" aria-label="Search users by name or email">
         <p class="small" id="usersCount"></p>
