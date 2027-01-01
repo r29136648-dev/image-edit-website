@@ -3618,15 +3618,6 @@ body.cx-side-collapsed .app-side .side-who{display:none!important}
 .pinmark{display:inline-flex;vertical-align:-2px;margin-right:6px;color:#00a884}
 .pinmark svg{width:13px;height:13px}
 .app-side .cx-legacy-tabs,.app-side .side-invite{display:none!important}
-.app-side .cx-side-admin{display:flex!important;align-items:center;gap:10px;width:calc(100% - 16px);margin:8px 8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:600 14px inherit;text-align:left;cursor:pointer;flex:0 0 auto}
-.app-side .cx-side-admin.hidden{display:none!important}
-.app-side .cx-side-admin:hover{background:var(--hover)}
-.app-side .cx-side-admin svg{width:18px;height:18px;flex:0 0 18px;color:#00a884}
-.app-side .cx-side-admin-badge{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#00775f;background:rgba(0,168,132,.12);border-radius:999px;padding:2px 8px;white-space:nowrap}
-body.cx-side-collapsed .app-side .cx-side-admin{width:auto;margin:8px auto 0;padding:10px}
-body.cx-side-collapsed .app-side .cx-side-admin span{display:none!important}
-.app-side .cx-side-admin{margin-top:auto!important}
-.app-side:has(.cx-side-admin:not(.hidden)) .side-foot{margin-top:0!important}
 .app-side .side-foot{flex:0 0 auto!important;margin-top:auto!important;padding:6px 12px!important;
  border-top:1px solid var(--line)!important;gap:8px!important}
 .app-side .side-profile{padding:6px 8px!important;border-radius:12px!important;gap:10px!important}
@@ -4252,7 +4243,6 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
         <button class="tab" data-view="settings" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>Settings</button>
       </nav>
       <button class="side-invite" data-invite type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Invite friends<span class="invite-plus">+50 tokens</span></button>
-      <button class="cx-side-admin hidden" id="cxSideAdmin" data-goto="admin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg><span>Admin</span><span class="cx-side-admin-badge">Super admin</span></button>
       <div class="side-foot">
         <div class="side-profile" id="sideProfileBtn" role="button" tabindex="0" aria-label="Open profile and settings" title="Profile and settings">
           <span class="side-avatar"><span id="sideProfileInitial">?</span><img id="sideProfileImg" class="hidden" alt=""></span>
@@ -6734,12 +6724,12 @@ function isAdmin(){
 }
 /* Every Admin entry point in one place. The old adminTab sits inside
    .cx-legacy-tabs (display:none) and sideAdminBtn inside the hidden
-   chat-history panel, so the visible entries are cxSideAdmin (ChatX
-   sidebar, above the profile footer) and cxAcctAdmin (profile popup).
+   chat-history panel, so the visible entries are cxAcctAdmin (profile
+   popup) and moreAdmin (mobile More sheet).
    Normal users never see any of them. */
 function syncAdminUI(){
   var adm = isAdmin();
-  ["adminTab","sideAdminBtn","moreAdmin","cxSideAdmin","cxAcctAdmin"].forEach(function(id){
+  ["adminTab","sideAdminBtn","moreAdmin","cxAcctAdmin"].forEach(function(id){
     var el = $(id); if(el) el.classList.toggle("hidden", !adm);
   });
   return adm;
@@ -12272,6 +12262,24 @@ html[data-theme="dark"] #cxAcctModal .cx-media-filters select,html[data-theme="d
 #cxAcctModal .cx-media-badge{position:absolute;left:8px;bottom:8px;background:rgba(10,12,14,.65);color:#fff;font-size:11.5px;font-weight:650;padding:2px 7px;border-radius:6px;pointer-events:none}
 #cxAcctModal .cx-media-empty{margin-top:40px!important;text-align:center;font-size:14px!important;color:var(--muted)}
 #cxAcctModal .cx-media-more{min-height:48px;padding:24px 0;text-align:center;font-size:14px;color:var(--muted)}
+#cxAcctModal .cx-dirty{display:inline-block;margin-left:10px;font-size:13px;font-weight:600;color:#b45309}
+#cxAcctModal .cx-dirty.hidden{display:none!important}
+#cxAcctModal .cx-field-err{border-color:#e11d48!important;box-shadow:0 0 0 1px #e11d48!important}
+#cxAcctModal .cx-pw-wrap{position:relative}
+#cxAcctModal .cx-pw-wrap input{padding-right:64px!important}
+#cxAcctModal .cx-pw-show{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font:600 13px inherit;cursor:pointer;padding:6px 8px;border-radius:8px}
+#cxAcctModal .cx-pw-show:hover{background:var(--cx-row);color:var(--ink)}
+#cxAcctModal .cx-pw-meter{height:6px;border-radius:99px;background:var(--cx-row);overflow:hidden;margin-top:8px}
+#cxAcctModal .cx-pw-meter i{display:block;height:100%;width:0;border-radius:99px;background:#e11d48;transition:width .25s ease}
+#cxAcctModal .cx-lowbal{margin-top:12px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
+html[data-theme="dark"] #cxAcctModal .cx-lowbal{background:rgba(245,158,11,.12);color:#fcd34d;border-color:rgba(245,158,11,.4)}
+#cxAcctModal .cx-lowbal.hidden,#cxAcctModal .cx-buy-status.hidden{display:none!important}
+#cxAcctModal .cx-buy-status{margin-top:12px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;border-radius:12px;padding:10px 14px;font-size:14px}
+html[data-theme="dark"] #cxAcctModal .cx-buy-status{background:rgba(245,158,11,.12);color:#fcd34d;border-color:rgba(245,158,11,.4)}
+#cxAcctModal .cx-bill-refresh{border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:10px;padding:8px 14px;font:600 14px inherit;cursor:pointer}
+#cxAcctModal .cx-bill-refresh:disabled{opacity:.55;cursor:wait}
+#cxAcctModal .cx-media-item audio{width:100%;height:150px;display:block;background:#111}
+@media(max-width:640px){#cxAcctModal .cx-media-filters{flex-direction:column;align-items:stretch}#cxAcctModal .cx-media-filters select,#cxAcctModal .cx-media-search,#cxAcctModal .cx-media-date{width:100%}#cxAcctModal .cx-media-seg{overflow-x:auto}#cxAcctModal .cx-media-toolbar{flex-wrap:wrap}#cxAcctModal .cx-pack-grid{grid-template-columns:1fr 1fr}#cxAcctModal .cx-upi-row{flex-wrap:wrap}#cxAcctModal .cx-buy-pay{width:100%}}
 #cxMediaDetail{margin:auto;width:min(94vw,36rem);border:1px solid var(--line);border-radius:16px;background:var(--cx-main);color:var(--ink);padding:0}
 #cxMediaDetail::backdrop{background:rgba(0,0,0,.4)}
 #cxMediaDetail .cx-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:16px}
@@ -12496,7 +12504,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
      <div class="cx-acct-grid cx-acct-form">
       <div><label for="cxAcctName">Name</label><input id="cxAcctName" name="pixora-profile-name" required maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore></div>
       <div><label for="cxAcctEmail">Email address</label><input id="cxAcctEmail" name="pixora-profile-email" type="email" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore><span class="cx-acct-note">After a change, we’ll send you a new confirmation link.</span></div>
-      <div class="cx-acct-span2"><button class="cx-acct-save" id="cxAcctSave" type="button">Save</button><div class="msg" id="cxAcctMsg"></div></div>
+      <div class="cx-acct-span2"><button class="cx-acct-save" id="cxAcctSave" type="button">Save</button><span class="cx-dirty hidden" id="cxAcctDirty">Unsaved changes</span><div class="msg" id="cxAcctMsg"></div></div>
      </div>
     </div>
     <div class="cx-acct-card"><h3 id="einstellungen">Settings</h3>
@@ -12509,14 +12517,14 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
       <label class="cx-acct-check"><input type="checkbox" id="cxAcctRemember" checked><span><span class="cx-acct-check-t">Take previous conversation into account</span><span class="cx-acct-check-d">The AI knows the last messages in the chat. When turned off, it answers each question independently, which saves tokens.</span></span></label>
       <label class="cx-acct-check"><input type="checkbox" id="cxAcctVisual" checked><span><span class="cx-acct-check-t">Visual answers</span><span class="cx-acct-check-d">For comparisons and key figures, the AI can show bars and tiles instead of just text. When off, it answers with text and tables only.</span></span></label>
       <label class="cx-acct-check"><input type="checkbox" id="cxAcctNews"><span class="cx-acct-check-t">Only important news by email (unsubscribe anytime)</span></label>
-      <div><button class="cx-acct-save" id="cxSettingsSave" type="button">Save</button><div class="msg" id="cxSettingsMsg"></div></div>
+      <div><button class="cx-acct-save" id="cxSettingsSave" type="button">Save</button><span class="cx-dirty hidden" id="cxSettingsDirty">Unsaved changes</span><div class="msg" id="cxSettingsMsg"></div></div>
      </div>
     </div>
     <div class="cx-acct-card"><h3>Password</h3>
      <p class="cx-acct-sub" id="cxPwIntro">Here you can set a password for signing in.</p>
      <div class="cx-acct-grid cx-acct-form cx-pw-grid">
-      <div><label for="cxPwNew">New password</label><input id="cxPwNew" type="password" required minlength="8" autocomplete="new-password"></div>
-      <div><label for="cxPwRepeat">Repeat new password</label><input id="cxPwRepeat" type="password" required autocomplete="new-password"></div>
+      <div><label for="cxPwNew">New password</label><div class="cx-pw-wrap"><input id="cxPwNew" type="password" required minlength="8" autocomplete="new-password"><button type="button" class="cx-pw-show" data-cxpwshow="cxPwNew" aria-label="Show new password">Show</button></div><div class="cx-pw-meter" aria-hidden="true"><i id="cxPwMeter"></i></div><span class="cx-acct-note" id="cxPwStrength">At least 8 characters.</span></div>
+      <div><label for="cxPwRepeat">Repeat new password</label><div class="cx-pw-wrap"><input id="cxPwRepeat" type="password" required autocomplete="new-password"><button type="button" class="cx-pw-show" data-cxpwshow="cxPwRepeat" aria-label="Show repeated password">Show</button></div><span class="cx-acct-note" id="cxPwMatch"></span></div>
       <p class="cx-acct-note cx-acct-span3">At least 8 characters. Other devices will be logged out afterwards.</p>
       <div class="cx-acct-span3"><button class="cx-acct-save" id="cxPwSave" type="button">Save</button><div class="msg" id="cxPwMsg"></div></div>
      </div>
@@ -12525,7 +12533,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
      <p class="cx-acct-sub">Your account, all chats, files, and your balance will be permanently deleted 24 hours after the request. Until then, you can cancel the deletion. We keep invoices for as long as the law requires.</p>
      <div class="cx-acct-form cx-acct-stack">
       <label class="cx-acct-check"><input type="checkbox" id="cxDelConfirm"><span class="cx-acct-check-t">I want to delete my account along with all data.</span></label>
-      <div><button class="cx-acct-save cx-acct-delbtn" id="cxDelReqBtn" type="button">Delete account</button>
+      <div><button class="cx-acct-save cx-acct-delbtn" id="cxDelReqBtn" type="button" disabled="">Delete account</button>
       <button class="cx-acct-save cx-ghost hidden" id="cxDelCancel" type="button">Cancel deletion</button>
       <div class="msg" id="cxDelReqMsg"></div></div>
      </div>
@@ -12553,7 +12561,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
      <button type="button" class="cx-btn-ghost hidden" id="cxMediaDeselect">Deselect all</button>
      <span class="cx-media-selcount hidden" id="cxMediaSelCount">0 selected</span>
      <button type="button" class="cx-btn-ghost cx-media-del hidden" id="cxMediaDeleteSel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete selection</button>
-     <span class="cx-media-msg hidden" id="cxMediaMsg" aria-live="polite"></span>
+     <button type="button" class="cx-btn-ghost hidden" id="cxMediaClear">Clear filters</button><span class="cx-media-msg hidden" id="cxMediaMsg" aria-live="polite"></span>
     </div>
     <div class="cx-media-grid" id="cxMediaGrid"></div>
     <p class="cx-media-empty hidden" id="cxMediaEmpty"></p>
@@ -12568,14 +12576,14 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
     <h2>Balance and billing</h2>
     <div class="cx-acct-card">
      <div class="cx-bill-head"><h3>Balance</h3>
-      <button class="cx-btn-brand" data-cxacct-tab="buy" type="button">Buy tokens</button></div>
+      <span><button class="cx-bill-refresh" id="cxBillRefresh" type="button">Refresh</button> <button class="cx-btn-brand" data-cxacct-tab="buy" type="button">Buy tokens</button></span></div>
      <p class="cx-bill-big" id="cxBillBalance">&mdash; <span>Tokens</span></p>
      <dl class="cx-bill-tiles">
       <div><dt>Free tokens</dt><dd id="cxBillFree">&mdash;</dd></div>
       <div><dt>Purchased</dt><dd id="cxBillPurchased">&mdash;</dd></div>
       <div><dt>Used</dt><dd id="cxBillUsed">&mdash;</dd></div>
      </dl>
-     <p class="cx-bill-note" id="cxBillNote">Balance = free + purchased &minus; used. Tokens do not expire and do not reset daily.</p>
+     <p class="cx-lowbal hidden" id="cxBillLow" role="status"></p><p class="cx-bill-note" id="cxBillNote">Balance = free + purchased &minus; used. Tokens do not expire and do not reset daily.</p>
     </div>
     <div class="cx-acct-card"><h3>Subscription</h3>
      <p class="cx-bill-sub" id="cxBillSub">You don&rsquo;t have a subscription. Pixora sells one-time token packs instead &mdash; buy once, tokens stay on your account until you use them, and nothing renews automatically.</p>
@@ -12645,7 +12653,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
        <label for="cxTxn">UPI transaction ID</label>
        <input id="cxTxn" placeholder="Transaction ID" autocomplete="off">
        <button class="cx-btn-brand cx-buy-pay" id="cxBuyBtn" type="button">Submit payment</button>
-       <div class="msg" id="cxBuyMsg"></div>
+       <p class="cx-acct-note">Use the transaction ID from your UPI app. One submission per transaction ID.</p><div class="cx-buy-status hidden" id="cxBuyStatus" role="status"></div><div class="msg" id="cxBuyMsg"></div>
       </div>
       <p class="cx-buy-terms">By purchasing you accept the <button type="button" data-cxlegal="terms">Terms</button> and the <button type="button" data-cxlegal="refund">refund policy</button>. Tokens are added after admin approval.</p>
      </div>
@@ -12767,6 +12775,32 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
 <script>
 (function(){
  var modal=document.getElementById("cxAcctModal");
+ var cxBusy={},cxBaseProfile=null,cxBaseSettings=null;
+ function cxErr(el,bad){if(el){el.classList.toggle("cx-field-err",!!bad);el.setAttribute("aria-invalid",bad?"true":"false");}}
+ function cxDirty(id,dirty){var e=document.getElementById(id);if(e)e.classList.toggle("hidden",!dirty);}
+ function cxProfileVals(){return{name:document.getElementById("cxAcctName").value.trim(),
+   email:document.getElementById("cxAcctEmail").value.trim().toLowerCase()};}
+ function cxProfileDirty(){var v=cxProfileVals(),d=!cxBaseProfile||v.name!==cxBaseProfile.name||v.email!==cxBaseProfile.email;
+   cxDirty("cxAcctDirty",d);return d;}
+ function cxSettingsVals(){return{lang:document.getElementById("cxAcctLang").value,
+   voice:document.getElementById("cxAcctVoice").value,
+   remember:document.getElementById("cxAcctRemember").checked,
+   visual:document.getElementById("cxAcctVisual").checked,
+   newsletter:document.getElementById("cxAcctNews").checked};}
+ function cxSettingsDirty(){var v=cxSettingsVals(),d=!cxBaseSettings||JSON.stringify(v)!==JSON.stringify(cxBaseSettings);
+   cxDirty("cxSettingsDirty",d);return d;}
+ function cxPwScore(pw){var sc=0;if(pw.length>=8)sc++;if(pw.length>=12)sc++;
+   if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))sc++;if(/\d/.test(pw))sc++;if(/[^A-Za-z0-9]/.test(pw))sc++;return sc;}
+ function cxPwPaint(){var p1=document.getElementById("cxPwNew").value,p2=document.getElementById("cxPwRepeat").value,
+   sc=cxPwScore(p1),meter=document.getElementById("cxPwMeter"),lab=document.getElementById("cxPwStrength"),
+   match=document.getElementById("cxPwMatch");
+   var names=["Too short","Weak","Fair","Good","Strong","Very strong"];
+   if(meter){meter.style.width=(sc*20)+"%";meter.style.background=sc<=1?"#e11d48":sc===2?"#f59e0b":"#00a884";}
+   if(lab)lab.textContent=p1?("Strength: "+names[sc]+(p1.length<8?" \u2014 at least 8 characters.":"")):"At least 8 characters.";
+   if(match)match.textContent=p2?(p1===p2?"Passwords match.":"Passwords do not match yet."):"";
+   cxErr(document.getElementById("cxPwRepeat"),!!p2&&p1!==p2);}
+ function cxPwReset(){["cxPwNew","cxPwRepeat"].forEach(function(id){var e=document.getElementById(id);if(e){e.value="";e.type="password";cxErr(e,false);}});
+   modal.querySelectorAll("[data-cxpwshow]").forEach(function(b){b.textContent="Show";});cxPwPaint();}
  function openAcct(){
    if(window.renderProfileSettings)try{renderProfileSettings();}catch(e){}
    var n=document.getElementById("profileName"),e=document.getElementById("profileEmail");
@@ -12784,10 +12818,12 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    var pi=document.getElementById("cxPwIntro");
    if(pi)pi.textContent=prov==="google"?"You sign in with Google. Here you can also set a password.":"Here you can set a new password for signing in.";
    if(window.cxDelRefresh)try{cxDelRefresh();}catch(e){}
+   cxBaseProfile=cxProfileVals();cxBaseSettings=cxSettingsVals();
+   cxDirty("cxAcctDirty",false);cxDirty("cxSettingsDirty",false);cxPwReset();
    if(window.syncAdminUI)try{syncAdminUI();}catch(e){}
    modal.classList.remove("hidden");document.body.style.overflow="hidden";
  }
- function closeAcct(){modal.classList.add("hidden");document.body.style.overflow="";}
+ function closeAcct(){cxPwReset();modal.classList.add("hidden");document.body.style.overflow="";}
  window.openCxAccount=openAcct;
  document.addEventListener("click",function(ev){
    if(ev.target.closest(".side-profile,#topAvatarBtn")){ev.preventDefault();ev.stopPropagation();openAcct();}
@@ -12814,6 +12850,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    closeAcct();var c=document.querySelector('[data-legal="contact"]');if(c)c.click();
  });
  document.getElementById("cxAcctSave").addEventListener("click",function(){
+   if(cxBusy.profile)return;
    var btn=this,out=document.getElementById("cxAcctMsg"),
        v=document.getElementById("cxAcctName").value.trim(),
        n=document.getElementById("profileName"),
@@ -12821,25 +12858,29 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
        cur=(state.user&&state.user.email)||"";
    function show(t,kind){clearTimeout(out._msgTimer);out.className="msg show"+(kind?" "+kind:"");out.textContent=t;out._msgShownAt=Date.now();
      if(kind&&window.autoHideMsg)autoHideMsg(out);}
-   if(!v){show("Enter your name.","err");document.getElementById("cxAcctName").focus();return;}
-   if(em&&em!==cur&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
+   cxErr(document.getElementById("cxAcctName"),!v||v.length>80);
+   cxErr(document.getElementById("cxAcctEmail"),!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em));
+   if(!v||v.length>80){show(v?"Name must be 80 characters or less.":"Enter your name.","err");document.getElementById("cxAcctName").focus();return;}
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
      show("Enter a correct email.","err");document.getElementById("cxAcctEmail").focus();return;}
+   if(!cxProfileDirty()){show("No changes to save.","ok");return;}
    if(n)n.value=v;
-   btn.disabled=true;btn.textContent="Saving\u2026";show("Saving\u2026");
+   cxBusy.profile=true;btn.disabled=true;btn.textContent="Saving\u2026";show("Saving\u2026");
    var jobs=[sbFetch("/auth/v1/user",{method:"PUT",body:{data:{name:v,full_name:v}}})
      .then(function(u){if(u&&u.id)state.user=u;
        if(state.profile)state.profile.name=v;state._shownName=v;saveSession();
        return rpc("update_profile_name",{new_name:v}).catch(function(){});})];
    if(em&&em!==cur)jobs.push(sbFetch("/auth/v1/user",{method:"PUT",body:{email:em}}));
    Promise.all(jobs).then(function(){
+     cxBusy.profile=false;cxBaseProfile=cxProfileVals();cxDirty("cxAcctDirty",false);
      btn.disabled=false;btn.textContent="Saved \u2713";
      if(window.renderHeader)try{renderHeader();}catch(e){}
      show(em&&em!==cur
        ? "Profile saved. Confirmation link sent to "+em
        : "Profile saved.","ok");
-     setTimeout(function(){btn.textContent="Save";},2500);
+     setTimeout(function(){btn.textContent="Save";},3000);
    }).catch(function(){
-     btn.disabled=false;btn.textContent="Save";
+     cxBusy.profile=false;btn.disabled=false;btn.textContent="Save";
      show("Your profile could not be saved. Try again in a minute.","err");
    });
  });
@@ -12859,7 +12900,10 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    if(pick)u.voice=pick;
  }catch(e){}};
  document.getElementById("cxSettingsSave").addEventListener("click",function(){
+   if(cxBusy.settings)return;
    var btn=this,out=document.getElementById("cxSettingsMsg");
+   if(!cxSettingsDirty()){cxMsg(out,"No changes to save.","ok");return;}
+   cxBusy.settings=true;btn.disabled=true;btn.textContent="Saving\u2026";
    var st={lang:document.getElementById("cxAcctLang").value,
      voice:document.getElementById("cxAcctVoice").value,
      remember:document.getElementById("cxAcctRemember").checked,
@@ -12872,23 +12916,27 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    document.documentElement.lang=st.lang;
    var uh=document.getElementById("cxCtxUseHistory");if(uh)uh.checked=st.remember;
    var b=document.querySelector('#cxLangMenu [data-lang="'+st.lang+'"]');if(b)b.click();
-   btn.disabled=true;btn.textContent="Saved \u2713";
+   cxBaseSettings=cxSettingsVals();cxDirty("cxSettingsDirty",false);
+   btn.textContent="Saved \u2713";
    cxMsg(out,"Settings saved.","ok");
-   setTimeout(function(){btn.disabled=false;btn.textContent="Save";},2500);
+   setTimeout(function(){cxBusy.settings=false;btn.disabled=false;btn.textContent="Save";},3000);
  });
  document.getElementById("cxPwSave").addEventListener("click",function(){
+   if(cxBusy.password)return;
    var btn=this,out=document.getElementById("cxPwMsg"),
        p1=document.getElementById("cxPwNew").value,p2=document.getElementById("cxPwRepeat").value;
+   cxErr(document.getElementById("cxPwNew"),p1.length<8);
+   cxErr(document.getElementById("cxPwRepeat"),p1!==p2);
    if(p1.length<8){cxMsg(out,"Password must be at least 8 characters.","err");document.getElementById("cxPwNew").focus();return;}
    if(p1!==p2){cxMsg(out,"Passwords do not match.","err");document.getElementById("cxPwRepeat").focus();return;}
-   btn.disabled=true;btn.textContent="Saving\u2026";cxMsg(out,"Saving\u2026");
+   cxBusy.password=true;btn.disabled=true;btn.textContent="Saving\u2026";cxMsg(out,"Saving\u2026");
    sbFetch("/auth/v1/user",{method:"PUT",body:{password:p1}}).then(function(u){
      if(u&&u.id)state.user=u;saveSession();
-     document.getElementById("cxPwNew").value="";document.getElementById("cxPwRepeat").value="";
-     btn.disabled=false;btn.textContent="Saved \u2713";cxMsg(out,"Password saved.","ok");
-     setTimeout(function(){btn.textContent="Save";},2500);
+     cxPwReset();
+     cxBusy.password=false;btn.disabled=false;btn.textContent="Saved \u2713";cxMsg(out,"Password saved.","ok");
+     setTimeout(function(){btn.textContent="Save";},3000);
    }).catch(function(e){
-     btn.disabled=false;btn.textContent="Save";
+     cxBusy.password=false;btn.disabled=false;btn.textContent="Save";
      var m=(e&&e.message)||"";
      cxMsg(out,/reauth|recent|nonce|current password/i.test(m)
        ?"For safety, sign out and sign in again, then set your password."
@@ -12906,7 +12954,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
      return;
    }
    if(cancel)cancel.classList.toggle("hidden",!at);
-   if(btn)btn.disabled=!!at;
+   if(btn)btn.disabled=!!at||!document.getElementById("cxDelConfirm").checked;
    if(at&&out)cxMsg(out,"Deletion requested. Your account will be deleted on "+new Date(at).toLocaleString()+". You can cancel until then.");
  };
  document.getElementById("cxDelReqBtn").addEventListener("click",function(){
@@ -12914,6 +12962,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    if(isAdmin()){cxMsg(out,"This is the admin account, so it cannot be deleted here.","err");return;}
    if(!document.getElementById("cxDelConfirm").checked){
      cxMsg(out,"Tick the checkbox to confirm you want to delete your account.","err");return;}
+   if(!confirm("Delete your account in 24 hours? You can cancel until then."))return;
    var at=Date.now()+24*60*60*1000;
    try{localStorage.setItem(cxDelKey(),String(at));}catch(e){}
    document.getElementById("cxDelConfirm").checked=false;cxDelRefresh();
@@ -12923,6 +12972,17 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    document.getElementById("cxDelReqBtn").disabled=false;this.classList.add("hidden");
    cxMsg(document.getElementById("cxDelReqMsg"),"Deletion cancelled. Your account stays.","ok");
  });
+ ["cxAcctName","cxAcctEmail"].forEach(function(id){
+   document.getElementById(id).addEventListener("input",function(){cxErr(this,false);cxProfileDirty();});});
+ ["cxAcctLang","cxAcctVoice","cxAcctRemember","cxAcctVisual","cxAcctNews"].forEach(function(id){
+   document.getElementById(id).addEventListener("change",cxSettingsDirty);});
+ ["cxPwNew","cxPwRepeat"].forEach(function(id){
+   document.getElementById(id).addEventListener("input",cxPwPaint);});
+ modal.querySelectorAll("[data-cxpwshow]").forEach(function(b){b.addEventListener("click",function(){
+   var e=document.getElementById(b.getAttribute("data-cxpwshow"));
+   e.type=e.type==="password"?"text":"password";
+   b.textContent=e.type==="password"?"Show":"Hide";e.focus();});});
+ document.getElementById("cxDelConfirm").addEventListener("change",function(){cxDelRefresh();});
  function cxMsg(out,t,kind){if(!out)return;clearTimeout(out._msgTimer);
    out.className="msg show"+(kind?" "+kind:"");out.textContent=t;out._msgShownAt=Date.now();
    if(kind&&window.autoHideMsg)autoHideMsg(out);}
@@ -12970,12 +13030,14 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    var when=new Date(c.ts).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
    var media=cxMType(c)==="video"
      ?"<video src='"+esc(c.url)+"' controls playsinline preload='metadata'></video>"
-     :"<img src='"+esc(c.url)+"' alt='Your created media'>";
+     :cxMType(c)==="audio"
+       ?"<audio src='"+esc(c.url)+"' controls preload='metadata' style='width:100%'></audio>"
+       :"<img src='"+esc(c.url)+"' alt='Your created media'>";
    body.innerHTML=media+"<dl>"+
      "<dt>Prompt</dt><dd>"+esc(c.prompt||"\u2014")+"</dd>"+
      "<dt>Model</dt><dd>"+esc(cxMModel(c))+"</dd>"+
      "<dt>Created</dt><dd>"+esc(when)+"</dd>"+
-     "<dt>Tokens</dt><dd>"+(cxMType(c)==="video"?"30 tokens":"10 tokens")+"</dd></dl>"+
+     "<dt>Type</dt><dd>"+esc(cxMType(c))+"</dd><dt>Tokens</dt><dd>"+(cxMType(c)==="video"?"30 tokens":cxMType(c)==="audio"?"Free":"10 tokens")+"</dd></dl>"+
      "<div class='cx-detail-act'>"+
      "<button type='button' data-cxmd='download'>Download</button>"+
      "<button type='button' data-cxmd='copy'"+(c.prompt?"":" disabled")+">Copy prompt</button>"+
@@ -12985,10 +13047,13 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    body.querySelectorAll("[data-cxmd]").forEach(function(b){b.addEventListener("click",function(){
      var act=b.getAttribute("data-cxmd");
      if(act==="download"){if(window.downloadUrl)downloadUrl(c.url,c.type);else window.open(c.url,"_blank","noopener");}
-     else if(act==="copy"){if(navigator.clipboard)navigator.clipboard.writeText(c.prompt||"");b.textContent="Copied";}
+     else if(act==="copy"){
+       var done=function(){b.textContent="Copied \u2713";setTimeout(function(){b.textContent="Copy prompt";},3000);};
+       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c.prompt||"").then(done).catch(function(){b.textContent="Copy failed";});
+       else done();}
      else if(act==="fav"){
-       var all=cxMAll();all.forEach(function(x){if(cxMId(x)===cxMId(c))x.fav=!x.fav;});
-       saveCreations(all);dlg.close();renderMedia();
+       var all=cxMAll();all.forEach(function(x){if(cxMId(x)===cxMId(c)){x.fav=!x.fav;c.fav=x.fav;}});
+       saveCreations(all);b.textContent=c.fav?"\u2605 Favorite":"\u2606 Favorite";renderMedia();
        if(window.renderCreations)try{renderCreations();}catch(e){}
      }
      else if(act==="edit"){dlg.close();closeAcct();if(window.switchView)switchView(cxMType(c)==="video"?"video":"edit");}
@@ -13001,8 +13066,13 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
  }
  function renderMedia(){
    var all=cxMAll(),list=cxMFiltered();cxMShown=list;
+   var allIds={};all.forEach(function(c){allIds[cxMId(c)]=1;});
+   Object.keys(cxMSel).forEach(function(id){if(!allIds[id])delete cxMSel[id];});
    document.getElementById("cxMediaCount").textContent=
-     all.length+" media item"+(all.length===1?"":"s");
+     "Showing "+list.length+" of "+all.length+" media item"+(all.length===1?"":"s");
+   var cxFiltered=!!(cxMF.type||cxMF.fav||cxMF.model||cxMF.from||cxMF.to||cxMF.q);
+   document.getElementById("cxMediaClear").classList.toggle("hidden",!cxFiltered);
+   document.getElementById("cxMediaSelectAll").disabled=!list.length;
    var sel=document.getElementById("cxMediaModel"),cur=sel.value,models=[];
    all.forEach(function(c){var m=cxMModel(c);if(models.indexOf(m)===-1)models.push(m);});
    sel.innerHTML="<option value=''>All models</option>"+models.map(function(m){
@@ -13016,7 +13086,9 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    document.getElementById("cxMediaGrid").innerHTML=list.map(function(c){
      var id=cxMId(c),media=cxMType(c)==="video"
        ?"<video src='"+esc(c.url)+"' muted playsinline preload='metadata'></video><span class='cx-media-badge'>\u25b6 Video</span>"
-       :"<img src='"+esc(c.url)+"' alt='' loading='lazy' decoding='async'>";
+       :cxMType(c)==="audio"
+         ?"<audio src='"+esc(c.url)+"' preload='metadata'></audio><span class='cx-media-badge'>Audio</span>"
+         :"<img src='"+esc(c.url)+"' alt='' loading='lazy' decoding='async'>";
      return "<div class='cx-media-item"+(cxMSel[id]?" sel":"")+"' data-cxmid='"+esc(id)+"' role='button' tabindex='0' aria-label='Open media details'>"+
        media+
        "<input type='checkbox' class='cx-media-check' data-cxmcheck='"+esc(id)+"' aria-label='Select media item'"+(cxMSel[id]?" checked":"")+">"+
@@ -13056,8 +13128,20 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    cxMF.fav=!cxMF.fav;this.setAttribute("aria-pressed",cxMF.fav?"true":"false");renderMedia();
  });
  document.getElementById("cxMediaModel").addEventListener("change",function(){cxMF.model=this.value;renderMedia();});
- document.getElementById("cxMediaFrom").addEventListener("change",function(){cxMF.from=this.value;renderMedia();});
- document.getElementById("cxMediaTo").addEventListener("change",function(){cxMF.to=this.value;renderMedia();});
+ function cxMDate(which,el){
+   var from=document.getElementById("cxMediaFrom").value,to=document.getElementById("cxMediaTo").value;
+   if(from&&to&&from>to){cxMMsg("From date must be before To date.");el.value="";cxMF[which]="";renderMedia();return;}
+   cxMF[which]=el.value;renderMedia();}
+ document.getElementById("cxMediaFrom").addEventListener("change",function(){cxMDate("from",this);});
+ document.getElementById("cxMediaTo").addEventListener("change",function(){cxMDate("to",this);});
+ document.getElementById("cxMediaClear").addEventListener("click",function(){
+   cxMF={type:"",fav:false,model:"",from:"",to:"",q:""};cxMSel={};
+   document.getElementById("cxMediaSearch").value="";
+   document.getElementById("cxMediaFrom").value="";document.getElementById("cxMediaTo").value="";
+   document.getElementById("cxMediaFav").setAttribute("aria-pressed","false");
+   document.getElementById("cxMediaSeg").querySelectorAll("button").forEach(function(x){
+     x.setAttribute("aria-pressed",x.getAttribute("data-cxmedia")===""?"true":"false");});
+   renderMedia();cxMMsg("Filters cleared.");});
  document.getElementById("cxMediaSearch").addEventListener("input",function(){
    cxMF.q=this.value.trim().toLowerCase();renderMedia();
  });
