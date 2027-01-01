@@ -4153,7 +4153,10 @@ img,video,canvas,iframe{max-width:100%}
     var ids=["authView","appView","setupView","resetView","blockedView"];
     var any=ids.some(function(id){return vis(document.getElementById(id))});
     var shell=document.getElementById("vizlunaLoading");
-    if(any){if(shell)shell.remove();return;}
+    var pendingTool=/[?&](tool|view)=/.test(location.search);
+    var appEl=document.getElementById("appView"),authEl=document.getElementById("authView");
+    var ready=!pendingTool||vis(appEl)||(authEl&&authEl.classList.contains("cx-auth-open"));
+    if(any&&ready){if(shell)shell.remove();return;}
     if(Date.now()-started>5000){
       ids.forEach(function(id){var el=document.getElementById(id);if(el)el.classList.toggle("hidden",id!=="authView")});
       document.querySelectorAll(".rv,.rv-late").forEach(function(el){el.classList.remove("rv","rv-late")});
@@ -19397,12 +19400,21 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
   var done=false, tries=0, authOpened=false;
   function clearPending(){ try{sessionStorage.removeItem("vizlunaPendingTool");}catch(e){} }
   function openSignup(){
-    if(authOpened) return; authOpened=true;
-    var hs=document.getElementById("cxHeadSignup");
-    if(hs){ hs.click(); return; }
     var av=document.getElementById("authView");
-    if(av){ av.classList.add("cx-auth-open"); document.body.classList.add("cx-modal-open"); }
-    var t=document.getElementById("tabRegister"); if(t)t.click();
+    if(av&&av.classList.contains("cx-auth-open")){authOpened=true;return;}
+    var hs=document.getElementById("cxHeadSignup");
+    if(hs) hs.click();
+    /* Verify the modal really opened; if the header handler was not
+       attached (stale cache / script order), open it directly. */
+    if(av&&!av.classList.contains("cx-auth-open")){
+      av.classList.remove("hidden"); av.classList.add("cx-auth-open");
+      document.body.classList.add("cx-modal-open");
+      var t=document.getElementById("tabRegister"); if(t)t.click();
+    }
+    authOpened=!!(av&&av.classList.contains("cx-auth-open"));
+  }
+  function hasSavedSession(){
+    try{var x=JSON.parse(localStorage.getItem("pe_session")||"null");return !!(x&&x.token);}catch(e){return false;}
   }
   var iv=setInterval(function(){
     tries++;
@@ -19411,7 +19423,9 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
     if(!loggedIn){
       /* Grace period for session restore; then require login/signup */
       var av=document.getElementById("authView");
-      if(tries>=4 && av && !av.classList.contains("hidden")) openSignup();
+      /* No saved session: login/signup immediately, never show landing.
+         Saved session: brief grace for restore, then signup. */
+      if(av && !av.classList.contains("hidden") && (!hasSavedSession() || tries>=4)) openSignup();
       if(tries>600){ clearInterval(iv); } /* keep waiting through OTP/Google */
       return;
     }
@@ -19441,7 +19455,7 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
     }
     if(view && ["home","edit","video","chat","creations","plans"].indexOf(view)>-1
        && typeof switchView==="function") switchView(view);
-  },500);
+  },250);
 })();
 </script>
 <script id="vizluna-blank-watchdog">
@@ -19468,6 +19482,7 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
   }
   function recover(){
     try{
+      if(/[?&](tool|view)=/.test(location.search)) return;
       document.querySelectorAll(".rv,.rv-late,.px-anim-in,.px-pop-in")
         .forEach(function(el){ el.classList.remove("rv","rv-late","in","px-anim-in","px-pop-in"); });
       var off=document.getElementById("pixoraOffline");
