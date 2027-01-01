@@ -6786,7 +6786,7 @@ function switchAdmin(name){
   document.querySelectorAll("[data-admin]").forEach(function(t){
     t.classList.toggle("on", t.getAttribute("data-admin") === name);
   });
-  ["users","plans","payments","settings"].forEach(function(v){
+  ["users","plans","payments","settings","logs"].forEach(function(v){
     $("admin-" + v).classList.toggle("hidden", v !== name);
   });
 }
