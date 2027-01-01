@@ -9563,6 +9563,10 @@ function askAssistant(){
     return out;
   });
   var cxToolIns = window.cxToolInstruction ? window.cxToolInstruction() : "";
+  if(window.cxOneShotInstruction){
+    cxToolIns = window.cxOneShotInstruction + (cxToolIns ? "\n\n" + cxToolIns : "");
+    window.cxOneShotInstruction = "";
+  }
   if(cxToolIns && payload.length){
     var cxToolLast = payload[payload.length - 1];
     payload[payload.length - 1] = {role: cxToolLast.role,
@@ -13113,14 +13117,8 @@ html[data-theme="dark"] .cx-sum-form textarea{background:#171b1f!important;
 /* Msg mt-3 text-sm */
 .cx-sum-msg{margin:12px 0 0;font-size:14px;color:#e11d48}
 .cx-sum-msg.hidden{display:none!important}
-/* Prompt generator dialog (same exact shell/form metrics) */
-.cx-sum-form textarea[readonly]{background:var(--cx-row)!important}
-html[data-theme="dark"] .cx-sum-form textarea[readonly]{background:#14181c!important}
-.cx-pg-copy{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
- border-radius:8px;padding:8px 16px;background:transparent;color:var(--ink);
- font:500 14px inherit;cursor:pointer}
-.cx-pg-copy:hover{background:var(--hover)}
-.cx-pg-copy.hidden{display:none!important}
+/* Prompt generator dialog: exact ChatX header/form classes, same shell */
+.cx-tool-modal.cx-sum .cx-tool-close svg{width:16px;height:16px;display:block;margin:auto}
 /* Attachment chip above composer: ChatX file chip */
 .attach-chips{margin:0 0 16px!important;gap:8px!important}
 .attach-chip{gap:8px!important;background:rgba(0,168,132,.1)!important;border:0!important;
@@ -13156,10 +13154,14 @@ var modal=document.getElementById("cxToolModal"),title=document.getElementById("
  desc=document.getElementById("cxToolDesc"),body=document.getElementById("cxToolBody");
 if(!modal)return;
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function open(t,d,html){modal.classList.remove("cx-sum");title.textContent=t;desc.textContent=d||"";body.innerHTML=html;modal.classList.remove("hidden");
+function open(t,d,html){modal.classList.remove("cx-sum");resetHead();title.textContent=t;desc.textContent=d||"";body.innerHTML=html;modal.classList.remove("hidden");
  var f=body.querySelector("textarea,input,select");if(f)setTimeout(function(){f.focus();},0);}
 function close(){modal.classList.add("hidden");modal.classList.remove("cx-sum");body.innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();}
-document.getElementById("cxToolClose").addEventListener("click",close);
+var closeBtn=document.getElementById("cxToolClose");
+closeBtn.addEventListener("click",close);
+function resetHead(){title.className="";closeBtn.className="cx-tool-close";
+ closeBtn.setAttribute("aria-label","Close");closeBtn.removeAttribute("title");
+ closeBtn.innerHTML="&times;";}
 modal.addEventListener("click",function(e){if(e.target===modal)close();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!modal.classList.contains("hidden"))close();});
 function $(id){return document.getElementById(id);}
@@ -13304,7 +13306,7 @@ function sumExtract(file){
  return Promise.reject(new Error(
   "This file type cannot be read. Use PDF, Word (.docx), Excel (XLSX), PowerPoint (.pptx) or text."));}
 function summarizerTool(){
- modal.classList.add("cx-sum");
+ modal.classList.add("cx-sum");resetHead();
  title.innerHTML='<span class="cx-sum-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5h11"/><path d="M10 12h11"/><path d="M10 19h11"/><path d="m3 10 3-3-3-3"/><path d="m3 20 3-3-3-3"/></svg></span>AI summarizer';
  desc.textContent="";
  body.innerHTML='<form class="cx-sum-form" id="cxSumForm" novalidate data-tool-ui="attach"'
@@ -13379,76 +13381,75 @@ function summarizerTool(){
    setBusy(false,"");showMsg((err&&err.message)||"Could not read this file.");});
  });}
 
-/* ---- Prompt generator: ChatX dialog, idea + language + Start + result ---- */
-var PG_LANGS=["English","Telugu","Hindi","Tamil","Kannada","Malayalam","Bengali",
- "Marathi","Urdu","Spanish","French","German","Arabic","Japanese","Chinese"];
+/* ---- Prompt generator: exact ChatX dialog HTML/classes.
+   Start creates a new chat: the user message is their text/idea and a
+   one-shot instruction (count + language) goes only to the AI payload.
+   Defaults reset on every open (form is rebuilt, nothing is saved). ---- */
 function promptGenTool(){
  modal.classList.add("cx-sum");
- title.innerHTML='<span class="cx-sum-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>Prompt generator';
+ title.className="flex items-center gap-2 text-lg font-semibold";
+ title.innerHTML='<span class="size-5 text-muted [&>svg]:size-5 cx-sum-ic"><svg class="size-4" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>Prompt generator';
+ closeBtn.className="icon-btn cx-tool-close";
+ closeBtn.setAttribute("aria-label","Cancel");
+ closeBtn.innerHTML='<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
  desc.textContent="";
- var savedLang="English";
- try{savedLang=localStorage.getItem("pixoraPromptLang")||"English";}catch(e){}
- if(PG_LANGS.indexOf(savedLang)===-1)savedLang="English";
- body.innerHTML='<form class="cx-sum-form" id="cxPgForm" novalidate data-tool-ui="prompt"'
-  +' data-tool="prompt-generator">'
-  +'<label for="cxPgIdea">Idea</label>'
-  +'<textarea id="cxPgIdea" rows="4" maxlength="2000" data-tool-prompt required'
-  +' placeholder="Describe your idea, e.g. stylish photo edit for a profile picture"></textarea>'
-  +'<div class="cx-sum-opts" data-tool-options><label><span>Language</span>'
-  +'<select id="cxPgLang" name="tool_options[language]" data-tool-opt="language" aria-label="Language">'
-  +PG_LANGS.map(function(l){return '<option value="'+l+'"'+(l===savedLang?" selected":"")+'>'+l+'</option>';}).join("")
-  +'</select></label></div>'
-  +'<label class="cx-sum-q" for="cxPgResult">Result</label>'
-  +'<textarea id="cxPgResult" rows="6" readonly data-tool-result'
-  +' placeholder="Your generated prompt will appear here"></textarea>'
-  +'<div class="cx-sum-actions"><button class="cx-sum-start" id="cxPgStart" type="submit" data-tool-run>'
-  +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Start</button>'
-  +'<button class="cx-pg-copy hidden" id="cxPgCopy" type="button">Copy result</button>'
-  +'<span class="cx-sum-status hidden" id="cxPgStatus" data-tool-status role="status"></span></div>'
-  +'<p class="cx-sum-msg hidden" id="cxPgMsg" data-tool-msg role="alert"></p></form>';
+ body.innerHTML='<div class="p-2 [&>[data-tool-ui]]:max-w-none [&>[data-tool-ui]]:border-0 [&>[data-tool-ui]]:shadow-none" data-tool-mount>'
+  +'<form class="card p-5 cx-sum-form" id="cxPgForm" novalidate data-tool-ui="prompt" data-tool="chatgpt-prompt-generator" data-chat="1" data-track="chatgpt-prompt-generator">'
+  +'<label class="label" for="tool-idea">Your text or idea</label>'
+  +'<textarea id="tool-idea" rows="4" class="input" required maxlength="20000" data-tool-prompt placeholder="Turn a rough idea into a precise prompt, in three variants if you like."></textarea>'
+  +'<div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-4 cx-sum-opts" data-tool-options>'
+  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Result</span>'
+  +'<select name="tool_options[count]" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" data-tool-opt="count" aria-label="Result">'
+  +'<option value="one" selected>One prompt</option><option value="three">Three variants</option></select></label>'
+  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Language</span>'
+  +'<select name="tool_options[lang]" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" data-tool-opt="lang" aria-label="Language">'
+  +'<option value="user" selected>Same as my input</option><option value="en">English</option></select></label>'
+  +'</div>'
+  +'<div class="mt-4 flex items-center gap-3 cx-sum-actions">'
+  +'<button class="btn-brand cx-sum-start" data-tool-run>'
+  +'<svg class="size-4" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Start</button>'
+  +'<span class="hidden text-sm text-muted cx-sum-status" data-tool-status role="status"></span>'
+  +'</div>'
+  +'<p class="mt-3 hidden text-sm cx-sum-msg" data-tool-msg role="alert"></p>'
+  +'</form></div>';
  modal.classList.remove("hidden");
- var idea=$("cxPgIdea"),lang=$("cxPgLang"),result=$("cxPgResult"),
-     startBtn=$("cxPgStart"),copyBtn=$("cxPgCopy"),
-     status=$("cxPgStatus"),msgEl=$("cxPgMsg"),busy=false;
+ var form=$("cxPgForm"),idea=$("tool-idea"),
+     countSel=form.querySelector('[data-tool-opt="count"]'),
+     langSel=form.querySelector('[data-tool-opt="lang"]'),
+     startBtn=form.querySelector("[data-tool-run]"),
+     status=form.querySelector("[data-tool-status]"),
+     msgEl=form.querySelector("[data-tool-msg]");
  setTimeout(function(){idea.focus();},0);
  function showMsg(t){msgEl.textContent=t||"";msgEl.classList.toggle("hidden",!t);}
- function setBusy(b,text){busy=b;startBtn.disabled=b;
-  status.textContent=text||"";status.classList.toggle("hidden",!text);}
- lang.addEventListener("change",function(){
-  try{localStorage.setItem("pixoraPromptLang",lang.value);}catch(e){}});
  idea.addEventListener("input",function(){showMsg("");});
- copyBtn.addEventListener("click",function(){
-  if(!result.value)return;
-  function done(){copyBtn.textContent="Copied \u2713";
-   setTimeout(function(){copyBtn.textContent="Copy result";},2000);}
-  if(navigator.clipboard&&navigator.clipboard.writeText)
-   navigator.clipboard.writeText(result.value).then(done,function(){
-    result.select();try{document.execCommand("copy");done();}catch(e){}});
-  else{result.select();try{document.execCommand("copy");done();}catch(e){}}});
- $("cxPgForm").addEventListener("submit",function(e){
-  e.preventDefault();if(busy)return;showMsg("");
+ form.addEventListener("submit",function(e){
+  e.preventDefault();showMsg("");
   var v=idea.value.trim();
-  if(!v){showMsg("Please describe your idea first.");idea.focus();return;}
-  if(typeof window.agnesProxy!=="function"){
-   showMsg("AI is not available right now. Please try again.");return;}
-  setBusy(true,"Generating\u2026");
-  var instruction="Write one strong, detailed, ready-to-use AI prompt for the idea below. "
-   +"Write the prompt in "+lang.value+". Include the subject, style, important details, "
-   +"quality and any useful constraints from the idea. Give only the prompt text, "
-   +"with no explanation, no heading and no quotation marks around it.\n\nIdea:\n"+v;
-  window.agnesProxy({action:"chat",messages:[{role:"user",content:instruction}]})
-   .then(function(data){
-    if(!document.body.contains(result))return;
-    var text=String((data&&data.text)||"").trim()
-     .replace(/^```[a-z]*\n?/i,"").replace(/\n?```$/,"").trim();
-    setBusy(false,"");
-    if(!text){showMsg("No prompt was generated. Please try again.");return;}
-    result.value=text;copyBtn.classList.remove("hidden");result.focus();result.select();
-   },function(err){
-    if(!document.body.contains(result))return;
-    setBusy(false,"");
-    showMsg(window.friendlyRpcError?window.friendlyRpcError(err)
-     :"Could not generate a prompt. Please try again.");});
+  if(!v){showMsg("Please enter your text or idea first.");idea.focus();return;}
+  if(window.state&&state.chatBusy){
+   showMsg("A reply is still generating. Wait for it to finish, then press Start.");
+   return;}
+  var three=countSel.value==="three";
+  var instruction="[Prompt generator tool: Turn the user's text or idea below into "+
+   (three?"three clearly different, precise, ready-to-use AI prompt variants. "+
+     "Number them 1, 2 and 3 and separate them with a blank line. "+
+     "Reply with only the three variants, no explanation before or after."
+    :"one precise, ready-to-use AI prompt. Reply with only the prompt, "+
+     "no explanation before or after.")+
+   " Keep the user's intent and important details, and add useful structure, "+
+   "context and constraints where they help. "+
+   (langSel.value==="en"?"Write the prompt in English."
+    :"Write the prompt in the same language as the user's input.")+"]";
+  startBtn.disabled=true;
+  status.textContent="Starting\u2026";status.classList.remove("hidden");
+  close();
+  if(window.switchView)window.switchView("chat");
+  setTimeout(function(){
+   if(window.newChat)window.newChat();
+   window.cxOneShotInstruction=instruction;
+   if(window.sendChat)window.sendChat(v);
+   window.cxOneShotInstruction="";
+  },60);
  });}
 
 /* ---- QR ---- */
