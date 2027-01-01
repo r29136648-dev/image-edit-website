@@ -3789,6 +3789,14 @@ html[data-theme="dark"] .cx-balance-pill{border-color:rgba(0,200,150,.4);backgro
  .cx-balance-pill span{overflow:hidden;text-overflow:ellipsis}
  .cx-model-btn{padding:6px 4px 6px 8px}
 }
+</style><style>/* Chat full screen: no border card, edge to edge (ChatX) */
+.app-main:has(>#view-chat:not(.hidden)){padding:0!important}
+#view-chat{height:100dvh}
+#view-chat .gpt-shell{height:100%!important;min-height:0!important;width:100%;
+ border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+@media(max-width:900px){
+ #view-chat{height:calc(100dvh - 190px)}
+}
 </style></head>
 <body>
 <div class="wrap">
