@@ -5112,6 +5112,23 @@ create policy feedback_select on public.feedback for select
   to authenticated using (public.is_admin());
 grant insert, select on public.feedback to authenticated;
 
+-- Chat history: saved per user, loaded on every login (any device)
+create table if not exists public.chats (
+  id text not null,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null default 'New chat',
+  messages jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.chats enable row level security;
+drop policy if exists chats_own on public.chats;
+create policy chats_own on public.chats for all
+  to authenticated using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+grant select, insert, update, delete on public.chats to authenticated;
+
 -- Admin check
 create or replace function public.is_admin()
 returns boolean language sql security definer set search_path = public stable as $$
@@ -6775,7 +6792,7 @@ function afterLogin(fromSavedSession){
     show("appView");
     switchView("chat");
     renderHeader();
-    loadPlans(); loadMyPayments();
+    loadPlans(); loadMyPayments(); loadChatsFromDb();
     redeemReferral();
     if(isAdmin()){ $("adminTab").classList.remove("hidden"); loadAdmin(); }
   }).catch(function(e){
@@ -8659,6 +8676,56 @@ function ensureChat(){
   state.chat = c.messages;
   return c;
 }
+/* Chat history in DB: save on every message, load on login so past
+   chats show on any device. Attachment image data is not stored
+   (too large); attachment names are kept. */
+function chatDbMessages(c){
+  return (c.messages || []).map(function(m){
+    return {role: m.role, content: String(m.content || "").slice(0, 20000),
+      attachments: (m.attachments || []).map(function(a){
+        return {kind: a.kind, name: a.name, size: a.size}; })};
+  });
+}
+function saveChatToDb(c){
+  if(!c || !state.user || !state.token || !c.messages.length) return;
+  sbFetch("/rest/v1/chats?on_conflict=user_id,id", {method: "POST",
+    prefer: "resolution=merge-duplicates,return=minimal",
+    body: {id: c.id, user_id: state.user.id,
+      title: String(c.title || "New chat").slice(0, 120),
+      messages: chatDbMessages(c), updated_at: new Date().toISOString()}})
+  .catch(function(){});
+}
+function deleteChatFromDb(id){
+  if(!state.user || !state.token) return;
+  sbFetch("/rest/v1/chats?id=eq." + encodeURIComponent(id) +
+    "&user_id=eq." + state.user.id, {method: "DELETE", prefer: "return=minimal"})
+  .catch(function(){});
+}
+function deleteAllChatsFromDb(){
+  if(!state.user || !state.token) return;
+  sbFetch("/rest/v1/chats?user_id=eq." + state.user.id,
+    {method: "DELETE", prefer: "return=minimal"}).catch(function(){});
+}
+window.deleteAllChatsFromDb = deleteAllChatsFromDb;
+function loadChatsFromDb(){
+  if(!state.user || !state.token) return;
+  sbFetch("/rest/v1/chats?select=id,title,messages,updated_at&user_id=eq." +
+    state.user.id + "&order=updated_at.desc&limit=100")
+  .then(function(rows){
+    var dbChats = (rows || []).filter(function(r){
+      return r.messages && r.messages.length;
+    }).map(function(r){
+      return {id: r.id, title: r.title || "New chat", messages: r.messages};
+    });
+    var seen = {};
+    dbChats.forEach(function(c){ seen[c.id] = true; });
+    /* Keep any local chat not yet in DB (e.g. sent before table existed) */
+    state.chats = dbChats.concat(state.chats.filter(function(c){
+      return c.messages.length && !seen[c.id];
+    }));
+    renderChatHistory();
+  }).catch(function(){});
+}
 function newChat(){
   state.chatGen++; state.chatBusy = false;
   state.activeChatId = null; state.chat = [];
@@ -8895,6 +8962,7 @@ function askAssistant(){
     if(gen !== state.chatGen) return;
     state.chatBusy = false;
     state.chat.push({role: "assistant", content: (data && data.text) || ""});
+    saveChatToDb(activeChat());
     renderChat(); renderChatHistory();
     if(window.innerWidth > 768) $("chatInput").focus();
   }, function(e){
@@ -8926,6 +8994,7 @@ function sendChat(textOverride){
     filesText: atts.map(function(a){ return a.text || ""; })
       .filter(Boolean).join("\n\n").slice(0, 60000)});
   state.chat = c.messages;
+  saveChatToDb(c);
   askAssistant();
 }
 function stopChat(){
@@ -9377,6 +9446,7 @@ $("chatHistory").addEventListener("click", function(e){
   if(del){
     var delId = del.getAttribute("data-del");
     state.chats = state.chats.filter(function(c){ return c.id !== delId; });
+    deleteChatFromDb(delId);
     if(state.activeChatId === delId){
       state.chatGen++; state.chatBusy = false;
       state.activeChatId = null; state.chat = [];
@@ -10454,7 +10524,7 @@ html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
    <section class="cx-acct-pane hidden" data-cxacct-pane="data"><h2>Data control</h2>
     <div class="cx-acct-card"><h3>Export your data</h3><p>Download your profile, payments, creations list and chats as a JSON file.</p>
     <button class="cx-acct-save" id="cxExport" type="button">Export data</button></div>
-    <div class="cx-acct-card"><h3>Clear local data</h3><p>Remove creations and chats saved on this device. Your account and tokens stay.</p>
+    <div class="cx-acct-card"><h3>Clear local data</h3><p>Remove creations on this device and delete your saved chat history. Your account and tokens stay.</p>
     <button class="cx-acct-save cx-ghost" id="cxClearLocal" type="button">Clear creations &amp; chats</button><div class="msg" id="cxDataMsg"></div></div>
     <div class="cx-acct-card"><h3>Delete account</h3><p id="cxDeleteNote">Permanently delete your account, profile and payments. Type DELETE to confirm.</p>
     <div class="cx-acct-grid"><div><label for="cxDeleteConfirm">Type DELETE</label><input id="cxDeleteConfirm" autocomplete="off"></div></div>
@@ -10618,9 +10688,10 @@ html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
  document.getElementById("cxClearLocal").addEventListener("click",function(){
    try{localStorage.removeItem(creationsKey());}catch(e){}
    state.chats=[];state.chat=[];state.activeChatId=null;
+   if(window.deleteAllChatsFromDb)deleteAllChatsFromDb();
    if(window.renderCreations)try{renderCreations();}catch(e){}
    if(window.renderChatHistory)try{renderChatHistory();}catch(e){}
-   document.getElementById("cxDataMsg").textContent="Creations and chats cleared on this device.";
+   document.getElementById("cxDataMsg").textContent="Creations and chat history cleared.";
  });
  document.getElementById("cxDeleteConfirm").addEventListener("input",function(){
    document.getElementById("cxDeleteBtn").disabled=this.value.trim()!=="DELETE"||isAdmin();
