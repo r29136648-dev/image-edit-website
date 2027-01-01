@@ -5080,7 +5080,16 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
         <button class="tab" data-admin="settings" type="button">Settings</button><button class="tab" data-admin="logs" type="button">Logs</button>
       </div>
 
-      <div id="admin-logs" class="card hidden"><h2>Live Logs</h2><button onclick="navigator.clipboard.writeText(_logs.join(String.fromCharCode(10)))">Copy all logs</button><pre id="liveLogs"></pre></div><div id="admin-users" class="card">
+      <div id="admin-logs" class="card hidden"><h2>Live Logs</h2>
+        <p class="small">Request method, path, status and time only. Response bodies, tokens, keys, emails and chat content are never logged. Identical repeated requests are combined.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="logFilter" type="search" placeholder="Filter logs (path or status)" autocomplete="off" aria-label="Filter logs" style="flex:1 1 220px">
+          <select id="logLevel" aria-label="Log level" style="flex:0 0 auto"><option value="">All</option><option value="ok">Success</option><option value="err">Errors</option></select>
+          <button class="btn" id="copyLogsBtn" type="button">Copy logs</button>
+          <button class="btn danger" id="clearLogsBtn" type="button">Clear logs</button>
+        </div>
+        <p class="small" id="logsCount"></p>
+        <pre id="liveLogs" style="max-height:520px;overflow:auto;white-space:pre-wrap;word-break:break-word"></pre></div><div id="admin-users" class="card">
         <h2>Users</h2>
         <input id="userSearch" type="search" placeholder="Search by name or email" autocomplete="off" aria-label="Search users by name or email">
         <p class="small" id="usersCount"></p>
@@ -5383,11 +5392,11 @@ grant execute on function public.get_auth_settings() to anon, authenticated;</pr
         </details>
         <label class="f" for="setAgnesKey">Agnes key</label>
         <div class="row">
-          <input id="setAgnesKey" type="password" placeholder="Paste the Agnes key" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <input id="setAgnesKey" type="password" placeholder="Saved \u2014 leave blank to keep" autocomplete="new-password" data-lpignore="true" autocapitalize="off" spellcheck="false">
           <button class="btn" id="showSetKey" type="button">Show</button>
         </div>
         <label class="f" for="setFreeEdits">Free tokens</label>
-        <input id="setFreeEdits" type="number" min="0" placeholder="5">
+        <input id="setFreeEdits" type="number" min="0" step="10" placeholder="50">
         <label class="f" for="setUpi">UPI ID</label>
         <input id="setUpi" placeholder="yourupi@okhdfcbank" autocomplete="off" autocapitalize="off">
         <label class="f" for="setPayNote">Payment note</label>
@@ -5785,6 +5794,21 @@ grant execute on function public.is_admin(),
   public.approve_payment(uuid), public.reject_payment(uuid),
   public.get_payment_info() to authenticated;
 grant execute on function public.get_auth_settings() to anon, authenticated;
+
+-- Admin settings status: key presence only, values never leave the server.
+create or replace function public.admin_settings_status()
+returns jsonb language plpgsql security definer set search_path = public stable as $$
+declare s public.settings;
+begin
+  if not public.is_admin() then raise exception 'not_admin'; end if;
+  select * into s from public.settings where id = 1;
+  return jsonb_build_object(
+    'has_agnes_key', coalesce(s.agnes_key,'') <> '',
+    'has_cloudflare_token', coalesce(s.cloudflare_api_token,'') <> '');
+end $$;
+grant execute on function public.admin_settings_status() to authenticated;
+-- Browsers (even admin) cannot read secret columns directly.
+revoke select (agnes_key, cloudflare_api_token) on public.settings from authenticated;
 </script>
 
 <script type="text/plain" id="edgeText">// agnes-proxy - Supabase Edge Function
@@ -7942,7 +7966,7 @@ function switchView(name){
   if(name === "settings") renderProfileSettings();
   if(name === "plans") loadPlans();
   if(name === "mypay") loadMyPayments();
-  if(name === "admin" && isAdmin()) loadAdmin();
+  if(name === "admin" && isAdmin()){ loadAdmin(); switchAdmin((document.querySelector("[data-admin].on")||{}).getAttribute ? document.querySelector("[data-admin].on").getAttribute("data-admin") : "users"); }
 }
 function switchAdmin(name){
   document.querySelectorAll("[data-admin]").forEach(function(t){
@@ -7950,6 +7974,18 @@ function switchAdmin(name){
   });
   ["users","plans","payments","settings","logs"].forEach(function(v){
     $("admin-" + v).classList.toggle("hidden", v !== name);
+  });
+  if(name === "logs" && window.renderLogs) renderLogs();
+  /* Indicator measured while hidden can be 0/wrong: re-measure after paint. */
+  requestAnimationFrame(function(){
+    document.querySelectorAll("#view-admin .tabs").forEach(function(bar){
+      var ind = bar.querySelector(".tab-ind"), on = bar.querySelector(".tab.on");
+      if(!ind || !on || !on.offsetWidth) return;
+      ind.style.opacity = "1";
+      ind.style.width = on.offsetWidth + "px";
+      ind.style.height = on.offsetHeight + "px";
+      ind.style.transform = "translate(" + on.offsetLeft + "px," + on.offsetTop + "px)";
+    });
   });
 }
 
@@ -8407,7 +8443,97 @@ function selectedVideoSeconds(){
   var s = Math.round(Number($("vDuration").value) || 5);
   return Math.min(12, Math.max(4, s));
 }
-window._logs=JSON.parse(localStorage.pixoraLogs||"[]");function logReq(m){_logs.unshift(new Date().toLocaleString()+" | "+m);_logs=_logs.slice(0,200);localStorage.pixoraLogs=JSON.stringify(_logs);var e=document.getElementById("liveLogs");if(e)e.textContent=_logs.join("\n")||"No logs yet"}setInterval(function(){var e=document.getElementById("liveLogs");if(e)e.textContent=_logs.join("\n")||"No logs yet"},1000);var _f=window.fetch;window.fetch=function(u,o){var t=Date.now(),url=String(u&&u.url||u);return _f.apply(this,arguments).then(function(r){r.clone().text().then(function(x){logReq((o&&o.method||"GET")+" "+url.split("?")[0]+" -> "+r.status+" "+(Date.now()-t)+"ms "+x.slice(0,200).replace(/sk-[A-Za-z0-9]+/g,"sk-***"))});return r}).catch(function(e){logReq("FAIL "+url+" "+e.message);throw e})};function kaggleSwap(){var f=new FormData();f.append("source",state.video.photo);f.append("target",state.video.refFile);f.append("consent","true");f.append("adult_confirmed","true");var base="https://pizza-calculate-addressed-limousines.trycloudflare.com";logReq("Video request");return fetch(base+"/face-swap-video-female-only",{method:"POST",body:f}).then(r=>r.json()).then(j=>{function poll(){return fetch(base+"/jobs/"+j.job_id).then(r=>r.json()).then(st=>{try{window._vp&&window._vp(st.progress,st.status)}catch(e){} if(st.status==="done")return fetch(base+"/jobs/"+j.job_id+"/result").then(r=>r.blob()).then(b=>({status:"completed",url:URL.createObjectURL(b)}));if(st.status==="error")throw new Error(st.error||"swap failed");return new Promise(res=>setTimeout(res,4000)).then(poll)})}return poll()})}
+/* Admin live logs: metadata only, never response bodies.
+   Old stored logs may contain sensitive bodies, so purge them once. */
+try{ if(localStorage.pixoraLogsV2!=="1"){ localStorage.removeItem("pixoraLogs"); localStorage.pixoraLogsV2="1"; } }catch(e){}
+window._logs=[];
+try{ window._logs=JSON.parse(localStorage.pixoraLogs||"[]"); if(!Array.isArray(window._logs))window._logs=[]; }catch(e){ window._logs=[]; }
+function _logAdmin(){ try{ return !!(window.state&&state.profile&&state.profile.is_active!==false&&/^(admin|super_?admin)$/i.test(String(state.profile.role||"").trim())); }catch(e){ return false; } }
+function _logRedact(x){
+  return String(x||"")
+    .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,"[token]")
+    .replace(/sk-[A-Za-z0-9_-]+/g,"sk-***")
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,"[email]")
+    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,"[id]")
+    .replace(/(access_token|refresh_token|api[_-]?key|password|secret|authorization)["']?\s*[:=]\s*["']?[^"'\s,}]+/gi,"$1=[redacted]")
+    .slice(0,160);
+}
+function _logVisible(){
+  var v=document.getElementById("view-admin"),l=document.getElementById("admin-logs");
+  return !!(v&&l&&!v.classList.contains("hidden")&&!l.classList.contains("hidden"));
+}
+function renderLogs(){
+  var e=document.getElementById("liveLogs"); if(!e||!_logVisible())return;
+  var q=((document.getElementById("logFilter")||{}).value||"").toLowerCase();
+  var lv=(document.getElementById("logLevel")||{}).value||"";
+  var rows=_logs.filter(function(x){
+    if(q&&x.toLowerCase().indexOf(q)===-1)return false;
+    if(lv==="err"&&!/FAIL|-> [45]\d\d/.test(x))return false;
+    if(lv==="ok"&&!/-> [23]\d\d/.test(x))return false;
+    return true;
+  });
+  e.textContent=rows.join("\n")||"No logs yet";
+  var c=document.getElementById("logsCount");
+  if(c)c.textContent=rows.length+" of "+_logs.length+" log lines";
+}
+window.renderLogs=renderLogs;
+function logReq(m){
+  if(!_logAdmin())return;
+  m=_logRedact(m);
+  var now=Date.now();
+  /* Dedupe identical consecutive requests within 60s into one line xN. */
+  if(_logs.length){
+    var first=_logs[0],mm=first.match(/^(.*?) \| (.*)$/);
+    if(mm){
+      var body=mm[2],cnt=1,cm=body.match(/^(.*) x(\d+)$/);
+      if(cm){body=cm[1];cnt=parseInt(cm[2],10);}
+      var norm=function(x){return x.replace(/ \d+ms/,"");};
+      if(norm(body)===norm(m)&&window._logLastAt&&now-window._logLastAt<60000){
+        _logs[0]=mm[1]+" | "+m+" x"+(cnt+1);
+        window._logLastAt=now;
+        try{localStorage.pixoraLogs=JSON.stringify(_logs);}catch(e){}
+        renderLogs();return;
+      }
+    }
+  }
+  window._logLastAt=now;
+  _logs.unshift(new Date().toLocaleString()+" | "+m);
+  _logs=_logs.slice(0,100);
+  try{localStorage.pixoraLogs=JSON.stringify(_logs);}catch(e){}
+  renderLogs();
+}
+(function(){
+  var f=document.getElementById("logFilter"),lv=document.getElementById("logLevel"),
+      cp=document.getElementById("copyLogsBtn"),cl=document.getElementById("clearLogsBtn");
+  if(f)f.addEventListener("input",renderLogs);
+  if(lv)lv.addEventListener("change",renderLogs);
+  if(cp)cp.addEventListener("click",function(){
+    var e=document.getElementById("liveLogs");
+    if(navigator.clipboard&&e)navigator.clipboard.writeText(e.textContent);});
+  if(cl)cl.addEventListener("click",function(){
+    window._logs=[];window._logLastAt=0;
+    try{localStorage.removeItem("pixoraLogs");}catch(e){}
+    renderLogs();});
+})();
+var _f=window.fetch;
+window.fetch=function(u,o){
+  var t=Date.now(),url=String(u&&u.url||u),method=(o&&o.method)||(u&&u.method)||"GET";
+  var path=url.split("?")[0];
+  try{ path=new URL(url,location.href).pathname; }catch(e){}
+  return _f.apply(this,arguments).then(function(r){
+    if(r.status>=400){
+      r.clone().text().then(function(x){
+        var detail="";
+        try{ var j=JSON.parse(x); detail=(j&&(j.code||j.error_code||j.message||j.msg||j.error))||""; }catch(e){}
+        logReq(method+" "+path+" -> "+r.status+" "+(Date.now()-t)+"ms"+(detail?" "+detail:""));
+      }).catch(function(){ logReq(method+" "+path+" -> "+r.status+" "+(Date.now()-t)+"ms"); });
+    }else{
+      logReq(method+" "+path+" -> "+r.status+" "+(Date.now()-t)+"ms");
+    }
+    return r;
+  }).catch(function(e){ logReq("FAIL "+method+" "+path+" "+((e&&e.message)||"network error")); throw e; });
+};
+function kaggleSwap(){var f=new FormData();f.append("source",state.video.photo);f.append("target",state.video.refFile);f.append("consent","true");f.append("adult_confirmed","true");var base="https://pizza-calculate-addressed-limousines.trycloudflare.com";logReq("Video request");return fetch(base+"/face-swap-video-female-only",{method:"POST",body:f}).then(r=>r.json()).then(j=>{function poll(){return fetch(base+"/jobs/"+j.job_id).then(r=>r.json()).then(st=>{try{window._vp&&window._vp(st.progress,st.status)}catch(e){} if(st.status==="done")return fetch(base+"/jobs/"+j.job_id+"/result").then(r=>r.blob()).then(b=>({status:"completed",url:URL.createObjectURL(b)}));if(st.status==="error")throw new Error(st.error||"swap failed");return new Promise(res=>setTimeout(res,4000)).then(poll)})}return poll()})}
 function colabVideo(uri,prompt,seconds){return fetch(uri).then(r=>r.blob()).then(b=>{var f=new FormData();f.append("file",b,"photo.jpg");f.append("prompt",prompt);f.append("num_frames",Math.min(97,seconds*24+1));return fetch("https://unexpected-pac-investigator-pole.trycloudflare.com/i2v",{method:"POST",body:f})}).then(r=>{if(!r.ok)throw new Error("colab");return r.blob()}).then(b=>({status:"completed",url:URL.createObjectURL(b)}))}
 function fallbackVideoPrompt(){
   return "The person performs the same motion, pose changes, expressions, " +
@@ -9767,19 +9893,33 @@ function loadMyPayments(){
 }
 
 /* ---------- Admin ---------- */
-function loadAdmin(){
+var _adminLoadAt=0,_adminLoading=false;
+function loadAdmin(force){
   if(!isAdmin()) return;
+  var now=Date.now();
+  /* No polling: one load at a time, repeats within 15s are skipped
+     unless an admin action forces a refresh. */
+  if(_adminLoading||(!force&&now-_adminLoadAt<15000)) return;
+  _adminLoading=true;_adminLoadAt=now;
   Promise.all([
     sbFetch("/rest/v1/profiles?select=*&order=created_at.desc"),
     sbFetch("/rest/v1/plans?select=*&order=price_inr.asc"),
     sbFetch("/rest/v1/payments?select=*&order=created_at.desc"),
-    sbFetch("/rest/v1/settings?select=*&id=eq.1")
+    /* Never fetch secret keys into the browser. */
+    sbFetch("/rest/v1/settings?select=id,free_edits_default,upi_id,payment_note,email_confirmation,photo_provider,cloudflare_account_id&id=eq.1")
   ]).then(function(r){
     state.users = r[0] || []; state.payments = r[2] || [];
     state.settings = (r[3] && r[3][0]) || null;
     renderStats(); renderUsers(); renderAdminPlans(r[1] || []); renderPayments(); renderSettings();
     loadTodayEdits();
-  }).catch(function(e){ msg("adminMsg", e.message, "err"); });
+    /* Key presence only (no values) if the status RPC is installed. */
+    rpc("admin_settings_status").then(function(st){
+      if(st){ state.hasAgnesKey=!!st.has_agnes_key;
+        state.cloudflareReady=!!st.has_cloudflare_token&&!!(state.settings&&state.settings.cloudflare_account_id);
+        renderSettings(); }
+    }).catch(function(){});
+  }).catch(function(e){ msg("adminMsg", e.message, "err"); })
+  .then(function(){ _adminLoading=false; });
 }
 function isToday(s){
   if(!s) return false;
@@ -9799,7 +9939,7 @@ function renderStats(){
   $("stTodayPayments").textContent =
     state.payments.filter(function(p){ return isToday(p.created_at); }).length;
   $("stTodayPending").textContent =
-    state.payments.filter(function(p){ return p.status === "pending"; }).length;
+    state.payments.filter(function(p){ return p.status === "pending" && isToday(p.created_at); }).length;
 }
 function loadTodayEdits(){
   /* Creations today come from edit_logs (one row per photo / video).
@@ -9824,14 +9964,14 @@ function renderUsers(){
   var q = ($("userSearch").value || "").toLowerCase();
   var list = state.users.filter(function(u){return !q || (u.name||"").toLowerCase().indexOf(q)!==-1 || (u.email||"").toLowerCase().indexOf(q)!==-1;});
   $("usersList").innerHTML = list.length ? "<div style='overflow-x:auto'><table class='utable'><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Registered</th><th>Free tokens</th><th>Plan tokens</th><th>Used tokens</th><th>Tokens left</th><th>Actions</th></tr></thead><tbody>" + list.map(function(u){
-    return "<tr><td><b>"+esc(u.name||"(no name)")+"</b><br><span class='meta'>"+esc(u.email)+"</span></td><td>"+(u.role==="admin"?"Admin":"User")+"</td><td>"+(u.is_active?"Active":"Deactivated")+"</td><td>"+fmtDate(u.created_at)+"</td><td>"+(u.free_edits*10)+"</td><td>"+(u.paid_edits*10)+"</td><td>"+(u.edits_used*10)+"</td><td><b>"+(u.role==="admin"?"Unlimited":balance(u))+"</b></td><td><details><summary class='btn'>Edit</summary><div class='row'><h3>Edit User</h3><label>Free tokens</label><input class='num' type='number' min='0' id='free-"+u.id+"' value='"+(u.free_edits*10)+"'><button class='btn' data-act='setfree' data-id='"+u.id+"' type='button'>Update</button>"+(u.is_active?"<button class='btn danger' data-act='deactivate' data-id='"+u.id+"' type='button'>Deactivate <input type=checkbox></button>":"<button class='btn okbtn' data-act='activate' data-id='"+u.id+"' type='button'>Activate</button>")+(u.role==="admin"?"<button class='btn' data-act='makeuser' data-id='"+u.id+"' type='button'>Make user</button>":"<button class='btn' data-act='makeadmin' data-id='"+u.id+"' type='button'>Make Admin <input type=checkbox></button>")+"</div></details></td></tr>";
+    return "<tr><td><b>"+esc(u.name||"(no name)")+"</b><br><span class='meta'>"+esc(u.email)+"</span></td><td>"+(u.role==="admin"?"Admin":"User")+"</td><td>"+(u.is_active?"Active":"Deactivated")+"</td><td>"+fmtDate(u.created_at)+"</td><td>"+(u.free_edits*10)+"</td><td>"+(u.paid_edits*10)+"</td><td>"+(u.edits_used*10)+"</td><td><b>"+(u.role==="admin"?"Unlimited":balance(u))+"</b></td><td><details><summary class='btn'>Edit</summary><div class='row'><h3>Edit User</h3><label>Free tokens</label><input class='num' type='number' min='0' step='10' id='free-"+u.id+"' value='"+(u.free_edits*10)+"'><button class='btn' data-act='setfree' data-id='"+u.id+"' type='button'>Update</button>"+(u.is_active?"<button class='btn danger' data-act='deactivate' data-id='"+u.id+"' type='button'"+(state.user&&u.id===state.user.id?" disabled title='You cannot deactivate yourself'":"")+">Deactivate</button>":"<button class='btn okbtn' data-act='activate' data-id='"+u.id+"' type='button'>Activate</button>")+(u.role==="admin"?"<button class='btn' data-act='makeuser' data-id='"+u.id+"' type='button'"+(state.user&&u.id===state.user.id?" disabled title='You cannot remove your own admin access'":"")+">Make user</button>":"<button class='btn' data-act='makeadmin' data-id='"+u.id+"' type='button'>Make Admin</button>")+"</div></details></td></tr>";
   }).join("") + "</tbody></table></div>" : "<p class='small'>No users.</p>";
   $("usersCount").textContent = list.length + (list.length===1?" user":" users");
   document.querySelectorAll("#usersList [data-act]").forEach(function(b){b.addEventListener("click",function(){userAction(b.getAttribute("data-act"),b.getAttribute("data-id"));});});
 }
 function patchProfile(id, patch, okText){
   sbFetch("/rest/v1/profiles?id=eq." + id, {method:"PATCH", prefer:"return=representation", body:patch})
-  .then(function(){ msg("adminMsg", okText, "ok"); loadAdmin(); })
+  .then(function(){ msg("adminMsg", okText, "ok"); loadAdmin(true); })
   .catch(function(e){ msg("adminMsg", e.message, "err"); });
 }
 function userAction(act, id){
@@ -9845,12 +9985,17 @@ function userAction(act, id){
   else if(act === "addpaid") patchProfile(id, {paid_edits:(u.paid_edits||0)+10}, "Gave 100 tokens to " + u.email + ".");
   else if(act === "deactivate"){
     if(id === state.user.id){ msg("adminMsg","You cannot deactivate yourself.","err"); return; }
+    if(!confirm("Deactivate " + u.email + "? They can no longer use Pixora.")) return;
     patchProfile(id, {is_active:false}, u.email + " deactivated. They can no longer edit.");
   }
   else if(act === "activate") patchProfile(id, {is_active:true}, u.email + " activated.");
-  else if(act === "makeadmin") patchProfile(id, {role:"admin"}, u.email + " is now admin (unlimited tokens).");
+  else if(act === "makeadmin"){
+    if(!confirm("Make " + u.email + " an admin with unlimited tokens?")) return;
+    patchProfile(id, {role:"admin"}, u.email + " is now admin (unlimited tokens).");
+  }
   else if(act === "makeuser"){
     if(id === state.user.id){ msg("adminMsg","You cannot remove your own admin access.","err"); return; }
+    if(!confirm("Remove admin access from " + u.email + "?")) return;
     patchProfile(id, {role:"user"}, u.email + " is a user again.");
   }
 }
@@ -9878,14 +10023,14 @@ function renderAdminPlans(plans){
     b.addEventListener("click", function(){
       var p = state.adminPlans[Number(b.getAttribute("data-ptoggle"))];
       sbFetch("/rest/v1/plans?id=eq." + p.id, {method:"PATCH", body:{is_active:!p.is_active}})
-        .then(loadAdmin).catch(function(e){ msg("planMsg", e.message, "err"); });
+        .then(function(){loadAdmin(true);}).catch(function(e){ msg("planMsg", e.message, "err"); });
     });
   });
   document.querySelectorAll("[data-pdel]").forEach(function(b){
     b.addEventListener("click", function(){
       var p = state.adminPlans[Number(b.getAttribute("data-pdel"))];
       sbFetch("/rest/v1/plans?id=eq." + p.id, {method:"DELETE"})
-        .then(function(){ msg("planMsg", p.name + " plan deleted.", "ok"); loadAdmin(); })
+        .then(function(){ msg("planMsg", p.name + " plan deleted.", "ok"); loadAdmin(true); })
         .catch(function(e){ msg("planMsg", e.message, "err"); });
     });
   });
@@ -9909,7 +10054,7 @@ function savePlan(){
     $("planEdits").value = "";
     $("cancelPlanBtn").classList.add("hidden");
     $("savePlanBtn").textContent = "Save plan";
-    loadAdmin();
+    loadAdmin(true);
   }).catch(function(e){
     msg("planMsg", /duplicate|unique/i.test(e.message) ? "A plan with this name already exists. Use another name." : e.message, "err");
   });
@@ -9930,14 +10075,14 @@ function renderPayments(){
   document.querySelectorAll("[data-approve]").forEach(function(b){
     b.addEventListener("click", function(){
       rpc("approve_payment", {pid:b.getAttribute("data-approve")}).then(function(){
-        msg("adminMsg","Payment approved, tokens added.","ok"); loadAdmin();
+        msg("adminMsg","Payment approved, tokens added.","ok"); loadAdmin(true);
       }).catch(function(e){ msg("adminMsg", e.message, "err"); });
     });
   });
   document.querySelectorAll("[data-reject]").forEach(function(b){
     b.addEventListener("click", function(){
       rpc("reject_payment", {pid:b.getAttribute("data-reject")}).then(function(){
-        msg("adminMsg","Payment rejected.","ok"); loadAdmin();
+        msg("adminMsg","Payment rejected.","ok"); loadAdmin(true);
       }).catch(function(e){ msg("adminMsg", e.message, "err"); });
     });
   });
@@ -9956,9 +10101,13 @@ function renderSettings(){
   state.photoProvider = state.providerChoice;
   renderProviderSwitch();
   $("setCfAccount").value = s.cloudflare_account_id || "";
-  $("setCfToken").value = s.cloudflare_api_token || "";
-  state.cloudflareReady = !!(s.cloudflare_account_id && s.cloudflare_api_token);
-  $("setAgnesKey").value = s.agnes_key || "";
+  /* Secret values are never sent to the browser: blank means keep saved. */
+  $("setCfToken").value = "";
+  $("setCfToken").placeholder = state.cloudflareReady
+    ? "Saved \u2014 leave blank to keep" : "Paste the Cloudflare API Token";
+  $("setAgnesKey").value = "";
+  $("setAgnesKey").placeholder = state.hasAgnesKey
+    ? "Saved \u2014 leave blank to keep" : "Paste the Agnes key";
   $("setFreeEdits").value = (s.free_edits_default || 0) * 10;
   $("setUpi").value = s.upi_id || "";
   $("setPayNote").value = s.payment_note || "";
@@ -9984,16 +10133,19 @@ function saveSettings(){
   var body = {
     photo_provider: state.providerChoice,
     cloudflare_account_id: $("setCfAccount").value.trim(),
-    cloudflare_api_token: $("setCfToken").value.trim(),
-    agnes_key: $("setAgnesKey").value.trim(),
     free_edits_default: free,
     upi_id: $("setUpi").value.trim(),
     payment_note: $("setPayNote").value.trim(),
     email_confirmation: !!state.emailConfirmation
   };
+  /* Only overwrite secrets when a new value was typed. */
+  if($("setCfToken").value.trim()) body.cloudflare_api_token = $("setCfToken").value.trim();
+  if($("setAgnesKey").value.trim()) body.agnes_key = $("setAgnesKey").value.trim();
   sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:body}).then(function(){
     state.photoProvider = state.providerChoice;
-    state.cloudflareReady = !!(body.cloudflare_account_id && body.cloudflare_api_token);
+    if(body.cloudflare_api_token) state.cloudflareReady = !!body.cloudflare_account_id;
+    if(body.agnes_key) state.hasAgnesKey = true;
+    $("setCfToken").value = ""; $("setAgnesKey").value = "";
     msg("settingsMsg","Settings saved. Photo provider: " +
       providerLabel(state.providerChoice) + ". Email confirmation is " +
       (state.emailConfirmation ? "ON" : "OFF") + " — check that Confirm email in Supabase is also " +
@@ -12691,16 +12843,27 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
      "Our reply goes to "+state.user.email+".":
      "Our reply goes to your account email.";
    cxFbRender([]);
-   if(!state.user)return;
-   sbFetch("/rest/v1/feedback?select=category,subject,message,created_at"+
-     "&user_id=eq."+state.user.id+"&order=created_at.desc&limit=50")
+   if(!state.user||window.__cxFbLoading)return;
+   window.__cxFbLoading=true;
+   var noSubject=false;
+   try{noSubject=localStorage.pixoraFbNoSubject==="1";}catch(e){}
+   function load(withSubject){
+     return sbFetch("/rest/v1/feedback?select=category,"+
+       (withSubject?"subject,":"")+"message,created_at"+
+       "&user_id=eq."+state.user.id+"&order=created_at.desc&limit=50");}
+   load(!noSubject)
    .then(function(rows){cxFbRender(rows||[]);})
-   .catch(function(){
-     /* Older feedback table has no subject column yet: retry without it. */
-     sbFetch("/rest/v1/feedback?select=category,message,created_at"+
-       "&user_id=eq."+state.user.id+"&order=created_at.desc&limit=50")
-     .then(function(rows){cxFbRender(rows||[]);})
-     .catch(function(){cxFbRender([]);});});
+   .catch(function(err){
+     /* Older feedback table has no subject column: remember and
+        never send the failing query again (no 400 log spam). */
+     if(!noSubject&&/subject/i.test((err&&err.message)||"")){
+       try{localStorage.pixoraFbNoSubject="1";}catch(e){}
+       return load(false).then(function(rows){cxFbRender(rows||[]);});
+     }
+     cxFbRender([]);
+   })
+   .catch(function(){cxFbRender([]);})
+   .then(function(){window.__cxFbLoading=false;});
  }
  var cxFbCancelRe=/cancel|unsubscri|subscription|refund|charged|auto.?renew/i;
  function cxFbCheckHint(){
