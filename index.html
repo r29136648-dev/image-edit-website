@@ -37,7 +37,7 @@ catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</scri
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   /* ============================================================
      Pixora — Style 2: Gradient Glow Professional
@@ -13151,6 +13151,44 @@ html[data-theme="dark"] .cx-qr-form input[type=password]{
 .cx-qr-chat{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
  border-radius:8px;padding:8px 16px;background:transparent;color:var(--ink);
  font:500 14px inherit;cursor:pointer}
+
+/* Meme Generator dialog: wider, two-column (preview | controls) */
+.cx-tool-modal.cx-sum.cx-meme .cx-tool-card{width:min(96vw,64rem)}
+.cx-meme-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:start}
+@media(max-width:760px){.cx-meme-grid{grid-template-columns:minmax(0,1fr)}}
+.cx-meme-stage{border:1.5px dashed var(--line);border-radius:16px;min-height:340px;
+ display:grid;place-items:center;text-align:center;padding:16px;color:var(--muted);
+ font-size:13px;cursor:pointer;background:var(--cx-row);overflow:hidden}
+.cx-meme-stage.drag{border-color:#00a884;background:rgba(0,168,132,.08)}
+.cx-meme-stage:focus-visible{outline:2px solid #00a884;outline-offset:2px}
+.cx-meme-stage canvas{max-width:100%;max-height:520px;width:auto;height:auto;
+ border-radius:8px;cursor:grab;touch-action:none}
+.cx-meme-stage canvas:active{cursor:grabbing}
+.cx-meme-hint b{display:block;font-size:15px;color:var(--ink);margin-bottom:6px}
+.cx-meme-src{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.cx-meme-src button,.cx-meme-add{border:1px solid var(--line);border-radius:8px;
+ padding:8px 14px;background:transparent;color:var(--ink);font:500 14px inherit;cursor:pointer}
+.cx-meme-src button:hover,.cx-meme-add:hover{border-color:#00a884;color:#00a884}
+.cx-meme-ai{color:#00a884;font:500 14px inherit;text-decoration:none;cursor:pointer;
+ background:none;border:0;padding:8px 2px}
+.cx-meme-ai:hover{text-decoration:underline}
+.cx-meme-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));
+ gap:8px;margin-top:12px}
+.cx-meme-media.hidden{display:none!important}
+.cx-meme-media button{border:1px solid var(--line);border-radius:10px;padding:0;
+ overflow:hidden;cursor:pointer;background:none;aspect-ratio:1}
+.cx-meme-media img{width:100%;height:100%;object-fit:cover;display:block}
+.cx-meme-media p{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted)}
+.cx-meme-extra-row{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+.cx-meme-extra-row input{margin:0!important;flex:1;min-width:0}
+.cx-meme-extra-row button{flex:none;width:36px;height:36px;border:1px solid var(--line);
+ border-radius:8px;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
+.cx-meme-form input[type=color]{width:56px;height:36px;padding:2px;border:1px solid var(--line);
+ border-radius:8px;background:var(--cx-row);cursor:pointer}
+.cx-meme-form label.cx-meme-check{display:inline-flex;align-items:center;gap:6px;
+ font-size:12px;font-weight:400;color:var(--muted);margin:0;cursor:pointer}
+.cx-meme-save{width:100%;justify-content:center;margin-top:16px}
+.cx-meme-save:disabled{opacity:.45;cursor:default}
 /* Attachment chip above composer: ChatX file chip */
 .attach-chips{margin:0 0 16px!important;gap:8px!important}
 .attach-chip{gap:8px!important;background:rgba(0,168,132,.1)!important;border:0!important;
@@ -13186,9 +13224,9 @@ var modal=document.getElementById("cxToolModal"),title=document.getElementById("
  desc=document.getElementById("cxToolDesc"),body=document.getElementById("cxToolBody");
 if(!modal)return;
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function open(t,d,html){modal.classList.remove("cx-sum");modal.classList.remove("cx-qr");resetHead();title.textContent=t;desc.textContent=d||"";body.innerHTML=html;modal.classList.remove("hidden");
+function open(t,d,html){modal.classList.remove("cx-sum");modal.classList.remove("cx-qr");modal.classList.remove("cx-meme");resetHead();title.textContent=t;desc.textContent=d||"";body.innerHTML=html;modal.classList.remove("hidden");
  var f=body.querySelector("textarea,input,select");if(f)setTimeout(function(){f.focus();},0);}
-function close(){modal.classList.add("hidden");modal.classList.remove("cx-sum");modal.classList.remove("cx-qr");body.innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();}
+function close(){modal.classList.add("hidden");modal.classList.remove("cx-sum");modal.classList.remove("cx-qr");modal.classList.remove("cx-meme");body.innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();}
 var closeBtn=document.getElementById("cxToolClose");
 closeBtn.addEventListener("click",close);
 function resetHead(){title.className="";closeBtn.className="cx-tool-close";
@@ -13763,6 +13801,265 @@ function qrTool(){
   },60);
  });}
 
+
+/* ---- Meme Generator: ChatX two-column dialog. The image is read,
+   edited and saved entirely in the browser (canvas) - never uploaded,
+   no watermark. ---- */
+function memeTool(){
+ modal.classList.add("cx-sum");modal.classList.add("cx-meme");
+ title.className="flex items-center gap-2 text-lg font-semibold";
+ title.innerHTML='<span class="size-5 text-muted [&>svg]:size-5 cx-sum-ic"><svg class="size-4" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/></svg></span>Meme Generator';
+ closeBtn.className="icon-btn cx-tool-close";
+ closeBtn.setAttribute("aria-label","Cancel");
+ closeBtn.innerHTML='<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+ desc.textContent="";
+ body.innerHTML='<div class="p-2 [&>[data-tool-ui]]:max-w-none [&>[data-tool-ui]]:border-0 [&>[data-tool-ui]]:shadow-none" data-tool-mount>'
+  +'<form class="card p-5 cx-sum-form cx-qr-form cx-meme-form" id="cxMemeForm" novalidate data-tool-ui="meme" data-tool="meme-generator" data-track="meme-generator">'
+  +'<div class="cx-meme-grid"><div class="cx-meme-left">'
+  +'<div class="cx-meme-stage" id="cxMemeStage" tabindex="0" role="button" aria-label="Add an image: drag and drop, paste, or click to select">'
+  +'<div class="cx-meme-hint" id="cxMemeHint"><b>Drag &amp; drop an image here</b>'
+  +'or paste it, or click to select.<br>JPG, PNG or WebP - the image stays in your browser and is never uploaded.</div>'
+  +'<canvas id="cxMemeCanvas" class="hidden" tabindex="0" aria-label="Meme preview. Drag a text to move it."></canvas>'
+  +'</div>'
+  +'<input type="file" id="cxMemeFile" class="hidden" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">'
+  +'<div class="cx-meme-src"><button type="button" id="cxMemeMediaBtn">From my media</button>'
+  +'<button type="button" class="cx-meme-ai" id="cxMemeAi">Create image with AI</button></div>'
+  +'<div class="cx-meme-media hidden" id="cxMemeMedia"></div>'
+  +'</div><div class="cx-meme-right">'
+  +'<label class="label" for="cxMemeTop">Top text</label>'
+  +'<input id="cxMemeTop" type="text" placeholder="Top text" autocomplete="off">'
+  +'<label class="label" for="cxMemeBottom">Bottom text</label>'
+  +'<input id="cxMemeBottom" type="text" placeholder="Bottom text" autocomplete="off">'
+  +'<div id="cxMemeExtra"></div>'
+  +'<button type="button" class="cx-meme-add" id="cxMemeAdd">+ Add text box</button>'
+  +'<div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-4 cx-sum-opts" data-tool-options>'
+  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Font</span>'
+  +'<select id="cxMemeFont" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" aria-label="Font">'
+  +'<option value="anton" selected>Anton</option><option value="sans">Sans</option><option value="serif">Serif</option></select></label>'
+  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Color</span>'
+  +'<input type="color" id="cxMemeColor" value="#ffffff" aria-label="Text color"></label>'
+  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Outline</span>'
+  +'<select id="cxMemeOutline" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" aria-label="Outline">'
+  +'<option value="black" selected>Black</option><option value="white">White</option><option value="none">None</option></select></label>'
+  +'<label class="cx-meme-check"><input type="checkbox" id="cxMemeUpper" checked> Uppercase</label>'
+  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Format</span>'
+  +'<select id="cxMemeFormat" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" aria-label="Format">'
+  +'<option value="image/jpeg" selected>JPG</option><option value="image/png">PNG</option></select></label>'
+  +'</div>'
+  +'<button type="button" class="btn-brand cx-sum-start cx-meme-save" id="cxMemeSave" data-tool-run disabled>Save meme</button>'
+  +'<span class="hidden text-sm text-muted cx-sum-status" id="cxMemeStatus" role="status"></span>'
+  +'<p class="mt-3 hidden text-sm cx-sum-msg" id="cxMemeMsg" role="alert"></p>'
+  +'<p class="cx-sum-note" style="margin-top:12px">Your image never leaves your browser - nothing is uploaded, and the saved meme has no watermark. Drag any text on the preview to move it.</p>'
+  +'</div></div></form></div>';
+ modal.classList.remove("hidden");
+ var stage=$("cxMemeStage"),hint=$("cxMemeHint"),canvas=$("cxMemeCanvas"),
+     fileIn=$("cxMemeFile"),saveBtn=$("cxMemeSave"),status=$("cxMemeStatus"),
+     msgEl=$("cxMemeMsg"),topIn=$("cxMemeTop"),botIn=$("cxMemeBottom"),
+     extraBox=$("cxMemeExtra"),fontSel=$("cxMemeFont"),colorIn=$("cxMemeColor"),
+     outlineSel=$("cxMemeOutline"),upperIn=$("cxMemeUpper"),fmtSel=$("cxMemeFormat");
+ $("cxMemeForm").addEventListener("submit",function(e){e.preventDefault();});
+ var img=null,selected=null,extraSeq=0;
+ var boxes=[{key:"top",input:topIn,x:.5,y:.09,rect:null},
+            {key:"bottom",input:botIn,x:.5,y:.91,rect:null}];
+ function showMsg(t){msgEl.textContent=t||"";msgEl.classList.toggle("hidden",!t);}
+ function showStatus(t){status.textContent=t||"";status.classList.toggle("hidden",!t);}
+ function fontFamily(){return fontSel.value==="serif"?"Georgia,'Times New Roman',serif":
+   fontSel.value==="sans"?"Inter,Arial,Helvetica,sans-serif":
+   "Anton,Impact,'Arial Black',sans-serif";}
+ function boxText(b){var t=(b.input.value||"").trim();
+   return upperIn.checked?t.toUpperCase():t;}
+ function wrap(ctx,text,maxW){
+   var words=text.split(/\s+/),lines=[],line="";
+   words.forEach(function(w){
+     var trial=line?line+" "+w:w;
+     if(ctx.measureText(trial).width>maxW&&line){lines.push(line);line=w;}
+     else line=trial;});
+   if(line)lines.push(line);
+   return lines;}
+ function drawBox(ctx,b,W,H,forSave){
+   var text=boxText(b);b.rect=null;if(!text)return;
+   var maxW=W*.92,fs=Math.max(16,Math.round(W/9)),lines=[];
+   while(fs>12){
+     ctx.font="700 "+fs+"px "+fontFamily();
+     lines=wrap(ctx,text,maxW);
+     var widest=Math.max.apply(null,lines.map(function(l){
+       return ctx.measureText(l).width;}));
+     if(widest<=maxW&&lines.length<=4)break;
+     fs=Math.round(fs*.9);}
+   ctx.font="700 "+fs+"px "+fontFamily();
+   var lh=fs*1.08,total=lh*lines.length,cx=b.x*W,cy=b.y*H;
+   var widest2=Math.max.apply(null,lines.map(function(l){
+     return ctx.measureText(l).width;}));
+   b.rect={x:cx-widest2/2,y:cy-total/2,w:widest2,h:total};
+   ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";
+   if(outlineSel.value!=="none"){
+     ctx.strokeStyle=outlineSel.value==="white"?"#ffffff":"#000000";
+     ctx.lineWidth=Math.max(2,fs/7);}
+   ctx.fillStyle=colorIn.value||"#ffffff";
+   lines.forEach(function(l,i){
+     var y=cy-total/2+lh*(i+.5);
+     if(outlineSel.value!=="none")ctx.strokeText(l,cx,y);
+     ctx.fillText(l,cx,y);});
+   if(!forSave&&selected===b){
+     ctx.save();ctx.strokeStyle="#00a884";ctx.lineWidth=Math.max(1.5,W/500);
+     ctx.setLineDash([8,6]);
+     ctx.strokeRect(b.rect.x-6,b.rect.y-4,b.rect.w+12,b.rect.h+8);
+     ctx.restore();}}
+ function render(forSave){
+   if(!img)return;
+   var ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+   ctx.drawImage(img,0,0,W,H);
+   boxes.forEach(function(b){drawBox(ctx,b,W,H,forSave);});}
+ function setImage(image,name){
+   img=image;
+   var scale=Math.min(1,2048/Math.max(image.naturalWidth,image.naturalHeight));
+   canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+   canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+   hint.classList.add("hidden");canvas.classList.remove("hidden");
+   saveBtn.disabled=false;showMsg("");
+   showStatus((name?name+" - ":"")+canvas.width+" x "+canvas.height+
+     ". Drag a text to move it.");
+   if(document.fonts&&document.fonts.load)
+     document.fonts.load("700 40px Anton").then(function(){render();});
+   render();}
+ function loadBlob(blob,name){
+   if(!blob)return;
+   var ok=/image\/(jpeg|png|webp)/.test(blob.type||"")||
+     /\.(jpe?g|png|webp)$/i.test(name||"");
+   if(!ok){showMsg("Please choose a JPG, PNG or WebP image.");return;}
+   var url=URL.createObjectURL(blob),image=new Image();
+   image.onload=function(){URL.revokeObjectURL(url);setImage(image,name);};
+   image.onerror=function(){URL.revokeObjectURL(url);
+     showMsg("This image could not be opened in the browser. Try JPG, PNG or WebP.");};
+   image.src=url;}
+ function loadUrl(url){
+   showMsg("");showStatus("Loading image from your media...");
+   fetch(url).then(function(r){if(!r.ok)throw new Error("fetch");return r.blob();})
+    .then(function(b){loadBlob(b,"My media image");})
+    .catch(function(){
+      var image=new Image();image.crossOrigin="anonymous";
+      image.onload=function(){setImage(image,"My media image");};
+      image.onerror=function(){showStatus("");
+        showMsg("That media image could not be loaded here. Download it and add it as a file instead.");};
+      image.src=url;});}
+ stage.addEventListener("click",function(e){
+   if(e.target===canvas)return;fileIn.click();});
+ stage.addEventListener("keydown",function(e){
+   if((e.key==="Enter"||e.key===" ")&&e.target===stage){
+     e.preventDefault();fileIn.click();}});
+ fileIn.addEventListener("change",function(){
+   var f=fileIn.files&&fileIn.files[0];
+   if(f)loadBlob(f,f.name);fileIn.value="";});
+ ["dragenter","dragover"].forEach(function(ev){
+   stage.addEventListener(ev,function(e){e.preventDefault();
+     stage.classList.add("drag");});});
+ ["dragleave","drop"].forEach(function(ev){
+   stage.addEventListener(ev,function(e){e.preventDefault();
+     stage.classList.remove("drag");});});
+ stage.addEventListener("drop",function(e){
+   var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+   if(f)loadBlob(f,f.name);});
+ document.addEventListener("paste",function(e){
+   if(!stage.isConnected||modal.classList.contains("hidden"))return;
+   var items=(e.clipboardData&&e.clipboardData.items)||[];
+   for(var i=0;i<items.length;i++){
+     if(items[i].type&&items[i].type.indexOf("image/")===0){
+       var f=items[i].getAsFile();
+       if(f){e.preventDefault();loadBlob(f,"Pasted image");}break;}}});
+ $("cxMemeMediaBtn").addEventListener("click",function(){
+   var box=$("cxMemeMedia");
+   if(!box.classList.contains("hidden")){box.classList.add("hidden");return;}
+   var items=(window.loadCreations?loadCreations():[])
+     .filter(function(c){return c.type!=="video";});
+   box.innerHTML=items.length?"":"<p>No images in My media yet. Edit a photo first, or add an image above.</p>";
+   items.forEach(function(c){
+     var b=document.createElement("button");b.type="button";
+     b.setAttribute("aria-label","Use this media image");
+     var im=document.createElement("img");im.src=c.url;im.alt="";im.loading="lazy";
+     b.appendChild(im);
+     b.addEventListener("click",function(){
+       box.classList.add("hidden");loadUrl(c.url);});
+     box.appendChild(b);});
+   box.classList.remove("hidden");});
+ $("cxMemeAi").addEventListener("click",function(){
+   close();if(window.switchView)switchView("edit");});
+ [topIn,botIn].forEach(function(inp){
+   inp.addEventListener("input",function(){
+     selected=boxes.filter(function(b){return b.input===inp;})[0]||selected;
+     render();});});
+ $("cxMemeAdd").addEventListener("click",function(){
+   extraSeq++;
+   var row=document.createElement("div");row.className="cx-meme-extra-row";
+   var inp=document.createElement("input");inp.type="text";
+   inp.placeholder="Text box";inp.setAttribute("aria-label","Extra text box");
+   inp.autocomplete="off";
+   var del=document.createElement("button");del.type="button";
+   del.textContent="\u00d7";del.setAttribute("aria-label","Remove text box");
+   row.appendChild(inp);row.appendChild(del);extraBox.appendChild(row);
+   var box={key:"extra"+extraSeq,input:inp,
+     x:.5,y:Math.min(.85,.35+extraSeq*.12),rect:null};
+   boxes.push(box);selected=box;
+   inp.addEventListener("input",function(){selected=box;render();});
+   del.addEventListener("click",function(){
+     boxes=boxes.filter(function(b){return b!==box;});
+     if(selected===box)selected=null;
+     row.remove();render();});
+   inp.focus();render();});
+ [fontSel,colorIn,outlineSel,upperIn].forEach(function(el){
+   el.addEventListener("input",function(){render();});
+   el.addEventListener("change",function(){render();});});
+ function canvasPos(e){
+   var r=canvas.getBoundingClientRect();
+   return {x:(e.clientX-r.left)/r.width*canvas.width,
+           y:(e.clientY-r.top)/r.height*canvas.height};}
+ var drag=null;
+ canvas.addEventListener("pointerdown",function(e){
+   if(!img)return;
+   var p=canvasPos(e),hit=null;
+   for(var i=boxes.length-1;i>=0;i--){
+     var b=boxes[i];
+     if(b.rect&&p.x>=b.rect.x-10&&p.x<=b.rect.x+b.rect.w+10&&
+        p.y>=b.rect.y-10&&p.y<=b.rect.y+b.rect.h+10){hit=b;break;}}
+   selected=hit;render();
+   if(hit){drag={box:hit,dx:p.x-hit.x*canvas.width,
+     dy:p.y-hit.y*canvas.height};
+     canvas.setPointerCapture(e.pointerId);e.preventDefault();}});
+ canvas.addEventListener("pointermove",function(e){
+   if(!drag)return;
+   var p=canvasPos(e);
+   drag.box.x=Math.min(.98,Math.max(.02,(p.x-drag.dx)/canvas.width));
+   drag.box.y=Math.min(.98,Math.max(.02,(p.y-drag.dy)/canvas.height));
+   render();});
+ ["pointerup","pointercancel"].forEach(function(ev){
+   canvas.addEventListener(ev,function(){drag=null;});});
+ canvas.addEventListener("keydown",function(e){
+   if(!selected)return;
+   var step=e.shiftKey?.05:.01,moved=true;
+   if(e.key==="ArrowLeft")selected.x=Math.max(.02,selected.x-step);
+   else if(e.key==="ArrowRight")selected.x=Math.min(.98,selected.x+step);
+   else if(e.key==="ArrowUp")selected.y=Math.max(.02,selected.y-step);
+   else if(e.key==="ArrowDown")selected.y=Math.min(.98,selected.y+step);
+   else moved=false;
+   if(moved){e.preventDefault();render();}});
+ saveBtn.addEventListener("click",function(){
+   if(!img)return;
+   showMsg("");render(true);
+   var fmt=fmtSel.value,ext=fmt==="image/png"?"png":"jpg";
+   try{
+     canvas.toBlob(function(blob){
+       render();
+       if(!blob){showMsg("Could not save this meme. Try PNG format.");return;}
+       var a=document.createElement("a");
+       a.href=URL.createObjectURL(blob);a.download="pixora-meme."+ext;
+       document.body.appendChild(a);a.click();a.remove();
+       setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+       showStatus("Saved pixora-meme."+ext+" - no watermark, nothing was uploaded.");
+     },fmt,0.92);
+   }catch(err){render();
+     showMsg("This image cannot be saved from the browser (it may be protected). Add it as a file instead.");}});
+ setTimeout(function(){topIn.focus();},0);}
+
 /* ---- Password ---- */
 function passwordTool(){open("Password generator","Strong random password, generated on your device.",
  '<label>Length: <span id="ctLenV">16</span></label><input type="range" id="ctLen" min="8" max="64" value="16">'
@@ -13811,8 +14108,7 @@ var IMG={
  "img-crop":{t:"Crop image",d:"Center-crop an image on your device.",extra:'<label>Shape</label><select id="ctRatio"><option value="1">Square 1:1</option><option value="1.7778">Wide 16:9</option><option value="0.5625">Tall 9:16</option><option value="0.8">Portrait 4:5</option></select>'},
  "img-mirror":{t:"Mirror image",d:"Flip an image left-right on your device."},
  "img-rotate":{t:"Rotate image",d:"Rotate an image 90 degrees on your device."},
- "img-invert":{t:"Color inverter",d:"Invert image colors on your device."},
- "meme":{t:"Meme Generator",d:"Add top and bottom text to an image on your device.",extra:'<label>Top text</label><input type="text" id="ctTop"><label>Bottom text</label><input type="text" id="ctBottom">'}
+ "img-invert":{t:"Color inverter",d:"Invert image colors on your device."}
 };
 function imageTool(id){var cfg=IMG[id];if(!cfg)return;
  open(cfg.t,cfg.d,'<label>Image</label><input type="file" id="ctFile" accept="image/*">'
@@ -13844,16 +14140,10 @@ function imageTool(id){var cfg=IMG[id];if(!cfg)return;
    if(id==="img-invert"){var d=cx.getImageData(0,0,cv.width,cv.height),px=d.data;
      for(var i=0;i<px.length;i+=4){px[i]=255-px[i];px[i+1]=255-px[i+1];px[i+2]=255-px[i+2];}
      cx.putImageData(d,0,0);}
-   if(id==="meme"){var fs=Math.max(24,Math.round(cv.width/12));
-     cx.font="800 "+fs+"px Arial";cx.textAlign="center";cx.lineWidth=Math.max(3,fs/8);
-     cx.strokeStyle="#000";cx.fillStyle="#fff";
-     [["ctTop",fs+8],["ctBottom",cv.height-16]].forEach(function(pair){
-       var txt=($(pair[0]).value||"").toUpperCase();if(!txt)return;
-       cx.strokeText(txt,cv.width/2,pair[1],cv.width-20);cx.fillText(txt,cv.width/2,pair[1],cv.width-20);});}
    var fmt="image/jpeg",quality=0.92;
    if(id==="img-convert")fmt=$("ctFmt").value;
    if(id==="img-compress")quality=(parseInt($("ctQ").value,10)||70)/100;
-   if(id==="img-invert"||id==="meme")fmt="image/png";
+   if(id==="img-invert")fmt="image/png";
    cv.toBlob(function(blob){if(!blob){$("ctOut").textContent="Could not process this image.";return;}
      var out=URL.createObjectURL(blob),ext=fmt.split("/")[1].replace("jpeg","jpg");
      $("ctOut").innerHTML="";var im=document.createElement("img");im.src=out;im.alt="Processed image";
@@ -13889,6 +14179,7 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
   if(id==="summarize"){summarizerTool();return;}
   if(id==="promptgen"){promptGenTool();return;}
   if(id==="hashtags"){hashtagTool();return;}
+   if(id==="meme"){memeTool();return;}
   if(PROMPTS[id])promptTool(id);
   else if(IMG[id])imageTool(id);
   else if(TOOLS[id])TOOLS[id]();});});
