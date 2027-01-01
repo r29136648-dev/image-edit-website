@@ -4042,6 +4042,7 @@ html[data-theme="light"] .app-side{background:#ffffff!important}
       setTimeout(syncSideChats,50);});
     var obsSrc=document.getElementById("chatHistory");
     if(obsSrc&&window.MutationObserver)new MutationObserver(syncSideChats).observe(obsSrc,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+    window.syncSideChats=syncSideChats;
     syncSideChats();setTimeout(syncSideChats,800);setTimeout(syncSideChats,2500);}
   var lb=document.getElementById("cxLangBtn"),lm=document.getElementById("cxLangMenu");
   function setLang(v){document.documentElement.lang=v;
@@ -6758,6 +6759,7 @@ function logout(){
   var banner = $("planBanner");
   if(banner) banner.classList.add("hidden");
   state.chats = []; state.chat = []; state.activeChatId = null; state.chatBusy = false;
+  try{ renderChatHistory(); }catch(e){}
   document.body.classList.remove("chat-mode");
   saveSession();
   clearStatusMsgs();
@@ -7463,6 +7465,8 @@ function switchView(name){
   });
   var cxTools = $("cxTools");
   if(cxTools) cxTools.classList.toggle("hidden", cxSegName !== "tools");
+  var cxHist = $("cxSideNav");
+  if(cxHist) cxHist.classList.toggle("hidden", cxSegName !== "chats");
   document.querySelectorAll(".cx-tool").forEach(function(t){
     t.classList.toggle("on", t.getAttribute("data-goto") === name);
   });
@@ -8707,24 +8711,38 @@ function deleteAllChatsFromDb(){
     {method: "DELETE", prefer: "return=minimal"}).catch(function(){});
 }
 window.deleteAllChatsFromDb = deleteAllChatsFromDb;
-function loadChatsFromDb(){
+function loadChatsFromDb(retried){
   if(!state.user || !state.token) return;
+  var uid = state.user.id;
   sbFetch("/rest/v1/chats?select=id,title,messages,updated_at&user_id=eq." +
-    state.user.id + "&order=updated_at.desc&limit=100")
+    uid + "&order=updated_at.desc&limit=100")
   .then(function(rows){
+    if(!state.user || state.user.id !== uid) return;
+    var localById = {};
+    state.chats.forEach(function(c){ localById[c.id] = c; });
     var dbChats = (rows || []).filter(function(r){
       return r.messages && r.messages.length;
     }).map(function(r){
+      var local = localById[r.id];
+      /* Keep the fuller local copy if a reply landed while loading */
+      if(local && local.messages.length > r.messages.length) return local;
       return {id: r.id, title: r.title || "New chat", messages: r.messages};
     });
     var seen = {};
     dbChats.forEach(function(c){ seen[c.id] = true; });
-    /* Keep any local chat not yet in DB (e.g. sent before table existed) */
-    state.chats = dbChats.concat(state.chats.filter(function(c){
+    /* Keep + backfill any local chat not yet in DB */
+    var localOnly = state.chats.filter(function(c){
       return c.messages.length && !seen[c.id];
-    }));
+    });
+    state.chats = localOnly.concat(dbChats);
+    localOnly.forEach(function(c){ saveChatToDb(c); });
+    var act = activeChat();
+    if(act) state.chat = act.messages;
     renderChatHistory();
-  }).catch(function(){});
+    if(window.syncSideChats) window.syncSideChats();
+  }).catch(function(){
+    if(!retried) setTimeout(function(){ loadChatsFromDb(true); }, 1500);
+  });
 }
 function newChat(){
   state.chatGen++; state.chatBusy = false;
@@ -8750,6 +8768,7 @@ function renderChatHistory(){
       "' aria-label='Delete chat' title='Delete chat'>" + ICON_TRASH + "</button></div>";
   }).join("") : "<div class='gpt-nohist'>" +
     (q ? "No chats match your search." : "No chats yet. Start a new chat above.") + "</div>";
+  if(window.syncSideChats) window.syncSideChats();
 }
 function renderChatChips(list){
   var box = $("mChatChips");
