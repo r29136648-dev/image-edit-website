@@ -4489,13 +4489,6 @@ html[data-theme="light"] .app-side{background:#ffffff!important}
         </aside>
 
         <main class="gpt-main">
-          <div class="gpt-top">
-            <span class="sp"></span>
-            <button class="gpt-history-btn" id="topNewChatBtn" type="button" aria-label="New chat">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              <span>New chat</span>
-            </button>
-          </div>
           <div class="m-only" id="mChatChips" aria-label="Recent chats"></div>
           <div class="gpt-scroll" id="chatScroll">
             <div class="gpt-col">
@@ -9610,7 +9603,7 @@ $("chatInput").addEventListener("keydown", function(e){
 });
 $("chatInput").addEventListener("input", autoGrowChat);
 $("newChatBtn").addEventListener("click", newChat);
-$("topNewChatBtn").addEventListener("click", newChat);
+if($("topNewChatBtn")) $("topNewChatBtn").addEventListener("click", newChat);
 $("sideLogoutBtn").addEventListener("click", logout);
 $("sideCloseBtn").addEventListener("click", function(){ setSidebar(false); });
 if($("sideOpenBtn")) $("sideOpenBtn").addEventListener("click", function(){ setSidebar($("gptShell").classList.contains("side-closed")); });
