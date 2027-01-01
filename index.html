@@ -3525,6 +3525,29 @@ width:34px;height:34px;border-radius:50%;background:rgba(10,12,14,.5);color:#fff
 .cx-lang-menu button:hover{background:var(--hover)}
 .cx-lang-menu .cx-lang-check{margin-left:auto;color:var(--cx-accent);font-weight:700;visibility:hidden}
 .cx-lang-menu button[aria-checked="true"] .cx-lang-check{visibility:visible}
+
+/* ChatX sidebar bottom profile: ALWAYS visible, pinned to sidebar bottom.
+   Overrides legacy .side-invite,.side-foot{display:none!important} which hid it. */
+.app-side .side-foot{display:flex!important;visibility:visible!important;opacity:1!important;
+ margin-top:auto!important;flex:0 0 auto!important;align-items:center!important;gap:6px!important;
+ border-top:1px solid var(--line)!important;padding:12px 4px 2px!important;position:relative}
+.app-side .side-profile{display:flex!important;visibility:visible!important;align-items:center;gap:11px;
+ flex:1 1 auto;min-width:0;cursor:pointer;padding:5px 6px;border-radius:11px}
+.app-side .side-profile:hover{background:var(--hover)}
+.app-side .side-profile:focus-visible{outline:2px solid var(--cx-accent,#00a884);outline-offset:2px}
+.app-side .side-avatar{width:36px;height:36px;flex:0 0 36px;display:flex!important;align-items:center;
+ justify-content:center;background:var(--cx-accent,#00a884)!important;color:#fff!important;
+ border-radius:50%!important;font-weight:700;font-size:15px;overflow:hidden}
+.app-side .side-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.app-side .side-who{display:flex!important;flex-direction:column;min-width:0}
+.app-side .side-name{display:block!important;font-size:15px;font-weight:600;color:var(--ink);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-side .side-plan{display:none!important}
+.app-side .side-foot #balancePill{display:none!important}
+.app-side .side-foot-row{display:flex!important;align-items:center;gap:2px;flex:0 0 auto}
+.app-side .side-foot-row #logoutBtn{display:none!important}
+body.cx-side-collapsed .app-side .side-who{display:none!important}
+@media(max-width:900px){.app-side .side-foot{margin-top:10px!important}}
 </style></head>
 <body>
 <div class="wrap">
@@ -3892,7 +3915,7 @@ width:34px;height:34px;border-radius:50%;background:rgba(10,12,14,.5);color:#fff
       </nav>
       <button class="side-invite" data-invite type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Invite friends<span class="invite-plus">+50 tokens</span></button>
       <div class="side-foot">
-        <div class="side-profile" data-goto="settings" role="button" tabindex="0" aria-label="Open profile settings">
+        <div class="side-profile" id="sideProfileBtn" role="button" tabindex="0" aria-label="Open profile and settings" title="Profile and settings">
           <span class="side-avatar"><span id="sideProfileInitial">?</span><img id="sideProfileImg" class="hidden" alt=""></span>
           <span class="side-who"><span class="side-name" id="whoami">Account</span><span class="side-plan" id="sideProfilePlan"></span></span>
         </div>
@@ -10377,6 +10400,10 @@ html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
  document.addEventListener("click",function(ev){
    if(ev.target.closest(".side-profile,#topAvatarBtn")){ev.preventDefault();ev.stopPropagation();openAcct();}
  },true);
+ document.addEventListener("keydown",function(ev){
+   if((ev.key==="Enter"||ev.key===" ")&&ev.target.closest&&ev.target.closest(".side-profile")){
+     ev.preventDefault();openAcct();}
+ });
  document.getElementById("cxAcctClose").addEventListener("click",closeAcct);
  modal.addEventListener("click",function(ev){if(ev.target===modal)closeAcct();});
  document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!modal.classList.contains("hidden"))closeAcct();});
