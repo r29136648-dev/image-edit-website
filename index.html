@@ -7509,14 +7509,15 @@ function googleLogin(){
 }
 function saveSession(){
   try{
-    if(state.token) localStorage.setItem("pe_session", JSON.stringify({token:state.token, refreshToken:state.refreshToken||null, user:state.user}));
-    else localStorage.removeItem("pe_session");
+    if(state.token) localStorage.setItem("pe_session", JSON.stringify({token:state.token, refreshToken:state.refreshToken||null, user:state.user, profile:state.profile||null}));
+    else { localStorage.removeItem("pe_session"); localStorage.removeItem("px_profile_cache"); }
+    if(state.profile) localStorage.setItem("px_profile_cache", JSON.stringify(state.profile));
   }catch(e){}
 }
 function loadSession(){
   try{
     var s = JSON.parse(localStorage.getItem("pe_session") || "null");
-    if(s && s.token){ state.token = s.token; state.refreshToken = s.refreshToken||s.refresh_token||null; state.user = s.user; return true; }
+    if(s && s.token){ state.token = s.token; state.refreshToken = s.refreshToken||s.refresh_token||null; state.user = s.user; state.profile = s.profile||null; if(!state.profile){try{state.profile=JSON.parse(localStorage.getItem("px_profile_cache")||"null");}catch(e){}} return true; }
   }catch(e){}
   return false;
 }
@@ -7529,7 +7530,7 @@ function captureAuthTokens(d){
 function tokenExpiringSoon(){
   try{
     var part=String(state.token||"").split(".")[1]; if(!part) return false;
-    var payload=JSON.parse(atob(part.replace(/-/g,"+").replace(/_/g,"/")));
+    var b64=part.replace(/-/g,"+").replace(/_/g,"/");while(b64.length%4)b64+="=";var payload=JSON.parse(atob(b64));
     return !!(payload.exp && payload.exp*1000 < Date.now()+60000);
   }catch(e){ return false; }
 }
@@ -7574,7 +7575,7 @@ function doAuth(){
     msg("authMsg","Verifying code…");
     sbFetch("/auth/v1/verify", {method:"POST", body:{type:(state.otpType||"signup"), email:email, token:code}}).then(function(d){
       $("authBtn").disabled = false;
-      if(d && d.access_token){ state.token=d.access_token; state.user=d.user; saveSession(); afterLogin(); }
+      if(d && d.access_token){ captureAuthTokens(d); saveSession(); afterLogin(); }
       else { setAuthMode("login"); msg("authMsg","Verified. Sign in to continue.","ok"); }
     }).catch(function(e){ $("authBtn").disabled=false; msg("authMsg","Code is wrong or expired. Try again.","err"); });
     return;
@@ -7769,8 +7770,8 @@ function afterLogin(fromSavedSession){
     }
     throw e;
   }).then(function(p){
-    if(!p) throw new Error("Sign-in failed. Check your email and password.");
-    state.profile = p;
+    if(!p) throw new Error("no_profile");
+    state.profile = p; saveSession();
     if(!p.is_active){ show("blockedView"); return; }
     var av=$("authView"); if(av)av.classList.remove("cx-auth-open");
     document.body.classList.remove("cx-modal-open");
@@ -7787,6 +7788,18 @@ function afterLogin(fromSavedSession){
     if(window.checkSupportReplies) checkSupportReplies();
     if(syncAdminUI()) loadAdmin();
   }).catch(function(e){
+    if(fromSavedSession && state.token && state.profile){
+      /* Profile fetch hiccup must not log the user out on refresh:
+         keep app with cached profile, retry in background. */
+      show("appView"); renderHeader();
+      setTimeout(function(){ fetchProfile().then(function(p){ if(p){state.profile=p;saveSession();renderHeader();} }).catch(function(){}); },4000);
+      return;
+    }
+    if(fromSavedSession && state.token && !/jwt|token|expired|unauthorized|401|invalid/i.test((e&&e.message)||"")){
+      show("appView");
+      setTimeout(function(){ afterLogin(true); },5000);
+      return;
+    }
     show("authView");
     if(fromSavedSession){
       /* Restoring a saved session on page load is not a sign-in
@@ -11315,13 +11328,16 @@ function startApp(){
   clearStatusMsgs();
   loadAuthSettings();
   if(checkRecoveryLink()) return;
-  if(loadSession() && state.user){
+  if(loadSession()){
     /* Refresh with saved session: app shell behind loading screen,
        never landing/login flash. afterLogin restores saved view. */
     show("appView");
     try{var _v=localStorage.getItem("px_last_view");
       if(["home","edit","video","chat","creations","plans","mypay","settings"].indexOf(_v)>-1)switchView(_v);}catch(e){}
-    afterLogin(true);
+    if(!state.user){
+      sbFetch("/auth/v1/user").then(function(u){ state.user=u; saveSession(); afterLogin(true); })
+      .catch(function(){ if(state.refreshToken) refreshSession().then(function(){ return sbFetch("/auth/v1/user"); }).then(function(u){state.user=u;saveSession();afterLogin(true);}).catch(function(){show("authView");}); else show("authView"); });
+    } else afterLogin(true);
   }else{
     show("authView");
   }
@@ -12577,7 +12593,13 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js").catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102b",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+      var _reloaded=false;
+      navigator.serviceWorker.addEventListener("controllerchange",function(){
+        if(_reloaded) return; _reloaded=true;
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102b") return; sessionStorage.setItem("vizlunaSwReload","20270102b"); }catch(e){}
+        location.reload();
+      });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
     });
   }
