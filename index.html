@@ -3364,6 +3364,39 @@ padding:6px 2px;margin:0 0 14px;cursor:pointer}
  #authView:not(.cx-auth-open) .biz{padding:40px 16px 6px}
 }
 
+
+/* ===== Login/Signup popup modal (ChatX screenshots) ===== */
+#authView.cx-auth-open .auth-hero,#authView.cx-auth-open .biz,#authView.cx-auth-open .biz-foot{display:block!important}
+#authView.cx-auth-open .biz-foot{display:flex!important}
+#authView.cx-auth-open .auth-layout{display:block;max-width:1120px;margin:0 auto;padding:64px 22px 30px}
+#authView.cx-auth-open .auth-card{position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);
+width:min(1080px,94vw);max-width:1080px;max-height:92dvh;overflow:auto;margin:0;
+padding:56px 24px 44px;background:var(--panel-solid);border:1px solid var(--line);
+border-radius:18px;box-shadow:0 0 0 100vmax rgba(15,17,20,.48),0 24px 70px rgba(0,0,0,.28)}
+#authView.cx-auth-open .auth-card>*{width:min(460px,100%);margin-left:auto;margin-right:auto;box-sizing:border-box}
+#authView.cx-auth-open .auth-head{text-align:center;margin-bottom:26px}
+#authView.cx-auth-open .auth-head h2{font-size:30px;font-weight:750;letter-spacing:-.03em}
+#authView.cx-auth-open .auth-card .tabs{display:none!important}
+#authView.cx-auth-open .cx-auth-back{position:absolute;top:16px;right:16px;width:38px;height:38px;
+margin:0;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel-solid);
+color:var(--ink);font-size:20px;line-height:1;cursor:pointer;z-index:2}
+#authView.cx-auth-open .cx-auth-back:hover{background:var(--hover)}
+#authView.cx-auth-open .auth-card .btn.google{width:100%;min-height:48px;border-radius:12px;font-weight:600}
+#authView.cx-auth-open .auth-card .divider{margin:18px 0 6px}
+#authView.cx-auth-open .auth-card label.f{font-size:14px;font-weight:600;margin-top:14px}
+#authView.cx-auth-open .auth-card input{min-height:48px;border-radius:12px!important}
+#authView.cx-auth-open .auth-card #authBtn{width:100%;min-height:50px;border-radius:12px;margin-top:8px}
+#authView.cx-auth-open #forgotBtn{float:right;font-size:13px;color:var(--muted);padding:0;margin-top:16px}
+.cx-stay{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:14px auto 4px;cursor:pointer}
+.cx-stay input{width:17px;height:17px;min-height:0!important;accent-color:#00a884;cursor:pointer}
+.cx-auth-switch{text-align:center;font-size:14.5px;color:var(--muted);margin-top:26px}
+.cx-auth-switch button{border:0;background:none;color:var(--ink);font:700 14.5px inherit;
+text-decoration:underline;cursor:pointer;padding:0}
+body.cx-modal-open{overflow:hidden}
+@media(max-width:640px){
+ #authView.cx-auth-open .auth-card{width:94vw;padding:48px 16px 32px;border-radius:16px}
+ #authView.cx-auth-open .auth-head h2{font-size:25px}
+}
 </style>
 </head>
 <body>
@@ -3525,7 +3558,7 @@ padding:6px 2px;margin:0 0 14px;cursor:pointer}
         </div>
       </div>
     <div class="card auth-card">
-      <button class="cx-auth-back" id="cxAuthBack" type="button">&larr; Back to home</button>
+      <button class="cx-auth-back" id="cxAuthBack" type="button" aria-label="Close">&times;</button>
       <div class="auth-head"><h2>Log in to continue</h2><p>Log in or create an account to continue.</p></div>
       <div class="tabs" style="margin-top:0">
         <button class="tab on" id="tabLogin" type="button">Sign in</button>
@@ -6178,10 +6211,17 @@ function setAuthMode(mode){
   $("otpRow").classList.toggle("hidden", mode !== "otp");
   $("nameRow").classList.toggle("hidden", mode !== "register");
   $("passRow").classList.toggle("hidden", mode === "forgot" || mode === "otp");
-  document.querySelector(".auth-head h2").textContent = mode === "otp" ? "Check your email" : mode === "forgot" ? "Forgot Password" : "Welcome";
-  document.querySelector(".auth-head p").textContent = mode === "otp" ? "Enter the code sent to your email." : "Sign in or create an account to continue.";
+  document.querySelector(".auth-head h2").textContent = mode === "otp" ? "Check your email" : mode === "forgot" ? "Forgot Password" : mode === "register" ? "Create a free account" : "Welcome back";
+  document.querySelector(".auth-head p").textContent = mode === "otp" ? "Enter the code sent to your email." : mode === "register" ? "50 free tokens, saved creations, and all features." : mode === "forgot" ? "Enter your email to reset your password." : "Log in to continue to Pixora.";
+  var sw=document.getElementById("cxAuthSwitch");
+  if(sw){sw.innerHTML = mode==="register" ? 'Already registered? <button type="button" id="cxSwitchLogin">Log in</button>' : mode==="login" ? 'Don\'t have an account yet? <button type="button" id="cxSwitchRegister">Sign up</button>' : "";
+    var sl=document.getElementById("cxSwitchLogin"),sr=document.getElementById("cxSwitchRegister");
+    if(sl)sl.addEventListener("click",function(){setAuthMode("login");});
+    if(sr)sr.addEventListener("click",function(){setAuthMode("register");});}
+  var stay=document.getElementById("cxStayRow");
+  if(stay)stay.style.display = mode==="login" ? "" : "none";
   if(mode==="otp") $("otpEmail").textContent = $("authEmail").value.trim();
-  $("authBtn").textContent = mode === "login" ? "Sign in"
+  $("authBtn").textContent = mode === "login" ? "Log In"
     : mode === "register" ? "Send code"
     : mode === "otp" ? "Verify Email" : "Continue";
   $("authPass").autocomplete = mode === "login" ? "current-password" : "new-password";
@@ -9662,11 +9702,32 @@ else initSetup();
   setInterval(sync,800);sync();
   var hl=document.getElementById("cxHeadLogin"),hs=document.getElementById("cxHeadSignup"),hg=document.getElementById("cxHeadGoogle");
   var av=document.getElementById("authView");
+  var card=av?av.querySelector(".auth-card"):null;
+  if(card){
+    var gBtn=document.getElementById("googleBtn"),dv=document.getElementById("authDivider"),
+        nm=document.getElementById("nameRow"),fb=document.getElementById("forgotBtn"),
+        pr=document.getElementById("passRow"),ab=document.getElementById("authBtn");
+    if(gBtn&&nm)card.insertBefore(gBtn,nm);
+    if(dv&&nm)card.insertBefore(dv,nm);
+    if(fb&&pr)pr.insertBefore(fb,pr.firstChild);
+    var stay=document.createElement("label");stay.className="cx-stay";stay.id="cxStayRow";
+    stay.innerHTML='<input type="checkbox" checked> Stay logged in';
+    if(ab)card.insertBefore(stay,ab);
+    var swd=document.createElement("div");swd.className="cx-auth-switch";swd.id="cxAuthSwitch";
+    card.appendChild(swd);
+    card.addEventListener("click",function(ev){ev.stopPropagation();});
+  }
   function openAuth(tabId){if(av)av.classList.add("cx-auth-open");
+    document.body.classList.add("cx-modal-open");
     var t=document.getElementById(tabId);if(t)t.click();
-    window.scrollTo(0,0);
     var e=document.getElementById("authEmail");if(e)setTimeout(function(){e.focus();},80);}
-  function closeAuth(){if(av)av.classList.remove("cx-auth-open");window.scrollTo(0,0);}
+  function closeAuth(){if(av)av.classList.remove("cx-auth-open");
+    document.body.classList.remove("cx-modal-open");}
+  if(av)av.addEventListener("click",function(ev){
+    if(av.classList.contains("cx-auth-open")&&!ev.target.closest(".auth-card")&&
+       !ev.target.closest(".landing-top"))closeAuth();});
+  document.addEventListener("keydown",function(ev){
+    if(ev.key==="Escape"&&av&&av.classList.contains("cx-auth-open"))closeAuth();});
   if(hl)hl.addEventListener("click",function(){openAuth("tabLogin");});
   if(hs)hs.addEventListener("click",function(){openAuth("tabRegister");});
   var bk=document.getElementById("cxAuthBack");
