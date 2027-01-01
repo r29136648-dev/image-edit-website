@@ -4985,6 +4985,23 @@ create table if not exists public.edit_logs (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.feedback (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references public.profiles(id) on delete set null,
+  email text not null default '',
+  category text not null default 'feedback',
+  message text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.feedback enable row level security;
+drop policy if exists feedback_insert on public.feedback;
+create policy feedback_insert on public.feedback for insert
+  to authenticated with check (user_id = auth.uid());
+drop policy if exists feedback_select on public.feedback;
+create policy feedback_select on public.feedback for select
+  to authenticated using (public.is_admin());
+grant insert, select on public.feedback to authenticated;
+
 -- Admin check
 create or replace function public.is_admin()
 returns boolean language sql security definer set search_path = public stable as $$
@@ -10258,6 +10275,25 @@ else initSetup();
 html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
 .cx-acct-pane.hidden{display:none!important}
 .cx-acct-pane p{color:var(--muted);font-size:17px;line-height:1.55}
+.cx-seg{display:flex;gap:6px;background:rgba(127,127,127,.12);padding:5px;border-radius:12px;margin-bottom:20px;max-width:460px}
+.cx-seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:10px;border-radius:9px;cursor:pointer}
+.cx-seg button.on{background:var(--card,#fff);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.cx-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.cx-media-item{border:1px solid var(--line-strong);border-radius:14px;overflow:hidden}
+.cx-media-item img,.cx-media-item video{width:100%;height:150px;object-fit:cover;display:block;background:#111}
+.cx-media-act{display:flex;gap:8px;padding:10px}
+.cx-media-act button,.cx-media-act a{flex:1;text-align:center;border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:9px;padding:8px 4px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.cx-rows{display:grid;gap:0}
+.cx-row{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line-strong);align-items:center}
+.cx-row:last-child{border-bottom:0}
+.cx-row b{font-size:17px}.cx-row span{color:var(--muted);font-size:15px}
+.cx-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.cx-plan{border:1px solid var(--line-strong);border-radius:16px;padding:22px}
+.cx-plan.sel{border-color:#00a884;box-shadow:0 0 0 2px rgba(0,168,132,.35)}
+.cx-plan .pr{font-size:34px;font-weight:750;margin:8px 0}
+.cx-acct-card textarea{width:100%;border:1px solid var(--line-strong);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:14px;box-sizing:border-box;min-height:130px}
+.cx-danger{background:#d92d20!important;color:#fff!important}
+.cx-ghost{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line-strong)!important}
 @media(max-width:900px){.cx-acct{grid-template-columns:1fr;height:94dvh}.cx-acct-nav{flex-direction:row;flex-wrap:wrap;padding:70px 16px 8px}.cx-acct-nav button{width:auto;font-size:15px;padding:10px 12px}.cx-acct-main{padding:20px}.cx-acct-grid{grid-template-columns:1fr}.cx-acct-main h2{font-size:28px}}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
@@ -10279,7 +10315,7 @@ html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
     <div class="cx-acct-card"><h3>Profile</h3>
      <div class="cx-acct-grid">
       <div><label for="cxAcctName">Name</label><input id="cxAcctName" autocomplete="name" maxlength="60"></div>
-      <div><label for="cxAcctEmail">Email address</label><input id="cxAcctEmail" readonly aria-readonly="true"><div class="cx-acct-note">Email address cannot be changed here.</div></div>
+      <div><label for="cxAcctEmail">Email address</label><input id="cxAcctEmail" type="email" autocomplete="email"><div class="cx-acct-note">After a change, we’ll send you a new confirmation link.</div></div>
      </div>
      <button class="cx-acct-save" id="cxAcctSave" type="button">Save</button>
      <div class="msg" id="cxAcctMsg"></div>
@@ -10291,12 +10327,35 @@ html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
      </div>
     </div>
    </section>
-   <section class="cx-acct-pane hidden" data-cxacct-pane="media"><h2>Media</h2><div class="cx-acct-card"><h3>My media</h3><p>Your photo and video creations.</p><button class="cx-acct-save" data-cxacct-go="creations" type="button">Open My media</button></div></section>
-   <section class="cx-acct-pane hidden" data-cxacct-pane="credits"><h2>Credits and billing</h2><div class="cx-acct-card"><h3>Tokens</h3><p id="cxAcctCredits"></p><button class="cx-acct-save" data-cxacct-go="plans" type="button">Buy tokens</button></div></section>
-   <section class="cx-acct-pane hidden" data-cxacct-pane="buy"><h2>Buy tokens &amp; subscription</h2><div class="cx-acct-card"><h3>Plans</h3><p>Choose a token plan for Photo edit, Video edit and AI Chat.</p><button class="cx-acct-save" data-cxacct-go="plans" type="button">View plans</button></div></section>
-   <section class="cx-acct-pane hidden" data-cxacct-pane="invoices"><h2>Invoices</h2><div class="cx-acct-card"><h3>Payments</h3><p>Your payment history and receipts.</p><button class="cx-acct-save" data-cxacct-go="mypay" type="button">Open payments</button></div></section>
-   <section class="cx-acct-pane hidden" data-cxacct-pane="data"><h2>Data control</h2><div class="cx-acct-card"><h3>Your data</h3><p>Download your creations, or delete your account and data from Settings.</p><button class="cx-acct-save" data-cxacct-go="settings" type="button">Open data settings</button></div></section>
-   <section class="cx-acct-pane hidden" data-cxacct-pane="support"><h2>Support &amp; feedback</h2><div class="cx-acct-card"><h3>Contact</h3><p>Privacy, terms, refund policy and contact details.</p><button class="cx-acct-save" id="cxAcctSupport" type="button">Open support</button></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="media"><h2>Media</h2>
+    <div class="cx-seg" id="cxMediaSeg"><button type="button" class="on" data-cxmedia="all">All</button><button type="button" data-cxmedia="image">Images</button><button type="button" data-cxmedia="video">Videos</button></div>
+    <div id="cxMediaGrid" class="cx-media-grid"></div><p id="cxMediaEmpty" class="cx-acct-note"></p></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="credits"><h2>Credits and billing</h2>
+    <div class="cx-acct-card"><h3>Your balance</h3><div class="cx-rows" id="cxCreditsRows"></div>
+    <button class="cx-acct-save" data-cxacct-tab="buy" type="button">Buy tokens</button>
+    <button class="cx-acct-save cx-ghost" data-cxacct-tab="invoices" type="button">View invoices</button></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="buy"><h2>Buy tokens &amp; subscription</h2>
+    <div class="cx-plans" id="cxPlans"></div>
+    <div class="cx-acct-card" id="cxBuyCard"><h3 id="cxBuyTitle">Choose a plan</h3><p id="cxBuyInfo">Select a plan above. Pay by UPI, then enter the transaction ID.</p>
+    <div class="cx-acct-grid"><div><label for="cxTxn">UPI transaction ID</label><input id="cxTxn" placeholder="Transaction ID"></div></div>
+    <button class="cx-acct-save" id="cxBuyBtn" type="button">Submit payment</button><div class="msg" id="cxBuyMsg"></div></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="invoices"><h2>Invoices</h2>
+    <div class="cx-acct-card"><div class="cx-rows" id="cxInvoices"></div><div class="msg" id="cxInvMsg"></div></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="data"><h2>Data control</h2>
+    <div class="cx-acct-card"><h3>Export your data</h3><p>Download your profile, payments, creations list and chats as a JSON file.</p>
+    <button class="cx-acct-save" id="cxExport" type="button">Export data</button></div>
+    <div class="cx-acct-card"><h3>Clear local data</h3><p>Remove creations and chats saved on this device. Your account and tokens stay.</p>
+    <button class="cx-acct-save cx-ghost" id="cxClearLocal" type="button">Clear creations &amp; chats</button><div class="msg" id="cxDataMsg"></div></div>
+    <div class="cx-acct-card"><h3>Delete account</h3><p id="cxDeleteNote">Permanently delete your account, profile and payments. Type DELETE to confirm.</p>
+    <div class="cx-acct-grid"><div><label for="cxDeleteConfirm">Type DELETE</label><input id="cxDeleteConfirm" autocomplete="off"></div></div>
+    <button class="cx-acct-save cx-danger" id="cxDeleteBtn" type="button" disabled>Delete my account</button><div class="msg" id="cxDeleteMsg"></div></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="support"><h2>Support &amp; feedback</h2>
+    <div class="cx-acct-card"><h3>Send feedback</h3>
+    <div class="cx-acct-grid"><div><label for="cxFbCat">Category</label><select id="cxFbCat"><option value="feedback">Feedback</option><option value="bug">Bug report</option><option value="payment">Payment help</option><option value="account">Account help</option><option value="other">Other</option></select></div></div>
+    <div style="height:16px"></div><label for="cxFbMsg">Message</label><textarea id="cxFbMsg" maxlength="2000" placeholder="How can we help?"></textarea>
+    <button class="cx-acct-save" id="cxFbBtn" type="button">Send</button><div class="msg" id="cxFbOut"></div></div>
+    <div class="cx-acct-card"><h3>Policies</h3><p>Privacy, terms, refund policy and contact details.</p>
+    <button class="cx-acct-save cx-ghost" id="cxAcctSupport" type="button">Open policies</button></div></section>
   </div>
  </div>
 </div>
@@ -10337,6 +10396,14 @@ html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
    var v=document.getElementById("cxAcctName").value.trim(),n=document.getElementById("profileName");
    if(!v){document.getElementById("cxAcctMsg").textContent="Enter your name.";return;}
    if(n)n.value=v;
+   var em=document.getElementById("cxAcctEmail").value.trim(),
+       cur=(state.user&&state.user.email)||"";
+   if(em&&em!==cur){
+     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){document.getElementById("cxAcctMsg").textContent="Enter a correct email.";return;}
+     sbFetch("/auth/v1/user",{method:"PUT",body:{email:em}}).then(function(){
+       document.getElementById("cxAcctMsg").textContent="Confirmation link sent to "+em;
+     }).catch(function(){document.getElementById("cxAcctMsg").textContent="Email could not be changed. Try again.";});
+   }
    if(window.saveProfile)saveProfile();
    document.getElementById("cxAcctMsg").textContent="Saving\u2026";
    setTimeout(function(){var m=document.getElementById("profileMsg");
@@ -10347,6 +10414,123 @@ html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
    localStorage.setItem("pixoraLang",this.value);
    var b=document.querySelector('#cxLangMenu [data-lang="'+this.value+'"]');if(b)b.click();
  });
+ var cxPlan=null, cxMediaFilter="all";
+ function cxTab(k){var b=modal.querySelector('[data-cxacct="'+k+'"]');if(b)b.click();}
+ modal.querySelectorAll("[data-cxacct-tab]").forEach(function(b){b.addEventListener("click",function(){cxTab(b.getAttribute("data-cxacct-tab"));});});
+ function renderMedia(){
+   var list=(window.loadCreations?loadCreations():[]).filter(function(c){return cxMediaFilter==="all"||c.type===cxMediaFilter;});
+   document.getElementById("cxMediaEmpty").textContent=list.length?"":"No media yet. Create a photo or video and it will show here.";
+   document.getElementById("cxMediaGrid").innerHTML=list.map(function(c){
+     var media=c.type==="video"?"<video src='"+esc(c.url)+"' muted playsinline preload='metadata'></video>":"<img src='"+esc(c.url)+"' alt=''>";
+     return "<div class='cx-media-item'>"+media+"<div class='cx-media-act'><a href='"+esc(c.url)+"' target='_blank' rel='noopener'>Open</a><a href='"+esc(c.url)+"' download>Download</a><button type='button' data-cxdel='"+c.ts+"'>Delete</button></div></div>";
+   }).join("");
+   modal.querySelectorAll("[data-cxdel]").forEach(function(b){b.addEventListener("click",function(){
+     var ts=Number(b.getAttribute("data-cxdel"));
+     saveCreations(loadCreations().filter(function(c){return c.ts!==ts;}));renderMedia();
+     if(window.renderCreations)try{renderCreations();}catch(e){}
+   });});
+ }
+ document.getElementById("cxMediaSeg").addEventListener("click",function(ev){
+   var b=ev.target.closest("[data-cxmedia]");if(!b)return;cxMediaFilter=b.getAttribute("data-cxmedia");
+   this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});renderMedia();
+ });
+ function renderCredits(){
+   var p=state.profile||{},rows=[
+     ["Plan",window.planText?planText():"Free plan"],
+     ["Token balance",isAdmin()?"Unlimited":balance(p)+" tokens"],
+     ["Free tokens",planTokens(p.free_edits)+" tokens"],
+     ["Paid tokens",planTokens(p.paid_edits)+" tokens"],
+     ["Tokens used",planTokens(p.edits_used)+" tokens"],
+     ["Photo edit","10 tokens"],["Video edit","30 tokens"],["AI Chat","Free"]];
+   document.getElementById("cxCreditsRows").innerHTML=rows.map(function(r){
+     return "<div class='cx-row'><b>"+esc(r[0])+"</b><span>"+esc(r[1])+"</span></div>";}).join("");
+   if(window.rpc)rpc("ensure_profile").then(function(pr){if(pr&&pr.id){state.profile=pr;renderCreditsRowsOnly();}}).catch(function(){});
+ }
+ function renderCreditsRowsOnly(){var p=state.profile||{};
+   var el=document.getElementById("cxCreditsRows");if(!el)return;
+   el.children[1].querySelector("span").textContent=isAdmin()?"Unlimited":balance(p)+" tokens";}
+ function renderBuy(){
+   sbFetch("/rest/v1/plans?select=*&is_active=eq.true&order=price_inr.asc").then(function(plans){
+     state.plans=plans||[];
+     document.getElementById("cxPlans").innerHTML=state.plans.map(function(pl,i){
+       return "<div class='cx-plan' data-cxplan='"+i+"'><h3>"+esc(pl.name)+"</h3><div class='pr'>₹"+esc(pl.price_inr)+"</div><p>"+esc(planTokens(pl.edits))+" tokens<br>No watermark<br>No expiry</p><button class='cx-acct-save' type='button' data-cxbuy='"+i+"'>Buy</button></div>";
+     }).join("")||"<p>No plans available.</p>";
+     modal.querySelectorAll("[data-cxbuy]").forEach(function(b){b.addEventListener("click",function(){
+       cxPlan=state.plans[Number(b.getAttribute("data-cxbuy"))];
+       modal.querySelectorAll(".cx-plan").forEach(function(x){x.classList.toggle("sel",x.getAttribute("data-cxplan")===b.getAttribute("data-cxbuy"));});
+       document.getElementById("cxBuyTitle").textContent=cxPlan.name+" — ₹"+cxPlan.price_inr+" ("+planTokens(cxPlan.edits)+" tokens)";
+       document.getElementById("cxBuyInfo").textContent="Loading UPI…";
+       rpc("get_payment_info").then(function(info){
+         document.getElementById("cxBuyInfo").innerHTML=info&&info.upi_id?
+           "Pay <b>₹"+esc(cxPlan.price_inr)+"</b> to <code>"+esc(info.upi_id)+"</code>"+(info.payment_note?"<br>"+esc(info.payment_note):""):"UPI is not set yet. Contact support.";
+       }).catch(function(){document.getElementById("cxBuyInfo").textContent="Payment info could not be loaded. Try again.";});
+       document.getElementById("cxBuyCard").scrollIntoView({behavior:"smooth"});
+     });});
+   }).catch(function(){document.getElementById("cxPlans").innerHTML="<p>Plans could not be loaded. Try again in a minute.</p>";});
+ }
+ document.getElementById("cxBuyBtn").addEventListener("click",function(){
+   var txn=document.getElementById("cxTxn").value.trim(),out=document.getElementById("cxBuyMsg");
+   if(!cxPlan){out.textContent="Choose a plan first.";return;}
+   if(txn.length<4){out.textContent="Enter the transaction ID from your UPI payment.";return;}
+   this.disabled=true;out.textContent="Submitting…";
+   sbFetch("/rest/v1/payments",{method:"POST",prefer:"return=representation",body:{
+     user_id:state.user.id,plan_id:cxPlan.id,plan_name:cxPlan.name,
+     amount_inr:cxPlan.price_inr,edits:cxPlan.edits,txn_id:txn,status:"pending"}})
+   .then(function(){out.textContent="Submitted ✓ Admin approval tarvata tokens add avuthayi.";
+     document.getElementById("cxTxn").value="";if(window.loadMyPayments)loadMyPayments();})
+   .catch(function(){out.textContent="Payment could not be submitted. Check the transaction ID and try again.";})
+   .then(function(){document.getElementById("cxBuyBtn").disabled=false;});
+ });
+ function renderInvoices(){
+   var box=document.getElementById("cxInvoices");box.innerHTML="<p>Loading…</p>";
+   sbFetch("/rest/v1/payments?select=*&user_id=eq."+state.user.id+"&order=created_at.desc").then(function(rows){
+     state.myPayments=rows||[];
+     box.innerHTML=rows&&rows.length?rows.map(function(p,i){
+       return "<div class='cx-row'><div><b>"+esc(p.plan_name)+" plan · ₹"+esc(p.amount_inr)+"</b><br><span>"+esc(planTokens(p.edits))+" tokens · "+esc(fmtDate(p.created_at))+" · "+esc(p.status)+"<br>Transaction ID: "+esc(p.txn_id)+"</span></div><button class='cx-acct-save' style='margin:0' type='button' data-cxreceipt='"+i+"'>Receipt</button></div>";
+     }).join(""):"<p>No invoices yet. Buy a plan and it will show here.</p>";
+     modal.querySelectorAll("[data-cxreceipt]").forEach(function(b){b.addEventListener("click",function(){
+       var p=state.myPayments[Number(b.getAttribute("data-cxreceipt"))];state.receiptPayment=p;
+       downloadBlob(new Blob([receiptHtml()],{type:"text/html"}),
+         "pixora-receipt-"+String(p.txn_id||"payment").replace(/[^\w-]/g,"")+".html");
+     });});
+   }).catch(function(){box.innerHTML="<p>Invoices could not be loaded. Try again in a minute.</p>";});
+ }
+ document.getElementById("cxExport").addEventListener("click",function(){
+   var data={exported_at:new Date().toISOString(),profile:state.profile,
+     email:state.user&&state.user.email,payments:state.myPayments||[],
+     creations:window.loadCreations?loadCreations():[],chats:state.chats||[]};
+   downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"pixora-my-data.json");
+ });
+ document.getElementById("cxClearLocal").addEventListener("click",function(){
+   try{localStorage.removeItem(creationsKey());}catch(e){}
+   state.chats=[];state.chat=[];state.activeChatId=null;
+   if(window.renderCreations)try{renderCreations();}catch(e){}
+   if(window.renderChatHistory)try{renderChatHistory();}catch(e){}
+   document.getElementById("cxDataMsg").textContent="Creations and chats cleared on this device.";
+ });
+ document.getElementById("cxDeleteConfirm").addEventListener("input",function(){
+   document.getElementById("cxDeleteBtn").disabled=this.value.trim()!=="DELETE"||isAdmin();
+   if(isAdmin())document.getElementById("cxDeleteNote").textContent="This is the admin account, so it cannot be deleted here.";
+ });
+ document.getElementById("cxDeleteBtn").addEventListener("click",function(){
+   var c=document.getElementById("deleteConfirm"),b=document.getElementById("deleteAccountBtn");
+   if(c&&b){c.value="DELETE";c.dispatchEvent(new Event("input"));closeAcct();b.click();}
+ });
+ document.getElementById("cxFbBtn").addEventListener("click",function(){
+   var m=document.getElementById("cxFbMsg").value.trim(),out=document.getElementById("cxFbOut");
+   if(m.length<3){out.textContent="Write a message first.";return;}
+   this.disabled=true;out.textContent="Sending…";
+   sbFetch("/rest/v1/feedback",{method:"POST",prefer:"return=minimal",body:{
+     user_id:state.user.id,email:(state.user&&state.user.email)||"",
+     category:document.getElementById("cxFbCat").value,message:m}})
+   .then(function(){out.textContent="Sent ✓ Thank you.";document.getElementById("cxFbMsg").value="";})
+   .catch(function(){out.textContent="Could not send. Use Open policies → Contact to reach support.";})
+   .then(function(){document.getElementById("cxFbBtn").disabled=false;});
+ });
+ var cxRender={media:renderMedia,credits:renderCredits,buy:renderBuy,invoices:renderInvoices};
+ modal.querySelectorAll("[data-cxacct]").forEach(function(b){b.addEventListener("click",function(){
+   var k=b.getAttribute("data-cxacct");if(cxRender[k])try{cxRender[k]();}catch(e){}
+ });});
 })();
 </script>
 </body>
