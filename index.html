@@ -7689,17 +7689,43 @@ function openReceipt(p){
   $("receiptCard").classList.remove("hidden");
   $("receiptCard").scrollIntoView({behavior:"smooth", block:"start"});
 }
+function invoiceNo(p){
+  var raw = String((p && (p.id || p.txn_id)) || "").replace(/[^a-zA-Z0-9]/g, "");
+  return "INV-" + (raw ? raw.slice(0, 8).toUpperCase() : "PAYMENT");
+}
+function pixoraBilling(){
+  var meta = (state.user && state.user.user_metadata &&
+              state.user.user_metadata.billing_address) || null;
+  if(meta && typeof meta === "object") return meta;
+  try{
+    return JSON.parse(localStorage.getItem(
+      "pixoraBilling_" + (state.user ? state.user.id : "guest")) || "{}");
+  }catch(e){ return {}; }
+}
+function billingReceiptRows(){
+  var b = pixoraBilling(), lines = [];
+  if(b.company) lines.push(b.company);
+  if(b.name) lines.push(b.name);
+  if(b.street) lines.push(b.street);
+  var city = [b.city, b.zip, b.country].filter(Boolean).join(" ");
+  if(city) lines.push(city);
+  var rows = [];
+  if(lines.length) rows.push(["Billing address", lines.join(", ")]);
+  if(b.tax_id) rows.push(["GST / VAT ID", b.tax_id]);
+  return rows;
+}
 function receiptHtml(){
   var p = state.receiptPayment;
   if(!p) return "";
   var rows = [
+    ["Invoice", invoiceNo(p)],
     ["Plan", p.plan_name], ["Amount", "\u20B9" + p.amount_inr],
     ["Tokens", planTokens(p.edits) + " tokens"], ["Transaction ID", p.txn_id],
     ["Date", fmtDate(p.created_at)],
     ["Status", p.status === "approved" ? "Approved" :
       p.status === "rejected" ? "Rejected" : "Pending"],
     ["Account", state.profile ? state.profile.email : ""]
-  ].map(function(r){
+  ].concat(billingReceiptRows()).map(function(r){
     return "<tr><td style='color:#5f6368;padding:6px 16px 6px 0'>" + esc(r[0]) +
       "</td><td style='padding:6px 0'>" + esc(r[1]) + "</td></tr>";
   }).join("");
@@ -11324,6 +11350,36 @@ html[data-theme="dark"] #cxAcctModal .cx-upi input{background:#17171c!important;
 #cxAcctModal .cx-buy-checks svg{width:14px;height:14px;flex:0 0 auto;margin-top:1px;color:#008f71}
 @media(max-width:560px){#cxAcctModal .cx-pack-tokens{font-size:16px}#cxAcctModal .cx-tier-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#cxAcctModal .cx-pack,#cxAcctModal .cx-tier,#cxAcctModal .cx-upi input{transition:none}}
+/* Invoices: ChatX purchases table + billing address, Pixora payments/receipts */
+#cxAcctModal .cx-inv-lead{margin:8px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-inv-tools{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#cxAcctModal .cx-inv-search{position:relative;display:block;min-width:224px;flex:1}
+#cxAcctModal .cx-inv-search svg{pointer-events:none;position:absolute;top:50%;left:12px;width:16px;height:16px;transform:translateY(-50%);color:var(--muted)}
+#cxAcctModal .cx-inv-search input{width:100%;height:40px;box-sizing:border-box;padding:8px 12px 8px 36px!important;border-radius:12px!important;background:#fff!important;border:1px solid #d8dde3!important;color:#101014!important;font:inherit;font-size:14px;box-shadow:none!important;transition:border-color .18s ease,box-shadow .18s ease;outline:none!important}
+#cxAcctModal .cx-inv-search input:focus{border-color:#00a884!important;box-shadow:0 0 0 1px #00a884!important}
+html[data-theme="dark"] #cxAcctModal .cx-inv-search input{background:#17171c!important;border-color:rgba(255,255,255,.22)!important;color:#f5f5f7!important}
+#cxAcctModal .cx-inv-count{margin:0!important;font-size:14px!important;color:var(--muted);white-space:nowrap}
+#cxAcctModal .cx-inv-tablewrap{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow-x:auto}
+#cxAcctModal .cx-inv-table{width:100%;min-width:40rem;border-collapse:collapse;text-align:left;font-size:14px}
+#cxAcctModal .cx-inv-table th{padding:12px 20px;font-weight:500;color:var(--muted);background:var(--cx-row);border-bottom:1px solid var(--line)}
+#cxAcctModal .cx-inv-table td{padding:12px 20px;color:var(--muted);font-variant-numeric:tabular-nums;vertical-align:middle}
+#cxAcctModal .cx-inv-table tbody tr+tr td{border-top:1px solid var(--line)}
+#cxAcctModal .cx-inv-no{display:block;font-weight:600;color:var(--ink)}
+#cxAcctModal .cx-inv-sub{display:block;margin-top:2px;font-size:12px;line-height:16px;color:var(--muted);word-break:break-all}
+#cxAcctModal .cx-inv-amt{font-weight:600;color:var(--ink);white-space:nowrap}
+#cxAcctModal .cx-inv-pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;line-height:18px;font-weight:600;white-space:nowrap}
+#cxAcctModal .cx-inv-pill.paid{background:rgba(0,168,132,.14);color:#008f71}
+#cxAcctModal .cx-inv-pill.open{background:rgba(245,158,11,.16);color:#b45309}
+#cxAcctModal .cx-inv-pill.void{background:rgba(225,29,72,.12);color:#be123c}
+html[data-theme="dark"] #cxAcctModal .cx-inv-pill.paid{color:#00c896}
+html[data-theme="dark"] #cxAcctModal .cx-inv-pill.open{color:#fbbf24}
+html[data-theme="dark"] #cxAcctModal .cx-inv-pill.void{color:#fda4af}
+#cxAcctModal .cx-inv-receipt{border:1px solid var(--line-strong);border-radius:10px;background:transparent;color:var(--ink);padding:7px 14px;font:600 13px/18px inherit;cursor:pointer;white-space:nowrap}
+#cxAcctModal .cx-inv-receipt:hover{background:var(--cx-row)}
+#cxAcctModal .cx-inv-empty{margin-top:8px!important;font-size:14px!important;color:var(--muted)}
+#cxAcctModal .cx-inv-empty .cx-bill-outline{margin-top:12px}
+#cxAcctModal .cx-inv-bill-note{margin:8px 0 0!important;font-size:12px!important;line-height:16px!important;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){#cxAcctModal .cx-inv-search input{transition:none}}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
@@ -11515,7 +11571,41 @@ html[data-theme="dark"] #cxAcctModal .cx-upi input{background:#17171c!important;
      </div>
     </div></section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="invoices"><h2>Invoices</h2>
-    <div class="cx-acct-card"><div class="cx-rows" id="cxInvoices"></div><div class="msg" id="cxInvMsg"></div></div></section>
+    <p class="cx-inv-lead">After every purchase we list it here with a downloadable receipt. You can update your billing address at any time &mdash; it is printed on your receipts.</p>
+    <div class="cx-acct-card"><h3>Purchases &amp; Invoices</h3>
+     <div class="cx-inv-tools" id="cxInvTools">
+      <label class="cx-inv-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="cxInvSearch" type="search" placeholder="Search invoice number, plan or transaction ID&hellip;" autocomplete="off" aria-label="Search invoices"></label>
+      <div class="cx-media-seg" role="group" aria-label="Filter by status">
+       <button type="button" data-cxinv-status="all" aria-pressed="true">All</button>
+       <button type="button" data-cxinv-status="paid" aria-pressed="false">Paid</button>
+       <button type="button" data-cxinv-status="open" aria-pressed="false">Open</button>
+       <button type="button" data-cxinv-status="void" aria-pressed="false">Void</button>
+      </div>
+      <p class="cx-inv-count" id="cxInvCount"></p>
+     </div>
+     <div class="cx-inv-tablewrap" id="cxInvTableWrap"><table class="cx-inv-table">
+      <thead><tr><th>Invoice</th><th>Date</th><th>Status</th><th>Amount</th><th aria-label="Receipt"></th></tr></thead>
+      <tbody id="cxInvBody"></tbody>
+     </table></div>
+     <div class="cx-inv-empty hidden" id="cxInvEmpty"><p class="cx-inv-empty">No purchases yet.</p>
+      <button class="cx-bill-outline" type="button" data-cxacct-tab="buy">Buy tokens</button></div>
+     <div class="cx-inv-empty hidden" id="cxInvNoMatch"><p class="cx-inv-empty">No invoices match your search.</p>
+      <button class="cx-bill-outline" type="button" id="cxInvClear">Clear search &amp; filters</button></div>
+     <div class="msg" id="cxInvMsg"></div>
+    </div>
+    <div class="cx-acct-card"><h3>Billing address (optional)</h3>
+     <div class="cx-acct-grid cx-acct-form">
+      <div><label for="cxBillCompany">Company</label><input id="cxBillCompany" maxlength="120" autocomplete="off"></div>
+      <div><label for="cxBillName">Name</label><input id="cxBillName" maxlength="120" autocomplete="off"></div>
+      <div class="cx-acct-span2"><label for="cxBillStreet">Street and No.</label><input id="cxBillStreet" maxlength="200" autocomplete="off"></div>
+      <div><label for="cxBillZip">ZIP Code</label><input id="cxBillZip" maxlength="10" autocomplete="off"></div>
+      <div><label for="cxBillCity">City</label><input id="cxBillCity" maxlength="80" autocomplete="off"></div>
+      <div><label for="cxBillCountry">Country (e.g. IN)</label><input id="cxBillCountry" maxlength="2" autocomplete="off" style="text-transform:uppercase"></div>
+      <div><label for="cxBillTax">GST / VAT ID</label><input id="cxBillTax" maxlength="20" autocomplete="off"></div>
+      <div class="cx-acct-span2"><button class="cx-acct-save" id="cxBillSave" type="button">Save</button><div class="msg" id="cxBillMsg"></div>
+       <p class="cx-inv-bill-note">Saved to your account and printed on receipts you download. Leave every field empty and save to remove it.</p></div>
+     </div>
+    </div></section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="data"><h2>Data control</h2>
     <div class="cx-acct-card"><h3>Export your data</h3><p>Download your profile, payments, creations list and chats as a JSON file.</p>
     <button class="cx-acct-save" id="cxExport" type="button">Export data</button></div>
@@ -11974,20 +12064,143 @@ html[data-theme="dark"] #cxAcctModal .cx-upi input{background:#17171c!important;
  modal.querySelectorAll("[data-cxlegal]").forEach(function(b){b.addEventListener("click",function(){
    closeAcct();var c=document.querySelector('[data-legal="'+b.getAttribute("data-cxlegal")+'"]');if(c)c.click();
  });});
- function renderInvoices(){
-   var box=document.getElementById("cxInvoices");box.innerHTML="<p>Loading…</p>";
-   sbFetch("/rest/v1/payments?select=*&user_id=eq."+state.user.id+"&order=created_at.desc").then(function(rows){
-     state.myPayments=rows||[];
-     box.innerHTML=rows&&rows.length?rows.map(function(p,i){
-       return "<div class='cx-row'><div><b>"+esc(p.plan_name)+" plan · ₹"+esc(p.amount_inr)+"</b><br><span>"+esc(planTokens(p.edits))+" tokens · "+esc(fmtDate(p.created_at))+" · "+esc(p.status)+"<br>Transaction ID: "+esc(p.txn_id)+"</span></div><button class='cx-acct-save' style='margin:0' type='button' data-cxreceipt='"+i+"'>Receipt</button></div>";
-     }).join(""):"<p>No invoices yet. Buy a plan and it will show here.</p>";
-     modal.querySelectorAll("[data-cxreceipt]").forEach(function(b){b.addEventListener("click",function(){
-       var p=state.myPayments[Number(b.getAttribute("data-cxreceipt"))];state.receiptPayment=p;
-       downloadBlob(new Blob([receiptHtml()],{type:"text/html"}),
-         "pixora-receipt-"+String(p.txn_id||"payment").replace(/[^\w-]/g,"")+".html");
-     });});
-   }).catch(function(){box.innerHTML="<p>Invoices could not be loaded. Try again in a minute.</p>";});
+ var cxInv={q:"",status:"all",rows:null};
+ function cxInvStatus(p){return p.status==="approved"?"paid":p.status==="rejected"?"void":"open";}
+ function cxInvLabel(p){return p.status==="approved"?"Paid":p.status==="rejected"?"Void":"Open";}
+ function cxInvFiltered(){
+   return (cxInv.rows||[]).filter(function(p){
+     if(cxInv.status!=="all"&&cxInvStatus(p)!==cxInv.status)return false;
+     if(cxInv.q){
+       var hay=(invoiceNo(p)+" "+(p.plan_name||"")+" "+(p.txn_id||"")+" "+
+         cxInvLabel(p)+" "+(p.amount_inr||"")+" "+
+         planTokens(p.edits)+" tokens "+fmtDate(p.created_at)).toLowerCase();
+       if(hay.indexOf(cxInv.q)===-1)return false;
+     }
+     return true;
+   });
  }
+ function cxInvPaint(){
+   var rows=cxInv.rows||[],shown=cxInvFiltered();
+   var tools=document.getElementById("cxInvTools"),
+       wrap=document.getElementById("cxInvTableWrap"),
+       empty=document.getElementById("cxInvEmpty"),
+       nomatch=document.getElementById("cxInvNoMatch"),
+       count=document.getElementById("cxInvCount"),
+       body=document.getElementById("cxInvBody");
+   tools.classList.toggle("hidden",!rows.length);
+   empty.classList.toggle("hidden",!!rows.length);
+   nomatch.classList.toggle("hidden",!(rows.length&&!shown.length));
+   wrap.classList.toggle("hidden",!shown.length);
+   count.textContent=rows.length?(shown.length===rows.length?
+     rows.length+(rows.length===1?" invoice":" invoices"):
+     shown.length+" of "+rows.length+" invoices"):"";
+   body.innerHTML=shown.map(function(p){
+     var i=rows.indexOf(p),st=cxInvStatus(p);
+     return "<tr><td><span class='cx-inv-no'>"+esc(invoiceNo(p))+"</span>"+
+       "<span class='cx-inv-sub'>"+esc(p.plan_name)+" plan \u00B7 "+
+       esc(cxNum(planTokens(p.edits)))+" tokens</span>"+
+       "<span class='cx-inv-sub'>Transaction ID: "+esc(p.txn_id)+"</span></td>"+
+       "<td>"+esc(fmtDate(p.created_at))+"</td>"+
+       "<td><span class='cx-inv-pill "+st+"' title='"+esc(p.status||"")+"'>"+
+       cxInvLabel(p)+"</span></td>"+
+       "<td class='cx-inv-amt'>\u20B9"+esc(cxNum(p.amount_inr))+"</td>"+
+       "<td><button class='cx-inv-receipt' type='button' data-cxreceipt='"+i+
+       "'>Receipt</button></td></tr>";
+   }).join("");
+ }
+ function renderInvoices(){
+   cxBillLoad();
+   if(!state.user)return;
+   if(cxInv.rows===null)
+     document.getElementById("cxInvBody").innerHTML=
+       "<tr><td colspan='5'>Loading\u2026</td></tr>";
+   sbFetch("/rest/v1/payments?select=*&user_id=eq."+state.user.id+
+     "&order=created_at.desc").then(function(rows){
+     cxInv.rows=rows||[];state.myPayments=cxInv.rows;cxInvPaint();
+   }).catch(function(){
+     if(cxInv.rows===null){cxInv.rows=[];cxInvPaint();}
+     cxMsg(document.getElementById("cxInvMsg"),
+       "Invoices could not be loaded. Try again in a minute.","err");
+   });
+ }
+ document.getElementById("cxInvSearch").addEventListener("input",function(){
+   cxInv.q=this.value.trim().toLowerCase();cxInvPaint();
+ });
+ modal.querySelectorAll("[data-cxinv-status]").forEach(function(b){
+   b.addEventListener("click",function(){
+     cxInv.status=b.getAttribute("data-cxinv-status");
+     modal.querySelectorAll("[data-cxinv-status]").forEach(function(x){
+       x.setAttribute("aria-pressed",
+         x.getAttribute("data-cxinv-status")===cxInv.status?"true":"false");});
+     cxInvPaint();
+   });
+ });
+ document.getElementById("cxInvClear").addEventListener("click",function(){
+   cxInv.q="";cxInv.status="all";
+   document.getElementById("cxInvSearch").value="";
+   modal.querySelectorAll("[data-cxinv-status]").forEach(function(x){
+     x.setAttribute("aria-pressed",
+       x.getAttribute("data-cxinv-status")==="all"?"true":"false");});
+   cxInvPaint();
+ });
+ document.getElementById("cxInvBody").addEventListener("click",function(ev){
+   var b=ev.target.closest("[data-cxreceipt]");if(!b)return;
+   var p=(cxInv.rows||[])[Number(b.getAttribute("data-cxreceipt"))];
+   if(!p)return;
+   state.receiptPayment=p;
+   downloadBlob(new Blob([receiptHtml()],{type:"text/html"}),
+     "pixora-receipt-"+invoiceNo(p).toLowerCase()+".html");
+ });
+ var cxBillLoadedFor=null;
+ function cxBillLoad(){
+   var uid=state.user?state.user.id:"guest";
+   if(cxBillLoadedFor===uid)return;
+   cxBillLoadedFor=uid;
+   var b=pixoraBilling();
+   document.getElementById("cxBillCompany").value=b.company||"";
+   document.getElementById("cxBillName").value=b.name||
+     (state.profile&&state.profile.name)||"";
+   document.getElementById("cxBillStreet").value=b.street||"";
+   document.getElementById("cxBillZip").value=b.zip||"";
+   document.getElementById("cxBillCity").value=b.city||"";
+   document.getElementById("cxBillCountry").value=b.country||"";
+   document.getElementById("cxBillTax").value=b.tax_id||"";
+ }
+ document.getElementById("cxBillSave").addEventListener("click",function(){
+   var out=document.getElementById("cxBillMsg"),btn=this;
+   function val(id){return document.getElementById(id).value.trim();}
+   var b={company:val("cxBillCompany"),name:val("cxBillName"),
+     street:val("cxBillStreet"),zip:val("cxBillZip"),city:val("cxBillCity"),
+     country:val("cxBillCountry").toUpperCase(),tax_id:val("cxBillTax")};
+   document.getElementById("cxBillCountry").value=b.country;
+   if(b.country&&!/^[A-Z]{2}$/.test(b.country)){
+     cxMsg(out,"Country must be a 2-letter code, e.g. IN.","err");
+     document.getElementById("cxBillCountry").focus();return;}
+   if(b.zip&&!/^[A-Za-z0-9][A-Za-z0-9 -]{2,9}$/.test(b.zip)){
+     cxMsg(out,"Enter a valid ZIP / PIN code.","err");
+     document.getElementById("cxBillZip").focus();return;}
+   var empty=!Object.keys(b).some(function(k){return b[k];});
+   btn.disabled=true;btn.textContent="Saving\u2026";cxMsg(out,"Saving\u2026");
+   function storeLocal(){try{localStorage.setItem(
+     "pixoraBilling_"+(state.user?state.user.id:"guest"),
+     JSON.stringify(b));}catch(e){}}
+   sbFetch("/auth/v1/user",{method:"PUT",body:{data:{billing_address:b}}})
+   .then(function(u){
+     if(u&&u.user_metadata)state.user=u;
+     else if(state.user){state.user.user_metadata=
+       state.user.user_metadata||{};state.user.user_metadata.billing_address=b;}
+     storeLocal();
+     btn.textContent="Saved \u2713";
+     cxMsg(out,empty?"Billing address removed.":"Billing address saved.","ok");
+   }).catch(function(){
+     storeLocal();
+     btn.textContent="Save";
+     cxMsg(out,"Could not save to your account. Saved on this device only.","err");
+   }).then(function(){
+     btn.disabled=false;
+     setTimeout(function(){btn.textContent="Save";},2500);
+   });
+ });
  document.getElementById("cxExport").addEventListener("click",function(){
    var data={exported_at:new Date().toISOString(),profile:state.profile,
      email:state.user&&state.user.email,payments:state.myPayments||[],
