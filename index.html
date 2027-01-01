@@ -4490,10 +4490,6 @@ html[data-theme="light"] .app-side{background:#ffffff!important}
 
         <main class="gpt-main">
           <div class="gpt-top">
-            <button class="gpt-history-btn" id="sideOpenBtn" type="button" aria-expanded="false" aria-label="Show chat history">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg>
-              <span>History</span>
-            </button>
             <span class="sp"></span>
             <button class="gpt-history-btn" id="topNewChatBtn" type="button" aria-label="New chat">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -9190,9 +9186,11 @@ function closeSidebarOnMobile(){ setSidebar(false); }
 function setSidebar(open){
   $("gptShell").classList.toggle("side-closed", !open);
   var b = $("sideOpenBtn");
-  b.setAttribute("aria-expanded", open ? "true" : "false");
-  b.setAttribute("aria-label", open ? "Hide chat history" : "Show chat history");
-  b.classList.toggle("on", open);
+  if(b){
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    b.setAttribute("aria-label", open ? "Hide chat history" : "Show chat history");
+    b.classList.toggle("on", open);
+  }
 }
 function toggleMenu(id){
   var m = $(id);
@@ -9615,7 +9613,7 @@ $("newChatBtn").addEventListener("click", newChat);
 $("topNewChatBtn").addEventListener("click", newChat);
 $("sideLogoutBtn").addEventListener("click", logout);
 $("sideCloseBtn").addEventListener("click", function(){ setSidebar(false); });
-$("sideOpenBtn").addEventListener("click", function(){ setSidebar($("gptShell").classList.contains("side-closed")); });
+if($("sideOpenBtn")) $("sideOpenBtn").addEventListener("click", function(){ setSidebar($("gptShell").classList.contains("side-closed")); });
 $("gptScrim").addEventListener("click", function(){ setSidebar(false); });
 setSidebar(false);
 $("chatSearch").addEventListener("input", debounce(renderChatHistory, 120));
