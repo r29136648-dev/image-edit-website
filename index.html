@@ -19382,42 +19382,65 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
 </script>
 <script>
 /* SEO tool pages deep link: ?view=edit|video or ?tool=<data-tool id>.
-   Applies after login; param stays so sign-in first still lands on tool. */
+   Logged out: open signup/login modal first (tool use needs login),
+   then land on the tool after auth. Pending target survives Google
+   redirect / OTP via sessionStorage. */
 (function(){
   var q; try{ q=new URLSearchParams(location.search); }catch(e){ return; }
   var view=q.get("view"), tool=q.get("tool");
+  try{
+    if(view||tool) sessionStorage.setItem("vizlunaPendingTool",JSON.stringify({view:view,tool:tool}));
+    else{ var saved=JSON.parse(sessionStorage.getItem("vizlunaPendingTool")||"null");
+      if(saved){view=saved.view;tool=saved.tool;} }
+  }catch(e){}
   if(!view && !tool) return;
-  var done=false, tries=0;
+  var done=false, tries=0, authOpened=false;
+  function clearPending(){ try{sessionStorage.removeItem("vizlunaPendingTool");}catch(e){} }
+  function openSignup(){
+    if(authOpened) return; authOpened=true;
+    var hs=document.getElementById("cxHeadSignup");
+    if(hs){ hs.click(); return; }
+    var av=document.getElementById("authView");
+    if(av){ av.classList.add("cx-auth-open"); document.body.classList.add("cx-modal-open"); }
+    var t=document.getElementById("tabRegister"); if(t)t.click();
+  }
   var iv=setInterval(function(){
     tries++;
     var app=document.getElementById("appView");
     var loggedIn=app && !app.classList.contains("hidden");
-    if(loggedIn && !done){
-      done=true; clearInterval(iv);
-      try{ history.replaceState(null,"",location.pathname); }catch(e){}
-      if(tool){
-        var b=document.querySelector('#cxTools .cx-tool[data-tool="'+tool.replace(/[^a-z0-9-]/gi,"")+'"]')
-             || document.querySelector('[data-tool="'+tool.replace(/[^a-z0-9-]/gi,"")+'"]');
-        if(b){
-          if(typeof switchView==="function") switchView("chat");
-          b.click();
-          /* Mobile drawer/modal state must never cover the opened tool */
-          setTimeout(function(){
-            document.body.classList.remove("cx-modal-open");
-            document.body.style.overflow="";
-            var app2=document.getElementById("appView");
-            if(app2)app2.classList.remove("hidden");
-            var chat=document.getElementById("view-chat");
-            if(chat && chat.classList.contains("hidden") && typeof switchView==="function")switchView("chat");
-            window.scrollTo(0,0);
-          },350);
-          return;
-        }
-      }
-      if(view && ["home","edit","video","chat","creations","plans"].indexOf(view)>-1
-         && typeof switchView==="function") switchView(view);
+    if(!loggedIn){
+      /* Grace period for session restore; then require login/signup */
+      var av=document.getElementById("authView");
+      if(tries>=4 && av && !av.classList.contains("hidden")) openSignup();
+      if(tries>600){ clearInterval(iv); } /* keep waiting through OTP/Google */
+      return;
     }
-    if(tries>120) clearInterval(iv);
+    if(done) return;
+    done=true; clearInterval(iv); clearPending();
+    var av2=document.getElementById("authView");
+    if(av2)av2.classList.remove("cx-auth-open");
+    document.body.classList.remove("cx-modal-open");
+    try{ history.replaceState(null,"",location.pathname); }catch(e){}
+    if(tool){
+      var b=document.querySelector('#cxTools .cx-tool[data-tool="'+tool.replace(/[^a-z0-9-]/gi,"")+'"]')
+           || document.querySelector('[data-tool="'+tool.replace(/[^a-z0-9-]/gi,"")+'"]');
+      if(b){
+        if(typeof switchView==="function") switchView("chat");
+        b.click();
+        setTimeout(function(){
+          document.body.classList.remove("cx-modal-open");
+          document.body.style.overflow="";
+          var app2=document.getElementById("appView");
+          if(app2)app2.classList.remove("hidden");
+          var chat=document.getElementById("view-chat");
+          if(chat && chat.classList.contains("hidden") && typeof switchView==="function")switchView("chat");
+          window.scrollTo(0,0);
+        },350);
+        return;
+      }
+    }
+    if(view && ["home","edit","video","chat","creations","plans"].indexOf(view)>-1
+       && typeof switchView==="function") switchView(view);
   },500);
 })();
 </script>
