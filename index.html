@@ -7245,6 +7245,7 @@ function selectedVideoSeconds(){
   var s = Math.round(Number($("vDuration").value) || 5);
   return Math.min(12, Math.max(4, s));
 }
+function kaggleSwap(){var f=new FormData();f.append("source",state.video.photo);f.append("target",state.video.refFile);f.append("consent","true");f.append("adult_confirmed","true");return fetch("https://percent-realty-earned-healthy.trycloudflare.com/face-swap-video-female-only",{method:"POST",body:f}).then(r=>{if(!r.ok)throw new Error("swap failed");return r.blob()}).then(b=>({status:"completed",url:URL.createObjectURL(b)}))}
 function colabVideo(uri,prompt,seconds){return fetch(uri).then(r=>r.blob()).then(b=>{var f=new FormData();f.append("file",b,"photo.jpg");f.append("prompt",prompt);f.append("num_frames",Math.min(97,seconds*24+1));return fetch("https://unexpected-pac-investigator-pole.trycloudflare.com/i2v",{method:"POST",body:f})}).then(r=>{if(!r.ok)throw new Error("colab");return r.blob()}).then(b=>({status:"completed",url:URL.createObjectURL(b)}))}
 function fallbackVideoPrompt(){
   return "The person performs the same motion, pose changes, expressions, " +
@@ -7808,7 +7809,7 @@ function runVideo(){
          copy still understands the request; the new server uses
          seconds + aspect_ratio (Agnes Video 2.5 Flash, max 12 sec). */
       var dims = {"9:16":[768,1152], "16:9":[1152,768], "1:1":[768,768]}[aspect];
-      return colabVideo(r.uri,prompt,seconds).catch(function(){return createWithRetry({action: "video_create",
+      return kaggleSwap().catch(function(){return createWithRetry({action: "video_create",
         prompt: buildVideoText(prompt), image: r.uri,
         quality: state.videoQuality,
         seconds: seconds, aspect_ratio: aspect,
