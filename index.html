@@ -13221,6 +13221,46 @@ html[data-theme="dark"] .cx-meme-form .cx-meme-opts input[type=color]{background
 .cx-sum-form .cx-meme-opts label.cx-meme-check{display:flex;align-items:center;gap:8px;
  height:55px;box-sizing:border-box;border:1px solid var(--line);border-radius:16px;
  padding:0 16px;font-size:14px;font-weight:500;cursor:pointer}
+/* Password generator dialog */
+.cx-tool-modal.cx-sum.cx-pw .cx-tool-card{width:min(94vw,46rem)}
+.cx-pw-field{position:relative}
+.cx-pw-field input{width:100%!important;box-sizing:border-box;height:60px;
+ padding:0 104px 0 18px!important;border:1px solid #d8dde3!important;border-radius:16px!important;
+ background:#fff!important;color:#111!important;
+ font:600 18px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
+ letter-spacing:.02em;transition:border-color .18s ease,box-shadow .18s ease}
+html[data-theme="dark"] .cx-pw-field input{background:#171b1f!important;color:#f2f4f6!important;border-color:#333a41!important}
+.cx-pw-field input:focus{border-color:#00a884!important;box-shadow:0 0 0 1px #00a884!important;outline:none!important}
+.cx-pw-icons{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:4px}
+.cx-pw-icons button{width:40px;height:40px;border:0;border-radius:10px;background:transparent;
+ color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.cx-pw-icons button:hover{background:var(--cx-row);color:#00a884}
+.cx-pw-icons svg{width:19px;height:19px}
+.cx-pw-strength{display:flex;align-items:center;gap:12px;margin:12px 0 20px;font-size:13px;color:var(--muted)}
+.cx-pw-strength b{color:var(--ink);font-weight:600}
+.cx-pw-meter{flex:1;height:6px;border-radius:99px;background:var(--cx-row);overflow:hidden}
+.cx-pw-meter i{display:block;height:100%;border-radius:99px;background:#00a884;transition:width .25s ease}
+.cx-pw-meter i.weak{background:#e11d48}.cx-pw-meter i.fair{background:#f59e0b}
+.cx-pw-meter i.strong{background:#65a30d}.cx-pw-meter i.very{background:#00a884}
+.cx-pw-len-head{display:flex;align-items:center;justify-content:space-between}
+.cx-pw-len-head output{font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.cx-pw-form input[type=range]{width:100%;accent-color:#00a884;margin:6px 0 18px;cursor:pointer}
+.cx-pw-pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.cx-pw-pill{display:inline-flex!important;align-items:center;gap:7px;margin:0!important;
+ border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;
+ font-size:14px!important;font-weight:500!important;color:var(--muted)!important;
+ transition:border-color .15s ease,background .15s ease,color .15s ease;user-select:none}
+.cx-pw-pill input{width:15px;height:15px;margin:0;accent-color:#00a884;cursor:pointer}
+.cx-pw-pill:has(input:checked){border-color:#00a884;background:rgba(0,168,132,.1);color:var(--ink)!important}
+.cx-pw-pills.off{opacity:.45;pointer-events:none}
+.cx-pw-warn{margin:12px 0 0;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;
+ border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5}
+html[data-theme="dark"] .cx-pw-warn{background:rgba(245,158,11,.12);color:#fcd34d;border-color:rgba(245,158,11,.4)}
+.cx-pw-warn.hidden{display:none!important}
+.cx-pw-foot{margin:18px 0 0;font-size:12px;line-height:1.6;color:#8a8a94}
+.cx-pw-copied{font-size:13px;color:#00a884;font-weight:600}
+.cx-pw-copied.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){.cx-pw-meter i,.cx-pw-pill{transition:none}}
 /* Attachment chip above composer: ChatX file chip */
 .attach-chips{margin:0 0 16px!important;gap:8px!important}
 .attach-chip{gap:8px!important;background:rgba(0,168,132,.1)!important;border:0!important;
@@ -13256,9 +13296,9 @@ var modal=document.getElementById("cxToolModal"),title=document.getElementById("
  desc=document.getElementById("cxToolDesc"),body=document.getElementById("cxToolBody");
 if(!modal)return;
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function open(t,d,html){modal.classList.remove("cx-sum");modal.classList.remove("cx-qr");modal.classList.remove("cx-meme");resetHead();title.textContent=t;desc.textContent=d||"";body.innerHTML=html;modal.classList.remove("hidden");
+function open(t,d,html){modal.classList.remove("cx-sum");modal.classList.remove("cx-qr");modal.classList.remove("cx-meme");modal.classList.remove("cx-pw");resetHead();title.textContent=t;desc.textContent=d||"";body.innerHTML=html;modal.classList.remove("hidden");
  var f=body.querySelector("textarea,input,select");if(f)setTimeout(function(){f.focus();},0);}
-function close(){modal.classList.add("hidden");modal.classList.remove("cx-sum");modal.classList.remove("cx-qr");modal.classList.remove("cx-meme");body.innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();}
+function close(){modal.classList.add("hidden");modal.classList.remove("cx-sum");modal.classList.remove("cx-qr");modal.classList.remove("cx-meme");modal.classList.remove("cx-pw");body.innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();}
 var closeBtn=document.getElementById("cxToolClose");
 closeBtn.addEventListener("click",close);
 function resetHead(){title.className="";closeBtn.className="cx-tool-close";
@@ -14091,21 +14131,117 @@ function memeTool(){
      showMsg("This image cannot be saved from the browser (it may be protected). Add it as a file instead.");}});
  setTimeout(function(){topIn.focus();},0);}
 
-/* ---- Password ---- */
-function passwordTool(){open("Password generator","Strong random password, generated on your device.",
- '<label>Length: <span id="ctLenV">16</span></label><input type="range" id="ctLen" min="8" max="64" value="16">'
- +'<label style="font-weight:400"><input type="checkbox" id="ctSym" checked> Include symbols</label>'
- +'<label>Password</label><input type="text" id="ctText" readonly>'
- +'<div class="cx-tool-row"><button class="cx-tool-btn" id="ctRun" type="button">Generate</button>'
- +'<button class="cx-tool-btn alt" id="ctCopy" type="button">Copy</button></div><div class="cx-tool-out" id="ctOut"></div>');
- function gen(){var len=+$("ctLen").value;$("ctLenV").textContent=len;
-  var chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"+($("ctSym").checked?"!@#$%^&*()-_=+":"");
-  var buf=new Uint32Array(len);crypto.getRandomValues(buf);
-  $("ctText").value=Array.prototype.map.call(buf,function(n){return chars[n%chars.length];}).join("");}
- $("ctLen").addEventListener("input",gen);$("ctSym").addEventListener("change",gen);
- $("ctRun").addEventListener("click",gen);
- $("ctCopy").addEventListener("click",function(){navigator.clipboard&&navigator.clipboard.writeText($("ctText").value);
-  $("ctOut").textContent="Copied.";});gen();}
+/* ---- Password generator: ChatX dialog, crypto-secure, fully local.
+   Nothing is sent to a server and nothing is stored. ---- */
+var PW_WORDS=["apple","river","tiger","mango","ocean","forest","silver","golden","happy","brave","clever","rapid","quiet","bright","gentle","storm","cloud","stone","bridge","garden","market","window","planet","rocket","island","desert","valley","harbor","meadow","canyon","autumn","winter","summer","spring","thunder","lightning","rainbow","crystal","velvet","copper","marble","ivory","amber","coral","pearl","ruby","topaz","opal","jade","onyx","quartz","falcon","eagle","owl","wolf","bear","lion","zebra","panda","koala","otter","beaver","moose","bison","camel","donkey","monkey","rabbit","turtle","dolphin","whale","shark","octopus","butterfly","dragon","phoenix","wizard","knight","castle","tower","temple","palace","village","city","anchor","sailor","captain","compass","lantern","candle","mirror","feather","ribbon","button","pocket","basket","bucket","ladder","hammer","needle","thread","fabric","leather","wooden","iron","steel","glass","paper","plastic","rubber","cotton","silk","wool","linen","denim","satin","chiffon","saffron","ginger","pepper","cinnamon","vanilla","cocoa","coffee","tea","honey","lemon","orange"];
+function pwRandInt(n){var limit=Math.floor(4294967296/n)*n,buf=new Uint32Array(1),x;
+ do{crypto.getRandomValues(buf);x=buf[0];}while(x>=limit);return x%n;}
+function pwPick(a){return a[pwRandInt(a.length)];}
+function pwGenerate(type,len,opts){
+ opts=opts||{};
+ if(type==="pin"){var pin="";for(var i=0;i<len;i++)pin+=pwRandInt(10);
+  return {value:pin,bits:len*Math.log2(10),fallback:false};}
+ if(type==="words"){var ws=[];for(var j=0;j<len;j++)ws.push(pwPick(PW_WORDS));
+  return {value:ws.join("-"),bits:len*Math.log2(PW_WORDS.length),fallback:false};}
+ var sets=[];
+ if(opts.lower)sets.push("abcdefghijklmnopqrstuvwxyz");
+ if(opts.upper)sets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+ if(opts.digits)sets.push("0123456789");
+ if(opts.symbols)sets.push("!@#$%^&*()-_=+[]{};:,.?");
+ var fallback=false;
+ if(!sets.length){sets=["abcdefghijklmnopqrstuvwxyz","0123456789"];fallback=true;}
+ if(opts.exclude){var amb="il1Lo0O|`'\"";
+  sets=sets.map(function(set){return set.split("").filter(function(c){
+   return amb.indexOf(c)<0;}).join("");}).filter(Boolean);}
+ var pool=sets.join(""),chars=[],k;
+ if(len>=sets.length)for(k=0;k<sets.length;k++)chars.push(pwPick(sets[k]));
+ while(chars.length<len)chars.push(pwPick(pool));
+ for(k=chars.length-1;k>0;k--){var r=pwRandInt(k+1),t=chars[k];chars[k]=chars[r];chars[r]=t;}
+ return {value:chars.join(""),bits:len*Math.log2(pool.length),fallback:fallback};}
+function pwRating(bits){
+ if(bits<40)return {label:"Weak",cls:"weak",pct:25};
+ if(bits<64)return {label:"Fair",cls:"fair",pct:50};
+ if(bits<100)return {label:"Strong",cls:"strong",pct:75};
+ return {label:"Very strong",cls:"very",pct:100};}
+function passwordTool(){
+ modal.classList.add("cx-sum");modal.classList.add("cx-pw");
+ title.className="flex items-center gap-2 text-lg font-semibold";
+ title.innerHTML='<span class="size-5 text-muted [&>svg]:size-5 cx-sum-ic"><svg class="size-4" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>Password generator';
+ closeBtn.className="icon-btn cx-tool-close";
+ closeBtn.setAttribute("aria-label","Cancel");
+ closeBtn.innerHTML='<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+ desc.textContent="";
+ body.innerHTML='<div class="p-2 [&>[data-tool-ui]]:max-w-none [&>[data-tool-ui]]:border-0 [&>[data-tool-ui]]:shadow-none" data-tool-mount>'
+  +'<form class="card p-5 cx-sum-form cx-pw-form" id="cxPwForm" novalidate data-tool-ui="password" data-tool="password-generator" data-track="password-generator">'
+  +'<label class="label" for="cxPwOut">Generated password</label>'
+  +'<div class="cx-pw-field"><input id="cxPwOut" type="text" readonly autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Generated password">'
+  +'<span class="cx-pw-icons">'
+  +'<button type="button" id="cxPwCopy" aria-label="Copy password" title="Copy password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>'
+  +'<button type="button" id="cxPwNew" aria-label="Generate a new password" title="Generate a new password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>'
+  +'</span></div>'
+  +'<div class="cx-pw-strength"><span>Strength: <b id="cxPwRating"></b> &middot; <span id="cxPwBits"></span></span>'
+  +'<span class="cx-pw-meter"><i id="cxPwMeter"></i></span>'
+  +'<span class="cx-pw-copied hidden" id="cxPwCopied" role="status">Copied</span></div>'
+  +'<div class="cx-pw-len-head"><label class="label" for="cxPwLen" style="margin:0">Length</label>'
+  +'<output id="cxPwLenVal" for="cxPwLen"></output></div>'
+  +'<input type="range" id="cxPwLen" min="4" max="64" step="1" value="20" aria-label="Length">'
+  +'<label class="label" for="cxPwType">Type</label>'
+  +'<select id="cxPwType" class="cx-select-lg" data-tool-opt="type" aria-label="Type">'
+  +'<option value="chars" selected>Characters</option><option value="words">Word sequence</option>'
+  +'<option value="pin">PIN</option></select>'
+  +'<div class="cx-pw-pills" id="cxPwPills">'
+  +'<label class="cx-pw-pill"><input type="checkbox" id="cxPwLower" checked> abc</label>'
+  +'<label class="cx-pw-pill"><input type="checkbox" id="cxPwUpper" checked> ABC</label>'
+  +'<label class="cx-pw-pill"><input type="checkbox" id="cxPwDigits" checked> 123</label>'
+  +'<label class="cx-pw-pill"><input type="checkbox" id="cxPwSymbols" checked> !?#</label>'
+  +'<label class="cx-pw-pill"><input type="checkbox" id="cxPwExclude" checked> Exclude ambiguous</label>'
+  +'</div>'
+  +'<p class="cx-pw-warn hidden" id="cxPwWarn" role="alert">Select at least one character type (abc, ABC, 123 or !?#). '
+  +'Until you do, Pixora falls back to lowercase letters + numbers so the password is never empty.</p>'
+  +'<p class="cx-pw-foot">Generated locally on your device with a secure random generator. '
+  +'Nothing is sent to a server and nothing is stored - close this dialog and the password is gone, so copy it into your password manager.</p>'
+  +'</form></div>';
+ modal.classList.remove("hidden");
+ var out=$("cxPwOut"),lenIn=$("cxPwLen"),lenVal=$("cxPwLenVal"),typeSel=$("cxPwType"),
+     rating=$("cxPwRating"),bitsEl=$("cxPwBits"),meter=$("cxPwMeter"),
+     warn=$("cxPwWarn"),pills=$("cxPwPills"),copied=$("cxPwCopied");
+ var RANGES={chars:{min:4,max:64,val:20,unit:"characters"},
+             words:{min:3,max:12,val:5,unit:"words"},
+             pin:{min:4,max:12,val:6,unit:"digits"}};
+ var saved={chars:20,words:5,pin:6},copyTimer=null;
+ function gen(){
+  var type=typeSel.value,len=parseInt(lenIn.value,10)||RANGES[type].val;
+  saved[type]=len;
+  lenVal.textContent=len+" "+RANGES[type].unit;
+  pills.classList.toggle("off",type!=="chars");
+  var res=pwGenerate(type,len,{lower:$("cxPwLower").checked,upper:$("cxPwUpper").checked,
+   digits:$("cxPwDigits").checked,symbols:$("cxPwSymbols").checked,
+   exclude:$("cxPwExclude").checked});
+  out.value=res.value;
+  var r=pwRating(res.bits);
+  rating.textContent=r.label;
+  bitsEl.textContent="~"+Math.round(res.bits)+" bits";
+  meter.className=r.cls;meter.style.width=r.pct+"%";
+  warn.classList.toggle("hidden",!res.fallback);}
+ $("cxPwForm").addEventListener("submit",function(e){e.preventDefault();});
+ lenIn.addEventListener("input",gen);
+ typeSel.addEventListener("change",function(){
+  var rg=RANGES[typeSel.value];
+  lenIn.min=rg.min;lenIn.max=rg.max;lenIn.value=saved[typeSel.value];gen();});
+ ["cxPwLower","cxPwUpper","cxPwDigits","cxPwSymbols","cxPwExclude"].forEach(function(id){
+  $(id).addEventListener("change",gen);});
+ $("cxPwNew").addEventListener("click",gen);
+ $("cxPwCopy").addEventListener("click",function(){
+  function done(){copied.classList.remove("hidden");
+   clearTimeout(copyTimer);
+   copyTimer=setTimeout(function(){copied.classList.add("hidden");},2000);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(out.value).then(done,function(){fallback();});
+  else fallback();
+  function fallback(){out.focus();out.select();
+   try{document.execCommand("copy");done();}catch(e){}}});
+ gen();
+ setTimeout(function(){out.focus();out.select();},0);}
 
 /* ---- Word / token counter ---- */
 function countTool(token){open(token?"Token Counter":"Word Counter",
