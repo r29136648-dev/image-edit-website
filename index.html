@@ -9404,6 +9404,9 @@ function askAssistant(){
   var cxSys = [];
   if(cxCtx.thinking === "medium") cxSys.push("Think step by step briefly before answering, then give a clear, well-structured answer.");
   if(cxCtx.thinking === "high") cxSys.push("Think very carefully and in depth before answering. Consider edge cases, then give a thorough, well-structured answer.");
+  try{var _as=JSON.parse(localStorage.getItem("pixoraAcctSettings")||"{}");
+    cxSys.push(_as.visual===false?"Answer with text and tables only; do not use visual bars or tiles."
+      :"For comparisons and key figures, you may show simple visual bars or tiles using markdown.");}catch(e){}
   if(cxCtx.web) cxSys.push("The user enabled web search, but you cannot browse live in this chat. Answer from your knowledge, say clearly if the information may be outdated, and suggest checking a live source for the latest details.");
   if(cxCtx.maxAnswer && Number(cxCtx.maxAnswer) !== 15000) cxSys.push("Keep the answer within about " + Number(cxCtx.maxAnswer) + " tokens.");
   if(cxSys.length && payload.length){
@@ -9985,7 +9988,7 @@ $("chatLog").addEventListener("click", function(e){
     utter.lang = document.documentElement.lang || "en";
     uSpeak.classList.add("speaking");
     utter.onend = utter.onerror = function(){ uSpeak.classList.remove("speaking"); };
-    window.speechSynthesis.speak(utter);
+    if(window.applyPixoraVoice)applyPixoraVoice(utter);window.speechSynthesis.speak(utter);
     return;
   }
   var uEdit = t.closest ? t.closest("[data-uedit]") : null;
@@ -10065,7 +10068,7 @@ $("chatLog").addEventListener("click", function(e){
     au.lang = document.documentElement.lang || "en";
     aSpeak.classList.add("speaking");
     au.onend = au.onerror = function(){ aSpeak.classList.remove("speaking"); };
-    window.speechSynthesis.speak(au);
+    if(window.applyPixoraVoice)applyPixoraVoice(au);window.speechSynthesis.speak(au);
     return;
   }
   var aDel = t.closest ? t.closest("[data-adel]") : null;
@@ -11129,34 +11132,94 @@ html[data-theme="dark"] #cxAcctModal .cx-acct-grid input:hover,html[data-theme="
 html[data-theme="dark"] #cxAcctModal .cx-acct-grid input:focus,html[data-theme="dark"] #cxAcctModal .cx-acct-card select:focus,html[data-theme="dark"] #cxAcctModal .cx-acct-card textarea:focus{border-color:#00c896!important;box-shadow:0 0 0 1px #00c896!important}
 @media(prefers-reduced-motion:reduce){#cxAcctModal .cx-acct-grid input,#cxAcctModal .cx-acct-card select,#cxAcctModal .cx-acct-card textarea{transition:none!important}}
 </style>
+<style>
+/* Profile/settings exact ChatX account grid: 16rem nav, gap-8, py-10, text-sm nav, card p-6 */
+#cxAcctModal .cx-acct{grid-template-columns:16rem minmax(0,1fr)!important;column-gap:32px!important;padding:40px!important;box-sizing:border-box!important}
+#cxAcctModal .cx-acct-nav{padding:0!important;gap:4px!important}
+#cxAcctModal .cx-acct-nav button{padding:8px 12px!important;gap:10px!important;border-radius:8px!important;font-size:14px!important;line-height:20px!important;white-space:nowrap!important}
+#cxAcctModal .cx-acct-nav button svg{width:16px!important;height:16px!important}
+#cxAcctModal .cx-acct-nav button.cx-acct-gochat{margin-top:16px!important}
+#cxAcctModal .cx-acct-main{padding:0!important}
+#cxAcctModal .cx-acct-card{padding:24px!important;margin:24px 0 0!important;border-radius:16px!important}
+#cxAcctModal .cx-acct-card h3{margin:0!important}
+#cxAcctModal .cx-acct-form{margin-top:16px!important}
+#cxAcctModal .cx-acct-grid{gap:16px!important}
+#cxAcctModal .cx-acct-span2{grid-column:span 2}
+#cxAcctModal .cx-acct-span3{grid-column:1/-1;margin:0!important}
+#cxAcctModal .cx-acct-save{margin-top:0!important}
+#cxAcctModal .cx-acct-note{display:block;font-size:12px!important;line-height:16px!important;margin-top:4px!important}
+#cxAcctModal .cx-acct-xs{max-width:320px}
+#cxAcctModal .cx-acct-xs label,#cxAcctModal .cx-acct-grid label{display:block;font-size:14px!important;line-height:20px!important;font-weight:600!important;margin-bottom:6px!important}
+#cxAcctModal .cx-acct-stack{display:grid;gap:16px}
+#cxAcctModal .cx-acct-check{display:flex!important;align-items:flex-start;gap:12px;cursor:pointer;font-weight:400!important;margin:0!important}
+#cxAcctModal .cx-acct-check input{width:16px!important;height:16px!important;min-height:0!important;margin-top:4px;flex:0 0 auto;accent-color:#00a884;padding:0!important}
+#cxAcctModal .cx-acct-check-t{display:block;font-size:14px;line-height:20px;font-weight:500;color:var(--ink)}
+#cxAcctModal .cx-acct-check-d{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+#cxAcctModal .cx-acct-sub{margin:4px 0 0!important;font-size:14px!important;line-height:20px!important}
+#cxAcctModal .cx-pw-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#cxAcctModal .cx-acct-delete{border-color:#fecdd3!important}
+html[data-theme="dark"] #cxAcctModal .cx-acct-delete{border-color:rgba(136,19,55,.5)!important}
+#cxAcctModal .cx-acct-delete h3{color:#be123c!important}
+html[data-theme="dark"] #cxAcctModal .cx-acct-delete h3{color:#fda4af!important}
+#cxAcctModal .cx-acct-delete .cx-acct-check input{accent-color:#e11d48;margin-top:2px}
+#cxAcctModal .cx-acct-delbtn{background:#e11d48!important;color:#fff!important}
+#cxAcctModal .cx-acct-delbtn:hover{background:#be123c!important}
+#cxAcctModal .cx-acct-delbtn:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:900px){#cxAcctModal .cx-acct{grid-template-columns:1fr!important;padding:24px!important;row-gap:16px}#cxAcctModal .cx-acct-nav{flex-direction:row!important;overflow-x:auto!important}#cxAcctModal .cx-acct-nav button{width:auto!important}#cxAcctModal .cx-acct-nav button.cx-acct-gochat{margin-top:0!important}#cxAcctModal .cx-pw-grid{grid-template-columns:1fr!important}#cxAcctModal .cx-acct-span2{grid-column:auto}}
+</style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
   <button class="cx-acct-close" id="cxAcctClose" type="button" aria-label="Close">&times;</button>
   <nav class="cx-acct-nav" aria-label="Account">
-   <button type="button" class="on" data-cxacct="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Profile and settings</button>
-   <button type="button" data-cxacct="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>Media</button>
-   <button type="button" data-cxacct="credits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>Credits and billing</button>
-   <button type="button" data-cxacct="buy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.5 12h10L20 7H6"/></svg>Buy tokens &amp; subscription</button>
-   <button type="button" data-cxacct="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6"/></svg>Invoices</button>
-   <button type="button" data-cxacct="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/></svg>Data control</button>
-   <button type="button" data-cxacct="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12v1"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>Support &amp; feedback</button>
-   <button type="button" data-cxacct="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log out</button>
+   <button type="button" class="on" data-cxacct="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span>Profile and settings</span></button>
+   <button type="button" class="" data-cxacct="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></svg><span>Media</span></button>
+   <button type="button" class="" data-cxacct="credits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>Credits and billing</span></button>
+   <button type="button" class="" data-cxacct="buy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg><span>Buy tokens &amp; subscription</span></button>
+   <button type="button" class="" data-cxacct="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg><span>Invoices</span></button>
+   <button type="button" class="" data-cxacct="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>Data control</span></button>
+   <button type="button" class="" data-cxacct="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></svg><span>Support &amp; feedback</span></button>
+   <button type="button" class="cx-acct-gochat" data-cxacct="gochat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Go to Chat</span></button>
+   <button type="button" class="" data-cxacct="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg><span>Log out</span></button>
   </nav>
   <div class="cx-acct-main">
    <section class="cx-acct-pane" data-cxacct-pane="profile">
     <h2>Profile and settings</h2>
     <div class="cx-acct-card"><h3>Profile</h3>
-     <div class="cx-acct-grid">
-      <div><label for="cxAcctName">Name</label><input id="cxAcctName" name="pixora-profile-name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore maxlength="60"></div>
-      <div><label for="cxAcctEmail">Email address</label><input id="cxAcctEmail" name="pixora-profile-email" type="email" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore><div class="cx-acct-note">After a change, we’ll send you a new confirmation link.</div></div>
+     <div class="cx-acct-grid cx-acct-form">
+      <div><label for="cxAcctName">Name</label><input id="cxAcctName" name="pixora-profile-name" required maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore></div>
+      <div><label for="cxAcctEmail">Email address</label><input id="cxAcctEmail" name="pixora-profile-email" type="email" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore><span class="cx-acct-note">After a change, we’ll send you a new confirmation link.</span></div>
+      <div class="cx-acct-span2"><button class="cx-acct-save" id="cxAcctSave" type="button">Save</button><div class="msg" id="cxAcctMsg"></div></div>
      </div>
-     <button class="cx-acct-save" id="cxAcctSave" type="button">Save</button>
-     <div class="msg" id="cxAcctMsg"></div>
     </div>
-    <div class="cx-acct-card"><h3>Settings</h3>
-     <div class="cx-acct-grid">
-      <div><label for="cxAcctLang">Language</label><select id="cxAcctLang"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select></div>
-      <div><label>Appearance</label><button class="cx-acct-save" style="margin-top:0" id="cxAcctTheme" type="button"><span>Light / Dark</span></button></div>
+    <div class="cx-acct-card"><h3 id="einstellungen">Settings</h3>
+     <div class="cx-acct-form cx-acct-stack">
+      <div class="cx-acct-xs"><label for="cxAcctLang">Language</label>
+       <select id="cxAcctLang" name="locale"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="it" lang="it">Italiano</option><option value="pt-br" lang="pt-br">Português (Brasil)</option><option value="nl" lang="nl">Nederlands</option><option value="pl" lang="pl">Polski</option><option value="de-ch" lang="de-ch">Deutsch (Schweiz)</option><option value="te" lang="te">తెలుగు</option><option value="hi" lang="hi">हिन्दी</option></select>
+       <span class="cx-acct-note">Pixora opens in this language after you sign in.</span></div>
+      <div class="cx-acct-xs"><label for="cxAcctVoice">Voice for reading aloud</label>
+       <select id="cxAcctVoice" name="tts_voice"><option value="alloy">Alloy</option><option value="echo">Echo</option><option value="fable">Fable</option><option value="onyx">Onyx</option><option value="nova">Nova</option><option value="shimmer">Shimmer</option></select></div>
+      <label class="cx-acct-check"><input type="checkbox" id="cxAcctRemember" checked><span><span class="cx-acct-check-t">Take previous conversation into account</span><span class="cx-acct-check-d">The AI knows the last messages in the chat. When turned off, it answers each question independently, which saves tokens.</span></span></label>
+      <label class="cx-acct-check"><input type="checkbox" id="cxAcctVisual" checked><span><span class="cx-acct-check-t">Visual answers</span><span class="cx-acct-check-d">For comparisons and key figures, the AI can show bars and tiles instead of just text. When off, it answers with text and tables only.</span></span></label>
+      <label class="cx-acct-check"><input type="checkbox" id="cxAcctNews"><span class="cx-acct-check-t">Only important news by email (unsubscribe anytime)</span></label>
+      <div><button class="cx-acct-save" id="cxSettingsSave" type="button">Save</button><div class="msg" id="cxSettingsMsg"></div></div>
+     </div>
+    </div>
+    <div class="cx-acct-card"><h3>Password</h3>
+     <p class="cx-acct-sub" id="cxPwIntro">Here you can set a password for signing in.</p>
+     <div class="cx-acct-grid cx-acct-form cx-pw-grid">
+      <div><label for="cxPwNew">New password</label><input id="cxPwNew" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div><label for="cxPwRepeat">Repeat new password</label><input id="cxPwRepeat" type="password" required autocomplete="new-password"></div>
+      <p class="cx-acct-note cx-acct-span3">At least 8 characters. Other devices will be logged out afterwards.</p>
+      <div class="cx-acct-span3"><button class="cx-acct-save" id="cxPwSave" type="button">Save</button><div class="msg" id="cxPwMsg"></div></div>
+     </div>
+    </div>
+    <div class="cx-acct-card cx-acct-delete"><h3>Delete account</h3>
+     <p class="cx-acct-sub">Your account, all chats, files, and your balance will be permanently deleted 24 hours after the request. Until then, you can cancel the deletion. We keep invoices for as long as the law requires.</p>
+     <div class="cx-acct-form cx-acct-stack">
+      <label class="cx-acct-check"><input type="checkbox" id="cxDelConfirm"><span class="cx-acct-check-t">I want to delete my account along with all data.</span></label>
+      <div><button class="cx-acct-save cx-acct-delbtn" id="cxDelReqBtn" type="button">Delete account</button>
+      <button class="cx-acct-save cx-ghost hidden" id="cxDelCancel" type="button">Cancel deletion</button>
+      <div class="msg" id="cxDelReqMsg"></div></div>
      </div>
     </div>
    </section>
@@ -11202,7 +11265,16 @@ html[data-theme="dark"] #cxAcctModal .cx-acct-grid input:focus,html[data-theme="
    document.getElementById("cxAcctEmail").value=e?e.value:"";
    var plan=document.getElementById("settingsPlan"),cr=document.getElementById("settingsCredits"),cc=document.getElementById("cxAcctCredits");
    if(cc)cc.textContent=((plan?plan.textContent:"")+" "+(cr?cr.textContent:"")).trim();
-   var lang=localStorage.getItem("pixoraLang")||"en",lg=document.getElementById("cxAcctLang");if(lg)lg.value=lang;
+   var st={};try{st=JSON.parse(localStorage.getItem("pixoraAcctSettings")||"{}");}catch(e){}
+   var lang=st.lang||localStorage.getItem("pixoraLang")||"en",lg=document.getElementById("cxAcctLang");if(lg)lg.value=lang;
+   var vc=document.getElementById("cxAcctVoice");if(vc)vc.value=st.voice||"alloy";
+   var rm=document.getElementById("cxAcctRemember");if(rm)rm.checked=st.remember!==false;
+   var vs=document.getElementById("cxAcctVisual");if(vs)vs.checked=st.visual!==false;
+   var nw=document.getElementById("cxAcctNews");if(nw)nw.checked=!!st.newsletter;
+   var prov=(state.user&&state.user.app_metadata&&state.user.app_metadata.provider)||"";
+   var pi=document.getElementById("cxPwIntro");
+   if(pi)pi.textContent=prov==="google"?"You sign in with Google. Here you can also set a password.":"Here you can set a new password for signing in.";
+   if(window.cxDelRefresh)try{cxDelRefresh();}catch(e){}
    modal.classList.remove("hidden");document.body.style.overflow="hidden";
  }
  function closeAcct(){modal.classList.add("hidden");document.body.style.overflow="";}
@@ -11220,6 +11292,7 @@ html[data-theme="dark"] #cxAcctModal .cx-acct-grid input:focus,html[data-theme="
  modal.querySelectorAll("[data-cxacct]").forEach(function(b){b.addEventListener("click",function(){
    var k=b.getAttribute("data-cxacct");
    if(k==="logout"){closeAcct();var l=document.getElementById("logoutBtn");if(l)l.click();return;}
+   if(k==="gochat"){closeAcct();if(window.switchView)switchView("chat");return;}
    modal.querySelectorAll("[data-cxacct]").forEach(function(x){x.classList.toggle("on",x===b);});
    modal.querySelectorAll("[data-cxacct-pane]").forEach(function(p){p.classList.toggle("hidden",p.getAttribute("data-cxacct-pane")!==k);});
  });});
@@ -11259,10 +11332,85 @@ html[data-theme="dark"] #cxAcctModal .cx-acct-grid input:focus,html[data-theme="
      show("Your profile could not be saved. Try again in a minute.","err");
    });
  });
- document.getElementById("cxAcctTheme").addEventListener("click",function(){var t=document.querySelector(".side-foot [data-theme-toggle]");if(t)t.click();});
  document.getElementById("cxAcctLang").addEventListener("change",function(){
    localStorage.setItem("pixoraLang",this.value);
    var b=document.querySelector('#cxLangMenu [data-lang="'+this.value+'"]');if(b)b.click();
+ });
+
+ window.applyPixoraVoice=function(u){try{
+   var st=JSON.parse(localStorage.getItem("pixoraAcctSettings")||"{}"),v=st.voice||"alloy";
+   var map={alloy:[1,1],echo:[.75,.95],fable:[1.15,1],onyx:[.6,.9],nova:[1.3,1.05],shimmer:[1.45,1]};
+   var m=map[v]||map.alloy;u.pitch=m[0];u.rate=m[1];
+   var vs=speechSynthesis.getVoices()||[];
+   var fem=/female|zira|samantha|aria|jenny/i,mal=/male|david|daniel|christopher/i;
+   var want=(v==="nova"||v==="shimmer"||v==="fable")?fem:mal;
+   var pick=vs.filter(function(x){return want.test(x.name)&&/^en/i.test(x.lang);})[0];
+   if(pick)u.voice=pick;
+ }catch(e){}};
+ document.getElementById("cxSettingsSave").addEventListener("click",function(){
+   var btn=this,out=document.getElementById("cxSettingsMsg");
+   var st={lang:document.getElementById("cxAcctLang").value,
+     voice:document.getElementById("cxAcctVoice").value,
+     remember:document.getElementById("cxAcctRemember").checked,
+     visual:document.getElementById("cxAcctVisual").checked,
+     newsletter:document.getElementById("cxAcctNews").checked};
+   try{localStorage.setItem("pixoraAcctSettings",JSON.stringify(st));
+       localStorage.setItem("pixoraLang",st.lang);
+       var cfg=JSON.parse(localStorage.getItem("pixoraCxComposer")||"{}");
+       cfg.useHistory=st.remember;localStorage.setItem("pixoraCxComposer",JSON.stringify(cfg));}catch(e){}
+   document.documentElement.lang=st.lang;
+   var uh=document.getElementById("cxCtxUseHistory");if(uh)uh.checked=st.remember;
+   var b=document.querySelector('#cxLangMenu [data-lang="'+st.lang+'"]');if(b)b.click();
+   btn.disabled=true;btn.textContent="Saved \u2713";
+   cxMsg(out,"Settings saved.","ok");
+   setTimeout(function(){btn.disabled=false;btn.textContent="Save";},2500);
+ });
+ document.getElementById("cxPwSave").addEventListener("click",function(){
+   var btn=this,out=document.getElementById("cxPwMsg"),
+       p1=document.getElementById("cxPwNew").value,p2=document.getElementById("cxPwRepeat").value;
+   if(p1.length<8){cxMsg(out,"Password must be at least 8 characters.","err");document.getElementById("cxPwNew").focus();return;}
+   if(p1!==p2){cxMsg(out,"Passwords do not match.","err");document.getElementById("cxPwRepeat").focus();return;}
+   btn.disabled=true;btn.textContent="Saving\u2026";cxMsg(out,"Saving\u2026");
+   sbFetch("/auth/v1/user",{method:"PUT",body:{password:p1}}).then(function(u){
+     if(u&&u.id)state.user=u;saveSession();
+     document.getElementById("cxPwNew").value="";document.getElementById("cxPwRepeat").value="";
+     btn.disabled=false;btn.textContent="Saved \u2713";cxMsg(out,"Password saved.","ok");
+     setTimeout(function(){btn.textContent="Save";},2500);
+   }).catch(function(e){
+     btn.disabled=false;btn.textContent="Save";
+     var m=(e&&e.message)||"";
+     cxMsg(out,/reauth|recent|nonce|current password/i.test(m)
+       ?"For safety, sign out and sign in again, then set your password."
+       :"Your password could not be saved. Try again in a minute.","err");
+   });
+ });
+ function cxDelKey(){return "pixoraDeleteAt_"+((state.user&&state.user.id)||"guest");}
+ window.cxDelRefresh=function(){
+   var at=Number(localStorage.getItem(cxDelKey())||0),out=document.getElementById("cxDelReqMsg"),
+       cancel=document.getElementById("cxDelCancel"),btn=document.getElementById("cxDelReqBtn");
+   if(at&&at<=Date.now()&&!isAdmin()){
+     localStorage.removeItem(cxDelKey());
+     var c=document.getElementById("deleteConfirm"),db=document.getElementById("deleteAccountBtn");
+     if(c&&db){c.value="DELETE";c.dispatchEvent(new Event("input"));closeAcct();db.click();}
+     return;
+   }
+   if(cancel)cancel.classList.toggle("hidden",!at);
+   if(btn)btn.disabled=!!at;
+   if(at&&out)cxMsg(out,"Deletion requested. Your account will be deleted on "+new Date(at).toLocaleString()+". You can cancel until then.");
+ };
+ document.getElementById("cxDelReqBtn").addEventListener("click",function(){
+   var out=document.getElementById("cxDelReqMsg");
+   if(isAdmin()){cxMsg(out,"This is the admin account, so it cannot be deleted here.","err");return;}
+   if(!document.getElementById("cxDelConfirm").checked){
+     cxMsg(out,"Tick the checkbox to confirm you want to delete your account.","err");return;}
+   var at=Date.now()+24*60*60*1000;
+   try{localStorage.setItem(cxDelKey(),String(at));}catch(e){}
+   document.getElementById("cxDelConfirm").checked=false;cxDelRefresh();
+ });
+ document.getElementById("cxDelCancel").addEventListener("click",function(){
+   try{localStorage.removeItem(cxDelKey());}catch(e){}
+   document.getElementById("cxDelReqBtn").disabled=false;this.classList.add("hidden");
+   cxMsg(document.getElementById("cxDelReqMsg"),"Deletion cancelled. Your account stays.","ok");
  });
  function cxMsg(out,t,kind){if(!out)return;clearTimeout(out._msgTimer);
    out.className="msg show"+(kind?" "+kind:"");out.textContent=t;
@@ -11615,7 +11763,7 @@ html[data-theme="dark"] #cxAcctModal .cx-acct-grid input:focus,html[data-theme="
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(clean);
     u.lang = document.documentElement.lang || "en-IN";
-    speechSynthesis.speak(u);
+    if(window.applyPixoraVoice)applyPixoraVoice(u);speechSynthesis.speak(u);
   };
 
   /* ---- Live conversation: continuous voice input + spoken replies ---- */
