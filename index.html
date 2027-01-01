@@ -11121,6 +11121,13 @@ html[data-theme="dark"] #cxAcctModal input:-webkit-autofill{-webkit-box-shadow:0
 #cxAcctModal .cx-acct-nav button{padding:12px!important;gap:12px!important;border-radius:12px!important}
 #cxAcctModal .cx-acct-main{padding:72px 56px 36px 32px!important}
 @media(max-width:900px){#cxAcctModal .cx-acct{grid-template-columns:1fr!important}#cxAcctModal .cx-acct-nav{padding:56px 14px 6px!important;gap:4px!important}#cxAcctModal .cx-acct-main{padding:16px!important}}
+/* Text field border highlight: ChatX .input — smooth teal border animation on focus, no glow */
+#cxAcctModal .cx-acct-grid input,#cxAcctModal .cx-acct-card select,#cxAcctModal .cx-acct-card textarea{transition:border-color .18s ease,box-shadow .18s ease!important;outline:none!important}
+#cxAcctModal .cx-acct-grid input:hover,#cxAcctModal .cx-acct-card select:hover,#cxAcctModal .cx-acct-card textarea:hover{border-color:#b9c2cb!important}
+#cxAcctModal .cx-acct-grid input:focus,#cxAcctModal .cx-acct-card select:focus,#cxAcctModal .cx-acct-card textarea:focus{border-color:#00a884!important;box-shadow:0 0 0 1px #00a884!important}
+html[data-theme="dark"] #cxAcctModal .cx-acct-grid input:hover,html[data-theme="dark"] #cxAcctModal .cx-acct-card select:hover,html[data-theme="dark"] #cxAcctModal .cx-acct-card textarea:hover{border-color:rgba(255,255,255,.4)!important}
+html[data-theme="dark"] #cxAcctModal .cx-acct-grid input:focus,html[data-theme="dark"] #cxAcctModal .cx-acct-card select:focus,html[data-theme="dark"] #cxAcctModal .cx-acct-card textarea:focus{border-color:#00c896!important;box-shadow:0 0 0 1px #00c896!important}
+@media(prefers-reduced-motion:reduce){#cxAcctModal .cx-acct-grid input,#cxAcctModal .cx-acct-card select,#cxAcctModal .cx-acct-card textarea{transition:none!important}}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
