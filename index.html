@@ -4742,7 +4742,35 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
           <div class="m-only" id="mChatChips" aria-label="Recent chats"></div>
           <div class="gpt-scroll" id="chatScroll">
             <div class="gpt-col">
-              <div class="gpt-empty" id="chatEmpty"><span class="chat-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><h2>How can I help?</h2><p>Ask anything or attach a photo/file. Chat is free and doesn't use your edits.</p></div>
+              <div class="gpt-empty cx-welcome" id="chatEmpty" data-welcome>
+                <h1 class="cx-welcome-hi">Hi, <span id="cxWelcomeName">there</span></h1>
+                <p class="cx-welcome-sub">Start your chat below or pick a tool.</p>
+                <div class="cx-welcome-boxes" data-welcome-boxes>
+                  <section class="cx-welcome-box" data-box="recent">
+                    <h2 class="cx-welcome-box-title" id="cxWelcomeRecentTitle">Recently used</h2>
+                    <ul class="cx-welcome-items" id="cxWelcomeRecent"></ul>
+                    <button type="button" class="cx-welcome-link" id="cxWelcomeAllTools">All tools &rarr;</button>
+                  </section>
+                  <section class="cx-welcome-box" data-box="discover">
+                    <h2 class="cx-welcome-box-title">Discover</h2>
+                    <ul class="cx-welcome-items" id="cxWelcomeDiscover"></ul>
+                    <button type="button" class="cx-welcome-link" id="cxWelcomeShuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>Shuffle</button>
+                  </section>
+                  <section class="cx-welcome-box cx-welcome-wishes" data-box="wishes">
+                    <h2 class="cx-welcome-box-title">Wishes</h2>
+                    <form class="cx-wish-form" id="cxWishForm" novalidate>
+                      <textarea id="cxWishText" maxlength="2000" placeholder="Is something missing on Pixora?" aria-label="Wishes"></textarea>
+                      <button type="submit" class="cx-welcome-link" id="cxWishSend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Send</button>
+                      <p class="cx-wish-done hidden" id="cxWishDone" role="status"></p>
+                    </form>
+                  </section>
+                </div>
+                <button type="button" class="cx-welcome-news" id="cxWelcomeNews" data-welcome-news>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></svg>
+                  <span class="cx-welcome-news-tag">New on Pixora:</span>
+                  <span class="cx-welcome-news-text">AI translator, Grammar Check and more tools</span>
+                </button>
+              </div>
               <div id="chatLog" aria-live="polite"></div>
             </div>
           </div>
@@ -13004,8 +13032,11 @@ function runChat(prompt){close();if(window.switchView)switchView("chat");
 
 /* ---- AI prompt tools (run in Pixora Chat) ---- */
 var PROMPTS={
- translate:{t:"AI translator",d:"Translate text with AI Chat.",opt:"Language (e.g. English, Telugu, Hindi)",ph:"Type or paste text to translate",
-   make:function(v,o){return "Translate the following text to "+(o||"English")+". Give only the translation:\n\n"+v;}},
+ translate:{t:"AI translator",d:"Translate text with AI Chat. The source language is detected automatically.",opt:"Translate to",
+   langs:["English","Telugu","Hindi","Tamil","Kannada","Malayalam","Urdu","Bengali","Marathi","Spanish","French","German","Arabic","Japanese","Chinese"],
+   ph:"Type or paste text to translate",
+   make:function(v,o){return "Translate the following text to "+(o||"English")+
+     ". Keep the meaning, tone and line breaks. Give only the translation, nothing else:\n\n"+v;}},
  grammar:{t:"Grammar Check",d:"Fix grammar and spelling with AI Chat.",ph:"Type or paste text to check",
    make:function(v){return "Correct the grammar and spelling of this text. Give the corrected text first, then a short list of what changed:\n\n"+v;}},
  paraphrase:{t:"Paraphrase text",d:"Rewrite text in fresh words with AI Chat.",opt:"Tone (e.g. simple, formal, friendly)",ph:"Type or paste text to rewrite",
@@ -13025,7 +13056,8 @@ var PROMPTS={
 };
 function promptTool(id){var p=PROMPTS[id];if(!p)return;
  open(p.t,p.d,(p.attach?"":'<label>Text</label><textarea id="ctText" rows="6" placeholder="'+esc(p.ph||"")+'"></textarea>')
-  +(p.opt?'<label>'+esc(p.opt)+'</label><input type="text" id="ctOpt">':"")
+  +(p.langs?'<label>'+esc(p.opt||"Language")+'</label><select id="ctOpt">'+p.langs.map(function(l){return '<option value="'+esc(l)+'">'+esc(l)+'</option>';}).join("")+'</select>'
+    :(p.opt?'<label>'+esc(p.opt)+'</label><input type="text" id="ctOpt">':""))
   +'<div class="cx-tool-row"><button class="cx-tool-btn" id="ctRun" type="button">'+(p.attach?"Open Chat to attach photo":"Run in Chat")+'</button></div>'
   +'<div class="cx-tool-out" id="ctOut"></div>');
  $("ctRun").addEventListener("click",function(){
@@ -13156,6 +13188,12 @@ var TOOLS={qr:qrTool,password:passwordTool,tts:ttsTool,
  wordcount:function(){countTool(false);},tokencount:function(){countTool(true);}};
 document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
  b.addEventListener("click",function(){
+  try{var key=b.getAttribute("data-tool")||(b.textContent||"").trim();
+   var recent=JSON.parse(localStorage.getItem("pixoraRecentTools")||"[]");
+   if(!Array.isArray(recent))recent=[];
+   recent=[key].concat(recent.filter(function(k){return k!==key;})).slice(0,12);
+   localStorage.setItem("pixoraRecentTools",JSON.stringify(recent));
+   if(window.cxWelcomeRefresh)window.cxWelcomeRefresh();}catch(e){}
   document.querySelectorAll("#cxTools .cx-tool").forEach(function(x){x.classList.toggle("on",x===b);});
   var preset=b.getAttribute("data-photo-prompt");
   if(preset!==null){var p=document.getElementById("prompt");
@@ -13165,6 +13203,158 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
   if(PROMPTS[id])promptTool(id);
   else if(IMG[id])imageTool(id);
   else if(TOOLS[id])TOOLS[id]();});});
+})();
+</script>
+
+<style>
+/* Welcome (ChatX structure): Hi name, Recently used / Discover / Wishes, news pill */
+#view-chat .gpt-col{max-width:768px!important;width:100%!important;margin-inline:auto!important;
+ padding:24px 16px 32px!important;box-sizing:border-box}
+@media(min-width:640px){#view-chat .gpt-col{padding-inline:24px!important}}
+.gpt-shell.is-empty .gpt-scroll{display:block!important;overflow-y:auto}
+.cx-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;min-height:55vh}
+.cx-welcome.hidden{display:none!important}
+.cx-welcome-hi{font-size:1.75rem;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin:0}
+@media(min-width:640px){.cx-welcome-hi{font-size:1.875rem}}
+.cx-welcome-sub{margin:8px 0 0;font-size:1.0625rem;color:var(--muted);max-width:none}
+@media(min-width:640px){.cx-welcome-sub{font-size:1.125rem}}
+.cx-welcome-boxes{margin-top:32px;width:100%;display:grid;gap:12px;text-align:left}
+@media(min-width:640px){.cx-welcome-boxes{grid-template-columns:repeat(3,1fr)}}
+.cx-welcome-box{border-radius:16px;background:var(--cx-row);padding:16px;min-width:0}
+.cx-welcome-wishes{display:flex;flex-direction:column}
+.cx-welcome-box-title{font-size:12px;font-weight:600;text-transform:uppercase;
+ letter-spacing:.08em;color:var(--muted);margin:0}
+.cx-welcome-items{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.cx-welcome-item{display:flex;width:100%;align-items:center;gap:8px;border:0;background:transparent;
+ border-radius:8px;padding:6px 8px;text-align:left;font:400 14px inherit;color:var(--ink);cursor:pointer}
+.cx-welcome-item:hover{background:var(--hover)}
+.cx-welcome-item .cx-w-ic{width:16px;height:16px;flex:none;color:var(--muted);display:inline-flex}
+.cx-welcome-item .cx-w-ic svg{width:16px;height:16px}
+.cx-welcome-item .cx-w-label{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cx-welcome-link{display:inline-flex;align-items:center;gap:4px;margin-top:8px;border:0;
+ background:transparent;padding:0;font:400 12px inherit;color:var(--muted);cursor:pointer}
+.cx-welcome-link:hover{color:var(--ink)}
+.cx-welcome-link svg{width:12px;height:12px}
+.cx-welcome-link:disabled{opacity:.5;cursor:default}
+.cx-wish-form{margin-top:8px;display:flex;flex:1;flex-direction:column}
+.cx-wish-form textarea{flex:1;min-height:6rem;resize:none;border:0!important;background:transparent!important;
+ box-shadow:none!important;padding:8px 0!important;font:400 14px inherit!important;color:var(--ink)!important;
+ width:100%;box-sizing:border-box}
+.cx-wish-form textarea:focus{outline:none!important;border:0!important;box-shadow:none!important}
+.cx-wish-form textarea::placeholder{color:var(--muted)}
+.cx-wish-done{margin:8px 0 0;font-size:12px;color:#00a884;text-align:left}
+.cx-wish-done.err{color:#e11d48}
+.cx-wish-done.hidden{display:none!important}
+.cx-welcome-news{margin-top:16px;max-width:100%;display:inline-flex;align-items:center;gap:8px;
+ border:0;border-radius:12px;background:var(--cx-row);padding:8px 12px;font:400 12px inherit;
+ color:var(--muted);cursor:pointer;text-align:left}
+.cx-welcome-news:hover{background:var(--hover);color:var(--ink)}
+.cx-welcome-news svg{width:14px;height:14px;flex:none;color:var(--muted)}
+.cx-welcome-news-tag{flex:none;font-weight:500;color:var(--ink)}
+.cx-welcome-news-text{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+<script>
+/* Welcome boxes: real recently-used tools, discover shuffle, wishes -> feedback DB */
+(function(){
+ var empty=document.getElementById("chatEmpty");
+ if(!empty)return;
+ function toolButtons(){
+   return Array.prototype.slice.call(document.querySelectorAll("#cxTools .cx-tool"));}
+ function toolKey(b){return b.getAttribute("data-tool")||(b.textContent||"").trim();}
+ function toolLabel(b){
+   var l=b.querySelector(".cx-tool-label span");
+   return l?l.textContent.trim():(b.textContent||"").trim();}
+ function recentKeys(){
+   try{var a=JSON.parse(localStorage.getItem("pixoraRecentTools")||"[]");
+     return Array.isArray(a)?a:[];}catch(e){return[];}}
+ function itemHtml(b){
+   var ic=b.querySelector(".cx-tool-ic");
+   return '<li><button type="button" class="cx-welcome-item" data-welcome-tool="'+
+     toolKey(b).replace(/"/g,"&quot;")+'"><span class="cx-w-ic">'+
+     (ic?ic.innerHTML:"")+'</span><span class="cx-w-label">'+
+     toolLabel(b).replace(/</g,"&lt;")+'</span></button></li>';}
+ var discoverKeys=null,lastSig="";
+ function render(){
+   var nameEl=document.getElementById("cxWelcomeName");
+   if(nameEl){
+     var n="";
+     try{n=(window.displayName?displayName():"")||"";}catch(e){}
+     if(n.indexOf("@")!==-1)n=n.split("@")[0];
+     nameEl.textContent=n||"there";}
+   var byKey={},all=toolButtons();
+   all.forEach(function(b){byKey[toolKey(b)]=b;});
+   var recent=recentKeys().filter(function(k){return byKey[k];}).slice(0,3);
+   var title=document.getElementById("cxWelcomeRecentTitle");
+   var shown=recent;
+   if(!shown.length){
+     /* No usage yet: honest Popular list instead of fake "recently used". */
+     shown=["translate","grammar","summarize"].filter(function(k){return byKey[k];});
+     if(title)title.textContent="Popular";
+   }else if(title)title.textContent="Recently used";
+   if(!discoverKeys){
+     var pool=all.map(toolKey).filter(function(k){return shown.indexOf(k)===-1;});
+     for(var i=pool.length-1;i>0;i--){
+       var j=Math.floor(Math.random()*(i+1)),t=pool[i];pool[i]=pool[j];pool[j]=t;}
+     discoverKeys=pool.slice(0,3);}
+   var sig=(nameEl?nameEl.textContent:"")+"|"+shown.join(",")+"|"+(discoverKeys||[]).join(",");
+   if(sig===lastSig)return;lastSig=sig;
+   var rEl=document.getElementById("cxWelcomeRecent");
+   if(rEl)rEl.innerHTML=shown.map(function(k){return itemHtml(byKey[k]);}).join("");
+   var dEl=document.getElementById("cxWelcomeDiscover");
+   if(dEl)dEl.innerHTML=discoverKeys.filter(function(k){return byKey[k];})
+     .map(function(k){return itemHtml(byKey[k]);}).join("");}
+ window.cxWelcomeRefresh=render;
+ empty.addEventListener("click",function(e){
+   var b=e.target.closest?e.target.closest("[data-welcome-tool]"):null;
+   if(!b)return;
+   var key=b.getAttribute("data-welcome-tool");
+   var target=toolButtons().filter(function(x){return toolKey(x)===key;})[0];
+   if(target)target.click();});
+ function openAllTools(){
+   var seg=document.querySelector('[data-cxseg="tools"]');
+   if(seg)seg.click();}
+ var allBtn=document.getElementById("cxWelcomeAllTools");
+ if(allBtn)allBtn.addEventListener("click",openAllTools);
+ var news=document.getElementById("cxWelcomeNews");
+ if(news)news.addEventListener("click",openAllTools);
+ var shuffle=document.getElementById("cxWelcomeShuffle");
+ if(shuffle)shuffle.addEventListener("click",function(){
+   discoverKeys=null;lastSig="";render();});
+ var form=document.getElementById("cxWishForm");
+ if(form)form.addEventListener("submit",function(e){
+   e.preventDefault();
+   var ta=document.getElementById("cxWishText"),
+       done=document.getElementById("cxWishDone"),
+       send=document.getElementById("cxWishSend"),
+       text=(ta.value||"").trim();
+   function show(msg,err){
+     done.textContent=msg;done.classList.remove("hidden");
+     done.classList.toggle("err",!!err);}
+   if(!text){show("Please write your wish first.",true);ta.focus();return;}
+   if(!(window.state&&state.user)){
+     show("Please log in first, then send your wish.",true);return;}
+   send.disabled=true;
+   sbFetch("/rest/v1/feedback",{method:"POST",prefer:"return=minimal",body:{
+     user_id:state.user.id,email:(state.user&&state.user.email)||"",
+     category:"feedback",message:"Subject: Wish\n\n"+text}})
+   .then(function(){
+     try{var k="pixoraSupportRequests:"+state.user.id;
+       var local=JSON.parse(localStorage.getItem(k)||"[]");
+       if(!Array.isArray(local))local=[];
+       local.unshift({subject:"Wish",message:text,category:"feedback",
+         created_at:new Date().toISOString()});
+       localStorage.setItem(k,JSON.stringify(local.slice(0,50)));}catch(err){}
+     ta.value="";
+     show("Thank you! Your wish was sent.",false);
+     setTimeout(function(){done.classList.add("hidden");},4000);})
+   .catch(function(){
+     show("Could not send. Check your connection and try again.",true);})
+   .then(function(){send.disabled=false;});});
+ render();
+ /* Name/profile can load after first paint; keep greeting + recent fresh. */
+ setInterval(function(){
+   if(!empty.classList.contains("hidden"))render();},2000);
 })();
 </script>
 </body>
