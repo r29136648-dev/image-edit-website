@@ -3397,6 +3397,24 @@ body.cx-modal-open{overflow:hidden}
  #authView.cx-auth-open .auth-card{width:94vw;padding:48px 16px 32px;border-radius:16px}
  #authView.cx-auth-open .auth-head h2{font-size:25px}
 }
+/* ===== Login modal: one centered narrow form column (ChatX) ===== */
+#authView.cx-auth-open .auth-card>*:not(.hidden){display:block;width:min(460px,100%)!important;
+max-width:460px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+#authView.cx-auth-open .auth-card>.cx-auth-back{position:absolute;width:38px!important}
+#authView.cx-auth-open .auth-card>.tabs{display:none!important}
+#authView.cx-auth-open .auth-card .btn.google,
+#authView.cx-auth-open .auth-card #authBtn{width:min(460px,100%)!important}
+#authView.cx-auth-open .auth-card label.f{text-align:left}
+#authView.cx-auth-open .auth-card input:not(.otp-box):not([type="checkbox"]){
+display:block;width:100%!important;box-sizing:border-box;margin-left:0;margin-right:0}
+#authView.cx-auth-open .auth-card #nameRow input,
+#authView.cx-auth-open .auth-card #passRow input{width:100%!important}
+#authView.cx-auth-open .auth-card .divider:not(.hidden){display:flex;width:min(460px,100%)!important}
+#authView.cx-auth-open #passRow{position:relative}
+#authView.cx-auth-open #passRow #forgotBtn{position:absolute;top:16px;right:0;float:none;margin:0}
+#authView.cx-auth-open .cx-stay{display:flex;width:min(460px,100%)!important}
+#authView.cx-auth-open .cx-stay input{width:17px!important;flex:0 0 auto}
+#authView.cx-auth-open .auth-card .field-error{width:100%;text-align:left}
 </style>
 </head>
 <body>
