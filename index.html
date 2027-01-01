@@ -4137,7 +4137,7 @@ img,video,canvas,iframe{max-width:100%}
 <div id="vizlunaLoading" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;color:#0f172a;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
   <div style="font-size:34px;font-weight:800;letter-spacing:-.02em">Vizlun<span style="color:#2563eb">a</span></div>
   <div style="width:42px;height:42px;border-radius:50%;border:4px solid #dbeafe;border-top-color:#2563eb;animation:vizlunaSpin .8s linear infinite"></div>
-  <div style="font-size:15px;color:#475569">Opening your tool…</div>
+  <div style="font-size:15px;color:#475569">Loading Vizluna…</div>
   <style>@keyframes vizlunaSpin{to{transform:rotate(360deg)}}</style>
 </div>
 <script>
@@ -4155,9 +4155,15 @@ img,video,canvas,iframe{max-width:100%}
     var shell=document.getElementById("vizlunaLoading");
     var pendingTool=/[?&](tool|view)=/.test(location.search);
     var appEl=document.getElementById("appView"),authEl=document.getElementById("authView");
-    var ready=!pendingTool||vis(appEl)||(authEl&&authEl.classList.contains("cx-auth-open"));
+    var hasSession=false;try{var _s=JSON.parse(localStorage.getItem("pe_session")||"null");hasSession=!!(_s&&_s.token);}catch(e){}
+    var blockedEl=document.getElementById("blockedView"),setupEl=document.getElementById("setupView");
+    /* Logged-in refresh: keep loading shell until app/blocked is shown.
+       Never flash landing/login while saved session is restoring.
+       If restore fails, session is cleared and auth can show. */
+    var ready=hasSession ? (vis(appEl)||vis(blockedEl)||vis(setupEl))
+      : (!pendingTool||vis(appEl)||(authEl&&authEl.classList.contains("cx-auth-open")));
     if(any&&ready){if(shell)shell.remove();return;}
-    if(Date.now()-started>5000){
+    if(Date.now()-started>(hasSession?15000:5000)){
       ids.forEach(function(id){var el=document.getElementById(id);if(el)el.classList.toggle("hidden",id!=="authView")});
       document.querySelectorAll(".rv,.rv-late").forEach(function(el){el.classList.remove("rv","rv-late")});
       if(shell)shell.remove();return;
@@ -6949,7 +6955,7 @@ var configured = CONFIG.url.indexOf("__SB_") !== 0 && CONFIG.anon.indexOf("__SB_
 
 var $ = function(id){ return document.getElementById(id); };
 var state = {
-  token: null, user: null, profile: null, plans: [], users: [], payments: [],
+  token: null, refreshToken: null, user: null, profile: null, plans: [], users: [], payments: [],
   settings: null, buyPlan: null, authMode: "login", emailConfirmation: false,
   photoProvider: "auto", cloudflareReady: false, providerChoice: "auto",
   myPayments: [], receiptPayment: null, todayEdits: null,
@@ -7503,16 +7509,46 @@ function googleLogin(){
 }
 function saveSession(){
   try{
-    if(state.token) localStorage.setItem("pe_session", JSON.stringify({token:state.token, user:state.user}));
+    if(state.token) localStorage.setItem("pe_session", JSON.stringify({token:state.token, refreshToken:state.refreshToken||null, user:state.user}));
     else localStorage.removeItem("pe_session");
   }catch(e){}
 }
 function loadSession(){
   try{
     var s = JSON.parse(localStorage.getItem("pe_session") || "null");
-    if(s && s.token){ state.token = s.token; state.user = s.user; return true; }
+    if(s && s.token){ state.token = s.token; state.refreshToken = s.refreshToken||s.refresh_token||null; state.user = s.user; return true; }
   }catch(e){}
   return false;
+}
+function captureAuthTokens(d){
+  if(!d) return;
+  if(d.access_token) state.token = d.access_token;
+  if(d.refresh_token) state.refreshToken = d.refresh_token;
+  if(d.user) state.user = d.user;
+}
+function tokenExpiringSoon(){
+  try{
+    var part=String(state.token||"").split(".")[1]; if(!part) return false;
+    var payload=JSON.parse(atob(part.replace(/-/g,"+").replace(/_/g,"/")));
+    return !!(payload.exp && payload.exp*1000 < Date.now()+60000);
+  }catch(e){ return false; }
+}
+var _refreshPromise=null;
+function refreshSession(){
+  if(_refreshPromise) return _refreshPromise;
+  if(!state.refreshToken) return Promise.reject(new Error("no_refresh_token"));
+  _refreshPromise=fetch(CONFIG.url.replace(/\/+$/,"")+"/auth/v1/token?grant_type=refresh_token",{
+    method:"POST",
+    headers:{"apikey":CONFIG.anon,"Content-Type":"application/json"},
+    body:JSON.stringify({refresh_token:state.refreshToken})
+  }).then(function(r){
+    return r.text().then(function(t){
+      var d=null; try{d=t?JSON.parse(t):null;}catch(e){}
+      if(!r.ok||!d||!d.access_token) throw new Error((d&&(d.message||d.msg||d.error_description||d.error))||("Error "+r.status));
+      captureAuthTokens(d); saveSession(); return d;
+    });
+  }).then(function(d){_refreshPromise=null;return d;},function(e){_refreshPromise=null;throw e;});
+  return _refreshPromise;
 }
 function doAuth(){
   ["emailError","passError","nameError"].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=""});
@@ -7554,7 +7590,7 @@ function doAuth(){
   sbFetch(path, {method:"POST", body:body}).then(function(data){
     $("authBtn").disabled = false;
     if(data && data.access_token){
-      state.token = data.access_token; state.user = data.user;
+      captureAuthTokens(data);
       saveSession(); afterLogin();
     } else if(state.authMode === "register"){
       setAuthMode("otp");
@@ -7565,7 +7601,7 @@ function doAuth(){
       sbFetch("/auth/v1/token?grant_type=password", {method:"POST",
         body:{email:email, password:pass}}).then(function(d){
         if(d && d.access_token){
-          state.token = d.access_token; state.user = d.user;
+          captureAuthTokens(d);
           saveSession(); afterLogin();
         } else {
           setAuthMode("login");
@@ -7629,6 +7665,7 @@ function checkRecoveryLink(){
     return true;
   }
   state.token = token;
+  state.refreshToken = p.get("refresh_token") || state.refreshToken || null;
   if(p.get("type") === "recovery"){
     show("resetView");
     msg("resetMsg", "");
@@ -7673,7 +7710,8 @@ function doReset(){
   });
 }
 function logout(){
-  state.token = null; state.user = null; state.profile = null;
+  state.token = null; state.refreshToken = null; state.user = null; state.profile = null;
+  try{localStorage.removeItem("px_was_logged");sessionStorage.removeItem("vizlunaPendingTool");}catch(e){}
   try{ syncAdminUI(); }catch(e){}
   state.myPayments = []; state.receiptPayment = null;
   var banner = $("planBanner");
@@ -7721,12 +7759,28 @@ function fetchProfile(){
   });
 }
 function afterLogin(fromSavedSession){
-  fetchProfile().then(function(p){
+  var prep=(fromSavedSession && state.refreshToken && tokenExpiringSoon())
+    ? refreshSession().catch(function(){return null;}) : Promise.resolve(null);
+  prep.then(function(){ return fetchProfile(); }).catch(function(e){
+    /* Expired access token on refresh: renew once with refresh token. */
+    if(fromSavedSession && state.refreshToken &&
+       /jwt|token|expired|unauthorized|401|invalid/i.test((e&&e.message)||"")){
+      return refreshSession().then(function(){ return fetchProfile(); });
+    }
+    throw e;
+  }).then(function(p){
     if(!p) throw new Error("Sign-in failed. Check your email and password.");
     state.profile = p;
     if(!p.is_active){ show("blockedView"); return; }
+    var av=$("authView"); if(av)av.classList.remove("cx-auth-open");
+    document.body.classList.remove("cx-modal-open");
     show("appView");
-    switchView("chat");
+    var restoreView="chat";
+    if(fromSavedSession && !/[?&](tool|view)=/.test(location.search)){
+      try{var _v=localStorage.getItem("px_last_view");
+        if(["home","edit","video","chat","creations","plans","mypay","settings"].indexOf(_v)>-1)restoreView=_v;}catch(e){}
+    }
+    switchView(restoreView);
     renderHeader();
     loadPlans(); loadMyPayments(); loadChatsFromDb();
     redeemReferral();
@@ -7741,7 +7795,7 @@ function afterLogin(fromSavedSession){
          network failure) so it does not retry on every visit and
          cannot interfere with a manual sign-in. */
       if(!/failed to fetch|networkerror|load failed/i.test((e && e.message) || "")){
-        state.token = null; state.user = null; state.profile = null;
+        state.token = null; state.refreshToken = null; state.user = null; state.profile = null;
         saveSession();
       }
       setAuthMode("login");
@@ -11257,12 +11311,20 @@ function saveSettings(){
 
 /* ---------- Start ---------- */
 function startApp(){
-  show("authView");
   setAuthMode(captureReferral() ? "register" : "login");
   clearStatusMsgs();
   loadAuthSettings();
   if(checkRecoveryLink()) return;
-  if(loadSession() && state.user) afterLogin(true);
+  if(loadSession() && state.user){
+    /* Refresh with saved session: app shell behind loading screen,
+       never landing/login flash. afterLogin restores saved view. */
+    show("appView");
+    try{var _v=localStorage.getItem("px_last_view");
+      if(["home","edit","video","chat","creations","plans","mypay","settings"].indexOf(_v)>-1)switchView(_v);}catch(e){}
+    afterLogin(true);
+  }else{
+    show("authView");
+  }
 }
 initQuality();
   $("tabLogin").addEventListener("click", function(){ setAuthMode("login"); });
@@ -19449,7 +19511,7 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
       var av=document.getElementById("authView");
       /* No saved session: login/signup immediately, never show landing.
          Saved session: brief grace for restore, then signup. */
-      if(!authOpened && av && !av.classList.contains("hidden") && (!hasSavedSession() || tries>=4)) openSignup();
+      if(!authOpened && av && !av.classList.contains("hidden") && (!hasSavedSession() || tries>=40)) openSignup();
       if(tries>600){ clearInterval(iv); } /* keep waiting through OTP/Google */
       return;
     }
@@ -19507,6 +19569,8 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
   function recover(){
     try{
       if(/[?&](tool|view)=/.test(location.search)) return;
+      var _has=false;try{var _s=JSON.parse(localStorage.getItem("pe_session")||"null");_has=!!(_s&&_s.token);}catch(e){}
+      if(_has && !visible(document.getElementById("appView"))) return;
       document.querySelectorAll(".rv,.rv-late,.px-anim-in,.px-pop-in")
         .forEach(function(el){ el.classList.remove("rv","rv-late","in","px-anim-in","px-pop-in"); });
       var off=document.getElementById("pixoraOffline");
