@@ -3442,6 +3442,22 @@ display:block;width:100%!important;box-sizing:border-box;margin-left:0;margin-ri
 #authView.cx-auth-open .cx-stay.hidden{display:none!important}
 #authView.cx-auth-open .cx-stay input[type=checkbox]{width:17px!important;height:17px!important;min-height:17px!important;margin:0!important;padding:0!important;flex:0 0 17px!important;accent-color:#00a884}
 @media(max-width:640px){#authView.cx-auth-open .auth-card{height:auto!important;max-height:94dvh!important;padding:52px 16px 32px!important}}
+/* ChatX auth container/borders/focus */
+#authView.cx-auth-open .auth-card{width:min(1090px,94vw)!important;max-width:1090px!important}
+#authView.cx-auth-open .auth-head{text-align:left!important;width:min(420px,100%)!important;margin:0 auto 22px!important}
+#authView.cx-auth-open .auth-head h2,#authView.cx-auth-open .auth-head p{text-align:left!important}
+#authView.cx-auth-open .cx-auth-box{display:block;width:min(420px,100%)!important;max-width:420px!important;margin:0 auto!important;border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:26px 28px 28px;box-sizing:border-box;background:transparent}
+#authView.cx-auth-open .cx-auth-box>*{width:100%!important;max-width:100%!important;box-sizing:border-box}
+#authView.cx-auth-open .cx-auth-box .btn.google,#authView.cx-auth-open .cx-auth-box #authBtn{width:100%!important}
+#authView.cx-auth-open .auth-card input:not(.otp-box):not([type=checkbox]){border:1px solid #d7dce2!important;background:transparent!important;outline:none!important;box-shadow:none!important}
+#authView.cx-auth-open .auth-card input:not(.otp-box):not([type=checkbox]):focus{border-color:#00a884!important;box-shadow:0 0 0 3px rgba(0,168,132,.16)!important}
+#authView.cx-auth-open .auth-card input.invalid{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.12)!important}
+#authView.cx-auth-open .field-error{color:#dc2626;font-size:13px;margin:6px 0 0}
+#authView.cx-auth-open .field-error:empty,#authView.cx-auth-open #authMsg:empty{display:none!important;margin:0!important;padding:0!important}
+#authView.cx-auth-open #passRow{position:relative!important}
+#authView.cx-auth-open #passRow #forgotBtn{position:absolute!important;top:18px!important;right:0!important}
+@media(max-width:640px){#authView.cx-auth-open .cx-auth-box{padding:20px 16px}}
+
 </style></head>
 <body>
 <div class="wrap">
@@ -6269,6 +6285,8 @@ function setAuthMode(mode){
     : mode === "register" ? "Send code"
     : mode === "otp" ? "Verify Email" : "Continue";
   $("authPass").autocomplete = mode === "login" ? "current-password" : "new-password";
+  ["emailError","passError","nameError"].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=""});
+  ["authEmail","authPass","authName"].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.remove("invalid")});
   msg("authMsg", "");
   renderRefInvite();
 }
@@ -6315,10 +6333,19 @@ function loadSession(){
 }
 function doAuth(){
   ["emailError","passError","nameError"].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=""});
+  ["authEmail","authPass","authName"].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.remove("invalid")});
   var email = $("authEmail").value.trim();
   var pass = $("authPass").value;
   var name = $("authName").value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.split("@")[0].length>64){ document.getElementById("emailError").textContent="Enter a correct email."; return; }
+  var bad=null;
+  function verr(input,err,msgText){document.getElementById(err).textContent=msgText;$(input).classList.add("invalid");if(!bad)bad=$(input);}
+  if(state.authMode==="register" && !name) verr("authName","nameError","Enter your name.");
+  if(!email) verr("authEmail","emailError","Enter your email.");
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.split("@")[0].length>64) verr("authEmail","emailError","Enter a correct email.");
+  if(state.authMode!=="forgot" && state.authMode!=="otp"){
+    if(!pass) verr("authPass","passError","Enter your password.");
+    else if(pass.length<6) verr("authPass","passError","Password must be at least 6 characters.");}
+  if(bad){bad.focus();return;}
   if(state.authMode === "forgot"){ doForgot(email); return; }
   if(state.authMode === "otp"){
     var code = $("authOtp").value.trim();
@@ -6332,8 +6359,6 @@ function doAuth(){
     }).catch(function(e){ $("authBtn").disabled=false; msg("authMsg","Code is wrong or expired. Try again.","err"); });
     return;
   }
-  if(pass.length < 6){ document.getElementById("passError").textContent="Password must be at least 6 characters."; return; }
-  if(state.authMode === "register" && !name){ document.getElementById("nameError").textContent="Enter your name."; return; }
   $("authBtn").disabled = true;
   msg("authMsg", state.authMode === "login" ? "Logging in…" : "Creating account…");
   var path = state.authMode === "login" ? "/auth/v1/token?grant_type=password" : "/auth/v1/signup";
@@ -9759,6 +9784,9 @@ else initSetup();
     if(ab)card.insertBefore(stay,ab);
     var swd=document.createElement("div");swd.className="cx-auth-switch";swd.id="cxAuthSwitch";
     card.appendChild(swd);
+    var box=document.createElement("div");box.className="cx-auth-box";
+    if(gBtn)card.insertBefore(box,gBtn);
+    [gBtn,dv,nm,card.querySelector('label[for="authEmail"]'),document.getElementById("authEmail"),document.getElementById("emailError"),pr,document.getElementById("otpRow"),stay,ab,document.getElementById("authMsg")].forEach(function(el){if(el)box.appendChild(el);});
     card.addEventListener("click",function(ev){ev.stopPropagation();});
   }
   function openAuth(tabId){if(av)av.classList.add("cx-auth-open");
@@ -9997,5 +10025,5 @@ else initSetup();
   }
 })();
 </script>
-<script>["authEmail","authPass","authName"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",function(){var m={authEmail:"emailError",authPass:"passError",authName:"nameError"};var x=document.getElementById(m[id]);if(x)x.textContent=""})});</script></body>
+<script>["authEmail","authPass","authName"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",function(){var m={authEmail:"emailError",authPass:"passError",authName:"nameError"};var x=document.getElementById(m[id]);if(x)x.textContent="";e.classList.remove("invalid")})});</script></body>
 </html>
