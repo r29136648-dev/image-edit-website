@@ -13189,6 +13189,38 @@ html[data-theme="dark"] .cx-qr-form input[type=password]{
  font-size:12px;font-weight:400;color:var(--muted);margin:0;cursor:pointer}
 .cx-meme-save{width:100%;justify-content:center;margin-top:16px}
 .cx-meme-save:disabled{opacity:.45;cursor:default}
+/* Dropdown sizes per ChatX measured: compact inline / large stacked / banner */
+.cx-tool-banner select{height:34px!important;min-height:34px!important;border-radius:9px!important;
+ padding:0 28px 0 10px!important;background-position:right 8px center!important}
+.cx-sum-form .cx-sum-opts label{font-size:14px;gap:8px}
+.cx-sum-form .cx-sum-opts select{height:37px;min-height:37px;padding:0 36px 0 12px!important;
+ border-radius:11px!important;background-color:var(--cx-row)!important;
+ background-position:right 12px center;font:600 15px inherit!important}
+.cx-tool-card select{height:55px;min-height:55px;padding:0 46px 0 24px!important;
+ border-radius:16px!important;background-color:#fff!important;
+ background-position:right 18px center;font:500 15px inherit!important}
+html[data-theme="dark"] .cx-tool-card select{background-color:#171b1f!important}
+.cx-sum-form .cx-sum-opts select.cx-select-lg{width:100%!important;height:55px;min-height:55px;
+ padding:0 46px 0 24px!important;border-radius:16px!important;background-color:#fff!important;
+ background-position:right 18px center;font:500 15px inherit!important}
+html[data-theme="dark"] .cx-sum-form .cx-sum-opts select.cx-select-lg{background-color:#171b1f!important}
+.cx-select-stack{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 16px}
+@media(max-width:520px){.cx-select-stack{grid-template-columns:1fr}}
+.cx-select-stack>div{min-width:0}
+.cx-sum-form .cx-select-stack label{display:block;font-size:14px;font-weight:600;
+ color:var(--ink);margin:0 0 6px}
+.cx-meme-opts{display:grid!important;grid-template-columns:1fr 1fr;gap:16px!important;
+ align-items:end;margin-top:16px}
+@media(max-width:520px){.cx-meme-opts{grid-template-columns:1fr}}
+.cx-sum-form .cx-meme-opts label{display:block;font-size:14px;font-weight:600;
+ color:var(--ink);margin:0}
+.cx-sum-form .cx-meme-opts label>span{display:block;margin:0 0 6px}
+.cx-meme-form .cx-meme-opts input[type=color]{width:100%;height:55px;box-sizing:border-box;
+ padding:6px;border-radius:16px;background:#fff}
+html[data-theme="dark"] .cx-meme-form .cx-meme-opts input[type=color]{background:#171b1f}
+.cx-sum-form .cx-meme-opts label.cx-meme-check{display:flex;align-items:center;gap:8px;
+ height:55px;box-sizing:border-box;border:1px solid var(--line);border-radius:16px;
+ padding:0 16px;font-size:14px;font-weight:500;cursor:pointer}
 /* Attachment chip above composer: ChatX file chip */
 .attach-chips{margin:0 0 16px!important;gap:8px!important}
 .attach-chip{gap:8px!important;background:rgba(0,168,132,.1)!important;border:0!important;
@@ -13670,16 +13702,15 @@ function qrTool(){
  body.innerHTML='<div class="p-2 [&>[data-tool-ui]]:max-w-none [&>[data-tool-ui]]:border-0 [&>[data-tool-ui]]:shadow-none" data-tool-mount>'
   +'<form class="card p-5 cx-sum-form cx-qr-form" id="cxQrForm" novalidate data-tool-ui="qr" data-tool="qr-code-generator" data-chat="1" data-track="qr-code-generator">'
   +'<div class="cx-qr-grid"><div class="cx-qr-fields">'
-  +'<label class="label" for="cxQrContent">Content</label>'
-  +'<div class="cx-sum-opts" style="margin:0 0 16px" data-tool-options>'
-  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Content</span>'
-  +'<select id="cxQrContent" name="tool_options[content]" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" data-tool-opt="content" aria-label="Content">'
+  +'<div class="cx-select-stack" data-tool-options>'
+  +'<div><label class="label" for="cxQrContent">Content</label>'
+  +'<select id="cxQrContent" name="tool_options[content]" class="cx-select-lg" data-tool-opt="content" aria-label="Content">'
   +'<option value="link" selected>Link</option><option value="text">Free text</option>'
-  +'<option value="wifi">WiFi</option><option value="vcard">vCard</option></select></label>'
-  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Size</span>'
-  +'<select id="cxQrSize" name="tool_options[size]" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" data-tool-opt="size" aria-label="Size">'
-  +'<option value="256">256 \u00d7 256</option><option value="512" selected>512 \u00d7 512</option>'
-  +'<option value="1024">1024 \u00d7 1024</option><option value="2048">2048 \u00d7 2048</option></select></label>'
+  +'<option value="wifi">WiFi</option><option value="vcard">vCard</option></select></div>'
+  +'<div><label class="label" for="cxQrSize">Size</label>'
+  +'<select id="cxQrSize" name="tool_options[size]" class="cx-select-lg" data-tool-opt="size" aria-label="Size">'
+  +'<option value="256">256 \u00d7 256 px</option><option value="512" selected>512 \u00d7 512 px</option>'
+  +'<option value="1024">1024 \u00d7 1024 px</option><option value="2048">2048 \u00d7 2048 px</option></select></div>'
   +'</div>'
   +'<div class="cx-qr-section" data-qr-section="link">'
   +'<label class="label" for="cxQrLink">Link</label>'
@@ -13692,10 +13723,10 @@ function qrTool(){
   +'<input id="cxQrSsid" type="text" placeholder="My Wi-Fi" autocomplete="off">'
   +'<label class="label" for="cxQrWifiPass">Password</label>'
   +'<input id="cxQrWifiPass" type="password" placeholder="Wi-Fi password" autocomplete="off">'
-  +'<div class="cx-sum-opts" style="margin:0 0 12px"><label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Security</span>'
-  +'<select id="cxQrSecurity" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" data-tool-opt="security" aria-label="Security">'
+  +'<div class="cx-select-stack" style="grid-template-columns:1fr"><div><label class="label" for="cxQrSecurity">Security</label>'
+  +'<select id="cxQrSecurity" class="cx-select-lg" data-tool-opt="security" aria-label="Security">'
   +'<option value="WPA" selected>WPA/WPA2</option><option value="WEP">WEP</option>'
-  +'<option value="nopass">Open (no password)</option></select></label></div>'
+  +'<option value="nopass">Open (no password)</option></select></div></div>'
   +'<label class="cx-qr-check"><input type="checkbox" id="cxQrHidden"> Hidden network</label></div>'
   +'<div class="cx-qr-section hidden" data-qr-section="vcard">'
   +'<div class="cx-qr-two"><div><label class="label" for="cxQrFirst">First name</label>'
@@ -13832,18 +13863,18 @@ function memeTool(){
   +'<input id="cxMemeBottom" type="text" placeholder="Bottom text" autocomplete="off">'
   +'<div id="cxMemeExtra"></div>'
   +'<button type="button" class="cx-meme-add" id="cxMemeAdd">+ Add text box</button>'
-  +'<div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-4 cx-sum-opts" data-tool-options>'
-  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Font</span>'
-  +'<select id="cxMemeFont" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" aria-label="Font">'
+  +'<div class="cx-sum-opts cx-meme-opts" data-tool-options>'
+  +'<label><span>Font</span>'
+  +'<select id="cxMemeFont" class="cx-select-lg" aria-label="Font">'
   +'<option value="anton" selected>Anton</option><option value="sans">Sans</option><option value="serif">Serif</option></select></label>'
-  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Color</span>'
+  +'<label><span>Text color</span>'
   +'<input type="color" id="cxMemeColor" value="#ffffff" aria-label="Text color"></label>'
-  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Outline</span>'
-  +'<select id="cxMemeOutline" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" aria-label="Outline">'
+  +'<label><span>Outline</span>'
+  +'<select id="cxMemeOutline" class="cx-select-lg" aria-label="Outline">'
   +'<option value="black" selected>Black</option><option value="white">White</option><option value="none">None</option></select></label>'
   +'<label class="cx-meme-check"><input type="checkbox" id="cxMemeUpper" checked> Uppercase</label>'
-  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Format</span>'
-  +'<select id="cxMemeFormat" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" aria-label="Format">'
+  +'<label><span>Format</span>'
+  +'<select id="cxMemeFormat" class="cx-select-lg" aria-label="Format">'
   +'<option value="image/jpeg" selected>JPG</option><option value="image/png">PNG</option></select></label>'
   +'</div>'
   +'<button type="button" class="btn-brand cx-sum-start cx-meme-save" id="cxMemeSave" data-tool-run disabled>Save meme</button>'
