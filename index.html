@@ -5347,6 +5347,7 @@ create table if not exists public.feedback (
   user_id uuid references public.profiles(id) on delete set null,
   email text not null default '',
   category text not null default 'feedback',
+  subject text not null default '',
   message text not null,
   created_at timestamptz not null default now()
 );
@@ -5356,7 +5357,7 @@ create policy feedback_insert on public.feedback for insert
   to authenticated with check (user_id = auth.uid());
 drop policy if exists feedback_select on public.feedback;
 create policy feedback_select on public.feedback for select
-  to authenticated using (public.is_admin());
+  to authenticated using (user_id = auth.uid() or public.is_admin());
 grant insert, select on public.feedback to authenticated;
 
 -- Chat history: saved per user, loaded on every login (any device)
@@ -11406,6 +11407,38 @@ html[data-theme="dark"] #cxAcctModal .cx-inv-pill.void{color:#fda4af}
 #cxAcctModal .cx-data-account button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 @media(max-width:900px){#cxAcctModal .cx-data-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#cxAcctModal .cx-data-tiles{grid-template-columns:1fr}}
+
+/* Support & feedback: ChatX subject/message form, cancel hint, your requests */
+#cxAcctModal .cx-sup-lead{margin:8px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-sup-form{display:grid;gap:20px}
+#cxAcctModal .cx-sup-form label{display:block;font-size:14px;line-height:20px;font-weight:600;color:var(--ink);margin:0 0 6px}
+#cxAcctModal .cx-sup-form input[type="text"]{width:100%;height:44px;box-sizing:border-box;background:#fff;border:1px solid #d8dde3;border-radius:12px;color:#101014;font:inherit;font-size:14px;line-height:20px;padding:0 12px;transition:border-color .18s ease,box-shadow .18s ease;outline:none}
+#cxAcctModal .cx-sup-form input[type="text"]:hover{border-color:#b9c2cb}
+#cxAcctModal .cx-sup-form input[type="text"]:focus{border-color:#00a884;box-shadow:0 0 0 1px #00a884}
+#cxAcctModal .cx-sup-form textarea{width:100%;box-sizing:border-box;min-height:0;resize:vertical}
+#cxAcctModal .cx-sup-note{margin:4px 0 0!important;font-size:12px!important;line-height:16px!important;color:var(--muted)}
+#cxAcctModal .cx-sup-hint{border-radius:12px;background:#fffbeb;padding:16px;font-size:14px;line-height:20px;color:#78350f}
+#cxAcctModal .cx-sup-hint p{margin:0!important;font-size:14px!important;line-height:20px!important;color:#78350f!important}
+#cxAcctModal .cx-sup-hint p+p{margin-top:4px!important}
+#cxAcctModal .cx-sup-hint .cx-sup-hint-t{font-weight:600}
+html[data-theme="dark"] #cxAcctModal .cx-sup-hint{background:rgba(69,26,3,.45);color:#fef3c7}
+html[data-theme="dark"] #cxAcctModal .cx-sup-hint p{color:#fef3c7!important}
+html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]{background:#17171c;border-color:rgba(255,255,255,.22);color:#f5f5f7}
+html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:hover{border-color:rgba(255,255,255,.4)}
+html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{border-color:#00c896;box-shadow:0 0 0 1px #00c896}
+#cxAcctModal .cx-sup-send{justify-self:start}
+#cxAcctModal .cx-sup-req-title{margin:40px 0 0;font-size:18px;line-height:28px;font-weight:600;color:var(--ink)}
+#cxAcctModal .cx-sup-req-empty{margin:8px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-sup-req-list{margin-top:16px;display:grid;gap:12px}
+#cxAcctModal .cx-sup-req{border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+#cxAcctModal .cx-sup-req-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#cxAcctModal .cx-sup-req-head strong{font-size:14px;line-height:20px;font-weight:600;color:var(--ink)}
+#cxAcctModal .cx-sup-req-pill{border-radius:999px;background:var(--cx-row,rgba(127,127,127,.1));padding:2px 10px;font-size:12px;line-height:16px;font-weight:600;color:var(--muted);text-transform:capitalize}
+#cxAcctModal .cx-sup-req-date{margin-left:auto;font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap}
+#cxAcctModal .cx-sup-req p{margin:8px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+#cxAcctModal .cx-sup-policies{margin:24px 0 0!important;font-size:14px!important}
+#cxAcctModal .cx-sup-policies button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#cxAcctModal .cx-sup-form input[type="text"]{transition:none}}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
@@ -11673,12 +11706,26 @@ html[data-theme="dark"] #cxAcctModal .cx-inv-pill.void{color:#fda4af}
      <p class="cx-data-account">You can delete the whole account under <button type="button" data-cxacct-tab="profile">Profile and settings</button>.</p>
     </div></section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="support"><h2>Support &amp; feedback</h2>
-    <div class="cx-acct-card"><h3>Send feedback</h3>
-    <div class="cx-acct-grid"><div><label for="cxFbCat">Category</label><select id="cxFbCat"><option value="feedback">Feedback</option><option value="bug">Bug report</option><option value="payment">Payment help</option><option value="account">Account help</option><option value="other">Other</option></select></div></div>
-    <div style="height:16px"></div><label for="cxFbMsg">Message</label><textarea id="cxFbMsg" maxlength="2000" placeholder="How can we help?"></textarea>
-    <button class="cx-acct-save" id="cxFbBtn" type="button">Send</button><div class="msg" id="cxFbOut"></div></div>
-    <div class="cx-acct-card"><h3>Policies</h3><p>Privacy, terms, refund policy and contact details.</p>
-    <button class="cx-acct-save cx-ghost" id="cxAcctSupport" type="button">Open policies</button></div></section>
+    <p class="cx-sup-lead">Question, problem or idea? Write to us, we reply by email, usually within one business day.</p>
+    <div class="cx-acct-card cx-sup-form">
+     <div><label for="cxFbSubject">Subject</label>
+      <input id="cxFbSubject" type="text" maxlength="190" autocomplete="off"></div>
+     <div><label for="cxFbMsg">Message</label>
+      <textarea id="cxFbMsg" rows="6" minlength="10" maxlength="5000" placeholder="Describe your request as precisely as possible, e.g. with the tool, time or chat title."></textarea>
+      <p class="cx-sup-note" id="cxFbReplyNote">Our reply goes to your account email.</p></div>
+     <div class="cx-sup-hint hidden" id="cxFbCancelHint">
+      <p class="cx-sup-hint-t">Want to cancel a subscription?</p>
+      <p>This account has no Pixora subscription: token packs are one-time payments and nothing renews automatically, so there is nothing to cancel. If you paid for a pack and want a refund, send this message with your UPI transaction ID.</p>
+      <p>You will find your purchases under Invoices.</p>
+     </div>
+     <button class="cx-acct-save cx-sup-send" id="cxFbBtn" type="button">Send Message</button>
+     <div class="msg" id="cxFbOut"></div>
+    </div>
+    <h3 class="cx-sup-req-title">Your requests</h3>
+    <p class="cx-sup-req-empty" id="cxFbReqEmpty">No requests yet.</p>
+    <div class="cx-sup-req-list" id="cxFbReqList"></div>
+    <p class="cx-sup-policies">Privacy, terms, refund policy and contact details: <button id="cxAcctSupport" type="button">Open policies</button></p>
+   </section>
   </div>
  </div>
 </div>
@@ -12424,18 +12471,100 @@ html[data-theme="dark"] #cxAcctModal .cx-inv-pill.void{color:#fda4af}
      cxDataRefreshViews();
    });
  });
+ function cxFbKey(){return "pixoraSupportRequests:"+
+   ((state.user&&state.user.id)||"guest");}
+ function cxFbLocal(){
+   try{var a=JSON.parse(localStorage.getItem(cxFbKey())||"[]");
+     return Array.isArray(a)?a:[];}catch(e){return[];}}
+ function cxFbSaveLocal(a){
+   try{localStorage.setItem(cxFbKey(),JSON.stringify(a.slice(0,50)));}catch(e){}}
+ function cxFbCategory(text){
+   var t=(text||"").toLowerCase();
+   if(/cancel|refund|subscription|payment|paid|upi|invoice|charged|token pack/.test(t))return "payment";
+   if(/bug|error|not working|failed|broken|crash/.test(t))return "bug";
+   if(/login|sign in|password|account|otp|email/.test(t))return "account";
+   return "feedback";}
+ function cxFbParse(row){
+   var msg=String((row&&row.message)||""),subject=(row&&row.subject)||"";
+   var m=msg.match(/^Subject: ([^\n]*)\n\n([\s\S]*)$/);
+   if(m){if(!subject)subject=m[1];msg=m[2];}
+   return {subject:subject||"Support request",message:msg,
+     category:(row&&row.category)||"feedback",
+     created_at:(row&&row.created_at)||row&&row.ts||null};}
+ function cxFbRender(rows){
+   var list=document.getElementById("cxFbReqList"),
+       empty=document.getElementById("cxFbReqEmpty");
+   if(!list||!empty)return;
+   var seen={},items=[];
+   (rows||[]).concat(cxFbLocal()).forEach(function(r){
+     var it=cxFbParse(r),key=it.subject+"|"+it.message;
+     if(seen[key])return;seen[key]=1;items.push(it);});
+   items.sort(function(a,b){
+     return new Date(b.created_at||0)-new Date(a.created_at||0);});
+   empty.classList.toggle("hidden",items.length>0);
+   list.innerHTML=items.map(function(it){
+     var d=it.created_at?new Date(it.created_at):null;
+     var when=d&&!isNaN(d)?d.toLocaleString("en-IN",
+       {day:"2-digit",month:"short",year:"numeric",
+        hour:"2-digit",minute:"2-digit"}):"";
+     return '<div class="cx-sup-req"><div class="cx-sup-req-head"><strong>'+
+       esc(it.subject)+'</strong><span class="cx-sup-req-pill">'+
+       esc(it.category)+'</span><span class="cx-sup-req-date">'+esc(when)+
+       '</span></div><p>'+esc(it.message)+'</p></div>';}).join("");}
+ function renderSupport(){
+   var note=document.getElementById("cxFbReplyNote");
+   if(note)note.textContent=(state.user&&state.user.email)?
+     "Our reply goes to "+state.user.email+".":
+     "Our reply goes to your account email.";
+   cxFbRender([]);
+   if(!state.user)return;
+   sbFetch("/rest/v1/feedback?select=category,subject,message,created_at"+
+     "&user_id=eq."+state.user.id+"&order=created_at.desc&limit=50")
+   .then(function(rows){cxFbRender(rows||[]);})
+   .catch(function(){
+     /* Older feedback table has no subject column yet: retry without it. */
+     sbFetch("/rest/v1/feedback?select=category,message,created_at"+
+       "&user_id=eq."+state.user.id+"&order=created_at.desc&limit=50")
+     .then(function(rows){cxFbRender(rows||[]);})
+     .catch(function(){cxFbRender([]);});});
+ }
+ var cxFbCancelRe=/cancel|unsubscri|subscription|refund|charged|auto.?renew/i;
+ function cxFbCheckHint(){
+   var hint=document.getElementById("cxFbCancelHint");if(!hint)return;
+   var text=document.getElementById("cxFbSubject").value+" "+
+     document.getElementById("cxFbMsg").value;
+   hint.classList.toggle("hidden",!cxFbCancelRe.test(text));}
+ ["cxFbSubject","cxFbMsg"].forEach(function(id){
+   document.getElementById(id).addEventListener("input",cxFbCheckHint);});
  document.getElementById("cxFbBtn").addEventListener("click",function(){
-   var m=document.getElementById("cxFbMsg").value.trim(),out=document.getElementById("cxFbOut");
-   if(m.length<3){cxMsg(out,"Write a message first.","err");return;}
-   this.disabled=true;cxMsg(out,"Sending…");
+   var btn=this,subject=document.getElementById("cxFbSubject").value.trim(),
+       m=document.getElementById("cxFbMsg").value.trim(),
+       out=document.getElementById("cxFbOut");
+   if(m.length<10){
+     cxMsg(out,"Please write at least 10 characters so we can help.","err");
+     document.getElementById("cxFbMsg").focus();return;}
+   if(!state.user){cxMsg(out,"Please log in first.","err");return;}
+   var category=cxFbCategory(subject+" "+m);
+   var stored=(subject?"Subject: "+subject+"\n\n":"")+m;
+   btn.disabled=true;btn.textContent="Sending\u2026";cxMsg(out,"Sending\u2026");
    sbFetch("/rest/v1/feedback",{method:"POST",prefer:"return=minimal",body:{
      user_id:state.user.id,email:(state.user&&state.user.email)||"",
-     category:document.getElementById("cxFbCat").value,message:m}})
-   .then(function(){cxMsg(out,"Sent ✓ Thank you.","ok");document.getElementById("cxFbMsg").value="";})
-   .catch(function(){cxMsg(out,"Could not send. Use Open policies → Contact to reach support.","err");})
-   .then(function(){document.getElementById("cxFbBtn").disabled=false;});
+     category:category,message:stored}})
+   .then(function(){
+     var local=cxFbLocal();
+     local.unshift({subject:subject,message:m,category:category,
+       created_at:new Date().toISOString()});
+     cxFbSaveLocal(local);
+     document.getElementById("cxFbSubject").value="";
+     document.getElementById("cxFbMsg").value="";
+     cxFbCheckHint();cxFbRender([]);
+     cxMsg(out,"Sent \u2713 Thank you. Our reply goes to "+
+       ((state.user&&state.user.email)||"your account email")+".","ok");})
+   .catch(function(){cxMsg(out,
+     "Could not send. Check your connection and try again, or use Open policies \u2192 Contact.","err");})
+   .then(function(){btn.disabled=false;btn.textContent="Send Message";});
  });
- var cxRender={media:renderMedia,credits:renderCredits,buy:renderBuy,invoices:renderInvoices,data:renderData};
+ var cxRender={media:renderMedia,credits:renderCredits,buy:renderBuy,invoices:renderInvoices,data:renderData,support:renderSupport};
  modal.querySelectorAll("[data-cxacct]").forEach(function(b){b.addEventListener("click",function(){
    var k=b.getAttribute("data-cxacct");if(cxRender[k])try{cxRender[k]();}catch(e){}
  });});
