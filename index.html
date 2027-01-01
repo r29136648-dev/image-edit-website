@@ -3591,6 +3591,18 @@ body.cx-side-collapsed .app-side .side-who{display:none!important}
  background:transparent!important;color:var(--muted)!important;opacity:0!important;cursor:pointer!important;line-height:0!important}
 .cx-hitem:hover button,.cx-hitem button:focus{opacity:1!important}
 .cx-hitem button svg{width:16px!important;height:16px!important}
+.cx-hitem button[aria-expanded="true"]{opacity:1!important;background:var(--hover)!important;outline:2px solid #00a884;outline-offset:0}
+.cx-hmenu{position:fixed;z-index:3000;width:224px;padding:8px;border-radius:14px;background:var(--panel-solid,#fff);
+ border:1px solid var(--line);box-shadow:0 16px 44px rgba(0,0,0,.18);color:var(--ink)}
+.cx-hmenu button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:9px;
+ background:transparent;color:inherit;font:400 15px inherit;text-align:left;cursor:pointer}
+.cx-hmenu button:hover,.cx-hmenu button:focus{background:var(--hover)}
+.cx-hmenu button svg{width:19px;height:19px;flex:0 0 19px}
+.cx-hmenu button.danger{color:#e11d48}
+.cx-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:3100;padding:10px 18px;border-radius:999px;
+ background:#111;color:#fff;font:500 14px inherit;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.pinmark{display:inline-flex;vertical-align:-2px;margin-right:6px;color:#00a884}
+.pinmark svg{width:13px;height:13px}
 .app-side .cx-legacy-tabs,.app-side .side-invite{display:none!important}
 .app-side .side-foot{flex:0 0 auto!important;margin-top:auto!important;padding:6px 12px!important;
  border-top:1px solid var(--line)!important;gap:8px!important}
@@ -4030,15 +4042,15 @@ html[data-theme="light"] .app-side{background:#ffffff!important}
     var items=src.querySelectorAll("[data-chat]");
     sideChats.innerHTML=items.length?Array.prototype.map.call(items,function(it){
       var id=it.getAttribute("data-chat"),t=it.querySelector(".t");
-      return '<div class="cx-hitem'+(it.classList.contains("on")?" on":"")+'" data-sidechat="'+id.replace(/"/g,"&quot;")+'" role="button" tabindex="0"><span>'+(t?t.innerHTML:"")+'</span><button type="button" data-sidedel="'+id.replace(/"/g,"&quot;")+'" aria-label="Options" title="Delete chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div>';}).join(""):"";}
+      return '<div class="cx-hitem'+(it.classList.contains("on")?" on":"")+'" data-sidechat="'+id.replace(/"/g,"&quot;")+'" role="button" tabindex="0"><span>'+(t?t.innerHTML:"")+'</span><button type="button" data-sidemenu="'+id.replace(/"/g,"&quot;")+'" aria-label="Chat options" aria-haspopup="menu" aria-expanded="false" title="Options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div>';}).join(""):"";}
   if(sideChats){sideChats.addEventListener("click",function(e){
-      var del=e.target.closest?e.target.closest("[data-sidedel]"):null;
+      var menuBtn=e.target.closest?e.target.closest("[data-sidemenu]"):null;
       var item=e.target.closest?e.target.closest("[data-sidechat]"):null;if(!item)return;
       var id=item.getAttribute("data-sidechat");
+      if(menuBtn){e.stopPropagation();if(window.openChatMenu)openChatMenu(id,menuBtn);return;}
       if(window.switchView)switchView("chat");
       var src=document.querySelector('#chatHistory [data-chat="'+id+'"]');
-      if(del){var d=src&&src.querySelector("[data-del]");if(d)d.click();}
-      else if(src)src.click();
+      if(src)src.click();
       setTimeout(syncSideChats,50);});
     var obsSrc=document.getElementById("chatHistory");
     if(obsSrc&&window.MutationObserver)new MutationObserver(syncSideChats).observe(obsSrc,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
@@ -8754,18 +8766,165 @@ function newChat(){
   if(window.innerWidth > 768) $("chatInput").focus();
   closeSidebarOnMobile();
 }
+
+/* History "..." menu: Rename / Pin / Share / As text / As PDF / Delete */
+function pinnedKey(){ return "pixoraPinned:" + (state.user ? state.user.id : "anon"); }
+function pinnedIds(){
+  try{ return JSON.parse(localStorage.getItem(pinnedKey()) || "[]"); }catch(e){ return []; }
+}
+function applyPinned(){
+  var ids = pinnedIds();
+  state.chats.forEach(function(c){ c.pinned = ids.indexOf(c.id) !== -1; });
+}
+function chatById(id){
+  for(var i = 0; i < state.chats.length; i++)
+    if(state.chats[i].id === id) return state.chats[i];
+  return null;
+}
+function chatTranscript(c){
+  return c.title + "\n\n" + c.messages.map(function(m){
+    return (m.role === "user" ? "You" : "Pixora") + ":\n" + (m.content || "");
+  }).join("\n\n") + "\n";
+}
+function chatToast(text){
+  var t = document.createElement("div");
+  t.className = "cx-toast"; t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2400);
+}
+function downloadChatFile(c, ext, type, content){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], {type: type}));
+  a.download = (c.title || "chat").replace(/[^\w\- ]+/g, "").trim().slice(0, 60) + ext;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+var chatMenuEl = null, chatMenuBtn = null;
+function closeChatMenu(){
+  if(chatMenuEl){ chatMenuEl.remove(); chatMenuEl = null; }
+  if(chatMenuBtn){ chatMenuBtn.setAttribute("aria-expanded", "false"); chatMenuBtn = null; }
+  document.removeEventListener("click", chatMenuOutside, true);
+  document.removeEventListener("keydown", chatMenuKey, true);
+}
+function chatMenuOutside(e){
+  if(chatMenuEl && !chatMenuEl.contains(e.target)) closeChatMenu();
+}
+function chatMenuKey(e){ if(e.key === "Escape") closeChatMenu(); }
+function chatMenuAction(act, c){
+  if(act === "rename"){
+    var name = prompt("Rename chat", c.title);
+    if(name && name.trim()){
+      c.title = name.trim().slice(0, 120);
+      saveChatToDb(c); renderChatHistory(); chatToast("Chat renamed");
+    }
+  } else if(act === "pin"){
+    var ids = pinnedIds(), i = ids.indexOf(c.id);
+    if(i === -1){ ids.unshift(c.id); chatToast("Chat pinned"); }
+    else { ids.splice(i, 1); chatToast("Chat unpinned"); }
+    try{ localStorage.setItem(pinnedKey(), JSON.stringify(ids)); }catch(e){}
+    renderChatHistory();
+  } else if(act === "share"){
+    var text = chatTranscript(c);
+    if(navigator.share){
+      navigator.share({title: c.title, text: text.slice(0, 4000)}).catch(function(){});
+    } else if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(
+        function(){ chatToast("Chat copied — paste to share"); },
+        function(){ chatToast("Could not copy chat"); });
+    }
+  } else if(act === "text"){
+    downloadChatFile(c, ".txt", "text/plain;charset=utf-8", chatTranscript(c));
+  } else if(act === "pdf"){
+    var w = window.open("", "_blank");
+    if(!w){ chatToast("Allow popups to save as PDF"); return; }
+    w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>" +
+      esc(c.title) + "</title><style>body{font:15px/1.6 system-ui,sans-serif;" +
+      "max-width:760px;margin:40px auto;padding:0 20px;color:#111}" +
+      "h1{font-size:22px}.m{white-space:pre-wrap;margin:0 0 18px}" +
+      ".r{font-weight:700}</style></head><body><h1>" + esc(c.title) + "</h1>" +
+      c.messages.map(function(m){
+        return "<div class='m'><span class='r'>" +
+          (m.role === "user" ? "You" : "Pixora") + ":</span>\n" +
+          esc(m.content || "") + "</div>";
+      }).join("") + "</body></html>");
+    w.document.close(); w.focus();
+    setTimeout(function(){ w.print(); }, 350);
+  } else if(act === "delete"){
+    if(!confirm("Delete this chat?")) return;
+    state.chats = state.chats.filter(function(x){ return x.id !== c.id; });
+    deleteChatFromDb(c.id);
+    var ids2 = pinnedIds().filter(function(x){ return x !== c.id; });
+    try{ localStorage.setItem(pinnedKey(), JSON.stringify(ids2)); }catch(e){}
+    if(state.activeChatId === c.id){
+      state.chatGen++; state.chatBusy = false;
+      state.activeChatId = null; state.chat = [];
+    }
+    renderChat(); renderChatHistory(); chatToast("Chat deleted");
+  }
+}
+function openChatMenu(id, btn){
+  var c = chatById(id);
+  if(!c) return;
+  if(chatMenuEl && chatMenuBtn === btn){ closeChatMenu(); return; }
+  closeChatMenu();
+  applyPinned();
+  var ic = function(d){
+    return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' " +
+      "stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + d + "</svg>";
+  };
+  var items = [
+    ["rename", "Rename", ic("<path d='M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/>")],
+    ["pin", c.pinned ? "Unpin" : "Pin", ic("<path d='M12 17v5'/><path d='M9 3h6l1 7 3 3H5l3-3Z'/>")],
+    ["share", "Share", ic("<circle cx='6' cy='12' r='3'/><circle cx='18' cy='6' r='3'/><circle cx='18' cy='18' r='3'/><path d='m8.6 10.6 6.8-3.2M8.6 13.4l6.8 3.2'/>")],
+    ["text", "As text (.txt)", ic("<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z'/><path d='M14 2v6h6M9 13h6M9 17h6'/>")],
+    ["pdf", "As PDF", ic("<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z'/><path d='M14 2v6h6'/>")],
+    ["delete", "Delete", ic("<path d='M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/>")]
+  ];
+  chatMenuEl = document.createElement("div");
+  chatMenuEl.className = "cx-hmenu"; chatMenuEl.setAttribute("role", "menu");
+  chatMenuEl.innerHTML = items.map(function(it){
+    return "<button type='button' role='menuitem' data-act='" + it[0] + "'" +
+      (it[0] === "delete" ? " class='danger'" : "") + ">" + it[2] + it[1] + "</button>";
+  }).join("");
+  document.body.appendChild(chatMenuEl);
+  var r = btn.getBoundingClientRect(), mw = 224, mh = chatMenuEl.offsetHeight;
+  var left = Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8));
+  var top = r.bottom + 4;
+  if(top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+  chatMenuEl.style.left = left + "px"; chatMenuEl.style.top = top + "px";
+  chatMenuBtn = btn; btn.setAttribute("aria-expanded", "true");
+  chatMenuEl.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-act]") : null;
+    if(!b) return;
+    var act = b.getAttribute("data-act");
+    closeChatMenu();
+    chatMenuAction(act, c);
+  });
+  setTimeout(function(){
+    document.addEventListener("click", chatMenuOutside, true);
+    document.addEventListener("keydown", chatMenuKey, true);
+  }, 0);
+  var first = chatMenuEl.querySelector("button");
+  if(first) first.focus();
+}
+window.openChatMenu = openChatMenu;
+window.closeChatMenu = closeChatMenu;
 function renderChatHistory(){
   var q = ($("chatSearch").value || "").trim().toLowerCase();
+  applyPinned();
   var list = state.chats.filter(function(c){
     return c.messages.length && (!q || c.title.toLowerCase().indexOf(q) !== -1);
-  });
+  }).sort(function(a, b){ return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
   renderChatChips(list);
   $("chatHistory").innerHTML = list.length ? list.map(function(c){
     return "<div class='gpt-hitem" + (c.id === state.activeChatId ? " on" : "") +
       "' data-chat='" + esc(c.id) + "' role='button' tabindex='0'>" +
-      "<span class='t'>" + esc(c.title) + "</span>" +
-      "<button class='del' type='button' data-del='" + esc(c.id) +
-      "' aria-label='Delete chat' title='Delete chat'>" + ICON_TRASH + "</button></div>";
+      "<span class='t'>" + (c.pinned ?
+        "<span class='pinmark'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 17v5'/><path d='M9 3h6l1 7 3 3H5l3-3Z'/></svg></span>" : "") +
+        esc(c.title) + "</span>" +
+      "<button class='del' type='button' data-menu='" + esc(c.id) +
+      "' aria-label='Chat options' aria-haspopup='menu' aria-expanded='false' title='Options'>" +
+      "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='12' r='1'/><circle cx='19' cy='12' r='1'/><circle cx='5' cy='12' r='1'/></svg></button></div>";
   }).join("") : "<div class='gpt-nohist'>" +
     (q ? "No chats match your search." : "No chats yet. Start a new chat above.") + "</div>";
   if(window.syncSideChats) window.syncSideChats();
@@ -9461,6 +9620,8 @@ $("gptScrim").addEventListener("click", function(){ setSidebar(false); });
 setSidebar(false);
 $("chatSearch").addEventListener("input", debounce(renderChatHistory, 120));
 $("chatHistory").addEventListener("click", function(e){
+  var menuBtn = e.target.closest ? e.target.closest("[data-menu]") : null;
+  if(menuBtn){ openChatMenu(menuBtn.getAttribute("data-menu"), menuBtn); return; }
   var del = e.target.closest ? e.target.closest("[data-del]") : null;
   if(del){
     var delId = del.getAttribute("data-del");
