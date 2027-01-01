@@ -8980,8 +8980,8 @@ function chatDbMessages(c){
   });
 }
 function saveChatToDb(c){
-  if(!c || !state.user || !state.token || !c.messages.length) return;
-  sbFetch("/rest/v1/chats?on_conflict=user_id,id", {method: "POST",
+  if(!c || !state.user || !state.token || !c.messages.length) return Promise.resolve();
+  return sbFetch("/rest/v1/chats?on_conflict=user_id,id", {method: "POST",
     prefer: "resolution=merge-duplicates,return=minimal",
     body: {id: c.id, user_id: state.user.id,
       title: String(c.title || "New chat").slice(0, 120),
@@ -8995,8 +8995,8 @@ function deleteChatFromDb(id){
   .catch(function(){});
 }
 function deleteAllChatsFromDb(){
-  if(!state.user || !state.token) return;
-  sbFetch("/rest/v1/chats?user_id=eq." + state.user.id,
+  if(!state.user || !state.token) return Promise.resolve();
+  return sbFetch("/rest/v1/chats?user_id=eq." + state.user.id,
     {method: "DELETE", prefer: "return=minimal"}).catch(function(){});
 }
 window.deleteAllChatsFromDb = deleteAllChatsFromDb;
@@ -11380,6 +11380,32 @@ html[data-theme="dark"] #cxAcctModal .cx-inv-pill.void{color:#fda4af}
 #cxAcctModal .cx-inv-empty .cx-bill-outline{margin-top:12px}
 #cxAcctModal .cx-inv-bill-note{margin:8px 0 0!important;font-size:12px!important;line-height:16px!important;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){#cxAcctModal .cx-inv-search input{transition:none}}
+
+/* Data control: ChatX count tiles + delete details, Pixora real data */
+#cxAcctModal .cx-data-lead{margin:8px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-data-tiles{margin:24px 0 0;display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#cxAcctModal .cx-data-tile{border-radius:12px;background:var(--cx-row,rgba(127,127,127,.08));padding:16px;min-width:0}
+#cxAcctModal .cx-data-tile dt{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#cxAcctModal .cx-data-tile dd{margin:4px 0 0;font-size:24px;line-height:32px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#cxAcctModal .cx-data-tile dd.cx-data-sub{font-size:12px;line-height:16px;font-weight:400;color:var(--muted)}
+#cxAcctModal .cx-data-export{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+#cxAcctModal .cx-data-export h3{margin:0!important}
+#cxAcctModal .cx-data-export p{margin:4px 0 0!important;max-width:640px}
+#cxAcctModal .cx-data-del-title{margin:40px 0 0;font-size:18px;line-height:28px;font-weight:600;color:var(--ink)}
+#cxAcctModal .cx-data-del-list{margin-top:16px;display:grid;gap:16px}
+#cxAcctModal details.cx-data-del{border:1px solid var(--line);border-radius:16px;padding:20px;background:transparent}
+#cxAcctModal details.cx-data-del summary{cursor:pointer;font-size:14px;line-height:20px;font-weight:600;color:var(--ink)}
+#cxAcctModal .cx-data-del-body{margin-top:12px;display:grid;gap:12px;justify-items:start}
+#cxAcctModal .cx-data-del-body p{margin:0!important;max-width:760px}
+#cxAcctModal .cx-data-check{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:20px;color:var(--ink);cursor:pointer}
+#cxAcctModal .cx-data-check input{width:16px;height:16px;margin-top:2px;flex:0 0 auto;accent-color:#e11d48}
+#cxAcctModal .cx-data-rose{border:0;border-radius:10px;background:#e11d48;color:#fff;padding:10px 20px;font:600 14px/20px inherit;cursor:pointer}
+#cxAcctModal .cx-data-rose:hover{background:#be123c}
+#cxAcctModal .cx-data-rose:disabled{opacity:.5;cursor:not-allowed}
+#cxAcctModal .cx-data-account{margin:0!important;font-size:14px!important}
+#cxAcctModal .cx-data-account button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+@media(max-width:900px){#cxAcctModal .cx-data-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#cxAcctModal .cx-data-tiles{grid-template-columns:1fr}}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
@@ -11607,13 +11633,45 @@ html[data-theme="dark"] #cxAcctModal .cx-inv-pill.void{color:#fda4af}
      </div>
     </div></section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="data"><h2>Data control</h2>
-    <div class="cx-acct-card"><h3>Export your data</h3><p>Download your profile, payments, creations list and chats as a JSON file.</p>
-    <button class="cx-acct-save" id="cxExport" type="button">Export data</button></div>
-    <div class="cx-acct-card"><h3>Clear local data</h3><p>Remove creations on this device and delete your saved chat history. Your account and tokens stay.</p>
-    <button class="cx-acct-save cx-ghost" id="cxClearLocal" type="button">Clear creations &amp; chats</button><div class="msg" id="cxDataMsg"></div></div>
-    <div class="cx-acct-card"><h3>Delete account</h3><p id="cxDeleteNote">Permanently delete your account, profile and payments. Type DELETE to confirm.</p>
-    <div class="cx-acct-grid"><div><label for="cxDeleteConfirm">Type DELETE</label><input id="cxDeleteConfirm" autocomplete="off"></div></div>
-    <button class="cx-acct-save cx-danger" id="cxDeleteBtn" type="button" disabled>Delete my account</button><div class="msg" id="cxDeleteMsg"></div></div></section>
+    <p class="cx-data-lead">What Pixora has stored about you, and how to delete it in one go.</p>
+    <dl class="cx-data-tiles">
+     <div class="cx-data-tile"><dt>Chats</dt><dd id="cxDataChats">&mdash;</dd><dd class="cx-data-sub" id="cxDataMessages">&mdash;</dd></div>
+     <div class="cx-data-tile"><dt>Generated media</dt><dd id="cxDataMedia">&mdash;</dd><dd class="cx-data-sub" id="cxDataMediaSize">&mdash;</dd></div>
+     <div class="cx-data-tile"><dt>Uploaded files</dt><dd id="cxDataFiles">&mdash;</dd><dd class="cx-data-sub" id="cxDataFilesSize">&mdash;</dd></div>
+     <div class="cx-data-tile"><dt>Saved prompts</dt><dd id="cxDataPrompts">0</dd><dd class="cx-data-sub">No saved prompts on Pixora</dd></div>
+     <div class="cx-data-tile"><dt>Support requests</dt><dd id="cxDataSupport">&mdash;</dd><dd class="cx-data-sub" id="cxDataSupportSub">Sent from Support &amp; feedback</dd></div>
+     <div class="cx-data-tile"><dt>Account since</dt><dd id="cxDataSince">&mdash;</dd><dd class="cx-data-sub" id="cxDataLastLogin">&mdash;</dd></div>
+    </dl>
+    <div class="cx-acct-card cx-data-export"><div><h3>Export your data</h3>
+     <p>Download your profile, payments, creations list, chats, settings and billing address as a JSON file.</p></div>
+     <div><button class="cx-acct-save" id="cxExport" type="button">Export data</button>
+     <div class="msg" id="cxExportMsg"></div></div></div>
+    <h3 class="cx-data-del-title">Delete</h3>
+    <div class="cx-data-del-list">
+     <details class="cx-data-del"><summary>Delete all chats</summary>
+      <div class="cx-data-del-body">
+       <p>Removes all conversations with messages and attachments from your account. Media you created stays under Account &rsaquo; Media unless you tick the box below. Tokens, settings and prompts remain.</p>
+       <label class="cx-data-check"><input type="checkbox" id="cxDelChatsMedia">Also delete all media in them</label>
+       <label class="cx-data-check"><input type="checkbox" id="cxDelChatsConfirm">Yes, delete permanently. This cannot be undone.</label>
+       <button class="cx-data-rose" id="cxDelChatsBtn" type="button" disabled>Delete all chats</button>
+       <div class="msg" id="cxDelChatsMsg"></div>
+      </div></details>
+     <details class="cx-data-del"><summary>Delete all media</summary>
+      <div class="cx-data-del-body">
+       <p>Removes all generated images and videos saved on this device. Your chats and account stay.</p>
+       <label class="cx-data-check"><input type="checkbox" id="cxDelMediaConfirm">Yes, delete permanently. This cannot be undone.</label>
+       <button class="cx-data-rose" id="cxDelMediaBtn" type="button" disabled>Delete all media</button>
+       <div class="msg" id="cxDelMediaMsg"></div>
+      </div></details>
+     <details class="cx-data-del"><summary>Delete all uploaded files</summary>
+      <div class="cx-data-del-body">
+       <p>Removes file attachments from your chats and any files waiting in the message box. The text of your chats stays readable.</p>
+       <label class="cx-data-check"><input type="checkbox" id="cxDelFilesConfirm">Yes, delete permanently. This cannot be undone.</label>
+       <button class="cx-data-rose" id="cxDelFilesBtn" type="button" disabled>Delete all files</button>
+       <div class="msg" id="cxDelFilesMsg"></div>
+      </div></details>
+     <p class="cx-data-account">You can delete the whole account under <button type="button" data-cxacct-tab="profile">Profile and settings</button>.</p>
+    </div></section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="support"><h2>Support &amp; feedback</h2>
     <div class="cx-acct-card"><h3>Send feedback</h3>
     <div class="cx-acct-grid"><div><label for="cxFbCat">Category</label><select id="cxFbCat"><option value="feedback">Feedback</option><option value="bug">Bug report</option><option value="payment">Payment help</option><option value="account">Account help</option><option value="other">Other</option></select></div></div>
@@ -12201,27 +12259,170 @@ html[data-theme="dark"] #cxAcctModal .cx-inv-pill.void{color:#fda4af}
      setTimeout(function(){btn.textContent="Save";},2500);
    });
  });
- document.getElementById("cxExport").addEventListener("click",function(){
-   var data={exported_at:new Date().toISOString(),profile:state.profile,
-     email:state.user&&state.user.email,payments:state.myPayments||[],
-     creations:window.loadCreations?loadCreations():[],chats:state.chats||[]};
-   downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"pixora-my-data.json");
- });
- document.getElementById("cxClearLocal").addEventListener("click",function(){
-   try{localStorage.removeItem(creationsKey());}catch(e){}
-   state.chats=[];state.chat=[];state.activeChatId=null;
-   if(window.deleteAllChatsFromDb)deleteAllChatsFromDb();
-   if(window.renderCreations)try{renderCreations();}catch(e){}
+ function cxBytes(n){
+   n=Number(n)||0;
+   if(n<1024)return n+" B";
+   if(n<1048576)return (n/1024).toFixed(n<10240?1:0)+" KB";
+   return (n/1048576).toFixed(n<10485760?1:0)+" MB";
+ }
+ function cxDataStats(){
+   var chats=(state.chats||[]).filter(function(c){return c.messages&&c.messages.length;});
+   var messages=0,files=0,fileBytes=0;
+   chats.forEach(function(c){messages+=c.messages.length;
+     c.messages.forEach(function(m){(m.attachments||[]).forEach(function(a){
+       files++;fileBytes+=Number(a.size)||0;});});});
+   (state.chatAttachments||[]).forEach(function(a){files++;fileBytes+=Number(a.size)||0;});
+   var media=window.loadCreations?loadCreations():[],mediaBytes=0;
+   media.forEach(function(c){
+     var u=String(c.url||"");
+     if(u.indexOf("data:")===0){
+       var b64=u.slice(u.indexOf(",")+1);
+       mediaBytes+=Math.floor(b64.length*3/4);
+     }else mediaBytes+=u.length;
+   });
+   return {chats:chats,messages:messages,files:files,fileBytes:fileBytes,
+     media:media,mediaBytes:mediaBytes};
+ }
+ function cxFmtDay(v){
+   if(!v)return "\u2014";
+   var d=new Date(v);if(isNaN(d))return "\u2014";
+   return ("0"+d.getDate()).slice(-2)+"."+("0"+(d.getMonth()+1)).slice(-2)+"."+d.getFullYear();
+ }
+ function renderData(){
+   var st=cxDataStats();
+   document.getElementById("cxDataChats").textContent=st.chats.length;
+   document.getElementById("cxDataMessages").textContent=
+     st.messages+" message"+(st.messages===1?"":"s");
+   document.getElementById("cxDataMedia").textContent=st.media.length;
+   document.getElementById("cxDataMediaSize").textContent=
+     cxBytes(st.mediaBytes)+" on this device";
+   document.getElementById("cxDataFiles").textContent=st.files;
+   document.getElementById("cxDataFilesSize").textContent=cxBytes(st.fileBytes);
+   document.getElementById("cxDataPrompts").textContent="0";
+   var since=(state.profile&&state.profile.created_at)||
+     (state.user&&state.user.created_at);
+   document.getElementById("cxDataSince").textContent=cxFmtDay(since);
+   var last=state.user&&state.user.last_sign_in_at;
+   document.getElementById("cxDataLastLogin").textContent=last?
+     "Last login "+cxFmtDay(last)+" "+
+       new Date(last).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):
+     "Last login \u2014";
+   var sup=document.getElementById("cxDataSupport"),
+       sub=document.getElementById("cxDataSupportSub");
+   if(state.user&&isAdmin()){
+     sbFetch("/rest/v1/feedback?select=id&user_id=eq."+state.user.id)
+     .then(function(rows){sup.textContent=(rows||[]).length;sub.textContent="Sent from Support & feedback";})
+     .catch(function(){sup.textContent="\u2014";});
+   }else{
+     sup.textContent="\u2014";
+     sub.textContent="Count is not shown for privacy";
+   }
+ }
+ function cxDataRefreshViews(){
    if(window.renderChatHistory)try{renderChatHistory();}catch(e){}
-   cxMsg(document.getElementById("cxDataMsg"),"Creations and chat history cleared.","ok");
+   if(window.syncSideChats)try{syncSideChats();}catch(e){}
+   if(window.renderChat)try{renderChat();}catch(e){}
+   if(window.renderCreations)try{renderCreations();}catch(e){}
+   if(window.renderHomePreview)try{renderHomePreview();}catch(e){}
+   if(window.renderRecentEdits)try{renderRecentEdits();}catch(e){}
+   try{renderMedia();}catch(e){}
+   renderData();
+ }
+ document.getElementById("cxExport").addEventListener("click",function(){
+   var btn=this,out=document.getElementById("cxExportMsg");
+   btn.disabled=true;btn.textContent="Preparing\u2026";cxMsg(out,"Preparing your export\u2026");
+   var chats=(state.chats||[]).map(function(c){return {id:c.id,title:c.title,
+     messages:(c.messages||[]).map(function(m){return {role:m.role,
+       content:m.content,attachments:(m.attachments||[]).map(function(a){
+         return {kind:a.kind,name:a.name,size:a.size};})};})};});
+   var settings={},billing=null;
+   try{settings=JSON.parse(localStorage.getItem("pixoraAcctSettings")||"{}");}catch(e){}
+   try{billing=JSON.parse(localStorage.getItem(
+     "pixoraBilling_"+(state.user?state.user.id:"guest"))||"null");}catch(e){}
+   if(!billing&&state.user&&state.user.user_metadata)
+     billing=state.user.user_metadata.billing_address||null;
+   var data={exported_at:new Date().toISOString(),profile:state.profile,
+     email:state.user&&state.user.email,
+     account_since:(state.profile&&state.profile.created_at)||
+       (state.user&&state.user.created_at)||null,
+     payments:state.myPayments||[],
+     creations:(window.loadCreations?loadCreations():[]).map(function(c){
+       return {id:c.id,type:c.type,url:c.url,ts:c.ts,prompt:c.prompt||null,
+         model:c.model||null,fav:!!c.fav};}),
+     chats:chats,settings:settings,billing_address:billing};
+   downloadBlob(new Blob([JSON.stringify(data,null,2)],
+     {type:"application/json"}),"pixora-my-data.json");
+   btn.disabled=false;btn.textContent="Export data";
+   cxMsg(out,"Export downloaded \u2713","ok");
  });
- document.getElementById("cxDeleteConfirm").addEventListener("input",function(){
-   document.getElementById("cxDeleteBtn").disabled=this.value.trim()!=="DELETE"||isAdmin();
-   if(isAdmin())document.getElementById("cxDeleteNote").textContent="This is the admin account, so it cannot be deleted here.";
+ [["cxDelChatsConfirm","cxDelChatsBtn"],
+  ["cxDelMediaConfirm","cxDelMediaBtn"],
+  ["cxDelFilesConfirm","cxDelFilesBtn"]].forEach(function(pair){
+   document.getElementById(pair[0]).addEventListener("change",function(){
+     document.getElementById(pair[1]).disabled=!this.checked;
+   });
  });
- document.getElementById("cxDeleteBtn").addEventListener("click",function(){
-   var c=document.getElementById("deleteConfirm"),b=document.getElementById("deleteAccountBtn");
-   if(c&&b){c.value="DELETE";c.dispatchEvent(new Event("input"));closeAcct();b.click();}
+ document.getElementById("cxDelChatsBtn").addEventListener("click",function(){
+   var btn=this,out=document.getElementById("cxDelChatsMsg"),
+       alsoMedia=document.getElementById("cxDelChatsMedia").checked;
+   if(!confirm("Permanently delete all chats"+(alsoMedia?" and all media":"")+
+     "? This cannot be undone."))return;
+   btn.disabled=true;btn.textContent="Deleting\u2026";cxMsg(out,"Deleting chats\u2026");
+   Promise.resolve(window.deleteAllChatsFromDb?deleteAllChatsFromDb():null)
+   .then(function(){
+     state.chats=[];state.chat=[];state.activeChatId=null;state.chatAttachments=[];
+     if(window.renderAttachChips)try{renderAttachChips();}catch(e){}
+     try{localStorage.removeItem("pixoraPinned:"+
+       (state.user?state.user.id:"anon"));}catch(e){}
+     if(alsoMedia&&window.saveCreations)saveCreations([]);
+     document.getElementById("cxDelChatsConfirm").checked=false;
+     document.getElementById("cxDelChatsMedia").checked=false;
+     btn.textContent="Delete all chats";
+     cxMsg(out,"All chats deleted"+(alsoMedia?" and media deleted":"")+".","ok");
+     cxDataRefreshViews();
+   }).catch(function(){
+     btn.disabled=false;btn.textContent="Delete all chats";
+     cxMsg(out,"Chats could not be deleted. Nothing was removed. Try again.","err");
+   });
+ });
+ document.getElementById("cxDelMediaBtn").addEventListener("click",function(){
+   var btn=this,out=document.getElementById("cxDelMediaMsg");
+   if(!confirm("Permanently delete all media on this device? This cannot be undone."))return;
+   btn.disabled=true;btn.textContent="Deleting\u2026";
+   if(window.saveCreations)saveCreations([]);
+   document.getElementById("cxDelMediaConfirm").checked=false;
+   btn.textContent="Delete all media";
+   cxMsg(out,"All media deleted from this device.","ok");
+   cxDataRefreshViews();
+ });
+ document.getElementById("cxDelFilesBtn").addEventListener("click",function(){
+   var btn=this,out=document.getElementById("cxDelFilesMsg");
+   if(!confirm("Permanently delete all uploaded file attachments? Chat text will stay."))return;
+   var snapshot=JSON.stringify(state.chats||[]),
+       pending=state.chatAttachments||[];
+   btn.disabled=true;btn.textContent="Deleting\u2026";cxMsg(out,"Deleting files\u2026");
+   (state.chats||[]).forEach(function(c){
+     (c.messages||[]).forEach(function(m){m.attachments=[];});});
+   state.chatAttachments=[];
+   var saves=(state.chats||[]).filter(function(c){
+     return c.messages&&c.messages.length;}).map(function(c){
+       return Promise.resolve(window.saveChatToDb?saveChatToDb(c):null);});
+   Promise.all(saves).then(function(){
+     if(window.renderAttachChips)try{renderAttachChips();}catch(e){}
+     document.getElementById("cxDelFilesConfirm").checked=false;
+     btn.textContent="Delete all files";
+     cxMsg(out,"All uploaded files deleted. Chat text stays.","ok");
+     cxDataRefreshViews();
+   }).catch(function(){
+     try{state.chats=JSON.parse(snapshot);}catch(e){}
+     state.chatAttachments=pending;
+     var act=(state.chats||[]).filter(function(c){
+       return c.id===state.activeChatId;})[0];
+     state.chat=act?act.messages:[];
+     btn.disabled=false;btn.textContent="Delete all files";
+     cxMsg(out,"Files could not be deleted everywhere. Try again.","err");
+     cxDataRefreshViews();
+   });
  });
  document.getElementById("cxFbBtn").addEventListener("click",function(){
    var m=document.getElementById("cxFbMsg").value.trim(),out=document.getElementById("cxFbOut");
@@ -12234,7 +12435,7 @@ html[data-theme="dark"] #cxAcctModal .cx-inv-pill.void{color:#fda4af}
    .catch(function(){cxMsg(out,"Could not send. Use Open policies → Contact to reach support.","err");})
    .then(function(){document.getElementById("cxFbBtn").disabled=false;});
  });
- var cxRender={media:renderMedia,credits:renderCredits,buy:renderBuy,invoices:renderInvoices};
+ var cxRender={media:renderMedia,credits:renderCredits,buy:renderBuy,invoices:renderInvoices,data:renderData};
  modal.querySelectorAll("[data-cxacct]").forEach(function(b){b.addEventListener("click",function(){
    var k=b.getAttribute("data-cxacct");if(cxRender[k])try{cxRender[k]();}catch(e){}
  });});
