@@ -8842,6 +8842,7 @@ var ICON_REGEN = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' str
 var ICON_SPEAK = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M11 5 6 9H3v6h3l5 4z'/><path d='M15.5 8.5a5 5 0 0 1 0 7'/><path d='M18.4 5.6a9 9 0 0 1 0 12.8'/></svg>";
 var ICON_EDIT = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/></svg>";
 var ICON_TRASH = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><path d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/></svg>";
+var ICON_DOWNLOAD = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v12'/><path d='m7 11 5 5 5-5'/><path d='M4 21h16'/></svg>";
 var ICON_SEND = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5M5 12l7-7 7 7'/></svg>";
 var ICON_STOP = "<svg viewBox='0 0 24 24' fill='currentColor'><rect x='7' y='7' width='10' height='10' rx='2'/></svg>";
 
@@ -9178,12 +9179,16 @@ function renderChat(){
         "<button type='button' data-udel='" + i + "' aria-label='Delete' title='Delete'>" + ICON_TRASH + "</button>" +
         "</div></div>";
     }
+    var tok = Math.max(1, Math.ceil(String(m.content || "").length / 4));
     return "<div class='gpt-msg assistant'><div class='gpt-md'>" + mdToHtml(m.content) + "</div>" +
       "<div class='gpt-actions'>" +
       "<button type='button' data-copy='" + i + "' aria-label='Copy' title='Copy'>" + ICON_COPY + "</button>" +
-      (i === lastAssistant && !state.chatBusy
-        ? "<button type='button' data-regen='1' aria-label='Regenerate response' title='Regenerate'>" + ICON_REGEN + "</button>"
-        : "") +
+      "<button type='button' data-adownload='" + i + "' aria-label='Download' title='Download'>" + ICON_DOWNLOAD + "</button>" +
+      "<button type='button' data-aspeak='" + i + "' aria-label='Read aloud' title='Read aloud'>" + ICON_SPEAK + "</button>" +
+      "<button type='button' data-regen='" + i + "' aria-label='Regenerate response' title='Regenerate'" +
+        (state.chatBusy ? " disabled" : "") + ">" + ICON_REGEN + "</button>" +
+      "<button type='button' data-adel='" + i + "' aria-label='Delete' title='Delete'>" + ICON_TRASH + "</button>" +
+      "<span class='gpt-meta'>Pixora Chat \u00b7 " + tok + " tokens</span>" +
       "</div></div>";
   }).join("") + (state.chatBusy
     ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span><span class='dot'></span><span class='dot'></span> Thinking…</div></div>" : "");
@@ -9995,7 +10000,71 @@ $("chatLog").addEventListener("click", function(e){
     chatToast("Message deleted");
     return;
   }
-  if(t.closest && t.closest("[data-regen]")) regenerateChat();
+  var aDl = t.closest ? t.closest("[data-adownload]") : null;
+  if(aDl){
+    var dm = state.chat[Number(aDl.getAttribute("data-adownload"))];
+    if(dm){
+      var blob = new Blob([dm.content], {type:"text/plain;charset=utf-8"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "pixora-response.txt";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    }
+    return;
+  }
+  var aSpeak = t.closest ? t.closest("[data-aspeak]") : null;
+  if(aSpeak){
+    var am = state.chat[Number(aSpeak.getAttribute("data-aspeak"))];
+    if(!am) return;
+    if(!("speechSynthesis" in window)){ chatToast("Read aloud is not supported on this device"); return; }
+    if(window.speechSynthesis.speaking){
+      window.speechSynthesis.cancel();
+      document.querySelectorAll(".gpt-actions button.speaking").forEach(function(b){ b.classList.remove("speaking"); });
+      return;
+    }
+    var clean = String(am.content).replace(/```[\s\S]*?```/g, " code block ")
+      .replace(/[#>*_`~|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 2000);
+    var au = new SpeechSynthesisUtterance(clean);
+    au.lang = document.documentElement.lang || "en";
+    aSpeak.classList.add("speaking");
+    au.onend = au.onerror = function(){ aSpeak.classList.remove("speaking"); };
+    window.speechSynthesis.speak(au);
+    return;
+  }
+  var aDel = t.closest ? t.closest("[data-adel]") : null;
+  if(aDel){
+    if(state.chatBusy){ chatToast("Wait for the reply to finish first"); return; }
+    var adi = Number(aDel.getAttribute("data-adel"));
+    if(!state.chat[adi]) return;
+    if(!confirm("Delete this message?")) return;
+    state.chat.splice(adi, 1);
+    var ac = activeChat();
+    if(ac && !ac.messages.length){
+      state.chats = state.chats.filter(function(c){ return c.id !== ac.id; });
+      deleteChatFromDb(ac.id);
+      state.activeChatId = null;
+      state.chat = [];
+    } else if(ac){
+      saveChatToDb(ac);
+    }
+    renderChat(); renderChatHistory();
+    chatToast("Message deleted");
+    return;
+  }
+  var regenBtn = t.closest ? t.closest("[data-regen]") : null;
+  if(regenBtn){
+    if(state.chatBusy) return;
+    var ri = Number(regenBtn.getAttribute("data-regen"));
+    if(!isNaN(ri) && ri < state.chat.length - 1){
+      if(!confirm("Regenerate from here? Later messages will be removed.")) return;
+      state.chat.length = ri;
+      renderChat(); renderChatHistory();
+      msg("chatMsg", "");
+      askAssistant();
+    } else {
+      regenerateChat();
+    }
+  }
 });
 $("chatPlusBtn").addEventListener("click", function(e){
   e.stopPropagation(); toggleMenu("plusMenu");
@@ -10966,6 +11035,16 @@ html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
 .cx-danger{background:#d92d20!important;color:#fff!important}
 .cx-ghost{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line-strong)!important}
 @media(max-width:900px){.cx-acct{grid-template-columns:1fr;height:94dvh}.cx-acct-nav{flex-direction:row;flex-wrap:wrap;padding:70px 16px 8px}.cx-acct-nav button{width:auto;font-size:15px;padding:10px 12px}.cx-acct-main{padding:20px}.cx-acct-grid{grid-template-columns:1fr}.cx-acct-main h2{font-size:28px}}
+.gpt-msg.assistant{padding-left:0!important}
+.gpt-msg.assistant::before,.gpt-msg.assistant::after{display:none!important;content:none!important}
+.gpt-actions{display:flex;align-items:center;gap:14px;margin-top:16px;padding-left:6px}
+.gpt-actions button{width:32px;height:32px;border:0;background:transparent;color:#5b6472;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.gpt-actions button:hover{background:var(--hover);color:var(--ink)}
+.gpt-actions button:disabled{opacity:.45;cursor:default}
+.gpt-actions button.speaking{color:#00a884}
+.gpt-actions svg{width:19px;height:19px}
+.gpt-meta{margin-left:10px;font-size:14.5px;color:#8a94a6;white-space:nowrap}
+html[data-theme="dark"] .gpt-actions button{color:#9aa3b2}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
