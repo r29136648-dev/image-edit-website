@@ -16865,6 +16865,34 @@ html[data-theme="dark"] #cxEditUserModal .cx-acct-save{background:#fff;color:#11
  #cxEditUserModal .cx-acct-grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){#cxEditUserModal .cx-acct-grid input{transition:none}}
+/* Popup nav: grey selected state like profile popup, never a green focus border */
+#cxAcctModal .cx-acct-nav button,#cxAdminModal .cx-acct-nav button,#cxEditUserModal .cx-acct-nav button{border:0!important;outline:none!important;box-shadow:none!important}
+#cxAcctModal .cx-acct-nav button.on,#cxAdminModal .cx-acct-nav button.on,#cxEditUserModal .cx-acct-nav button.on,
+#cxAcctModal .cx-acct-nav button:focus-visible,#cxAdminModal .cx-acct-nav button:focus-visible,#cxEditUserModal .cx-acct-nav button:focus-visible{background:var(--hover)!important;color:var(--ink)!important;outline:none!important;box-shadow:none!important}
+/* Disabled / readonly fields in profile, Admin and Edit User popups: no-entry cursor + icon on hover */
+#cxAcctModal input[readonly]:not([type="checkbox"]):not([type="radio"]),#cxAdminModal input[readonly]:not([type="checkbox"]):not([type="radio"]),#cxEditUserModal input[readonly]:not([type="checkbox"]):not([type="radio"]),
+#cxAcctModal input:disabled:not([type="checkbox"]):not([type="radio"]),#cxAdminModal input:disabled:not([type="checkbox"]):not([type="radio"]),#cxEditUserModal input:disabled:not([type="checkbox"]):not([type="radio"]),
+#cxAcctModal textarea[readonly],#cxAdminModal textarea[readonly],#cxEditUserModal textarea[readonly],
+#cxAcctModal textarea:disabled,#cxAdminModal textarea:disabled,#cxEditUserModal textarea:disabled,
+#cxAcctModal select:disabled,#cxAdminModal select:disabled,#cxEditUserModal select:disabled{
+ cursor:not-allowed!important;padding-right:38px!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3ad' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M5.6 5.6l12.8 12.8'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:16px 16px!important}
+#cxAcctModal textarea[readonly],#cxAdminModal textarea[readonly],#cxEditUserModal textarea[readonly],
+#cxAcctModal textarea:disabled,#cxAdminModal textarea:disabled,#cxEditUserModal textarea:disabled{background-position:right 12px top 12px!important}
+#cxAcctModal input[readonly]:hover,#cxAdminModal input[readonly]:hover,#cxEditUserModal input[readonly]:hover,
+#cxAcctModal input:disabled:hover,#cxAdminModal input:disabled:hover,#cxEditUserModal input:disabled:hover,
+#cxAcctModal textarea[readonly]:hover,#cxAdminModal textarea[readonly]:hover,#cxEditUserModal textarea[readonly]:hover,
+#cxAcctModal textarea:disabled:hover,#cxAdminModal textarea:disabled:hover,#cxEditUserModal textarea:disabled:hover,
+#cxAcctModal select:disabled:hover,#cxAdminModal select:disabled:hover,#cxEditUserModal select:disabled:hover{
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e11d48' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M5.6 5.6l12.8 12.8'/%3E%3C/svg%3E")!important}
+#cxAcctModal input[readonly]:focus,#cxAdminModal input[readonly]:focus,#cxEditUserModal input[readonly]:focus,
+#cxAcctModal textarea[readonly]:focus,#cxAdminModal textarea[readonly]:focus,#cxEditUserModal textarea[readonly]:focus{border-color:#d8dde3!important;box-shadow:none!important;outline:none!important}
+html[data-theme="dark"] #cxAcctModal input[readonly]:focus,html[data-theme="dark"] #cxAdminModal input[readonly]:focus,html[data-theme="dark"] #cxEditUserModal input[readonly]:focus,
+html[data-theme="dark"] #cxAcctModal textarea[readonly]:focus,html[data-theme="dark"] #cxAdminModal textarea[readonly]:focus,html[data-theme="dark"] #cxEditUserModal textarea[readonly]:focus{border-color:rgba(255,255,255,.22)!important}
+#cxAcctModal button:disabled,#cxAdminModal button:disabled,#cxEditUserModal button:disabled,
+#cxAcctModal input[type="checkbox"]:disabled,#cxAdminModal input[type="checkbox"]:disabled,#cxEditUserModal input[type="checkbox"]:disabled,
+#cxAcctModal input[type="radio"]:disabled,#cxAdminModal input[type="radio"]:disabled,#cxEditUserModal input[type="radio"]:disabled{cursor:not-allowed!important}
 </style>
 <div id="cxEditUserModal" class="hidden" role="dialog" aria-modal="true" aria-label="Edit user">
  <div class="cx-acct">
