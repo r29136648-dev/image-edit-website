@@ -4179,6 +4179,7 @@ img,video,canvas,iframe{max-width:100%}
     document.body&&document.body.classList.add("cx-modal-open");
     var t=document.getElementById("tabLogin"); if(t)t.click();
     var shell=document.getElementById("vizlunaLoading"); if(shell)shell.remove();
+    window._vizlunaAuthOpenedOnce=true;
     return true;
   }
   if(tryOpen()) return;
@@ -12286,16 +12287,19 @@ else initSetup();
     var t=document.getElementById(tabId);if(t)t.click();
     var e=document.getElementById(tabId==="tabRegister"?"authName":"authEmail");
     if(e)setTimeout(function(){e.focus();},80);}
-  function closeAuth(){if(av)av.classList.remove("cx-auth-open");
+  function closeAuth(ev){if(ev){ev.preventDefault();ev.stopPropagation();}
+    window._vizlunaAuthClosedAt=Date.now();
+    if(av)av.classList.remove("cx-auth-open");
     document.body.classList.remove("cx-modal-open");}
+  function justClosed(){return Date.now()-(window._vizlunaAuthClosedAt||0)<600;}
   if(av)av.addEventListener("click",function(ev){
     if(av.classList.contains("cx-auth-open")&&!ev.target.closest(".auth-card")&&
        !ev.target.closest("[data-auth-open]")&&
        !ev.target.closest(".landing-top"))closeAuth();});
   document.addEventListener("keydown",function(ev){
     if(ev.key==="Escape"&&av&&av.classList.contains("cx-auth-open"))closeAuth();});
-  if(hl)hl.addEventListener("click",function(){openAuth("tabLogin");});
-  if(hs)hs.addEventListener("click",function(){openAuth("tabRegister");});
+  if(hl)hl.addEventListener("click",function(ev){if(justClosed()){ev.preventDefault();ev.stopPropagation();return;}openAuth("tabLogin");});
+  if(hs)hs.addEventListener("click",function(ev){if(justClosed()){ev.preventDefault();ev.stopPropagation();return;}openAuth("tabRegister");});
   var bk=document.getElementById("cxAuthBack");
   if(bk)bk.addEventListener("click",closeAuth);
   if(av){
@@ -18872,6 +18876,7 @@ body.cx-side-collapsed .cx-tools-empty{display:none!important}
 document.addEventListener("click",function(ev){
  var a=ev.target.closest("[data-auth-open]");if(!a)return;
  ev.preventDefault();ev.stopPropagation();
+ if(Date.now()-(window._vizlunaAuthClosedAt||0)<600)return;
  var app=document.getElementById("appView");
  if(app&&!app.classList.contains("hidden")){if(window.switchView)switchView("chat");window.scrollTo(0,0);return;}
  var av=document.getElementById("authView");if(!av)return;
@@ -19417,7 +19422,7 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
       if(saved){view=saved.view;tool=saved.tool;} }
   }catch(e){}
   if(!view && !tool) return;
-  var done=false, tries=0, authOpened=false;
+  var done=false, tries=0, authOpened=!!window._vizlunaAuthOpenedOnce;
   function clearPending(){ try{sessionStorage.removeItem("vizlunaPendingTool");}catch(e){} }
   function openSignup(){
     var av=document.getElementById("authView");
@@ -19445,7 +19450,7 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
       var av=document.getElementById("authView");
       /* No saved session: login/signup immediately, never show landing.
          Saved session: brief grace for restore, then signup. */
-      if(av && !av.classList.contains("hidden") && (!hasSavedSession() || tries>=4)) openSignup();
+      if(!authOpened && av && !av.classList.contains("hidden") && (!hasSavedSession() || tries>=4)) openSignup();
       if(tries>600){ clearInterval(iv); } /* keep waiting through OTP/Google */
       return;
     }
