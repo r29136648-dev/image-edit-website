@@ -10849,33 +10849,37 @@ function validateSettings(){
     return settingsValidationError("setFreeEdits",
       "Enter free tokens in multiples of 10 (for example 50).");
   var upi = String($("setUpi").value || "").trim();
-  if(upi.length > 100 ||
-      !/^[A-Za-z0-9][A-Za-z0-9._-]{1,}@[A-Za-z][A-Za-z0-9.-]{1,}$/.test(upi))
+  var _base = _settingsBaseline || {};
+  if(upi !== (_base.upi||"") && (upi.length > 100 ||
+      !/^[A-Za-z0-9][A-Za-z0-9._-]{1,}@[A-Za-z][A-Za-z0-9.-]{1,}$/.test(upi)))
     return settingsValidationError("setUpi",
       "Enter a valid UPI ID, for example yourname@okhdfcbank.");
   var note = String($("setPayNote").value || "").trim();
-  if(note.length > 200 || /[\u0000-\u001f\u007f]/.test(note))
+  if(note !== (_base.note||"") && (note.length > 200 || /[\u0000-\u001f\u007f]/.test(note)))
     return settingsValidationError("setPayNote",
       "Payment note must be 200 characters or less.");
   var provider = state.providerChoice || "auto";
   var cfAccount = String($("setCfAccount").value || "").trim();
   var cfToken = String($("setCfToken").value || "").trim();
   var agnesKey = String($("setAgnesKey").value || "").trim();
-  if((provider === "cloudflare" || provider === "auto" || cfToken) &&
+  if((provider !== (_base.provider||provider) || cfAccount !== (_base.cfAccount||"") || cfToken) &&
+      (provider === "cloudflare" || provider === "auto" || cfToken) &&
       !/^[A-Za-z0-9_-]{8,64}$/.test(cfAccount))
     return settingsValidationError("setCfAccount",
       "Enter the Cloudflare Account ID for Cloudflare / Auto.");
   if(cfToken && (cfToken.length < 20 || cfToken.length > 500 || /\s/.test(cfToken)))
     return settingsValidationError("setCfToken",
       "Paste the full Cloudflare API Token without spaces, or leave it blank to keep the saved token.");
-  if((provider === "cloudflare" || provider === "auto") &&
+  if(provider !== (_base.provider||provider) &&
+      (provider === "cloudflare" || provider === "auto") &&
       !cfToken && !state.cloudflareReady)
     return settingsValidationError("setCfToken",
       "Paste the Cloudflare API Token for Cloudflare / Auto, or choose Agnes.");
   if(agnesKey && (agnesKey.length < 10 || agnesKey.length > 500 || /\s/.test(agnesKey)))
     return settingsValidationError("setAgnesKey",
       "Paste the full Agnes key without spaces, or leave it blank to keep the saved key.");
-  if((provider === "agnes" || provider === "auto") &&
+  if(provider !== (_base.provider||provider) &&
+      (provider === "agnes" || provider === "auto") &&
       !agnesKey && !state.hasAgnesKey)
     return settingsValidationError("setAgnesKey",
       "Paste the Agnes key for Agnes / Auto.");
@@ -10902,7 +10906,9 @@ function saveSettings(){
   _settingsBusy = true;
   updateSettingsSaveState();
   msg("settingsMsg", "Saving settings...");
-  sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:body}).then(function(){
+  sbFetch("/rest/v1/settings?id=eq.1&select=id,free_edits_default,upi_id,payment_note,email_confirmation,photo_provider,cloudflare_account_id", {method:"PATCH", body:body, prefer:"return=representation"}).then(function(rows){
+    if(!rows || !rows.length || Number(rows[0].free_edits_default) !== v.freeTokens/10)
+      throw new Error("Settings were not saved in the database (no row updated). Your admin session may have expired — log out, log in again, then save.");
     state.settings = Object.assign({}, state.settings || {}, {
       photo_provider: v.provider,
       cloudflare_account_id: v.cfAccount,
@@ -10933,7 +10939,9 @@ function saveSettings(){
       delete body.photo_provider;
       delete body.cloudflare_account_id;
       delete body.cloudflare_api_token;
-      return sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:body}).then(function(){
+      return sbFetch("/rest/v1/settings?id=eq.1&select=id,free_edits_default,upi_id,payment_note", {method:"PATCH", body:body, prefer:"return=representation"}).then(function(rows){
+        if(!rows || !rows.length || Number(rows[0].free_edits_default) !== v.freeTokens/10)
+          throw new Error("Settings were not saved in the database (no row updated). Log out, log in again, then save.");
         state.settings = Object.assign({}, state.settings || {}, {
           free_edits_default: v.freeTokens / 10,
           upi_id: v.upi,
