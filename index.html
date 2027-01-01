@@ -11166,6 +11166,66 @@ html[data-theme="dark"] #cxAcctModal .cx-acct-delete h3{color:#fda4af!important}
 #cxAcctModal .cx-acct-delbtn:hover{background:#be123c!important}
 #cxAcctModal .cx-acct-delbtn:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:900px){#cxAcctModal .cx-acct{grid-template-columns:1fr!important;padding:24px!important;row-gap:16px}#cxAcctModal .cx-acct-nav{flex-direction:row!important;overflow-x:auto!important}#cxAcctModal .cx-acct-nav button{width:auto!important}#cxAcctModal .cx-acct-nav button.cx-acct-gochat{margin-top:0!important}#cxAcctModal .cx-pw-grid{grid-template-columns:1fr!important}#cxAcctModal .cx-acct-span2{grid-column:auto}}
+
+/* My media exact ChatX account gallery: head, filter card, toolbar, grid, detail dialog */
+#cxAcctModal .cx-media-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+#cxAcctModal .cx-media-head h2{margin:0!important}
+#cxAcctModal .cx-media-lead{margin:4px 0 0!important;max-width:672px;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-media-count{margin:0!important;font-size:14px!important;line-height:20px!important;color:var(--muted);white-space:nowrap}
+#cxAcctModal .cx-media-filters{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--cx-main)}
+#cxAcctModal .cx-media-seg{display:flex;flex-shrink:0;gap:4px;border-radius:12px;background:var(--cx-row);padding:4px}
+#cxAcctModal .cx-media-seg button{border:0;background:transparent;white-space:nowrap;border-radius:8px;padding:6px 12px;font:500 14px/20px inherit;color:var(--muted);cursor:pointer}
+#cxAcctModal .cx-media-seg button[aria-pressed="true"]{background:var(--cx-main);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+#cxAcctModal .cx-media-fav{display:flex;flex-shrink:0;align-items:center;gap:6px;white-space:nowrap;border-radius:12px;border:1px solid var(--line-strong);background:transparent;padding:8px 12px;font:500 14px/20px inherit;color:var(--muted);cursor:pointer}
+#cxAcctModal .cx-media-fav:hover{color:var(--ink)}
+#cxAcctModal .cx-media-fav svg{width:16px;height:16px}
+#cxAcctModal .cx-media-fav[aria-pressed="true"]{border-color:#fbbf24;color:var(--ink)}
+#cxAcctModal .cx-media-fav[aria-pressed="true"] svg{fill:#fbbf24;color:#fbbf24}
+#cxAcctModal .cx-media-filters select,#cxAcctModal .cx-media-filters input{height:40px!important;min-height:40px!important;font-size:14px!important;line-height:20px!important;padding:8px 12px!important;border-radius:12px!important;background:#fff!important;border:1px solid #d8dde3!important;color:#101014!important;box-shadow:none!important;transition:border-color .18s ease,box-shadow .18s ease!important;outline:none!important}
+#cxAcctModal .cx-media-filters select{width:auto;min-width:160px}
+#cxAcctModal .cx-media-filters select:focus,#cxAcctModal .cx-media-filters input:focus{border-color:#00a884!important;box-shadow:0 0 0 1px #00a884!important}
+#cxAcctModal .cx-media-date{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+#cxAcctModal .cx-media-date input{width:auto}
+#cxAcctModal .cx-media-search{position:relative;display:block;min-width:224px;flex:1}
+#cxAcctModal .cx-media-search svg{pointer-events:none;position:absolute;top:50%;left:12px;width:16px;height:16px;transform:translateY(-50%);color:var(--muted)}
+#cxAcctModal .cx-media-search input{width:100%;padding-left:36px!important}
+html[data-theme="dark"] #cxAcctModal .cx-media-filters select,html[data-theme="dark"] #cxAcctModal .cx-media-filters input{background:#17171c!important;border-color:rgba(255,255,255,.22)!important;color:#f5f5f7!important;color-scheme:dark}
+#cxAcctModal .cx-media-toolbar{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+#cxAcctModal .cx-media-toolbar button{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:6px 12px;font:500 14px/20px inherit;cursor:pointer}
+#cxAcctModal .cx-media-toolbar button svg{width:16px;height:16px}
+#cxAcctModal .cx-btn-outline{border:1px solid var(--line-strong);background:transparent;color:var(--ink)}
+#cxAcctModal .cx-btn-ghost{border:0;background:transparent;color:var(--muted)}
+#cxAcctModal .cx-btn-ghost:hover{background:var(--cx-row);color:var(--ink)}
+#cxAcctModal .cx-media-del{color:#e11d48!important}
+#cxAcctModal .cx-media-selcount{color:var(--muted)}
+#cxAcctModal .cx-media-msg{margin-left:auto;font-size:14px;color:#00a884}
+#cxAcctModal .cx-media-grid{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){#cxAcctModal .cx-media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1280px){#cxAcctModal .cx-media-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#cxAcctModal .cx-media-item{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#111;cursor:pointer;padding:0}
+#cxAcctModal .cx-media-item.sel{outline:2px solid #00a884;outline-offset:-2px}
+#cxAcctModal .cx-media-item img,#cxAcctModal .cx-media-item video{width:100%;height:100%;object-fit:cover;display:block}
+#cxAcctModal .cx-media-check{position:absolute;top:8px;left:8px;width:20px;height:20px;accent-color:#00a884;cursor:pointer;z-index:2}
+#cxAcctModal .cx-media-star{position:absolute;top:8px;right:8px;z-index:2;width:32px;height:32px;border:0;border-radius:50%;background:rgba(10,12,14,.5);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+#cxAcctModal .cx-media-star.on{color:#ffc531}
+#cxAcctModal .cx-media-badge{position:absolute;left:8px;bottom:8px;background:rgba(10,12,14,.65);color:#fff;font-size:11.5px;font-weight:650;padding:2px 7px;border-radius:6px;pointer-events:none}
+#cxAcctModal .cx-media-empty{margin-top:40px!important;text-align:center;font-size:14px!important;color:var(--muted)}
+#cxAcctModal .cx-media-more{min-height:48px;padding:24px 0;text-align:center;font-size:14px;color:var(--muted)}
+#cxMediaDetail{margin:auto;width:min(94vw,36rem);border:1px solid var(--line);border-radius:16px;background:var(--cx-main);color:var(--ink);padding:0}
+#cxMediaDetail::backdrop{background:rgba(0,0,0,.4)}
+#cxMediaDetail .cx-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:16px}
+#cxMediaDetail .cx-detail-head h3{margin:0;font-size:16px;font-weight:600}
+#cxMediaDetail .cx-detail-close{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
+#cxMediaDetail .cx-detail-close:hover{background:var(--cx-row);color:var(--ink)}
+#cxMediaDetail .cx-detail-body{max-height:70vh;overflow-y:auto;padding:16px;font-size:14px}
+#cxMediaDetail .cx-detail-body img,#cxMediaDetail .cx-detail-body video{width:100%;max-height:320px;object-fit:contain;border-radius:12px;background:#111;display:block}
+#cxMediaDetail dl{margin:16px 0 0;display:grid;grid-template-columns:110px 1fr;gap:8px 12px}
+#cxMediaDetail dt{color:var(--muted);font-weight:600}
+#cxMediaDetail dd{margin:0;word-break:break-word}
+#cxMediaDetail .cx-detail-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#cxMediaDetail .cx-detail-act button{border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:10px;padding:8px 14px;font:600 14px inherit;cursor:pointer}
+#cxMediaDetail .cx-detail-act button:disabled{opacity:.45;cursor:default}
+#cxMediaDetail .cx-detail-act .cx-media-del{border-color:#fecdd3}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
@@ -11223,9 +11283,39 @@ html[data-theme="dark"] #cxAcctModal .cx-acct-delete h3{color:#fda4af!important}
      </div>
     </div>
    </section>
-   <section class="cx-acct-pane hidden" data-cxacct-pane="media"><h2>Media</h2>
-    <div class="cx-seg" id="cxMediaSeg"><button type="button" class="on" data-cxmedia="all">All</button><button type="button" data-cxmedia="image">Images</button><button type="button" data-cxmedia="video">Videos</button></div>
-    <div id="cxMediaGrid" class="cx-media-grid"></div><p id="cxMediaEmpty" class="cx-acct-note"></p></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="media">
+    <div class="cx-media-head"><div><h2>My media</h2>
+     <p class="cx-media-lead">All images and videos you&rsquo;ve created with Pixora. Saved on this device only.</p></div>
+     <p class="cx-media-count" id="cxMediaCount">0 media items</p></div>
+    <form class="cx-media-filters" onsubmit="return false">
+     <div class="cx-media-seg" id="cxMediaSeg" role="group" aria-label="Media type">
+      <button type="button" data-cxmedia="" aria-pressed="true">All</button>
+      <button type="button" data-cxmedia="image" aria-pressed="false">Images</button>
+      <button type="button" data-cxmedia="video" aria-pressed="false">Videos</button>
+      <button type="button" data-cxmedia="audio" aria-pressed="false">Audio</button>
+     </div>
+     <button type="button" class="cx-media-fav" id="cxMediaFav" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Favorites only</button>
+     <select id="cxMediaModel" aria-label="Model"><option value="">All models</option></select>
+     <label class="cx-media-date"><span>From</span><input type="date" id="cxMediaFrom"></label>
+     <label class="cx-media-date"><span>To</span><input type="date" id="cxMediaTo"></label>
+     <label class="cx-media-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input type="search" id="cxMediaSearch" placeholder="Search in prompt &hellip;" aria-label="Search in prompt &hellip;" autocomplete="off"></label>
+    </form>
+    <div class="cx-media-toolbar">
+     <button type="button" class="cx-btn-outline" id="cxMediaSelectAll">Select all</button>
+     <button type="button" class="cx-btn-ghost hidden" id="cxMediaDeselect">Deselect all</button>
+     <span class="cx-media-selcount hidden" id="cxMediaSelCount">0 selected</span>
+     <button type="button" class="cx-btn-ghost cx-media-del hidden" id="cxMediaDeleteSel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete selection</button>
+     <span class="cx-media-msg hidden" id="cxMediaMsg" aria-live="polite"></span>
+    </div>
+    <div class="cx-media-grid" id="cxMediaGrid"></div>
+    <p class="cx-media-empty hidden" id="cxMediaEmpty"></p>
+    <div class="cx-media-more" aria-live="polite"></div>
+    <dialog id="cxMediaDetail" aria-label="Media details">
+     <div class="cx-detail-head"><h3>Details</h3>
+      <button type="button" class="cx-detail-close" id="cxMediaDetailClose" aria-label="Close">&times;</button></div>
+     <div class="cx-detail-body" id="cxMediaDetailBody"></div>
+    </dialog>
+   </section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="credits"><h2>Credits and billing</h2>
     <div class="cx-acct-card"><h3>Your balance</h3><div class="cx-rows" id="cxCreditsRows"></div>
     <button class="cx-acct-save" data-cxacct-tab="buy" type="button">Buy tokens</button>
@@ -11415,25 +11505,152 @@ html[data-theme="dark"] #cxAcctModal .cx-acct-delete h3{color:#fda4af!important}
  function cxMsg(out,t,kind){if(!out)return;clearTimeout(out._msgTimer);
    out.className="msg show"+(kind?" "+kind:"");out.textContent=t;
    if(kind&&window.autoHideMsg)autoHideMsg(out);}
- var cxPlan=null, cxMediaFilter="all";
- function cxTab(k){var b=modal.querySelector('[data-cxacct="'+k+'"]');if(b)b.click();}
- modal.querySelectorAll("[data-cxacct-tab]").forEach(function(b){b.addEventListener("click",function(){cxTab(b.getAttribute("data-cxacct-tab"));});});
+ var cxPlan=null;
+ var cxMF={type:"",fav:false,model:"",from:"",to:"",q:""}, cxMSel={}, cxMShown=[];
+ function cxMId(c){return String(c.id||c.ts);}
+ function cxMType(c){return c.type==="video"?"video":(c.type==="audio"?"audio":"image");}
+ function cxMModel(c){return c.model||(cxMType(c)==="video"?"Pixora Video":"Pixora Photo");}
+ function cxMAll(){return window.loadCreations?loadCreations():[];}
+ function cxMFiltered(){
+   return cxMAll().filter(function(c){
+     if(cxMF.type&&cxMType(c)!==cxMF.type)return false;
+     if(cxMF.fav&&!c.fav)return false;
+     if(cxMF.model&&cxMModel(c)!==cxMF.model)return false;
+     if(cxMF.from&&c.ts<new Date(cxMF.from+"T00:00:00").getTime())return false;
+     if(cxMF.to&&c.ts>new Date(cxMF.to+"T23:59:59").getTime())return false;
+     if(cxMF.q){
+       var hay=((c.prompt||"")+" "+cxMModel(c)+" "+cxMType(c)+" "+
+         new Date(c.ts).toLocaleString("en-IN")).toLowerCase();
+       if(hay.indexOf(cxMF.q)===-1)return false;
+     }
+     return true;
+   });
+ }
+ function cxMMsg(t){
+   var m=document.getElementById("cxMediaMsg");if(!m)return;
+   clearTimeout(m._t);m.textContent=t;m.classList.toggle("hidden",!t);
+   if(t)m._t=setTimeout(function(){m.textContent="";m.classList.add("hidden");},3000);
+ }
+ function cxMToolbar(){
+   var n=Object.keys(cxMSel).length;
+   document.getElementById("cxMediaDeselect").classList.toggle("hidden",!n);
+   var sc=document.getElementById("cxMediaSelCount");
+   sc.classList.toggle("hidden",!n);sc.textContent=n+" selected";
+   document.getElementById("cxMediaDeleteSel").classList.toggle("hidden",!n);
+ }
+ function cxMDelete(ids){
+   saveCreations(cxMAll().filter(function(c){return ids.indexOf(cxMId(c))===-1;}));
+   cxMSel={};renderMedia();
+   if(window.renderCreations)try{renderCreations();}catch(e){}
+   cxMMsg(ids.length+" media item"+(ids.length===1?"":"s")+" deleted.");
+ }
+ function cxMDetail(c){
+   var dlg=document.getElementById("cxMediaDetail"),body=document.getElementById("cxMediaDetailBody");
+   var when=new Date(c.ts).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+   var media=cxMType(c)==="video"
+     ?"<video src='"+esc(c.url)+"' controls playsinline preload='metadata'></video>"
+     :"<img src='"+esc(c.url)+"' alt='Your created media'>";
+   body.innerHTML=media+"<dl>"+
+     "<dt>Prompt</dt><dd>"+esc(c.prompt||"\u2014")+"</dd>"+
+     "<dt>Model</dt><dd>"+esc(cxMModel(c))+"</dd>"+
+     "<dt>Created</dt><dd>"+esc(when)+"</dd>"+
+     "<dt>Tokens</dt><dd>"+(cxMType(c)==="video"?"30 tokens":"10 tokens")+"</dd></dl>"+
+     "<div class='cx-detail-act'>"+
+     "<button type='button' data-cxmd='download'>Download</button>"+
+     "<button type='button' data-cxmd='copy'"+(c.prompt?"":" disabled")+">Copy prompt</button>"+
+     "<button type='button' data-cxmd='fav'>"+(c.fav?"\u2605 Favorite":"\u2606 Favorite")+"</button>"+
+     "<button type='button' data-cxmd='edit'>Edit with a tool</button>"+
+     "<button type='button' class='cx-media-del' data-cxmd='delete'>Delete</button></div>";
+   body.querySelectorAll("[data-cxmd]").forEach(function(b){b.addEventListener("click",function(){
+     var act=b.getAttribute("data-cxmd");
+     if(act==="download"){if(window.downloadUrl)downloadUrl(c.url,c.type);else window.open(c.url,"_blank","noopener");}
+     else if(act==="copy"){if(navigator.clipboard)navigator.clipboard.writeText(c.prompt||"");b.textContent="Copied";}
+     else if(act==="fav"){
+       var all=cxMAll();all.forEach(function(x){if(cxMId(x)===cxMId(c))x.fav=!x.fav;});
+       saveCreations(all);dlg.close();renderMedia();
+       if(window.renderCreations)try{renderCreations();}catch(e){}
+     }
+     else if(act==="edit"){dlg.close();closeAcct();if(window.switchView)switchView(cxMType(c)==="video"?"video":"edit");}
+     else if(act==="delete"){
+       if(!confirm("Permanently delete this media item?"))return;
+       dlg.close();cxMDelete([cxMId(c)]);
+     }
+   });});
+   if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
+ }
  function renderMedia(){
-   var list=(window.loadCreations?loadCreations():[]).filter(function(c){return cxMediaFilter==="all"||c.type===cxMediaFilter;});
-   document.getElementById("cxMediaEmpty").textContent=list.length?"":"No media yet. Create a photo or video and it will show here.";
+   var all=cxMAll(),list=cxMFiltered();cxMShown=list;
+   document.getElementById("cxMediaCount").textContent=
+     all.length+" media item"+(all.length===1?"":"s");
+   var sel=document.getElementById("cxMediaModel"),cur=sel.value,models=[];
+   all.forEach(function(c){var m=cxMModel(c);if(models.indexOf(m)===-1)models.push(m);});
+   sel.innerHTML="<option value=''>All models</option>"+models.map(function(m){
+     return "<option value='"+esc(m)+"'"+(m===cur?" selected":"")+">"+esc(m)+"</option>";}).join("");
+   cxMF.model=sel.value;
+   var empty=document.getElementById("cxMediaEmpty");
+   empty.textContent=list.length?"":(all.length
+     ?"Nothing found. Try different filters or search terms."
+     :"No media yet. Create your first image or video in the chat.");
+   empty.classList.toggle("hidden",!!list.length);
    document.getElementById("cxMediaGrid").innerHTML=list.map(function(c){
-     var media=c.type==="video"?"<video src='"+esc(c.url)+"' muted playsinline preload='metadata'></video>":"<img src='"+esc(c.url)+"' alt=''>";
-     return "<div class='cx-media-item'>"+media+"<div class='cx-media-act'><a href='"+esc(c.url)+"' target='_blank' rel='noopener'>Open</a><a href='"+esc(c.url)+"' download>Download</a><button type='button' data-cxdel='"+c.ts+"'>Delete</button></div></div>";
+     var id=cxMId(c),media=cxMType(c)==="video"
+       ?"<video src='"+esc(c.url)+"' muted playsinline preload='metadata'></video><span class='cx-media-badge'>\u25b6 Video</span>"
+       :"<img src='"+esc(c.url)+"' alt='' loading='lazy' decoding='async'>";
+     return "<div class='cx-media-item"+(cxMSel[id]?" sel":"")+"' data-cxmid='"+esc(id)+"' role='button' tabindex='0' aria-label='Open media details'>"+
+       media+
+       "<input type='checkbox' class='cx-media-check' data-cxmcheck='"+esc(id)+"' aria-label='Select media item'"+(cxMSel[id]?" checked":"")+">"+
+       "<button type='button' class='cx-media-star"+(c.fav?" on":"")+"' data-cxmstar='"+esc(id)+"' aria-label='Favorite' aria-pressed='"+(c.fav?"true":"false")+"'>"+(c.fav?"\u2605":"\u2606")+"</button></div>";
    }).join("");
-   modal.querySelectorAll("[data-cxdel]").forEach(function(b){b.addEventListener("click",function(){
-     var ts=Number(b.getAttribute("data-cxdel"));
-     saveCreations(loadCreations().filter(function(c){return c.ts!==ts;}));renderMedia();
+   cxMToolbar();
+   modal.querySelectorAll("[data-cxmcheck]").forEach(function(cb){
+     cb.addEventListener("click",function(ev){ev.stopPropagation();});
+     cb.addEventListener("change",function(){
+       if(cb.checked)cxMSel[cb.getAttribute("data-cxmcheck")]=1;
+       else delete cxMSel[cb.getAttribute("data-cxmcheck")];
+       renderMedia();
+     });
+   });
+   modal.querySelectorAll("[data-cxmstar]").forEach(function(b){b.addEventListener("click",function(ev){
+     ev.stopPropagation();
+     var id=b.getAttribute("data-cxmstar"),all2=cxMAll();
+     all2.forEach(function(x){if(cxMId(x)===id)x.fav=!x.fav;});
+     saveCreations(all2);renderMedia();
      if(window.renderCreations)try{renderCreations();}catch(e){}
    });});
+   modal.querySelectorAll("[data-cxmid]").forEach(function(t){
+     function open(){var id=t.getAttribute("data-cxmid");
+       var c=cxMAll().filter(function(x){return cxMId(x)===id;})[0];if(c)cxMDetail(c);}
+     t.addEventListener("click",open);
+     t.addEventListener("keydown",function(ev){if(ev.key==="Enter")open();});
+   });
  }
  document.getElementById("cxMediaSeg").addEventListener("click",function(ev){
-   var b=ev.target.closest("[data-cxmedia]");if(!b)return;cxMediaFilter=b.getAttribute("data-cxmedia");
-   this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});renderMedia();
+   var b=ev.target.closest("[data-cxmedia]");if(!b)return;
+   cxMF.type=b.getAttribute("data-cxmedia");
+   this.querySelectorAll("button").forEach(function(x){
+     x.setAttribute("aria-pressed",x===b?"true":"false");});
+   renderMedia();
+ });
+ document.getElementById("cxMediaFav").addEventListener("click",function(){
+   cxMF.fav=!cxMF.fav;this.setAttribute("aria-pressed",cxMF.fav?"true":"false");renderMedia();
+ });
+ document.getElementById("cxMediaModel").addEventListener("change",function(){cxMF.model=this.value;renderMedia();});
+ document.getElementById("cxMediaFrom").addEventListener("change",function(){cxMF.from=this.value;renderMedia();});
+ document.getElementById("cxMediaTo").addEventListener("change",function(){cxMF.to=this.value;renderMedia();});
+ document.getElementById("cxMediaSearch").addEventListener("input",function(){
+   cxMF.q=this.value.trim().toLowerCase();renderMedia();
+ });
+ document.getElementById("cxMediaSelectAll").addEventListener("click",function(){
+   cxMShown.forEach(function(c){cxMSel[cxMId(c)]=1;});renderMedia();
+ });
+ document.getElementById("cxMediaDeselect").addEventListener("click",function(){cxMSel={};renderMedia();});
+ document.getElementById("cxMediaDeleteSel").addEventListener("click",function(){
+   var ids=Object.keys(cxMSel);if(!ids.length)return;
+   if(!confirm("Permanently delete "+ids.length+" media item"+(ids.length===1?"":"s")+"?"))return;
+   cxMDelete(ids);
+ });
+ document.getElementById("cxMediaDetailClose").addEventListener("click",function(){
+   document.getElementById("cxMediaDetail").close();
  });
  function renderCredits(){
    var p=state.profile||{},rows=[
