@@ -4038,6 +4038,53 @@ img,video,canvas,iframe{max-width:100%}
  .toolbar>*,.logs-toolbar>*,.users-toolbar>*{flex:1 1 140px;min-width:0}
 }
 </style>
+<style id="pixora-mobile-best">
+/* Mobile best-view redo: same HTML, CSS only */
+@media(max-width:760px){
+ html,body{overflow-x:hidden!important;max-width:100vw}
+ body{font-size:15px!important;-webkit-text-size-adjust:100%}
+ .wrap{padding:0!important;max-width:100%!important}
+ img,video,canvas,table{max-width:100%}
+ /* landing header */
+ .lp-head,.landing-head,header{padding:10px 16px!important;gap:8px!important}
+ .auth-hero{padding:28px 18px 20px!important;gap:14px!important}
+ .auth-hero h1{font-size:32px!important;line-height:1.12!important;letter-spacing:-.02em}
+ .auth-hero .hero-sub{font-size:15px!important;line-height:1.55!important}
+ .hero-chips{gap:6px!important}.hero-chips span{padding:7px 11px!important;font-size:12.5px!important}
+ .hero-cta,.lp-cta{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%}
+ .hero-cta a,.hero-cta button,.lp-cta a,.lp-cta button{width:100%!important;min-height:50px!important;font-size:16px!important;border-radius:14px!important}
+ section{padding-left:18px!important;padding-right:18px!important}
+ h2{font-size:24px!important;line-height:1.2!important}
+ /* auth */
+ .cx-auth-card,.auth-card{width:calc(100vw - 24px)!important;max-width:440px!important;max-height:92dvh!important;overflow:auto!important;border-radius:20px!important;padding:22px 18px!important}
+ input,select,textarea{font-size:16px!important;min-height:48px}
+ button{min-height:44px}
+ /* app shell / sidebar drawer */
+ .cx-side,.sidebar{width:min(84vw,320px)!important;max-width:84vw!important}
+ .cx-main,main{margin-left:0!important;width:100%!important;min-width:0!important}
+ .cx-composer,.composer{margin:8px!important;padding-bottom:env(safe-area-inset-bottom)!important;border-radius:18px!important}
+ .cx-welcome-hi{font-size:24px!important}.cx-welcome-sub{font-size:15px!important}
+ /* profile/admin/edit popups full-screen sheet */
+ #cxAcctModal,#cxAdminModal,#cxEditUserModal{padding:0!important}
+ #cxAcctModal .cx-acct,#cxAdminModal .cx-acct,#cxEditUserModal .cx-acct{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;margin:0!important;display:flex!important;flex-direction:column!important}
+ .cx-acct-nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;padding:52px 12px 10px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .cx-acct-nav::-webkit-scrollbar{display:none}
+ .cx-acct-nav button,.cx-acct-nav a{flex:0 0 auto!important;white-space:nowrap!important;min-height:42px!important;padding:9px 14px!important;font-size:14px!important;border-radius:999px!important}
+ .cx-acct-main{flex:1!important;overflow-y:auto!important;padding:14px 14px calc(20px + env(safe-area-inset-bottom))!important;min-width:0!important}
+ .cx-acct-close{top:10px!important;right:12px!important;width:42px!important;height:42px!important;z-index:5}
+ .cx-acct-grid,.cx-acct-form{grid-template-columns:1fr!important;gap:12px!important}
+ .cx-acct-card{padding:16px!important;border-radius:16px!important}
+ .stats,.logs-summary,.users-summary{grid-template-columns:1fr 1fr!important;gap:10px!important}
+ .stat{padding:14px!important;min-height:0!important}
+ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+ .toolbar,.logs-toolbar,.users-toolbar{flex-wrap:wrap!important;gap:8px!important}
+ .toolbar>*,.logs-toolbar>*,.users-toolbar>*{flex:1 1 150px!important;min-width:0!important}
+}
+@media(max-width:380px){
+ .auth-hero h1{font-size:29px!important}
+ .stats,.logs-summary,.users-summary{grid-template-columns:1fr 1fr!important}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
