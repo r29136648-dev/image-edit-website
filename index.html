@@ -3811,6 +3811,46 @@ html[data-theme="dark"] .cx-balance-pill{border-color:rgba(0,200,150,.4);backgro
 @media(max-width:900px){
  #appView>.app-side{position:sticky!important;top:0!important;z-index:40!important}
 }
+<style>/* Side menu header exact ChatX: h-14 px-3, logo px-2 h-6, actions gap-0.5, 18px icons */
+.app-side .cx-side-head{display:flex!important;align-items:center!important;justify-content:space-between!important;
+ width:100%!important;height:56px!important;flex:0 0 56px!important;box-sizing:border-box!important;
+ padding:0 12px!important;margin:0!important;border:0!important;background:transparent!important}
+.app-side .cx-side-logo{display:flex!important;align-items:center!important;height:24px!important;
+ padding:0 8px!important;margin:0!important;color:var(--ink)!important;text-decoration:none!important;flex:0 1 auto!important;min-width:0!important}
+.app-side .cx-side-logo h1{display:flex!important;align-items:center!important;height:24px!important;margin:0!important;
+ padding:0!important;font-size:24px!important;line-height:24px!important;font-weight:800!important;letter-spacing:-.04em!important;color:var(--ink)!important}
+.app-side .cx-side-head .cx-side-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ gap:2px!important;margin:0 0 0 auto!important;flex:0 0 auto!important;flex-direction:row!important;flex-wrap:nowrap!important}
+.app-side .cx-side-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:36px!important;height:36px!important;padding:9px!important;border:0!important;border-radius:8px!important;
+ background:transparent!important;color:var(--muted)!important;cursor:pointer!important;line-height:0!important;box-shadow:none!important}
+.app-side .cx-side-actions button:hover{background:var(--hover)!important;color:var(--ink)!important}
+.app-side .cx-side-actions button[aria-pressed="true"]{background:var(--hover)!important;color:var(--ink)!important}
+.app-side .cx-side-actions button:focus-visible,.app-side .cx-side-logo:focus-visible{outline:2px solid #00a884!important;outline-offset:1px!important}
+.app-side .cx-side-actions svg{width:18px!important;height:18px!important;flex:0 0 18px!important;stroke-width:1.5!important}
+#cxSideHideMobile{display:none!important}
+.cx-side-search{flex:0 0 auto;padding:0 12px 8px;box-sizing:border-box}
+.cx-side-search.hidden{display:none!important}
+.cx-side-search-box{display:flex;align-items:center;gap:2px;height:38px;padding:0 4px 0 12px;border:1px solid var(--line);
+ border-radius:10px;background:var(--panel-solid,#fff);transition:border-color .18s ease,box-shadow .18s ease}
+.cx-side-search-box:focus-within{border-color:#00a884;box-shadow:0 0 0 1px #00a884}
+.cx-side-search input{flex:1;min-width:0;height:100%;border:0!important;outline:0!important;background:transparent!important;
+ color:var(--ink);font:400 14px inherit;padding:0!important;box-shadow:none!important}
+.cx-side-search input::placeholder{color:var(--muted)}
+.cx-side-search-clear{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;
+ border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.cx-side-search-clear:hover{background:var(--hover);color:var(--ink)}
+.cx-side-search-clear.hidden{display:none!important}
+.cx-side-noresult{padding:8px 12px;color:var(--muted);font-size:14px;line-height:1.45}
+body.cx-side-collapsed .cx-side-search{display:none!important}
+@media(max-width:900px){
+ #cxSideHide{display:none!important}
+ #cxSideHideMobile{display:inline-flex!important}
+ body.cx-side-collapsed .app-side .cx-side-pad,body.cx-side-collapsed .app-side .cx-side-nav,
+ body.cx-side-collapsed .app-side .side-foot{display:none!important}
+ body.cx-side-collapsed .app-side .cx-side-head{height:56px!important;flex-basis:56px!important;padding:0 12px!important}
+}
+@media(min-width:901px){#cxSideHide{display:inline-flex!important}}
 </style></head>
 <body>
 <div class="wrap">
@@ -4142,13 +4182,17 @@ html[data-theme="dark"] .cx-balance-pill{border-color:rgba(0,200,150,.4);backgro
   <section id="appView" class="hidden">
     <aside class="app-side" data-sidebar aria-label="Chats">
       <div class="brand cx-side-head">
-        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span>
-        <div>
-          <h1>Pixor<span class="cx-x">a</span></h1>
-        </div>
+        <a href="#" class="cx-side-logo" id="cxSideLogo" data-goto="chat" aria-label="Pixora home"><h1>Pixor<span class="cx-x">a</span></h1></a>
         <div class="cx-side-actions">
-          <button id="cxSideSearch" type="button" data-action="search-toggle" aria-pressed="false" aria-label="Search chats" title="Search chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
-          <button id="cxSideHide" type="button" data-action="sidebar-collapse" aria-label="Hide sidebar" title="Hide sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+          <button id="cxSideSearch" type="button" data-action="search-toggle" aria-pressed="false" aria-label="Search chats" title="Search chats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
+          <button id="cxSideHide" type="button" data-action="sidebar-collapse" aria-label="Hide sidebar" title="Hide sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+          <button id="cxSideHideMobile" type="button" data-action="sidebar-close" aria-label="Hide sidebar" title="Hide sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+        </div>
+      </div>
+      <div class="cx-side-search hidden" id="cxSideSearchBox">
+        <div class="cx-side-search-box">
+          <input id="cxSideSearchInput" type="search" placeholder="Search chats" autocomplete="off" aria-label="Search chats">
+          <button class="cx-side-search-clear hidden" id="cxSideSearchClear" type="button" aria-label="Clear search" title="Clear search">&times;</button>
         </div>
       </div>
       <div class="cx-side-pad">
@@ -4201,25 +4245,54 @@ html[data-theme="dark"] .cx-balance-pill{border-color:rgba(0,200,150,.4);backgro
   var seg=document.querySelectorAll("[data-cxseg]"),tools=document.getElementById("cxTools");
   function setSeg(n){seg.forEach(function(b){var on=b.getAttribute("data-cxseg")===n;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");});}
   seg.forEach(function(b){b.addEventListener("click",function(){
-    var n=b.getAttribute("data-cxseg");setSeg(n);
+    var n=b.getAttribute("data-cxseg");if(n!=="chats"&&window.closeSideSearch)closeSideSearch();setSeg(n);
     var hist=document.getElementById("cxSideNav");
     if(n==="tools"){tools.classList.remove("hidden");if(hist)hist.classList.add("hidden");}
     else{tools.classList.add("hidden");if(hist)hist.classList.toggle("hidden",n!=="chats");if(window.switchView)switchView(n==="media"?"creations":"chat");}
   });});
   var nc=document.getElementById("cxNewChat");
-  if(nc)nc.addEventListener("click",function(){setSeg("chats");tools.classList.add("hidden");var h=document.getElementById("cxSideNav");if(h)h.classList.remove("hidden");
+  if(nc)nc.addEventListener("click",function(){if(window.closeSideSearch)closeSideSearch();setSeg("chats");tools.classList.add("hidden");var h=document.getElementById("cxSideNav");if(h)h.classList.remove("hidden");
     if(window.switchView)switchView("chat");if(window.newChat)newChat();});
-  var sb=document.getElementById("cxSideSearch");
+  var sb=document.getElementById("cxSideSearch"),sbox=document.getElementById("cxSideSearchBox"),
+      sin=document.getElementById("cxSideSearchInput"),sclear=document.getElementById("cxSideSearchClear");
+  function applySideSearch(){
+    var main=document.getElementById("chatSearch");
+    if(sclear)sclear.classList.toggle("hidden",!(sin&&sin.value));
+    if(main&&sin&&main.value!==sin.value){main.value=sin.value;
+      main.dispatchEvent(new Event("input",{bubbles:true}));}
+    else if(window.syncSideChats)syncSideChats();}
+  function setSideSearch(open,focus){
+    if(!sbox||!sb)return;
+    sbox.classList.toggle("hidden",!open);
+    sb.setAttribute("aria-pressed",open?"true":"false");
+    if(open){document.body.classList.remove("cx-side-collapsed");syncHideLabels();
+      setSeg("chats");tools.classList.add("hidden");
+      var h=document.getElementById("cxSideNav");if(h)h.classList.remove("hidden");
+      if(focus&&sin)setTimeout(function(){sin.focus();sin.select();},0);}
+    else if(sin&&sin.value){sin.value="";applySideSearch();}}
+  window.closeSideSearch=function(){setSideSearch(false,false);};
   if(sb)sb.addEventListener("click",function(){
-    document.body.classList.remove("cx-side-collapsed");
-    setSeg("tools");tools.classList.remove("hidden");var h=document.getElementById("cxSideNav");if(h)h.classList.add("hidden");});
+    setSideSearch(sbox.classList.contains("hidden"),true);});
+  if(sin){sin.addEventListener("input",applySideSearch);
+    sin.addEventListener("keydown",function(e){
+      if(e.key==="Escape"){e.preventDefault();setSideSearch(false,false);if(sb)sb.focus();}
+      if(e.key==="Enter"){e.preventDefault();
+        var first=document.querySelector("#cxSideChats [data-sidechat]");
+        if(first)first.click();}});}
+  if(sclear)sclear.addEventListener("click",function(){
+    if(sin){sin.value="";applySideSearch();sin.focus();}});
+  var logo=document.getElementById("cxSideLogo");
+  if(logo)logo.addEventListener("click",function(e){e.preventDefault();
+    setSeg("chats");tools.classList.add("hidden");
+    var h=document.getElementById("cxSideNav");if(h)h.classList.remove("hidden");});
 
   var sideChats=document.getElementById("cxSideChats");
   function syncSideChats(){var src=document.getElementById("chatHistory");if(!src||!sideChats)return;
     var items=src.querySelectorAll("[data-chat]");
+    var qin=document.getElementById("cxSideSearchInput"),q=qin?qin.value.trim():"";
     sideChats.innerHTML=items.length?Array.prototype.map.call(items,function(it){
       var id=it.getAttribute("data-chat"),t=it.querySelector(".t");
-      return '<div class="cx-hitem'+(it.classList.contains("on")?" on":"")+'" data-sidechat="'+id.replace(/"/g,"&quot;")+'" role="button" tabindex="0"><span>'+(t?t.innerHTML:"")+'</span><button type="button" data-sidemenu="'+id.replace(/"/g,"&quot;")+'" aria-label="Chat options" aria-haspopup="menu" aria-expanded="false" title="Options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div>';}).join(""):"";}
+      return '<div class="cx-hitem'+(it.classList.contains("on")?" on":"")+'" data-sidechat="'+id.replace(/"/g,"&quot;")+'" role="button" tabindex="0"><span>'+(t?t.innerHTML:"")+'</span><button type="button" data-sidemenu="'+id.replace(/"/g,"&quot;")+'" aria-label="Chat options" aria-haspopup="menu" aria-expanded="false" title="Options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div>';}).join(""):(q?'<div class="cx-side-noresult">No chats match your search.</div>':"");}
   if(sideChats){sideChats.addEventListener("click",function(e){
       var menuBtn=e.target.closest?e.target.closest("[data-sidemenu]"):null;
       var item=e.target.closest?e.target.closest("[data-sidechat]"):null;if(!item)return;
@@ -4253,10 +4326,14 @@ html[data-theme="dark"] .cx-balance-pill{border-color:rgba(0,200,150,.4);backgro
       if(e.key==="Escape"&&!lm.classList.contains("hidden")){
         lm.classList.add("hidden");lb.setAttribute("aria-expanded","false");lb.focus();}});
   }
-  var hb=document.getElementById("cxSideHide");
-  if(hb)hb.addEventListener("click",function(){
-    var c=document.body.classList.toggle("cx-side-collapsed");
-    hb.setAttribute("aria-label",c?"Show sidebar":"Hide sidebar");});
+  var hb=document.getElementById("cxSideHide"),hbm=document.getElementById("cxSideHideMobile");
+  function syncHideLabels(){var c=document.body.classList.contains("cx-side-collapsed");
+    [hb,hbm].forEach(function(b){if(b){b.setAttribute("aria-label",c?"Show sidebar":"Hide sidebar");
+      b.setAttribute("title",c?"Show sidebar":"Hide sidebar");}});}
+  window.syncSideHideLabels=syncHideLabels;
+  [hb,hbm].forEach(function(b){if(b)b.addEventListener("click",function(){
+    document.body.classList.toggle("cx-side-collapsed");syncHideLabels();});});
+  syncHideLabels();
 })();
 </script>
     <div class="app-main">
