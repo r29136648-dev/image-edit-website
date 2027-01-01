@@ -11089,6 +11089,12 @@ html[data-theme="dark"] .gpt-actions button{color:#9aa3b2}
 .cx-acct-nav{position:sticky;top:0;align-self:start;height:100%;max-height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
 .cx-acct-main{min-height:0;height:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
 @media(max-width:900px){.cx-acct{grid-template-rows:auto minmax(0,1fr)}.cx-acct-nav{height:auto;max-height:38dvh}}
+/* Profile inputs: white (ChatX), teal focus — beats global grey/transparent-focus rules */
+#cxAcctModal .cx-acct-grid input,#cxAcctModal .cx-acct-card select,#cxAcctModal .cx-acct-card textarea{background:#fff!important;border:1px solid #d8dde3!important;border-radius:10px!important;color:#101014!important;box-shadow:none!important}
+#cxAcctModal .cx-acct-grid input:focus,#cxAcctModal .cx-acct-card select:focus,#cxAcctModal .cx-acct-card textarea:focus{border-color:#00a884!important;outline:none!important;box-shadow:0 0 0 1px #00a884!important}
+#cxAcctModal input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#101014!important;caret-color:#101014}
+html[data-theme="dark"] #cxAcctModal .cx-acct-grid input,html[data-theme="dark"] #cxAcctModal .cx-acct-card select,html[data-theme="dark"] #cxAcctModal .cx-acct-card textarea{background:#17171c!important;border-color:rgba(255,255,255,.22)!important;color:#f5f5f7!important}
+html[data-theme="dark"] #cxAcctModal input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #17171c inset!important;-webkit-text-fill-color:#f5f5f7!important;caret-color:#f5f5f7}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
@@ -11108,8 +11114,8 @@ html[data-theme="dark"] .gpt-actions button{color:#9aa3b2}
     <h2>Profile and settings</h2>
     <div class="cx-acct-card"><h3>Profile</h3>
      <div class="cx-acct-grid">
-      <div><label for="cxAcctName">Name</label><input id="cxAcctName" autocomplete="name" maxlength="60"></div>
-      <div><label for="cxAcctEmail">Email address</label><input id="cxAcctEmail" type="email" autocomplete="email"><div class="cx-acct-note">After a change, we’ll send you a new confirmation link.</div></div>
+      <div><label for="cxAcctName">Name</label><input id="cxAcctName" name="pixora-profile-name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore maxlength="60"></div>
+      <div><label for="cxAcctEmail">Email address</label><input id="cxAcctEmail" name="pixora-profile-email" type="email" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore><div class="cx-acct-note">After a change, we’ll send you a new confirmation link.</div></div>
      </div>
      <button class="cx-acct-save" id="cxAcctSave" type="button">Save</button>
      <div class="msg" id="cxAcctMsg"></div>
