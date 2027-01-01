@@ -5080,15 +5080,25 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
       </div>
 
       <div id="admin-logs" class="card hidden">
-        <p class="small">Request method, path, status and time only. Response bodies, tokens, keys, emails and chat content are never logged. Identical repeated requests are combined.</p>
-        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
-          <input id="logFilter" type="search" placeholder="Filter logs (path or status)" autocomplete="off" aria-label="Filter logs" style="flex:1 1 220px">
-          <select id="logLevel" aria-label="Log level" style="flex:0 0 auto"><option value="">All</option><option value="ok">Success</option><option value="err">Errors</option></select>
-          <button class="btn" id="copyLogsBtn" type="button">Copy logs</button>
+        <p class="small">Request method, path, status and time only. Response bodies, tokens, keys, emails and chat content are never logged. Repeated requests with the same method, path and status are combined into one line.</p>
+        <div id="logsSetupNote" class="logs-setup hidden" role="note">Setup SQL inka run cheyyaledu: <b>admin_settings_status</b> function ledu, anduke aa check ee session lo malli try cheyyamu. Admin → Settings → Setup SQL lo unna setup SQL ni Supabase SQL Editor lo okkasari Run cheyie, tarvata page refresh cheyie.</div>
+        <div class="logs-summary" aria-label="Log summary">
+          <div class="stat"><div class="n" id="logsOk">0</div><div class="l">Success</div></div>
+          <div class="stat"><div class="n" id="logsErr">0</div><div class="l">Errors</div></div>
+          <div class="stat"><div class="n" id="logsSlow">0</div><div class="l">Slow (&gt;1s)</div></div>
+          <div class="stat"><div class="n" id="logsTotal">0</div><div class="l">Total requests</div></div>
+        </div>
+        <div class="logs-toolbar">
+          <input id="logFilter" type="search" placeholder="Search logs (method, path or status)" autocomplete="off" aria-label="Search logs">
+          <select id="logLevel" aria-label="Filter logs by type"><option value="">All</option><option value="ok">Success</option><option value="err">Errors</option><option value="slow">Slow</option></select>
+          <button class="btn" id="pauseLogsBtn" type="button" aria-pressed="false">Pause live</button>
+          <button class="btn" id="copyLogsBtn" type="button">Copy filtered</button>
+          <button class="btn" id="downloadLogsBtn" type="button">Download</button>
           <button class="btn danger" id="clearLogsBtn" type="button">Clear logs</button>
         </div>
         <p class="small" id="logsCount"></p>
-        <pre id="liveLogs" style="max-height:520px;overflow:auto;white-space:pre-wrap;word-break:break-word"></pre></div><div id="admin-users" class="card">
+        <div class="msg" id="logsMsg" role="status" aria-live="polite"></div>
+        <pre id="liveLogs" aria-label="Live request logs"></pre></div><div id="admin-users" class="card">
         <input id="userSearch" type="search" placeholder="Search by name or email" autocomplete="off" aria-label="Search users by name or email">
         <p class="small" id="usersCount"></p>
         <div id="usersList"></div>
@@ -5129,287 +5139,318 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
       </div>
 
       <div id="admin-settings" class="card hidden">
-        <h3 style="margin-top:4px">Account update SQL (run once)</h3>
-        <p class="small">Lets a user save their profile name to the users list. Safe to run again. Delete account needs the latest Edge Function code below to be pasted into agnes-proxy and deployed.</p>
-        <div class="row">
-          <button class="btn primary" id="copyAccountSqlBtn" type="button">Copy account SQL</button>
-        </div>
-        <details class="codebox"><summary>Account SQL code</summary><pre class="sql" id="accountSqlView">-- Account update: a signed-in user can save only their own name.
--- Safe to run again. No data is lost.
-create or replace function public.update_profile_name(new_name text)
-returns text language plpgsql security definer set search_path = public as $$
-begin
-  if auth.uid() is null then raise exception 'login_required'; end if;
-  update public.profiles
-     set name = left(trim(coalesce(new_name, '')), 60)
-   where id = auth.uid();
-  return 'saved';
-end $$;
-grant execute on function public.update_profile_name(text) to authenticated;</pre></details>
-        <div class="msg" id="accountSqlMsg"></div>
-        <h3>Profile-fix SQL</h3>
-        <div class="row">
-          <button class="btn primary" id="copyProfileFixSqlBtn" type="button">Copy profile-fix SQL</button>
-          <button class="btn" id="downloadProfileFixSqlBtn" type="button">Download profile-fix SQL</button>
-          <button class="btn" id="copyEdgeBtn2" type="button">Copy Edge Function code</button>
-        </div>
-        <details class="codebox"><summary>Profile-fix SQL code</summary><pre class="sql" id="profileFixSqlView">-- Profile fix: creates missing profiles (Google / email users)
--- Safe to run again. No data is lost.
-create or replace function public.handle_new_user()
-returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  insert into public.profiles (id, email, name, free_edits)
-  values (new.id, coalesce(new.email,''),
-          coalesce(new.raw_user_meta_data-&gt;&gt;'name',
-                   new.raw_user_meta_data-&gt;&gt;'full_name',''),
-          coalesce((select free_edits_default from public.settings where id = 1), 5))
-  on conflict (id) do nothing;
-  return new;
-end $$;
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
+        <details class="settings-section" data-settings-section="general" open>
+          <summary>General</summary>
+          <div class="settings-section-body">
+          <label class="f" for="setFreeEdits">Free tokens</label>
+          <input id="setFreeEdits" type="number" min="0" max="1000000" step="10" inputmode="numeric" placeholder="50" autocomplete="off" aria-describedby="setFreeEditsHint">
+          <p class="small settings-hint" id="setFreeEditsHint">For new users. Multiples of 10, for example 50.</p>
+          <label class="f" for="setAgnesKey">Agnes key</label>
+          <div class="row">
+            <input id="setAgnesKey" type="password" placeholder="Saved — leave blank to keep" maxlength="500" aria-describedby="setAgnesKeyHint" autocomplete="new-password" data-lpignore="true" autocapitalize="off" spellcheck="false">
+            <button class="btn" id="showSetKey" type="button" aria-pressed="false">Show</button>
+          </div>
+          <p class="small settings-hint" id="setAgnesKeyHint">Saved key is never shown. Leave blank to keep it; type a new key only to replace it.</p>
+          </div>
+        </details>
+        <details class="settings-section" data-settings-section="payment" open>
+          <summary>Payment</summary>
+          <div class="settings-section-body">
+          <label class="f" for="setUpi">UPI ID</label>
+          <input id="setUpi" placeholder="yourupi@okhdfcbank" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setUpiHint">
+          <p class="small settings-hint" id="setUpiHint">Shown to users when they buy a plan.</p>
+          <label class="f" for="setPayNote">Payment note</label>
+          <input id="setPayNote" placeholder="Payment note" maxlength="200" autocomplete="off" aria-describedby="setPayNoteHint">
+          <p class="small settings-hint" id="setPayNoteHint">Optional short note shown with payment details. Maximum 200 characters.</p>
+          </div>
+        </details>
+        <details class="settings-section" data-settings-section="provider" open>
+          <summary>Photo provider</summary>
+          <div class="settings-section-body">
+          <p class="small">Cloudflare is a <b>Photo backup only</b>. Video and Chat always stay on Agnes. Click a button, then click <b>Save settings</b> below — photo edits switch to that provider.</p>
+          <p class="provider-current" id="providerCurrent">Saved provider: Auto</p>
+          <div class="provider-switch" role="group" aria-label="Photo provider">
+            <button type="button" data-provider="agnes">Agnes<small>Main provider only</small></button>
+            <button type="button" data-provider="cloudflare">Cloudflare<small>Backup provider only</small></button>
+            <button type="button" data-provider="auto" class="on">Auto<small>Agnes first, Cloudflare if it fails</small></button>
+          </div>
+          <p class="small">Cloudflare model: <b>FLUX.2 klein 4B</b> with your uploaded photo as a reference image — a real reference-based photo edit, but the face can change a little more than Agnes. Best as backup.</p>
+          <label class="f" for="setCfAccount">Cloudflare Account ID</label>
+          <input id="setCfAccount" placeholder="Paste the Cloudflare Account ID" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setCfAccountHint">
+          <p class="small settings-hint" id="setCfAccountHint">Required for Cloudflare and Auto.</p>
+          <label class="f" for="setCfToken">Cloudflare API Token</label>
+          <div class="row">
+            <input id="setCfToken" type="password" placeholder="Saved — leave blank to keep" maxlength="500" autocomplete="new-password" data-lpignore="true" autocapitalize="off" spellcheck="false" aria-describedby="setCfTokenHint">
+            <button class="btn" id="showCfToken" type="button" aria-pressed="false">Show</button>
+          </div>
+          <p class="small settings-hint" id="setCfTokenHint">Saved token is never shown. Leave blank to keep it; type a new token only to replace it. It is used only on the server.</p>
+          <div class="row">
+            <button class="btn" id="testCfBtn" type="button">Test Cloudflare connection</button>
+            <button class="btn" id="copyCfSqlBtn" type="button">Copy Cloudflare SQL (run once)</button>
+          </div>
+          <div class="msg" id="cfMsg"></div>
+          <details class="codebox"><summary>Cloudflare setup steps + SQL code</summary>
+            <ol class="steps">
+              <li>Go to <b>cloudflare.com</b> and create a free account (no card needed for Workers AI free use).</li>
+              <li>Open the Cloudflare dashboard. Copy your <b>Account ID</b> (shown on the dashboard / Workers AI page) and paste it above.</li>
+              <li>Go to <b>My Profile → API Tokens → Create Token → Create Custom Token</b>.</li>
+              <li>Add permission: <b>Account → Workers AI → Edit</b> (Write). Select your account, then <b>Create Token</b>.</li>
+              <li>Copy the token once and paste it above. Click <b>Test Cloudflare connection</b>, then <b>Save settings</b>.</li>
+              <li>One time only: click <b>Copy Cloudflare SQL</b>, Run it in the Supabase SQL Editor, and paste the latest Edge Function code into <b>agnes-proxy</b> and Deploy (Verify JWT OFF).</li>
+            </ol>
+            <pre class="sql" id="cfSqlView">-- Cloudflare Photo backup + provider switch (run once, safe to run again)
+  alter table public.settings
+    add column if not exists photo_provider text not null default 'auto',
+    add column if not exists cloudflare_account_id text not null default '',
+    add column if not exists cloudflare_api_token text not null default '';
+  alter table public.settings drop constraint if exists settings_photo_provider_check;
+  alter table public.settings add constraint settings_photo_provider_check
+    check (photo_provider in ('agnes','cloudflare','auto'));
+  create or replace function public.get_auth_settings()
+  returns json language sql security definer set search_path = public stable as $$
+    select json_build_object(
+      'email_confirmation', email_confirmation,
+      'photo_provider', photo_provider,
+      'cloudflare_ready',
+        (cloudflare_account_id <> '' and cloudflare_api_token <> ''))
+    from public.settings where id = 1;
+  $$;
+  grant execute on function public.get_auth_settings() to anon, authenticated;</pre>
+          </details>
+          </div>
+        </details>
+        <details class="settings-section" data-settings-section="email">
+          <summary>Email</summary>
+          <div class="settings-section-body">
+          <p class="small settings-intro">Choose whether new users must confirm their email before logging in. Save settings here, then match the same option in Supabase.</p>
+          <div class="tabs" style="margin-top:0" role="group" aria-label="Email confirmation">
+            <button class="tab on" id="confirmOffBtn" type="button">OFF</button>
+            <button class="tab" id="confirmOnBtn" type="button">ON</button>
+          </div>
+          <p class="small" id="confirmStateText"></p>
+          <div class="row">
+            <a class="btn" id="confirmSbLink" href="https://supabase.com/dashboard" target="_blank" rel="noopener">Open Supabase Email settings</a>
+            <button class="btn" id="copyConfirmSqlBtn" type="button">Copy SQL for this option</button>
+          </div>
+          <details class="codebox"><summary>Email-confirmation SQL code</summary><pre class="sql" id="confirmSqlView">alter table public.settings
+    add column if not exists email_confirmation boolean not null default false;
+  create or replace function public.get_auth_settings()
+  returns json language sql security definer set search_path = public stable as $$
+    select json_build_object('email_confirmation', email_confirmation)
+    from public.settings where id = 1;
+  $$;
+  grant execute on function public.get_auth_settings() to anon, authenticated;</pre></details>
+          <div class="msg" id="confirmMsg"></div>
+          </div>
+        </details>
+        <details class="settings-section" data-settings-section="setup">
+          <summary>Setup SQL</summary>
+          <div class="settings-section-body">
+          <h3 style="margin-top:4px">Account update SQL (run once)</h3>
+          <p class="small">Lets a user save their profile name to the users list. Safe to run again. Delete account needs the latest Edge Function code below to be pasted into agnes-proxy and deployed.</p>
+          <div class="row">
+            <button class="btn primary" id="copyAccountSqlBtn" type="button">Copy account SQL</button>
+          </div>
+          <details class="codebox"><summary>Account SQL code</summary><pre class="sql" id="accountSqlView">-- Account update: a signed-in user can save only their own name.
+  -- Safe to run again. No data is lost.
+  create or replace function public.update_profile_name(new_name text)
+  returns text language plpgsql security definer set search_path = public as $$
+  begin
+    if auth.uid() is null then raise exception 'login_required'; end if;
+    update public.profiles
+       set name = left(trim(coalesce(new_name, '')), 60)
+     where id = auth.uid();
+    return 'saved';
+  end $$;
+  grant execute on function public.update_profile_name(text) to authenticated;</pre></details>
+          <div class="msg" id="accountSqlMsg"></div>
+          <h3>Profile-fix SQL</h3>
+          <div class="row">
+            <button class="btn primary" id="copyProfileFixSqlBtn" type="button">Copy profile-fix SQL</button>
+            <button class="btn" id="downloadProfileFixSqlBtn" type="button">Download profile-fix SQL</button>
+            <button class="btn" id="copyEdgeBtn2" type="button">Copy Edge Function code</button>
+          </div>
+          <details class="codebox"><summary>Profile-fix SQL code</summary><pre class="sql" id="profileFixSqlView">-- Profile fix: creates missing profiles (Google / email users)
+  -- Safe to run again. No data is lost.
+  create or replace function public.handle_new_user()
+  returns trigger language plpgsql security definer set search_path = public as $$
+  begin
+    insert into public.profiles (id, email, name, free_edits)
+    values (new.id, coalesce(new.email,''),
+            coalesce(new.raw_user_meta_data-&gt;&gt;'name',
+                     new.raw_user_meta_data-&gt;&gt;'full_name',''),
+            coalesce((select free_edits_default from public.settings where id = 1), 5))
+    on conflict (id) do nothing;
+    return new;
+  end $$;
+  drop trigger if exists on_auth_user_created on auth.users;
+  create trigger on_auth_user_created
+    after insert on auth.users
+    for each row execute function public.handle_new_user();
 
 
--- Backfill: profile for every existing user who is missing one
-insert into public.profiles (id, email, name, free_edits)
-select u.id, coalesce(u.email,''),
-       coalesce(u.raw_user_meta_data-&gt;&gt;'name',
-                u.raw_user_meta_data-&gt;&gt;'full_name',''),
-       coalesce((select free_edits_default from public.settings where id = 1), 5)
-from auth.users u
-on conflict (id) do nothing;
-
--- The website calls this on login: creates your own profile if missing
-create or replace function public.ensure_profile()
-returns jsonb language plpgsql security definer set search_path = public as $$
-declare p public.profiles;
-begin
-  if auth.uid() is null then raise exception 'login_required'; end if;
+  -- Backfill: profile for every existing user who is missing one
   insert into public.profiles (id, email, name, free_edits)
   select u.id, coalesce(u.email,''),
          coalesce(u.raw_user_meta_data-&gt;&gt;'name',
                   u.raw_user_meta_data-&gt;&gt;'full_name',''),
          coalesce((select free_edits_default from public.settings where id = 1), 5)
-  from auth.users u where u.id = auth.uid()
-  on conflict (id) do nothing;
-  update public.profiles pr set
-    email = case when pr.email = '' then coalesce(u.email,'') else pr.email end,
-    name = case when pr.name = ''
-      then coalesce(u.raw_user_meta_data-&gt;&gt;'name',
-                    u.raw_user_meta_data-&gt;&gt;'full_name','')
-      else pr.name end
   from auth.users u
-  where u.id = pr.id and pr.id = auth.uid();
-  select * into p from public.profiles where id = auth.uid();
-  return to_jsonb(p);
-end $$;
-grant execute on function public.ensure_profile() to authenticated;
+  on conflict (id) do nothing;
 
--- A signed-in user can save only their own profile name (Settings page).
-create or replace function public.update_profile_name(new_name text)
-returns text language plpgsql security definer set search_path = public as $$
-begin
-  if auth.uid() is null then raise exception 'login_required'; end if;
+  -- The website calls this on login: creates your own profile if missing
+  create or replace function public.ensure_profile()
+  returns jsonb language plpgsql security definer set search_path = public as $$
+  declare p public.profiles;
+  begin
+    if auth.uid() is null then raise exception 'login_required'; end if;
+    insert into public.profiles (id, email, name, free_edits)
+    select u.id, coalesce(u.email,''),
+           coalesce(u.raw_user_meta_data-&gt;&gt;'name',
+                    u.raw_user_meta_data-&gt;&gt;'full_name',''),
+           coalesce((select free_edits_default from public.settings where id = 1), 5)
+    from auth.users u where u.id = auth.uid()
+    on conflict (id) do nothing;
+    update public.profiles pr set
+      email = case when pr.email = '' then coalesce(u.email,'') else pr.email end,
+      name = case when pr.name = ''
+        then coalesce(u.raw_user_meta_data-&gt;&gt;'name',
+                      u.raw_user_meta_data-&gt;&gt;'full_name','')
+        else pr.name end
+    from auth.users u
+    where u.id = pr.id and pr.id = auth.uid();
+    select * into p from public.profiles where id = auth.uid();
+    return to_jsonb(p);
+  end $$;
+  grant execute on function public.ensure_profile() to authenticated;
+
+  -- A signed-in user can save only their own profile name (Settings page).
+  create or replace function public.update_profile_name(new_name text)
+  returns text language plpgsql security definer set search_path = public as $$
+  begin
+    if auth.uid() is null then raise exception 'login_required'; end if;
+    update public.profiles
+       set name = left(trim(coalesce(new_name, '')), 60)
+     where id = auth.uid();
+    return 'saved';
+  end $$;
+  grant execute on function public.update_profile_name(text) to authenticated;</pre></details>
+          <div class="msg" id="profileFixMsg"></div>
+          <h3 style="margin-top:18px">Video SQL</h3>
+          <div class="row">
+            <button class="btn primary" id="copyVideoSqlBtn" type="button">Copy video SQL</button>
+          </div>
+          <details class="codebox"><summary>Video SQL code</summary><pre class="sql" id="videoSqlView">-- Video edit: tracks video tasks so a failed video refunds 30 tokens
+  -- Safe to run again. No data is lost.
+  create table if not exists public.video_tasks (
+    id text primary key,
+    user_id uuid not null references public.profiles(id) on delete cascade,
+    status text not null default 'queued',
+    credited boolean not null default true,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+  );
+  alter table public.video_tasks enable row level security;
+  drop policy if exists video_tasks_select on public.video_tasks;
+  create policy video_tasks_select on public.video_tasks for select
+    using (user_id = auth.uid() or public.is_admin());
+  grant select on public.video_tasks to authenticated;</pre></details>
+          <div class="msg" id="videoSqlMsg"></div>
+          <h3 style="margin-top:18px">Referral SQL (run once)</h3>
+          <p class="small">Turns on referral links: a new account that joins with a friend's link gives <b>+50 free tokens to both</b>. One bonus per new account, no self-referral. Until this SQL is run, referral links can be copied but no bonus is added.</p>
+          <div class="row">
+            <button class="btn primary" id="copyReferralSqlBtn" type="button">Copy referral SQL</button>
+            <button class="btn" id="downloadReferralSqlBtn" type="button">Download referral SQL</button>
+          </div>
+          <details class="codebox"><summary>Referral SQL code</summary><pre class="sql" id="referralSqlView">-- Referral: invite a friend, both get +50 free tokens.
+  -- Run once in the Supabase SQL Editor. Safe to run again. No data is lost.
+  -- One bonus per new account (unique invitee), no self-referral,
+  -- and only accounts created in the last 30 days can redeem.
+  alter table public.profiles
+    add column if not exists referral_code text;
+
+  -- Every existing user gets a code: PIX + first 10 characters of their id.
   update public.profiles
-     set name = left(trim(coalesce(new_name, '')), 60)
-   where id = auth.uid();
-  return 'saved';
-end $$;
-grant execute on function public.update_profile_name(text) to authenticated;</pre></details>
-        <div class="msg" id="profileFixMsg"></div>
-        <h3 style="margin-top:18px">Video SQL</h3>
-        <div class="row">
-          <button class="btn primary" id="copyVideoSqlBtn" type="button">Copy video SQL</button>
-        </div>
-        <details class="codebox"><summary>Video SQL code</summary><pre class="sql" id="videoSqlView">-- Video edit: tracks video tasks so a failed video refunds 30 tokens
--- Safe to run again. No data is lost.
-create table if not exists public.video_tasks (
-  id text primary key,
-  user_id uuid not null references public.profiles(id) on delete cascade,
-  status text not null default 'queued',
-  credited boolean not null default true,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-alter table public.video_tasks enable row level security;
-drop policy if exists video_tasks_select on public.video_tasks;
-create policy video_tasks_select on public.video_tasks for select
-  using (user_id = auth.uid() or public.is_admin());
-grant select on public.video_tasks to authenticated;</pre></details>
-        <div class="msg" id="videoSqlMsg"></div>
-        <h3 style="margin-top:18px">Referral SQL (run once)</h3>
-        <p class="small">Turns on referral links: a new account that joins with a friend's link gives <b>+50 free tokens to both</b>. One bonus per new account, no self-referral. Until this SQL is run, referral links can be copied but no bonus is added.</p>
-        <div class="row">
-          <button class="btn primary" id="copyReferralSqlBtn" type="button">Copy referral SQL</button>
-          <button class="btn" id="downloadReferralSqlBtn" type="button">Download referral SQL</button>
-        </div>
-        <details class="codebox"><summary>Referral SQL code</summary><pre class="sql" id="referralSqlView">-- Referral: invite a friend, both get +50 free tokens.
--- Run once in the Supabase SQL Editor. Safe to run again. No data is lost.
--- One bonus per new account (unique invitee), no self-referral,
--- and only accounts created in the last 30 days can redeem.
-alter table public.profiles
-  add column if not exists referral_code text;
+     set referral_code = &#x27;PIX&#x27; || upper(substr(replace(id::text, &#x27;-&#x27;, &#x27;&#x27;), 1, 10))
+   where referral_code is null or referral_code = &#x27;&#x27;;
 
--- Every existing user gets a code: PIX + first 10 characters of their id.
-update public.profiles
-   set referral_code = &#x27;PIX&#x27; || upper(substr(replace(id::text, &#x27;-&#x27;, &#x27;&#x27;), 1, 10))
- where referral_code is null or referral_code = &#x27;&#x27;;
+  create unique index if not exists profiles_referral_code_key
+    on public.profiles (referral_code)
+    where referral_code is not null;
 
-create unique index if not exists profiles_referral_code_key
-  on public.profiles (referral_code)
-  where referral_code is not null;
+  create table if not exists public.referrals (
+    id uuid primary key default gen_random_uuid(),
+    inviter_id uuid not null references public.profiles(id) on delete cascade,
+    invitee_id uuid not null unique references public.profiles(id) on delete cascade,
+    code text not null default &#x27;&#x27;,
+    reward_edits int not null default 5,
+    created_at timestamptz not null default now()
+  );
+  alter table public.referrals enable row level security;
+  drop policy if exists referrals_select on public.referrals;
+  create policy referrals_select on public.referrals for select
+    using (inviter_id = auth.uid() or invitee_id = auth.uid()
+           or public.is_admin());
+  grant select on public.referrals to authenticated;
 
-create table if not exists public.referrals (
-  id uuid primary key default gen_random_uuid(),
-  inviter_id uuid not null references public.profiles(id) on delete cascade,
-  invitee_id uuid not null unique references public.profiles(id) on delete cascade,
-  code text not null default &#x27;&#x27;,
-  reward_edits int not null default 5,
-  created_at timestamptz not null default now()
-);
-alter table public.referrals enable row level security;
-drop policy if exists referrals_select on public.referrals;
-create policy referrals_select on public.referrals for select
-  using (inviter_id = auth.uid() or invitee_id = auth.uid()
-         or public.is_admin());
-grant select on public.referrals to authenticated;
-
--- The website calls this after a new user signs in with a ?ref= link.
--- The reward is granted here on the server only, never in the browser.
-create or replace function public.redeem_referral(ref_code text)
-returns jsonb language plpgsql security definer set search_path = public as $$
-declare
-  me uuid := auth.uid();
-  code text := upper(trim(coalesce(ref_code, &#x27;&#x27;)));
-  inviter public.profiles;
-  invitee public.profiles;
-  inserted int := 0;
-begin
-  if me is null then raise exception &#x27;login_required&#x27;; end if;
-  if code = &#x27;&#x27; then
-    return jsonb_build_object(&#x27;status&#x27;, &#x27;invalid&#x27;, &#x27;reward&#x27;, 0);
-  end if;
-  select * into invitee from public.profiles where id = me;
-  if not found then
-    return jsonb_build_object(&#x27;status&#x27;, &#x27;invalid&#x27;, &#x27;reward&#x27;, 0);
-  end if;
-  select * into inviter from public.profiles
-   where upper(coalesce(referral_code, &#x27;&#x27;)) = code
-      or &#x27;PIX&#x27; || upper(substr(replace(id::text, &#x27;-&#x27;, &#x27;&#x27;), 1, 10)) = code
-   limit 1;
-  if not found then
-    return jsonb_build_object(&#x27;status&#x27;, &#x27;invalid&#x27;, &#x27;reward&#x27;, 0);
-  end if;
-  if inviter.id = me then
-    return jsonb_build_object(&#x27;status&#x27;, &#x27;self&#x27;, &#x27;reward&#x27;, 0);
-  end if;
-  if exists (select 1 from public.referrals where invitee_id = me) then
-    return jsonb_build_object(&#x27;status&#x27;, &#x27;already&#x27;, &#x27;reward&#x27;, 0);
-  end if;
-  if invitee.created_at &lt; now() - interval &#x27;30 days&#x27; then
-    return jsonb_build_object(&#x27;status&#x27;, &#x27;not_new&#x27;, &#x27;reward&#x27;, 0);
-  end if;
-  insert into public.referrals (inviter_id, invitee_id, code, reward_edits)
-  values (inviter.id, me, code, 5)
-  on conflict (invitee_id) do nothing;
-  get diagnostics inserted = row_count;
-  if inserted = 0 then
-    return jsonb_build_object(&#x27;status&#x27;, &#x27;already&#x27;, &#x27;reward&#x27;, 0);
-  end if;
-  update public.profiles
-     set free_edits = free_edits + 5,
-         referral_code = coalesce(nullif(referral_code, &#x27;&#x27;),
-           &#x27;PIX&#x27; || upper(substr(replace(id::text, &#x27;-&#x27;, &#x27;&#x27;), 1, 10)))
-   where id in (me, inviter.id);
-  return jsonb_build_object(&#x27;status&#x27;, &#x27;ok&#x27;, &#x27;reward&#x27;, 5);
-end $$;
-grant execute on function public.redeem_referral(text) to authenticated;</pre></details>
-        <div class="msg" id="referralSqlMsg"></div>
-        <label class="f">Email confirmation</label>
-        <div class="tabs" style="margin-top:0" role="group" aria-label="Email confirmation">
-          <button class="tab on" id="confirmOffBtn" type="button">OFF</button>
-          <button class="tab" id="confirmOnBtn" type="button">ON</button>
-        </div>
-        <p class="small" id="confirmStateText"></p>
-        <div class="row">
-          <a class="btn" id="confirmSbLink" href="https://supabase.com/dashboard" target="_blank" rel="noopener">Open Supabase Email settings</a>
-          <button class="btn" id="copyConfirmSqlBtn" type="button">Copy SQL for this option</button>
-        </div>
-        <details class="codebox"><summary>Email-confirmation SQL code</summary><pre class="sql" id="confirmSqlView">alter table public.settings
-  add column if not exists email_confirmation boolean not null default false;
-create or replace function public.get_auth_settings()
-returns json language sql security definer set search_path = public stable as $$
-  select json_build_object('email_confirmation', email_confirmation)
-  from public.settings where id = 1;
-$$;
-grant execute on function public.get_auth_settings() to anon, authenticated;</pre></details>
-        <div class="msg" id="confirmMsg"></div>
-        <h3 style="margin-top:22px">Photo provider — Agnes / Cloudflare backup</h3>
-        <p class="small">Cloudflare is a <b>Photo backup only</b>. Video and Chat always stay on Agnes. Click a button, then click <b>Save settings</b> below — photo edits switch to that provider.</p>
-        <p class="provider-current" id="providerCurrent">Current provider: Auto</p>
-        <div class="provider-switch" role="group" aria-label="Photo provider">
-          <button type="button" data-provider="agnes">Agnes<small>Main provider only</small></button>
-          <button type="button" data-provider="cloudflare">Cloudflare<small>Backup provider only</small></button>
-          <button type="button" data-provider="auto" class="on">Auto<small>Agnes first, Cloudflare if it fails</small></button>
-        </div>
-        <p class="small">Cloudflare model: <b>FLUX.2 klein 4B</b> with your uploaded photo as a reference image — a real reference-based photo edit, but the face can change a little more than Agnes. Best as backup.</p>
-        <label class="f" for="setCfAccount">Cloudflare Account ID</label>
-        <input id="setCfAccount" placeholder="Paste the Cloudflare Account ID" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <label class="f" for="setCfToken">Cloudflare API Token</label>
-        <div class="row">
-          <input id="setCfToken" type="password" placeholder="Paste the Cloudflare API Token" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="btn" id="showCfToken" type="button">Show</button>
-        </div>
-        <p class="small">The token is saved only in your Supabase settings (admin-only) and is used only on the server. It is never shown to users.</p>
-        <div class="row">
-          <button class="btn" id="testCfBtn" type="button">Test Cloudflare connection</button>
-          <button class="btn" id="copyCfSqlBtn" type="button">Copy Cloudflare SQL (run once)</button>
-        </div>
-        <div class="msg" id="cfMsg"></div>
-        <details class="codebox"><summary>Cloudflare setup steps + SQL code</summary>
-          <ol class="steps">
-            <li>Go to <b>cloudflare.com</b> and create a free account (no card needed for Workers AI free use).</li>
-            <li>Open the Cloudflare dashboard. Copy your <b>Account ID</b> (shown on the dashboard / Workers AI page) and paste it above.</li>
-            <li>Go to <b>My Profile → API Tokens → Create Token → Create Custom Token</b>.</li>
-            <li>Add permission: <b>Account → Workers AI → Edit</b> (Write). Select your account, then <b>Create Token</b>.</li>
-            <li>Copy the token once and paste it above. Click <b>Test Cloudflare connection</b>, then <b>Save settings</b>.</li>
-            <li>One time only: click <b>Copy Cloudflare SQL</b>, Run it in the Supabase SQL Editor, and paste the latest Edge Function code into <b>agnes-proxy</b> and Deploy (Verify JWT OFF).</li>
-          </ol>
-          <pre class="sql" id="cfSqlView">-- Cloudflare Photo backup + provider switch (run once, safe to run again)
-alter table public.settings
-  add column if not exists photo_provider text not null default 'auto',
-  add column if not exists cloudflare_account_id text not null default '',
-  add column if not exists cloudflare_api_token text not null default '';
-alter table public.settings drop constraint if exists settings_photo_provider_check;
-alter table public.settings add constraint settings_photo_provider_check
-  check (photo_provider in ('agnes','cloudflare','auto'));
-create or replace function public.get_auth_settings()
-returns json language sql security definer set search_path = public stable as $$
-  select json_build_object(
-    'email_confirmation', email_confirmation,
-    'photo_provider', photo_provider,
-    'cloudflare_ready',
-      (cloudflare_account_id <> '' and cloudflare_api_token <> ''))
-  from public.settings where id = 1;
-$$;
-grant execute on function public.get_auth_settings() to anon, authenticated;</pre>
+  -- The website calls this after a new user signs in with a ?ref= link.
+  -- The reward is granted here on the server only, never in the browser.
+  create or replace function public.redeem_referral(ref_code text)
+  returns jsonb language plpgsql security definer set search_path = public as $$
+  declare
+    me uuid := auth.uid();
+    code text := upper(trim(coalesce(ref_code, &#x27;&#x27;)));
+    inviter public.profiles;
+    invitee public.profiles;
+    inserted int := 0;
+  begin
+    if me is null then raise exception &#x27;login_required&#x27;; end if;
+    if code = &#x27;&#x27; then
+      return jsonb_build_object(&#x27;status&#x27;, &#x27;invalid&#x27;, &#x27;reward&#x27;, 0);
+    end if;
+    select * into invitee from public.profiles where id = me;
+    if not found then
+      return jsonb_build_object(&#x27;status&#x27;, &#x27;invalid&#x27;, &#x27;reward&#x27;, 0);
+    end if;
+    select * into inviter from public.profiles
+     where upper(coalesce(referral_code, &#x27;&#x27;)) = code
+        or &#x27;PIX&#x27; || upper(substr(replace(id::text, &#x27;-&#x27;, &#x27;&#x27;), 1, 10)) = code
+     limit 1;
+    if not found then
+      return jsonb_build_object(&#x27;status&#x27;, &#x27;invalid&#x27;, &#x27;reward&#x27;, 0);
+    end if;
+    if inviter.id = me then
+      return jsonb_build_object(&#x27;status&#x27;, &#x27;self&#x27;, &#x27;reward&#x27;, 0);
+    end if;
+    if exists (select 1 from public.referrals where invitee_id = me) then
+      return jsonb_build_object(&#x27;status&#x27;, &#x27;already&#x27;, &#x27;reward&#x27;, 0);
+    end if;
+    if invitee.created_at &lt; now() - interval &#x27;30 days&#x27; then
+      return jsonb_build_object(&#x27;status&#x27;, &#x27;not_new&#x27;, &#x27;reward&#x27;, 0);
+    end if;
+    insert into public.referrals (inviter_id, invitee_id, code, reward_edits)
+    values (inviter.id, me, code, 5)
+    on conflict (invitee_id) do nothing;
+    get diagnostics inserted = row_count;
+    if inserted = 0 then
+      return jsonb_build_object(&#x27;status&#x27;, &#x27;already&#x27;, &#x27;reward&#x27;, 0);
+    end if;
+    update public.profiles
+       set free_edits = free_edits + 5,
+           referral_code = coalesce(nullif(referral_code, &#x27;&#x27;),
+             &#x27;PIX&#x27; || upper(substr(replace(id::text, &#x27;-&#x27;, &#x27;&#x27;), 1, 10)))
+     where id in (me, inviter.id);
+    return jsonb_build_object(&#x27;status&#x27;, &#x27;ok&#x27;, &#x27;reward&#x27;, 5);
+  end $$;
+  grant execute on function public.redeem_referral(text) to authenticated;</pre></details>
+          <div class="msg" id="referralSqlMsg"></div>
+          </div>
         </details>
-        <label class="f" for="setAgnesKey">Agnes key</label>
-        <div class="row">
-          <input id="setAgnesKey" type="password" placeholder="Saved \u2014 leave blank to keep" autocomplete="new-password" data-lpignore="true" autocapitalize="off" spellcheck="false">
-          <button class="btn" id="showSetKey" type="button">Show</button>
+        <div class="settings-savebar">
+          <p class="small" id="settingsDirtyText" role="status" aria-live="polite">No unsaved changes.</p>
+          <button class="btn primary big" id="saveSettingsBtn" type="button" disabled>Save settings</button>
         </div>
-        <label class="f" for="setFreeEdits">Free tokens</label>
-        <input id="setFreeEdits" type="number" min="0" step="10" placeholder="50">
-        <label class="f" for="setUpi">UPI ID</label>
-        <input id="setUpi" placeholder="yourupi@okhdfcbank" autocomplete="off" autocapitalize="off">
-        <label class="f" for="setPayNote">Payment note</label>
-        <input id="setPayNote" placeholder="Payment note">
-        <div style="height:16px"></div>
-        <button class="btn primary big" id="saveSettingsBtn" type="button">Save settings</button>
-        <div class="msg" id="settingsMsg"></div>
+        <div class="msg" id="settingsMsg" role="status" aria-live="polite"></div>
       </div>
     </div>
     </div>
@@ -7009,8 +7050,12 @@ function renderConfirmToggle(){
   var on = !!state.emailConfirmation;
   $("confirmOffBtn").classList.toggle("on", !on);
   $("confirmOnBtn").classList.toggle("on", on);
-  $("confirmStateText").textContent = on
-    ? "ON" : "OFF";
+  $("confirmOffBtn").setAttribute("aria-pressed", !on ? "true" : "false");
+  $("confirmOnBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  var saved = state.settings ? !!state.settings.email_confirmation : on;
+  $("confirmStateText").textContent = "Saved: " + (saved ? "ON" : "OFF") +
+    (saved === on ? "" : " · Selected: " + (on ? "ON" : "OFF") +
+      " — click Save settings to apply.");
   $("authModeNote").textContent = "";
 }
 function loadAuthSettings(){
@@ -8470,58 +8515,137 @@ function _logVisible(){
   var v=document.getElementById("cxAdminModal"),l=document.getElementById("admin-logs");
   return !!(v&&l&&!v.classList.contains("hidden")&&!l.classList.contains("hidden"));
 }
+function _logParse(line){
+  var m=String(line||"").match(/^(.*?) \| (.*)$/),body=m?m[2]:String(line||"");
+  var cnt=1,cm=body.match(/^(.*) x(\d+)$/);
+  if(cm){body=cm[1];cnt=Math.max(1,parseInt(cm[2],10)||1);}
+  var sm=body.match(/-> (\d{3})\b/),dm=body.match(/ (\d+)ms\b/);
+  return {time:m?m[1]:"",body:body,count:cnt,
+    status:sm?parseInt(sm[1],10):0,duration:dm?parseInt(dm[1],10):0,
+    fail:/^FAIL\b/.test(body)};
+}
+function _logKey(body){
+  /* Same method + path + status (+ error code) = same log line.
+     Duration and repeat count are ignored for dedupe. */
+  return String(body||"").replace(/ x\d+$/,"").replace(/ \d+ms\b/,"").trim();
+}
+function _logSave(){ try{localStorage.pixoraLogs=JSON.stringify(_logs);}catch(e){} }
+function _logDedupeStored(){
+  var seen={},out=[];
+  _logs.forEach(function(line){
+    var p=_logParse(line),k=_logKey(p.body);
+    if(seen[k]!=null){
+      var q=_logParse(out[seen[k]]);
+      out[seen[k]]=q.time+" | "+q.body+" x"+(q.count+p.count);
+    }else{ seen[k]=out.length; out.push(line); }
+  });
+  _logs=out.slice(0,100);
+}
+_logDedupeStored();_logSave();
+window._logsPaused=false;window._logFiltered=[];
+function _logFeedback(text,kind){
+  if(window.msg)msg("logsMsg",text,kind||"ok");
+}
+function _logEsc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function renderLogs(){
   var e=document.getElementById("liveLogs"); if(!e||!_logVisible())return;
-  var q=((document.getElementById("logFilter")||{}).value||"").toLowerCase();
+  var note=document.getElementById("logsSetupNote");
+  if(note){
+    var missing=false;
+    try{missing=!!window._adminSettingsStatusMissing||sessionStorage.getItem("pixoraAdminSettingsStatusMissing")==="1";}catch(err){}
+    note.classList.toggle("hidden",!missing);
+  }
+  var q=((document.getElementById("logFilter")||{}).value||"").trim().toLowerCase();
   var lv=(document.getElementById("logLevel")||{}).value||"";
+  var ok=0,err=0,slow=0,total=0;
+  _logs.forEach(function(x){
+    var p=_logParse(x);total+=p.count;
+    if(p.fail||p.status>=400)err+=p.count;
+    else if(p.status>=200&&p.status<400)ok+=p.count;
+    if(p.duration>1000)slow+=p.count;
+  });
+  [["logsOk",ok],["logsErr",err],["logsSlow",slow],["logsTotal",total]].forEach(function(pair){
+    var n=document.getElementById(pair[0]);if(n)n.textContent=pair[1];
+  });
   var rows=_logs.filter(function(x){
+    var p=_logParse(x);
     if(q&&x.toLowerCase().indexOf(q)===-1)return false;
-    if(lv==="err"&&!/FAIL|-> [45]\d\d/.test(x))return false;
-    if(lv==="ok"&&!/-> [23]\d\d/.test(x))return false;
+    if(lv==="err"&&!(p.fail||p.status>=400))return false;
+    if(lv==="ok"&&!(p.status>=200&&p.status<400))return false;
+    if(lv==="slow"&&!(p.duration>1000))return false;
     return true;
   });
-  e.textContent=rows.join("\n")||"No logs yet";
+  window._logFiltered=rows.slice();
+  if(!rows.length){
+    e.innerHTML='<span class="log-empty">'+(_logs.length?
+      "No logs match your search/filter. Search clear chesi malli chudu.":
+      "No logs yet. Admin actions/requests jarigaka ikkada kanipisthayi.")+"</span>";
+  }else{
+    e.innerHTML=rows.map(function(x){
+      var p=_logParse(x),cls=(p.fail||p.status>=400)?"log-err":(p.duration>1000?"log-slow":"log-ok");
+      return '<span class="log-line '+cls+'">'+_logEsc(x)+"</span>";
+    }).join("\n");
+  }
   var c=document.getElementById("logsCount");
-  if(c)c.textContent=rows.length+" of "+_logs.length+" log lines";
+  if(c)c.textContent=rows.length+" of "+_logs.length+" log lines · "+total+" requests"+
+    (window._logsPaused?" · Paused":" · Live");
+  var pb=document.getElementById("pauseLogsBtn");
+  if(pb){pb.textContent=window._logsPaused?"Resume live":"Pause live";
+    pb.setAttribute("aria-pressed",window._logsPaused?"true":"false");}
 }
 window.renderLogs=renderLogs;
 function logReq(m){
-  if(!_logAdmin())return;
+  if(!_logAdmin()||window._logsPaused)return;
   m=_logRedact(m);
-  var now=Date.now();
-  /* Dedupe identical consecutive requests within 60s into one line xN. */
-  if(_logs.length){
-    var first=_logs[0],mm=first.match(/^(.*?) \| (.*)$/);
-    if(mm){
-      var body=mm[2],cnt=1,cm=body.match(/^(.*) x(\d+)$/);
-      if(cm){body=cm[1];cnt=parseInt(cm[2],10);}
-      var norm=function(x){return x.replace(/ \d+ms/,"");};
-      if(norm(body)===norm(m)&&window._logLastAt&&now-window._logLastAt<60000){
-        _logs[0]=mm[1]+" | "+m+" x"+(cnt+1);
-        window._logLastAt=now;
-        try{localStorage.pixoraLogs=JSON.stringify(_logs);}catch(e){}
-        renderLogs();return;
-      }
+  var key=_logKey(m),now=new Date().toLocaleString();
+  for(var i=0;i<_logs.length;i++){
+    var p=_logParse(_logs[i]);
+    if(_logKey(p.body)===key){
+      _logs.splice(i,1);
+      _logs.unshift(now+" | "+m+" x"+(p.count+1));
+      _logs=_logs.slice(0,100);_logSave();renderLogs();return;
     }
   }
-  window._logLastAt=now;
-  _logs.unshift(new Date().toLocaleString()+" | "+m);
-  _logs=_logs.slice(0,100);
-  try{localStorage.pixoraLogs=JSON.stringify(_logs);}catch(e){}
-  renderLogs();
+  _logs.unshift(now+" | "+m);
+  _logs=_logs.slice(0,100);_logSave();renderLogs();
 }
 (function(){
   var f=document.getElementById("logFilter"),lv=document.getElementById("logLevel"),
-      cp=document.getElementById("copyLogsBtn"),cl=document.getElementById("clearLogsBtn");
+      cp=document.getElementById("copyLogsBtn"),cl=document.getElementById("clearLogsBtn"),
+      pz=document.getElementById("pauseLogsBtn"),dl=document.getElementById("downloadLogsBtn");
   if(f)f.addEventListener("input",renderLogs);
   if(lv)lv.addEventListener("change",renderLogs);
+  if(pz)pz.addEventListener("click",function(){
+    window._logsPaused=!window._logsPaused;renderLogs();
+    _logFeedback(window._logsPaused?"Live logs paused. Kotha requests record avvavu.":
+      "Live logs resumed.","ok");
+  });
   if(cp)cp.addEventListener("click",function(){
-    var e=document.getElementById("liveLogs");
-    if(navigator.clipboard&&e)navigator.clipboard.writeText(e.textContent);});
+    var rows=window._logFiltered||[];
+    if(!rows.length){_logFeedback("Copy cheyyadaniki filtered logs levu.","err");return;}
+    var done=function(){_logFeedback(rows.length+" filtered log lines copied.","ok");};
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(rows.join("\n")).then(done).catch(function(){
+        _logFeedback("Copy avvaledu. Download use cheyie.","err");});
+    else _logFeedback("Copy avvaledu. Download use cheyie.","err");
+  });
+  if(dl)dl.addEventListener("click",function(){
+    var rows=window._logFiltered||[];
+    if(!rows.length){_logFeedback("Download cheyyadaniki filtered logs levu.","err");return;}
+    var blob=new Blob([rows.join("\n")+"\n"],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a"),url=URL.createObjectURL(blob);
+    a.href=url;a.download="pixora-logs-"+new Date().toISOString().slice(0,10)+".txt";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    _logFeedback(rows.length+" filtered log lines downloaded.","ok");
+  });
   if(cl)cl.addEventListener("click",function(){
-    window._logs=[];window._logLastAt=0;
+    if(!_logs.length){_logFeedback("Clear cheyyadaniki logs levu.","err");return;}
+    if(!confirm("Anni logs clear cheyyala?"))return;
+    window._logs=[];window._logFiltered=[];
     try{localStorage.removeItem("pixoraLogs");}catch(e){}
-    renderLogs();});
+    renderLogs();_logFeedback("Logs cleared.","ok");
+  });
 })();
 var _f=window.fetch;
 window.fetch=function(u,o){
@@ -9920,12 +10044,28 @@ function loadAdmin(force){
     state.settings = (r[3] && r[3][0]) || null;
     renderStats(); renderUsers(); renderAdminPlans(r[1] || []); renderPayments(); renderSettings();
     loadTodayEdits();
-    /* Key presence only (no values) if the status RPC is installed. */
-    rpc("admin_settings_status").then(function(st){
-      if(st){ state.hasAgnesKey=!!st.has_agnes_key;
-        state.cloudflareReady=!!st.has_cloudflare_token&&!!(state.settings&&state.settings.cloudflare_account_id);
-        renderSettings(); }
-    }).catch(function(){});
+    /* Key presence only (no values) if the status RPC is installed.
+       If setup SQL was not run yet, the RPC 404s: cache that for the
+       whole session and stop retrying on every Admin load. */
+    var statusMissing=false;
+    try{ statusMissing=!!window._adminSettingsStatusMissing||
+      sessionStorage.getItem("pixoraAdminSettingsStatusMissing")==="1"; }catch(e){}
+    if(!statusMissing){
+      rpc("admin_settings_status").then(function(st){
+        try{ sessionStorage.removeItem("pixoraAdminSettingsStatusMissing"); }catch(e){}
+        window._adminSettingsStatusMissing=false;
+        if(st){ state.hasAgnesKey=!!st.has_agnes_key;
+          state.cloudflareReady=!!st.has_cloudflare_token&&!!(state.settings&&state.settings.cloudflare_account_id);
+          renderSettings(); }
+        if(window.renderLogs)renderLogs();
+      }).catch(function(e){
+        if(/could not find|PGRST202|404|does not exist|schema cache/i.test(String((e&&e.message)||e))){
+          window._adminSettingsStatusMissing=true;
+          try{ sessionStorage.setItem("pixoraAdminSettingsStatusMissing","1"); }catch(err){}
+          if(window.renderLogs)renderLogs();
+        }
+      });
+    }
   }).catch(function(e){ msg("adminMsg", e.message, "err"); return false; })
   .then(function(ok){ _adminLoading=false; return ok !== false; });
 }
@@ -10300,30 +10440,98 @@ function paymentAction(id, approve){
     msg("paymentMsg", e.message, "err");
   });
 }
+var _settingsBaseline = null, _settingsBusy = false;
+function settingsSnapshot(){
+  return {
+    freeTokens: String($("setFreeEdits").value || "").trim(),
+    upi: String($("setUpi").value || "").trim(),
+    note: String($("setPayNote").value || "").trim(),
+    cfAccount: String($("setCfAccount").value || "").trim(),
+    provider: state.providerChoice || "auto",
+    emailConfirmation: !!state.emailConfirmation,
+    agnesTyped: !!String($("setAgnesKey").value || "").trim(),
+    cfTyped: !!String($("setCfToken").value || "").trim()
+  };
+}
+function settingsIsDirty(){
+  if(!_settingsBaseline) return false;
+  var a = settingsSnapshot(), b = _settingsBaseline;
+  return Object.keys(b).some(function(k){ return a[k] !== b[k]; });
+}
+function updateSettingsSaveState(){
+  var btn = $("saveSettingsBtn"), dirty = settingsIsDirty();
+  if(btn){
+    btn.disabled = _settingsBusy || !dirty;
+    btn.textContent = _settingsBusy ? "Saving settings..." : "Save settings";
+    btn.setAttribute("aria-busy", _settingsBusy ? "true" : "false");
+  }
+  var t = $("settingsDirtyText");
+  if(t){
+    t.textContent = _settingsBusy ? "Saving settings..." :
+      dirty ? "Unsaved changes." : "No unsaved changes.";
+    t.classList.toggle("dirty", dirty && !_settingsBusy);
+  }
+  return dirty;
+}
+function captureSettingsBaseline(){
+  _settingsBaseline = settingsSnapshot();
+  updateSettingsSaveState();
+}
+function resetSettingsSecretVisibility(){
+  [["setAgnesKey","showSetKey"],["setCfToken","showCfToken"]].forEach(function(pair){
+    var input = $(pair[0]), btn = $(pair[1]);
+    if(input) input.type = "password";
+    if(btn){ btn.textContent = "Show"; btn.setAttribute("aria-pressed","false"); }
+  });
+}
+window.resetAdminSettingsSecrets = resetSettingsSecretVisibility;
+function setSettingsFieldError(id, bad){
+  var el = $(id);
+  if(el) el.setAttribute("aria-invalid", bad ? "true" : "false");
+}
+function focusSettingsField(id){
+  var el = $(id); if(!el) return;
+  var section = el.closest ? el.closest(".settings-section") : null;
+  if(section) section.open = true;
+  el.focus();
+  if(el.select) el.select();
+}
+function settingsValidationError(id, text){
+  setSettingsFieldError(id, true);
+  msg("settingsMsg", text, "err");
+  focusSettingsField(id);
+  return null;
+}
 function renderSettings(){
   var ref = CONFIG.url.replace(/^https?:\/\//,"").split(".")[0];
   if(ref && ref.indexOf("__SB_") !== 0)
     $("confirmSbLink").href = "https://supabase.com/dashboard/project/" + ref + "/auth/providers";
   var s = state.settings;
   if(!s) return;
-  state.emailConfirmation = !!s.email_confirmation;
+  var dirty = settingsIsDirty();
+  if(!dirty){
+    state.emailConfirmation = !!s.email_confirmation;
+    state.providerChoice =
+      ["agnes","cloudflare","auto"].indexOf(s.photo_provider) !== -1
+      ? s.photo_provider : "auto";
+    $("setCfAccount").value = s.cloudflare_account_id || "";
+    /* Secret values are never fetched: blank means keep the saved value. */
+    $("setCfToken").value = "";
+    $("setAgnesKey").value = "";
+    $("setFreeEdits").value = (s.free_edits_default || 0) * 10;
+    $("setUpi").value = s.upi_id || "";
+    $("setPayNote").value = s.payment_note || "";
+    resetSettingsSecretVisibility();
+  }
+  state.photoProvider = s.photo_provider || state.providerChoice;
   renderConfirmToggle();
-  state.providerChoice =
-    ["agnes","cloudflare","auto"].indexOf(s.photo_provider) !== -1
-    ? s.photo_provider : "auto";
-  state.photoProvider = state.providerChoice;
   renderProviderSwitch();
-  $("setCfAccount").value = s.cloudflare_account_id || "";
-  /* Secret values are never sent to the browser: blank means keep saved. */
-  $("setCfToken").value = "";
   $("setCfToken").placeholder = state.cloudflareReady
     ? "Saved \u2014 leave blank to keep" : "Paste the Cloudflare API Token";
-  $("setAgnesKey").value = "";
   $("setAgnesKey").placeholder = state.hasAgnesKey
     ? "Saved \u2014 leave blank to keep" : "Paste the Agnes key";
-  $("setFreeEdits").value = (s.free_edits_default || 0) * 10;
-  $("setUpi").value = s.upi_id || "";
-  $("setPayNote").value = s.payment_note || "";
+  if(!dirty) captureSettingsBaseline();
+  else updateSettingsSaveState();
 }
 function providerLabel(v){
   return v === "agnes" ? "Agnes" : v === "cloudflare" ? "Cloudflare" : "Auto";
@@ -10334,46 +10542,137 @@ function renderProviderSwitch(){
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  var saved = state.settings && state.settings.photo_provider
+    ? state.settings.photo_provider : state.providerChoice;
   $("providerCurrent").textContent =
-    "Current provider: " + providerLabel(state.providerChoice) +
-    (state.providerChoice === "auto"
-      ? " (Agnes first, Cloudflare backup if it fails)" : "");
+    "Saved provider: " + providerLabel(saved) +
+    (saved === state.providerChoice
+      ? (saved === "auto" ? " (Agnes first, Cloudflare backup if it fails)" : "")
+      : " \u00b7 Selected: " + providerLabel(state.providerChoice) +
+        " \u2014 click Save settings to apply.");
+}
+function validateSettings(){
+  ["setFreeEdits","setUpi","setPayNote","setCfAccount","setCfToken","setAgnesKey"]
+    .forEach(function(id){ setSettingsFieldError(id,false); });
+  var freeRaw = String($("setFreeEdits").value || "").trim();
+  if(!/^\d+$/.test(freeRaw) || Number(freeRaw) > 1000000 ||
+      Number(freeRaw) % 10 !== 0)
+    return settingsValidationError("setFreeEdits",
+      "Enter free tokens in multiples of 10 (for example 50).");
+  var upi = String($("setUpi").value || "").trim();
+  if(upi.length > 100 ||
+      !/^[A-Za-z0-9][A-Za-z0-9._-]{1,}@[A-Za-z][A-Za-z0-9.-]{1,}$/.test(upi))
+    return settingsValidationError("setUpi",
+      "Enter a valid UPI ID, for example yourname@okhdfcbank.");
+  var note = String($("setPayNote").value || "").trim();
+  if(note.length > 200 || /[\u0000-\u001f\u007f]/.test(note))
+    return settingsValidationError("setPayNote",
+      "Payment note must be 200 characters or less.");
+  var provider = state.providerChoice || "auto";
+  var cfAccount = String($("setCfAccount").value || "").trim();
+  var cfToken = String($("setCfToken").value || "").trim();
+  var agnesKey = String($("setAgnesKey").value || "").trim();
+  if((provider === "cloudflare" || provider === "auto" || cfToken) &&
+      !/^[A-Za-z0-9_-]{8,64}$/.test(cfAccount))
+    return settingsValidationError("setCfAccount",
+      "Enter the Cloudflare Account ID for Cloudflare / Auto.");
+  if(cfToken && (cfToken.length < 20 || cfToken.length > 500 || /\s/.test(cfToken)))
+    return settingsValidationError("setCfToken",
+      "Paste the full Cloudflare API Token without spaces, or leave it blank to keep the saved token.");
+  if((provider === "cloudflare" || provider === "auto") &&
+      !cfToken && !state.cloudflareReady)
+    return settingsValidationError("setCfToken",
+      "Paste the Cloudflare API Token for Cloudflare / Auto, or choose Agnes.");
+  if(agnesKey && (agnesKey.length < 10 || agnesKey.length > 500 || /\s/.test(agnesKey)))
+    return settingsValidationError("setAgnesKey",
+      "Paste the full Agnes key without spaces, or leave it blank to keep the saved key.");
+  if((provider === "agnes" || provider === "auto") &&
+      !agnesKey && !state.hasAgnesKey)
+    return settingsValidationError("setAgnesKey",
+      "Paste the Agnes key for Agnes / Auto.");
+  return {
+    freeTokens: Number(freeRaw), upi: upi, note: note, provider: provider,
+    cfAccount: cfAccount, cfToken: cfToken, agnesKey: agnesKey
+  };
 }
 function saveSettings(){
-  var freeTokens = parseInt($("setFreeEdits").value, 10);
-  if(isNaN(freeTokens) || freeTokens < 0 || freeTokens % 10 !== 0){ msg("settingsMsg","Enter free tokens in multiples of 10 (for example 50).","err"); return; }
-  var free = freeTokens / 10;
+  if(_settingsBusy || !settingsIsDirty()) return;
+  var v = validateSettings();
+  if(!v) return;
   var body = {
-    photo_provider: state.providerChoice,
-    cloudflare_account_id: $("setCfAccount").value.trim(),
-    free_edits_default: free,
-    upi_id: $("setUpi").value.trim(),
-    payment_note: $("setPayNote").value.trim(),
+    photo_provider: v.provider,
+    cloudflare_account_id: v.cfAccount,
+    free_edits_default: v.freeTokens / 10,
+    upi_id: v.upi,
+    payment_note: v.note,
     email_confirmation: !!state.emailConfirmation
   };
   /* Only overwrite secrets when a new value was typed. */
-  if($("setCfToken").value.trim()) body.cloudflare_api_token = $("setCfToken").value.trim();
-  if($("setAgnesKey").value.trim()) body.agnes_key = $("setAgnesKey").value.trim();
+  if(v.cfToken) body.cloudflare_api_token = v.cfToken;
+  if(v.agnesKey) body.agnes_key = v.agnesKey;
+  _settingsBusy = true;
+  updateSettingsSaveState();
+  msg("settingsMsg", "Saving settings...");
   sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:body}).then(function(){
-    state.photoProvider = state.providerChoice;
-    if(body.cloudflare_api_token) state.cloudflareReady = !!body.cloudflare_account_id;
-    if(body.agnes_key) state.hasAgnesKey = true;
+    state.settings = Object.assign({}, state.settings || {}, {
+      photo_provider: v.provider,
+      cloudflare_account_id: v.cfAccount,
+      free_edits_default: v.freeTokens / 10,
+      upi_id: v.upi,
+      payment_note: v.note,
+      email_confirmation: !!state.emailConfirmation
+    });
+    state.photoProvider = v.provider;
+    if(v.cfToken) state.cloudflareReady = !!v.cfAccount;
+    if(v.agnesKey) state.hasAgnesKey = true;
     $("setCfToken").value = ""; $("setAgnesKey").value = "";
+    resetSettingsSecretVisibility();
+    renderSettings();
+    captureSettingsBaseline();
     msg("settingsMsg","Settings saved. Photo provider: " +
-      providerLabel(state.providerChoice) + ". Email confirmation is " +
-      (state.emailConfirmation ? "ON" : "OFF") + " — check that Confirm email in Supabase is also " +
-      (state.emailConfirmation ? "ON" : "OFF") + ". New users will get " + freeTokens + " free tokens.","ok");
+      providerLabel(v.provider) + ". Email confirmation is " +
+      (state.emailConfirmation ? "ON" : "OFF") + " \u2014 check that Confirm email in Supabase is also " +
+      (state.emailConfirmation ? "ON" : "OFF") + ". New users will get " + v.freeTokens + " free tokens.","ok");
   }).catch(function(e){
     if(/email_confirmation|photo_provider|cloudflare|column|schema/i.test(e.message || "")){
       /* Column does not exist yet: save the other settings and ask to run the SQL */
+      var savedProvider = state.settings ? state.settings.photo_provider : "auto";
+      var savedEmail = state.settings ? !!state.settings.email_confirmation : false;
+      var savedCfAccount = state.settings ? (state.settings.cloudflare_account_id || "") : "";
       delete body.email_confirmation;
       delete body.photo_provider;
       delete body.cloudflare_account_id;
       delete body.cloudflare_api_token;
-      sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:body}).then(function(){
+      return sbFetch("/rest/v1/settings?id=eq.1", {method:"PATCH", body:body}).then(function(){
+        state.settings = Object.assign({}, state.settings || {}, {
+          free_edits_default: v.freeTokens / 10,
+          upi_id: v.upi,
+          payment_note: v.note
+        });
+        if(v.agnesKey){
+          state.hasAgnesKey = true;
+          $("setAgnesKey").value = "";
+        }
+        resetSettingsSecretVisibility();
+        renderConfirmToggle();
+        renderProviderSwitch();
+        $("setAgnesKey").placeholder = state.hasAgnesKey
+          ? "Saved \u2014 leave blank to keep" : "Paste the Agnes key";
+        captureSettingsBaseline();
+        _settingsBaseline.provider = savedProvider || "auto";
+        _settingsBaseline.emailConfirmation = savedEmail;
+        _settingsBaseline.cfAccount = savedCfAccount;
+        _settingsBaseline.cfTyped = false;
+        updateSettingsSaveState();
         msg("settingsMsg","The other settings were saved, but the new options were not saved yet. Run the Cloudflare SQL (and Email confirmation SQL if needed) once in the Supabase SQL Editor, paste the latest Edge Function code into agnes-proxy and Deploy, then save Settings again.","err");
-      }).catch(function(e2){ msg("settingsMsg", e2.message, "err"); });
-    } else msg("settingsMsg", e.message, "err");
+      });
+    }
+    throw e;
+  }).catch(function(e){
+    msg("settingsMsg", e.message, "err");
+  }).then(function(){
+    _settingsBusy = false;
+    updateSettingsSaveState();
   });
 }
 
@@ -10809,12 +11108,18 @@ $("cancelPlanBtn").addEventListener("click", function(){
   });
 });
 $("saveSettingsBtn").addEventListener("click", saveSettings);
+["setFreeEdits","setUpi","setPayNote","setCfAccount","setCfToken","setAgnesKey"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    setSettingsFieldError(id,false);
+    updateSettingsSaveState();
+  });
+});
 $("confirmOffBtn").addEventListener("click", function(){
-  state.emailConfirmation = false; renderConfirmToggle();
+  state.emailConfirmation = false; renderConfirmToggle(); updateSettingsSaveState();
   msg("confirmMsg","OFF selected. Click “Save settings” below, and also turn Confirm email OFF in Supabase and Save — then users log in directly.","ok");
 });
 $("confirmOnBtn").addEventListener("click", function(){
-  state.emailConfirmation = true; renderConfirmToggle();
+  state.emailConfirmation = true; renderConfirmToggle(); updateSettingsSaveState();
   msg("confirmMsg","ON selected. Click “Save settings” below, and also turn Confirm email ON in Supabase and Save — from then on, users can log in only after clicking the confirmation mail link.","ok");
 });
 $("copyConfirmSqlBtn").addEventListener("click", function(){
@@ -10836,7 +11141,7 @@ $("copyEdgeBtn2").addEventListener("click", function(){
 document.querySelectorAll("[data-provider]").forEach(function(b){
   b.addEventListener("click", function(){
     state.providerChoice = b.getAttribute("data-provider");
-    renderProviderSwitch();
+    renderProviderSwitch(); updateSettingsSaveState();
     msg("cfMsg", providerLabel(state.providerChoice) +
       " selected. Click \u201cSave settings\u201d below to switch photo edits.", "ok");
   });
@@ -10845,19 +11150,39 @@ $("showCfToken").addEventListener("click", function(){
   var i = $("setCfToken");
   i.type = i.type === "password" ? "text" : "password";
   $("showCfToken").textContent = i.type === "password" ? "Show" : "Hide";
+  $("showCfToken").setAttribute("aria-pressed", i.type === "password" ? "false" : "true");
 });
 $("copyCfSqlBtn").addEventListener("click", function(){
   copyText($("cfSqlView").textContent.trim(), "cfMsg",
     "Cloudflare SQL copied. Paste it in the Supabase SQL Editor and Run it once, then paste the latest Edge Function code into agnes-proxy (Verify JWT OFF) and Deploy.");
 });
 $("testCfBtn").addEventListener("click", function(){
-  var account = $("setCfAccount").value.trim();
-  var token = $("setCfToken").value.trim();
-  if(!account || !token){
-    msg("cfMsg","Paste the Cloudflare Account ID and API Token first, then test.","err");
+  var account = String($("setCfAccount").value || "").trim();
+  var token = String($("setCfToken").value || "").trim();
+  if(!/^[A-Za-z0-9_-]{8,64}$/.test(account)){
+    setSettingsFieldError("setCfAccount",true);
+    msg("cfMsg","Enter the Cloudflare Account ID first, then test.","err");
+    focusSettingsField("setCfAccount");
     return;
   }
+  if(!token){
+    setSettingsFieldError("setCfToken",true);
+    msg("cfMsg", state.cloudflareReady
+      ? "Saved token is never shown, so it cannot be tested here. Paste the token again to test it."
+      : "Paste the Cloudflare API Token first, then test.","err");
+    focusSettingsField("setCfToken");
+    return;
+  }
+  if(token.length < 20 || token.length > 500 || /\s/.test(token)){
+    setSettingsFieldError("setCfToken",true);
+    msg("cfMsg","Paste the full Cloudflare API Token without spaces, then test.","err");
+    focusSettingsField("setCfToken");
+    return;
+  }
+  setSettingsFieldError("setCfAccount",false);
+  setSettingsFieldError("setCfToken",false);
   $("testCfBtn").disabled = true;
+  $("testCfBtn").textContent = "Testing...";
   msg("cfMsg","Testing Cloudflare connection\u2026 (makes one tiny test image)");
   agnesProxy({action:"test_cloudflare", account_id:account, api_token:token})
     .then(function(){
@@ -10865,12 +11190,16 @@ $("testCfBtn").addEventListener("click", function(){
     }).catch(function(e){
       msg("cfMsg","Cloudflare test failed. Check the Account ID, token, and Workers AI permission, and that the latest Edge Function code is deployed. " +
         ((e && e.raw) ? "(" + e.raw + ")" : ""),"err");
-    }).then(function(){ $("testCfBtn").disabled = false; });
+    }).then(function(){
+      $("testCfBtn").disabled = false;
+      $("testCfBtn").textContent = "Test Cloudflare connection";
+    });
 });
 $("showSetKey").addEventListener("click", function(){
   var i = $("setAgnesKey");
   i.type = i.type === "password" ? "text" : "password";
   $("showSetKey").textContent = i.type === "password" ? "Show" : "Hide";
+  $("showSetKey").setAttribute("aria-pressed", i.type === "password" ? "false" : "true");
 });
 $("downloadBtn").addEventListener("click", function(){
   if(!state.resultUrl) return;
@@ -16877,6 +17206,45 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
 #cxAdminModal .payment-actions .btn:disabled{opacity:.55;cursor:not-allowed}
 #cxAdminModal .payment-empty{grid-column:1/-1;text-align:center;padding:28px 16px;color:var(--muted)}
 #cxAdminModal .payment-empty .btn{margin-top:12px}
+#cxAdminModal #admin-settings{padding:20px}
+#cxAdminModal .settings-section{border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden;background:transparent}
+#cxAdminModal .settings-section>summary{cursor:pointer;list-style:none;padding:16px 18px;font-size:16px;line-height:24px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#cxAdminModal .settings-section>summary::-webkit-details-marker{display:none}
+#cxAdminModal .settings-section>summary::after{content:"›";font-size:22px;line-height:1;color:var(--muted);transform:rotate(90deg);transition:transform .18s ease}
+#cxAdminModal .settings-section[open]>summary::after{transform:rotate(-90deg)}
+#cxAdminModal .settings-section-body{border-top:1px solid var(--line);padding:4px 18px 18px;min-width:0}
+#cxAdminModal .settings-section-body label.f{margin:16px 0 7px}
+#cxAdminModal .settings-section-body input{width:100%;height:44px;min-height:44px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:14px;line-height:20px}
+#cxAdminModal .settings-section-body input[aria-invalid="true"]{border-color:#e11d48!important;box-shadow:0 0 0 1px #e11d48!important}
+#cxAdminModal .settings-section-body .row{gap:8px;flex-wrap:wrap;align-items:center}
+#cxAdminModal .settings-section-body .row>input{flex:1 1 260px;width:auto}
+#cxAdminModal .settings-section-body .row .btn{min-height:40px;padding:9px 16px;box-sizing:border-box}
+#cxAdminModal .settings-hint,#cxAdminModal .settings-intro{margin:7px 0 0;color:var(--muted)}
+#cxAdminModal .settings-intro{margin-top:14px}
+#cxAdminModal .settings-savebar{position:sticky;bottom:-1px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 0 2px;background:var(--panel-solid,#fff)}
+#cxAdminModal #settingsDirtyText{margin:0;color:var(--muted)}
+#cxAdminModal #settingsDirtyText.dirty{color:var(--ink);font-weight:600}
+#cxAdminModal #saveSettingsBtn{min-height:44px;padding:10px 22px}
+#cxAdminModal #saveSettingsBtn:disabled{opacity:.55;cursor:not-allowed}
+#cxAdminModal #admin-settings #settingsMsg{margin-top:12px}
+#cxAdminModal #admin-logs{padding:20px}
+#cxAdminModal .logs-setup{border:1px solid #f59e0b;background:rgba(245,158,11,.12);border-radius:12px;padding:12px 14px;margin:14px 0 0;font-size:14px;line-height:21px}
+#cxAdminModal .logs-setup.hidden{display:none!important}
+#cxAdminModal .logs-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:16px}
+#cxAdminModal .logs-summary .stat{min-width:0}
+#cxAdminModal .logs-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+#cxAdminModal .logs-toolbar input{flex:1 1 260px;height:44px;min-height:44px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:14px}
+#cxAdminModal .logs-toolbar select{flex:0 1 170px;height:44px;min-height:44px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:14px}
+#cxAdminModal .logs-toolbar .btn{min-height:44px;padding:10px 16px;box-sizing:border-box}
+#cxAdminModal #logsCount{margin:10px 0 0;color:var(--muted)}
+#cxAdminModal #admin-logs #logsMsg{margin-top:12px}
+#cxAdminModal #liveLogs{max-height:520px;overflow:auto;white-space:pre-wrap;word-break:break-word;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:13px;line-height:1.7}
+#cxAdminModal #liveLogs .log-line{display:block;padding:1px 6px;border-radius:6px}
+#cxAdminModal #liveLogs .log-err{background:rgba(225,29,72,.12);color:#be123c;font-weight:600}
+#cxAdminModal #liveLogs .log-slow{background:rgba(245,158,11,.16);color:#92400e;font-weight:600}
+html[data-theme="dark"] #cxAdminModal #liveLogs .log-err{color:#fda4af}
+html[data-theme="dark"] #cxAdminModal #liveLogs .log-slow{color:#fcd34d}
+#cxAdminModal #liveLogs .log-empty{display:block;text-align:center;padding:28px 16px;color:var(--muted);font-family:Inter,system-ui,sans-serif;font-size:14px}
 @media(max-width:1100px){#cxAdminModal .plan-form-grid{grid-template-columns:1fr 1fr}#cxAdminModal .plan-field-name{grid-column:1/-1}}
 
 @media(max-width:900px){
@@ -16900,6 +17268,18 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
  #cxAdminModal #paymentsList{grid-template-columns:1fr}
  #cxAdminModal .payment-meta{grid-template-columns:1fr}
  #cxAdminModal .payment-actions .btn{flex:1 1 140px}
+ #cxAdminModal #admin-settings{padding:14px}
+ #cxAdminModal .settings-section>summary{padding:14px}
+ #cxAdminModal .settings-section-body{padding:2px 14px 14px}
+ #cxAdminModal .settings-section-body .row>input,#cxAdminModal .settings-section-body .row .btn{flex:1 1 100%}
+ #cxAdminModal .settings-savebar{align-items:stretch}
+ #cxAdminModal #settingsDirtyText{flex:1 1 100%}
+ #cxAdminModal #saveSettingsBtn{flex:1 1 100%}
+ #cxAdminModal #admin-logs{padding:14px}
+ #cxAdminModal .logs-summary{grid-template-columns:1fr 1fr}
+ #cxAdminModal .logs-toolbar input,#cxAdminModal .logs-toolbar select{flex:1 1 100%}
+ #cxAdminModal .logs-toolbar .btn{flex:1 1 130px}
+ #cxAdminModal #liveLogs{max-height:420px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){#cxAdminModal input,#cxAdminModal select,#cxAdminModal textarea{transition:none!important}}
 </style>
@@ -16950,6 +17330,7 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
   var c=document.getElementById("cxAdminClose"); if(c)c.focus();
  }
  function closeAdmin(){
+  if(window.resetAdminSettingsSecrets)resetAdminSettingsSecrets();
   modal.classList.add("hidden");
   if(document.getElementById("cxAcctModal").classList.contains("hidden"))
    document.body.style.overflow="";
