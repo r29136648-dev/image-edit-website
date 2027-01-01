@@ -3644,6 +3644,136 @@ body.cx-side-collapsed .app-side .side-foot-row{flex-direction:column!important}
  flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
  justify-content:flex-end!important;gap:2px!important;margin-left:auto!important}
 body.cx-side-collapsed .app-side .cx-side-head .cx-side-actions{flex-direction:column!important;margin:0!important}
+</style><style>/* ChatX composer exact: Context/balance pills, model+Thinking, tool icons */
+.gpt-composer-wrap{background:linear-gradient(to top,var(--cx-main) 55%,transparent)!important;
+ padding:24px 24px calc(5px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+.gpt-composer-in{max-width:768px!important;margin:0 auto;position:relative}
+#view-chat .gpt-col{max-width:768px!important}
+.cx-context-bar{margin:0 0 18px}
+.cx-ctx-card{border:1px solid var(--line);border-radius:12px;background:var(--panel-solid);
+ padding:8px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05);color:var(--ink)}
+.cx-ctx-note{margin:0 0 8px;border:1px solid #fcd34d;background:#fffbeb;color:#78350f;
+ border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.45}
+html[data-theme="dark"] .cx-ctx-note{border-color:rgba(180,83,9,.6);background:rgba(69,26,3,.4);color:#fde68a}
+.cx-ctx-buy{border:0;background:none;padding:0;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;color:inherit}
+.cx-ctx-head{display:flex;align-items:center;gap:12px;font-size:12px}
+.cx-ctx-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-ctx-help{display:inline-flex;vertical-align:-3px;color:var(--muted)}
+.cx-ctx-help svg{width:14px;height:14px}
+.cx-ctx-model{font-weight:400;color:var(--muted)}
+.cx-ctx-right{margin-left:auto;display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.cx-ctx-pct{font-weight:600;font-variant-numeric:tabular-nums}
+.cx-ctx-use{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink)}
+.cx-ctx-use input{width:14px;height:14px;accent-color:#009e7a;margin:0}
+.cx-ctx-track{position:relative;margin-top:20px;height:4px;border-radius:999px;background:var(--cx-row);overflow:visible}
+.cx-ctx-fill{height:100%;width:0;border-radius:999px;background:#009e7a;transition:width .25s}
+.cx-ctx-tier{position:absolute;left:30.2%;top:-18px;bottom:-3px;width:16px;transform:translateX(-50%);
+ display:flex;flex-direction:column;align-items:center;color:#009e7a;cursor:help}
+.cx-ctx-tier svg{width:14px;height:14px;flex:0 0 auto}
+.cx-ctx-tier i{margin-top:3px;width:2px;flex:1;background:var(--muted);opacity:.6}
+.cx-ctx-about{margin-top:6px;font-size:12px;color:var(--muted)}
+.cx-ctx-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;
+ border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--muted)}
+.cx-ctx-remember{display:flex;align-items:center;gap:4px}
+.cx-ctx-seg{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);
+ border-radius:8px;padding:2px;margin-left:4px}
+.cx-ctx-seg button{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;
+ font-variant-numeric:tabular-nums;border-radius:6px;padding:2px 8px;cursor:pointer}
+.cx-ctx-seg button:hover{background:var(--cx-row);color:var(--ink)}
+.cx-ctx-seg button.on{background:#009e7a;color:#fff;font-weight:600}
+.cx-ctx-actions{margin-left:auto;display:flex;gap:6px}
+.cx-ctx-actions button{border:1px solid var(--line);background:none;color:var(--ink);font:inherit;
+ font-size:12px;border-radius:6px;padding:2px 8px;cursor:pointer}
+.cx-ctx-actions button:hover{background:var(--cx-row)}
+.cx-ctx-actions button:disabled{opacity:.4;cursor:not-allowed}
+.cx-ctx-answer{display:flex;align-items:center;gap:6px}
+.cx-ctx-answer input{width:96px;border:1px solid var(--line);border-radius:6px;background:var(--panel-solid);
+ color:var(--ink);font:inherit;font-size:12px;font-variant-numeric:tabular-nums;padding:4px 8px;
+ box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.cx-ctx-answer input:focus{border-color:#009e7a;outline:none}
+.gpt-composer.cx-composer{position:relative;display:block!important;margin-top:14px;padding:0!important;
+ border:1px solid var(--line)!important;border-radius:16px!important;background:var(--panel-solid)!important;
+ box-shadow:0 8px 24px -12px rgba(0,0,0,.18)!important;overflow:visible}
+.gpt-composer.cx-composer:focus-within{border-color:#00a884!important;box-shadow:0 8px 24px -12px rgba(0,0,0,.18)!important}
+.cx-pill-wrap{position:absolute;top:0;z-index:10;transform:translateY(-50%);background:var(--cx-main);
+ border-radius:999px;display:inline-flex}
+.cx-pill-left{left:16px;max-width:60%}
+.cx-pill-right{right:16px}
+.cx-context-pill,.cx-balance-pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;
+ padding:2px 8px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;font-family:inherit}
+.cx-context-pill{border:1px solid var(--line);background:var(--panel-solid);color:var(--muted)}
+.cx-context-pill:hover{color:var(--ink)}
+.cx-context-pill.on{color:var(--ink);border-color:#00a884}
+.cx-ctx-x{width:12px;height:12px;margin-left:2px}
+.cx-balance-pill{border:1px solid rgba(0,158,120,.35);background:rgba(0,158,120,.08);color:#00775c;font-weight:600}
+html[data-theme="dark"] .cx-balance-pill{border-color:rgba(0,200,150,.4);background:rgba(0,200,150,.12);color:#5eead4}
+.cx-balance-pill svg{width:14px;height:14px;flex:0 0 auto}
+.cx-model-row{display:flex;align-items:center;gap:2px;padding:8px 8px 0}
+.cx-pop-wrap{position:relative;display:inline-flex;min-width:0}
+.cx-model-btn{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);
+ font:inherit;font-size:14px;font-weight:600;white-space:nowrap;border-radius:12px;
+ padding:6px 12px 6px 8px;cursor:pointer}
+.cx-model-btn:hover{background:var(--cx-row)}
+.cx-model-btn svg{width:16px;height:16px;color:var(--muted)}
+.cx-think-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:none;
+ color:var(--muted);font:inherit;font-size:12px;font-weight:500;border-radius:8px;padding:6px 8px;cursor:pointer}
+.cx-think-btn:hover{border-color:var(--line);color:var(--ink)}
+.cx-think-btn.open{border-color:#00a884;color:var(--ink)}
+.cx-think-btn svg{width:16px;height:16px}
+.cx-pop{position:absolute;bottom:calc(100% + 4px);left:0;z-index:60;background:var(--panel-solid);
+ border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 45px -12px rgba(0,0,0,.28);
+ padding:6px;text-align:left}
+.cx-model-menu{width:min(92vw,352px);max-height:70vh;overflow-y:auto}
+.cx-think-menu{width:176px;border-radius:12px;padding:4px}
+.cx-tools-menu,.cx-prompt-menu{width:min(92vw,384px);max-height:min(60vh,480px);overflow-y:auto;display:block}
+.cx-pop-head{display:block;margin:0;padding:12px 12px 4px;font-size:11px;font-weight:600;
+ text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.cx-pop-item{display:flex;width:100%;align-items:flex-start;gap:12px;border:0;background:none;
+ color:var(--ink);font:inherit;text-align:left;border-radius:12px;padding:8px 12px;cursor:pointer;box-sizing:border-box}
+.cx-pop-item:hover,.cx-pop-item.on{background:var(--cx-row)}
+.cx-pop-main{flex:1;min-width:0}
+.cx-pop-name{display:block;font-size:14px;font-weight:500}
+.cx-pop-desc{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-pop-check{width:16px;height:16px;color:#009e7a;flex:0 0 auto;margin-top:2px}
+.cx-think-item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;
+ border:0;background:none;color:var(--muted);font:inherit;font-size:14px;text-align:left;
+ border-radius:8px;padding:6px 10px;cursor:pointer;box-sizing:border-box}
+.cx-think-item:hover{background:var(--cx-row);color:var(--ink)}
+.cx-think-item.on{color:var(--ink);font-weight:500}
+.cx-think-item svg{width:16px;height:16px;display:none}
+.cx-think-item.on svg{display:block}
+.cx-input-wrap{position:relative}
+.gpt-composer.cx-composer textarea{display:block;width:100%;box-sizing:border-box;resize:none;
+ background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;
+ color:var(--ink);font:inherit;font-size:16px;line-height:1.5;min-height:52px;max-height:240px;
+ padding:8px 40px 4px 16px!important;margin:0}
+.gpt-composer.cx-composer textarea::placeholder{color:var(--muted)}
+.cx-clear{position:absolute;right:10px;top:8px;width:24px;height:24px;display:grid;place-items:center;
+ border:0;border-radius:50%;background:var(--panel-solid);color:#009e7a;cursor:pointer;padding:0}
+.cx-clear:hover{background:var(--cx-row)}
+.cx-clear svg{width:14px;height:14px}
+.cx-tool-row{display:flex;align-items:center;gap:2px;padding:0 8px 8px}
+.cx-icon-btn{width:36px;height:36px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+ border:0;background:none;color:var(--muted);border-radius:10px;cursor:pointer;padding:0}
+.cx-icon-btn:hover{background:var(--cx-row);color:var(--ink)}
+.cx-icon-btn svg{width:18px;height:18px}
+.cx-icon-btn.on{background:rgba(0,158,120,.12);color:#009e7a}
+.cx-icon-btn.live-on{background:rgba(225,29,72,.1);color:#e11d48}
+.cx-prompt-p{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;
+ border:1.5px solid currentColor;border-radius:6px;font-size:11px;font-weight:700;line-height:1}
+.cx-char-count{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-right:4px}
+.cx-send{width:36px;height:36px;flex:0 0 auto;margin-left:8px;display:inline-flex;align-items:center;
+ justify-content:center;border:0;border-radius:50%;background:var(--ink);color:var(--cx-main);
+ cursor:pointer;padding:0;transition:opacity .15s}
+.cx-send:hover{opacity:.9}
+.cx-send:disabled{opacity:.3;cursor:default}
+.cx-send svg{width:18px;height:18px}
+@media(max-width:640px){
+ .gpt-composer-wrap{padding:20px 12px calc(5px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+ .cx-balance-pill{max-width:56vw}
+ .cx-balance-pill span{overflow:hidden;text-overflow:ellipsis}
+ .cx-model-btn{padding:6px 4px 6px 8px}
+}
 </style></head>
 <body>
 <div class="wrap">
@@ -4555,17 +4685,85 @@ body.cx-side-collapsed .app-side .cx-side-head .cx-side-actions{flex-direction:c
                   Outfit ideas
                 </button>
               </div>
-              <div class="gpt-composer" id="chatComposer"><span class="cx-context-pill">Context</span><span class="cx-balance-pill" id="cxBalancePill">Your balance: &mdash; tokens</span><div class="cx-model-row"><span class="cx-model-name">Pixora Chat <i>&#9662;</i></span><span class="cx-thinking">Thinking &middot; Off</span></div>
-                <button class="gpt-round gpt-plus" id="chatPlusBtn" type="button" aria-label="Add" aria-haspopup="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
-                <textarea id="chatInput" placeholder="What would you like to know?" rows="1" aria-label="Chat message"></textarea>
-                <button class="gpt-round" id="chatMicBtn" type="button" aria-label="Voice typing" title="Voice typing">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-                </button>
-                <button class="gpt-round gpt-send" id="chatSendBtn" type="button" aria-label="Send message" disabled>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-                </button>
+              <div class="cx-context-bar hidden" id="cxContextBar">
+                <div class="cx-ctx-card">
+                  <p class="cx-ctx-note" id="cxCtxNote">More history, summaries and answer length only with <button type="button" class="cx-ctx-buy" data-goto="plans">purchased tokens</button> or a subscription.</p>
+                  <div class="cx-ctx-head">
+                    <span class="cx-ctx-title">Context <span class="cx-ctx-help" title="How context, memory and tokens work"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span> <span class="cx-ctx-model">(Pixora Chat)</span></span>
+                    <span class="cx-ctx-right"><span class="cx-ctx-pct" id="cxCtxPct">0 %</span>
+                    <label class="cx-ctx-use"><input type="checkbox" id="cxCtxUseHistory" checked>Use chat history</label></span>
+                  </div>
+                  <div class="cx-ctx-track"><div class="cx-ctx-fill" id="cxCtxFill"></div><span class="cx-ctx-tier" title="Long history uses more model tokens per request."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 9h1.5v6"/></svg><i></i></span></div>
+                  <div class="cx-ctx-about" id="cxCtxAbout">about 0 of 128,000 model tokens</div>
+                  <div class="cx-ctx-row">
+                    <span class="cx-ctx-remember">Remember:<span class="cx-ctx-seg" id="cxCtxSeg">
+                      <button type="button" data-remember="off">Off</button><button type="button" data-remember="3">3</button><button type="button" data-remember="6">6</button><button type="button" data-remember="12">12</button><button type="button" data-remember="24">24</button><button type="button" data-remember="0">All</button>
+                    </span></span>
+                    <span class="cx-ctx-actions"><button type="button" id="cxCtxSummarize">Summarize</button><button type="button" id="cxCtxForget">Forget history</button></span>
+                  </div>
+                  <div class="cx-ctx-row cx-ctx-outrow">
+                    <label class="cx-ctx-answer">Answer up to<input type="number" id="cxCtxAnswer" inputmode="numeric" min="1000" max="15000" step="1000" value="15000">model tokens</label>
+                    <span>max. 128,000</span>
+                  </div>
+                </div>
+              </div>
+              <div class="gpt-composer cx-composer" id="chatComposer">
+                <span class="cx-pill-wrap cx-pill-right"><button type="button" class="cx-balance-pill" id="cxBalancePill" title="Balance" aria-label="Balance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/></svg><span id="cxBalanceText">Your balance: &mdash; tokens</span></button></span>
+                <span class="cx-pill-wrap cx-pill-left"><button type="button" class="cx-context-pill" id="cxContextBtn" aria-pressed="false" aria-expanded="false" title="History: how much of the conversation is sent along">Context<svg class="cx-ctx-x hidden" id="cxContextX" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+                <div class="cx-model-row">
+                  <div class="cx-pop-wrap">
+                    <button type="button" class="cx-model-btn" id="cxModelBtn" aria-haspopup="listbox" aria-expanded="false" title="Choose model"><span>Pixora Chat</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                    <div class="cx-pop cx-model-menu hidden" id="cxModelMenu" role="listbox" aria-label="Choose model">
+                      <p class="cx-pop-head">Pixora</p>
+                      <button type="button" class="cx-pop-item on" role="option" aria-selected="true" id="cxModelPixora"><span class="cx-pop-main"><span class="cx-pop-name">Pixora Chat</span><span class="cx-pop-desc">Fast answers, understands photos and files &middot; Thinking levels</span></span><svg class="cx-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+                      <p class="cx-pop-head">Tools</p>
+                      <button type="button" class="cx-pop-item" data-goto="edit"><span class="cx-pop-main"><span class="cx-pop-name">Photo edit</span><span class="cx-pop-desc">Edit a photo with AI &middot; 10 tokens</span></span></button>
+                      <button type="button" class="cx-pop-item" data-goto="video"><span class="cx-pop-main"><span class="cx-pop-name">Video edit</span><span class="cx-pop-desc">Face swap into a reference video &middot; 30 tokens</span></span></button>
+                    </div>
+                  </div>
+                  <div class="cx-pop-wrap">
+                    <button type="button" class="cx-think-btn" id="cxThinkBtn" aria-haspopup="listbox" aria-expanded="false" title="Thinking: response time can increase. Only useful for complex tasks." aria-label="Thinking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg><span id="cxThinkLabel">Low</span></button>
+                    <div class="cx-pop cx-think-menu hidden" id="cxThinkMenu" role="listbox" aria-label="Thinking level">
+                      <button type="button" class="cx-think-item" data-thinking="low">Thinking: Low<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+                      <button type="button" class="cx-think-item" data-thinking="medium">Thinking: Medium</button>
+                      <button type="button" class="cx-think-item" data-thinking="high">Thinking: High</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="cx-input-wrap">
+                  <textarea id="chatInput" placeholder="What would you like to know?" rows="1" aria-label="Chat message"></textarea>
+                  <button type="button" class="cx-clear hidden" id="cxClearInput" aria-label="Clear text" title="Clear text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                </div>
+                <div class="cx-tool-row">
+                  <button class="cx-icon-btn" id="chatPlusBtn" type="button" aria-label="Attach file or image" title="Attach file or image" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></button>
+                  <span class="cx-pop-wrap">
+                    <button class="cx-icon-btn" id="cxToolsBtn" type="button" aria-label="AI Tools" title="AI Tools" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg></button>
+                    <span class="cx-pop cx-tools-menu hidden" id="cxToolsMenu" role="listbox" aria-label="AI tools">
+                      <span class="cx-pop-head">AI tools</span>
+                      <button type="button" class="cx-pop-item" data-goto="edit"><span class="cx-pop-main"><span class="cx-pop-name">Photo edit</span><span class="cx-pop-desc">Edit a photo from a description</span></span></button>
+                      <button type="button" class="cx-pop-item" data-goto="video"><span class="cx-pop-main"><span class="cx-pop-name">Video edit</span><span class="cx-pop-desc">Face swap into a reference video</span></span></button>
+                      <button type="button" class="cx-pop-item" data-goto="creations"><span class="cx-pop-main"><span class="cx-pop-name">My media</span><span class="cx-pop-desc">Your saved photos and videos</span></span></button>
+                      <button type="button" class="cx-pop-item" data-goto="plans"><span class="cx-pop-main"><span class="cx-pop-name">Buy tokens</span><span class="cx-pop-desc">Plans and token packs</span></span></button>
+                    </span>
+                  </span>
+                  <button class="cx-icon-btn" id="cxWebBtn" type="button" aria-label="Web search" title="Web search" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></button>
+                  <span class="cx-pop-wrap">
+                    <button class="cx-icon-btn" id="cxPromptBtn" type="button" aria-label="Prompt library" title="Prompt library" aria-haspopup="dialog" aria-expanded="false"><span class="cx-prompt-p">P</span></button>
+                    <span class="cx-pop cx-prompt-menu hidden" id="cxPromptMenu" role="dialog" aria-label="Prompt library">
+                      <span class="cx-pop-head">Prompt library</span>
+                      <button type="button" class="cx-pop-item" data-cxprompt="Write a good prompt for a stylish photo edit"><span class="cx-pop-main"><span class="cx-pop-name">Photo edit prompt</span></span></button>
+                      <button type="button" class="cx-pop-item" data-cxprompt="Give me 5 Instagram caption ideas for a travel photo"><span class="cx-pop-main"><span class="cx-pop-name">Caption ideas</span></span></button>
+                      <button type="button" class="cx-pop-item" data-cxprompt="Explain how to take a better portrait photo with a phone"><span class="cx-pop-main"><span class="cx-pop-name">Portrait tips</span></span></button>
+                      <button type="button" class="cx-pop-item" data-cxprompt="Give me outfit ideas for a stylish couple photo shoot"><span class="cx-pop-main"><span class="cx-pop-name">Outfit ideas</span></span></button>
+                      <button type="button" class="cx-pop-item" data-cxprompt="Explain this in simple words with one example: "><span class="cx-pop-main"><span class="cx-pop-name">Explain simply</span></span></button>
+                    </span>
+                  </span>
+                  <span class="cx-char-count" id="cxCharCount"></span>
+                  <button class="cx-icon-btn" id="chatMicBtn" type="button" aria-label="Voice input" title="Voice input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
+                  <button class="cx-icon-btn" id="cxAutoReadBtn" type="button" aria-label="Auto-read responses aloud: off" title="Auto-read responses aloud: off" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></button>
+                  <button class="cx-icon-btn" id="cxLiveBtn" type="button" aria-label="Live conversation" title="Live conversation" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></button>
+                  <button class="cx-send" id="chatSendBtn" type="button" aria-label="Send" title="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+                </div>
               </div>
                   </div>
           </div>
@@ -9123,7 +9321,11 @@ function askAssistant(){
   var gen = ++state.chatGen;
   state.chatBusy = true;
   renderChat(); renderChatHistory();
-  var payload = state.chat.slice(-20).map(function(m, i, arr){
+  var cxCtx = window.cxChatContext ? window.cxChatContext() : {remember:6,useHistory:true,thinking:"low",web:false,maxAnswer:15000};
+  var cxHist = cxCtx.useHistory ? state.chat.slice(0, -1) : [];
+  if(cxCtx.remember === "off") cxHist = [];
+  else if(Number(cxCtx.remember) > 0) cxHist = cxHist.slice(-Number(cxCtx.remember));
+  var payload = cxHist.concat(state.chat.slice(-1)).map(function(m, i, arr){
     var out = {role: m.role, content: m.content};
     if(m.role === "user" && i === arr.length - 1){
       if(m.images && m.images.length) out.images = m.images.slice(0, 4);
@@ -9135,12 +9337,23 @@ function askAssistant(){
     }
     return out;
   });
+  var cxSys = [];
+  if(cxCtx.thinking === "medium") cxSys.push("Think step by step briefly before answering, then give a clear, well-structured answer.");
+  if(cxCtx.thinking === "high") cxSys.push("Think very carefully and in depth before answering. Consider edge cases, then give a thorough, well-structured answer.");
+  if(cxCtx.web) cxSys.push("The user enabled web search, but you cannot browse live in this chat. Answer from your knowledge, say clearly if the information may be outdated, and suggest checking a live source for the latest details.");
+  if(cxCtx.maxAnswer && Number(cxCtx.maxAnswer) !== 15000) cxSys.push("Keep the answer within about " + Number(cxCtx.maxAnswer) + " tokens.");
+  if(cxSys.length && payload.length){
+    var cxLast = payload[payload.length - 1];
+    payload[payload.length - 1] = {role: cxLast.role,
+      content: "[" + cxSys.join(" ") + "]\n\n" + cxLast.content, images: cxLast.images};
+  }
   agnesProxy({action: "chat", messages: payload}).then(function(data){
     if(gen !== state.chatGen) return;
     state.chatBusy = false;
     state.chat.push({role: "assistant", content: (data && data.text) || ""});
     saveChatToDb(activeChat());
     renderChat(); renderChatHistory();
+    if(window.cxAutoRead) window.cxAutoRead((data && data.text) || "");
     if(window.innerWidth > 768) $("chatInput").focus();
   }, function(e){
     if(gen !== state.chatGen) return;
@@ -10354,7 +10567,7 @@ else initSetup();
     if(w&&sa)sa.textContent=w.textContent.trim();
     if(b&&sc)sc.textContent=b.textContent.trim();
     var cb=document.getElementById("cxBalancePill");
-    if(b&&cb&&b.textContent.trim())cb.textContent="Your balance: "+b.textContent.trim();
+    var cbt=document.getElementById("cxBalanceText");if(b&&cbt&&b.textContent.trim())cbt.textContent="Your balance: "+b.textContent.trim().replace(/\s+left$/,"");
   }
   setInterval(sync,800);sync();
   var hl=document.getElementById("cxHeadLogin"),hs=document.getElementById("cxHeadSignup"),hg=document.getElementById("cxHeadGoogle");
@@ -10897,6 +11110,279 @@ html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
  modal.querySelectorAll("[data-cxacct]").forEach(function(b){b.addEventListener("click",function(){
    var k=b.getAttribute("data-cxacct");if(cxRender[k])try{cxRender[k]();}catch(e){}
  });});
+})();
+</script>
+<script>
+/* ChatX composer: Context panel, Thinking, balance, tool icons (functional) */
+(function(){
+  var KEY = "pixoraCxComposer";
+  var cfg = {thinking:"low", remember:"6", useHistory:true, web:false,
+             autoRead:false, maxAnswer:15000};
+  try{
+    var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    for(var k in cfg) if(saved[k] !== undefined) cfg[k] = saved[k];
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(e){} }
+  function $(id){ return document.getElementById(id); }
+  var input = $("chatInput"), composer = $("chatComposer");
+  if(!input || !composer) return;
+
+  window.cxChatContext = function(){
+    return {remember:cfg.remember, useHistory:cfg.useHistory,
+            thinking:cfg.thinking, web:cfg.web, maxAnswer:cfg.maxAnswer};
+  };
+
+  /* ---- popovers: model / thinking / tools / prompts ---- */
+  var pops = [
+    {btn:$("cxModelBtn"), menu:$("cxModelMenu")},
+    {btn:$("cxThinkBtn"), menu:$("cxThinkMenu")},
+    {btn:$("cxToolsBtn"), menu:$("cxToolsMenu")},
+    {btn:$("cxPromptBtn"), menu:$("cxPromptMenu")}
+  ];
+  function closePops(except){
+    pops.forEach(function(p){
+      if(p.menu && p.menu !== except) p.menu.classList.add("hidden");
+      if(p.btn && p.menu !== except){
+        p.btn.setAttribute("aria-expanded","false");
+        p.btn.classList.remove("open");
+      }
+    });
+  }
+  pops.forEach(function(p){
+    if(!p.btn || !p.menu) return;
+    p.btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      var opening = p.menu.classList.contains("hidden");
+      closePops(opening ? p.menu : null);
+      p.menu.classList.toggle("hidden", !opening);
+      p.btn.setAttribute("aria-expanded", opening ? "true" : "false");
+      p.btn.classList.toggle("open", opening);
+    });
+    p.menu.addEventListener("click", function(e){
+      if(e.target.closest && e.target.closest("button")) closePops(null);
+    });
+  });
+  document.addEventListener("click", function(e){
+    if(!composer.contains(e.target)) closePops(null);
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ closePops(null); setContextOpen(false); }
+  });
+  var modelPixora = $("cxModelPixora");
+  if(modelPixora) modelPixora.addEventListener("click", function(){ input.focus(); });
+
+  /* ---- Thinking Low / Medium / High ---- */
+  function renderThinking(){
+    var label = $("cxThinkLabel");
+    if(label) label.textContent =
+      cfg.thinking.charAt(0).toUpperCase() + cfg.thinking.slice(1);
+    document.querySelectorAll("[data-thinking]").forEach(function(b){
+      var on = b.getAttribute("data-thinking") === cfg.thinking;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+  document.querySelectorAll("[data-thinking]").forEach(function(b){
+    b.addEventListener("click", function(){
+      cfg.thinking = b.getAttribute("data-thinking"); save(); renderThinking();
+    });
+  });
+  renderThinking();
+
+  /* ---- Context panel ---- */
+  var ctxBtn = $("cxContextBtn"), ctxBar = $("cxContextBar"), ctxX = $("cxContextX");
+  function ctxTokens(){
+    var chars = 0;
+    try{
+      (window.state && state.chat || []).forEach(function(m){
+        chars += String(m.content || "").length;
+      });
+    }catch(e){}
+    return Math.round(chars / 4);
+  }
+  function renderContext(){
+    var t = ctxTokens(), pct = Math.min(100, Math.round(t / 128000 * 100));
+    if($("cxCtxPct")) $("cxCtxPct").textContent = pct + " %";
+    if($("cxCtxFill")) $("cxCtxFill").style.width = pct + "%";
+    if($("cxCtxAbout")) $("cxCtxAbout").textContent =
+      "about " + t.toLocaleString("en-IN") + " of 128,000 model tokens";
+    document.querySelectorAll("[data-remember]").forEach(function(b){
+      var on = b.getAttribute("data-remember") === String(cfg.remember);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var use = $("cxCtxUseHistory");
+    if(use) use.checked = !!cfg.useHistory;
+    var ans = $("cxCtxAnswer");
+    if(ans && document.activeElement !== ans) ans.value = cfg.maxAnswer;
+    var has = false;
+    try{ has = !!(window.state && state.chat && state.chat.length); }catch(e){}
+    if($("cxCtxSummarize")) $("cxCtxSummarize").disabled = !has;
+    if($("cxCtxForget")) $("cxCtxForget").disabled = !has;
+    var note = $("cxCtxNote");
+    if(note){
+      var paid = false;
+      try{
+        paid = !!(window.state && state.profile &&
+          (state.profile.role === "admin" || (state.profile.paid_edits || 0) > 0));
+      }catch(e){}
+      note.classList.toggle("hidden", paid);
+    }
+  }
+  function setContextOpen(open){
+    if(!ctxBar || !ctxBtn) return;
+    ctxBar.classList.toggle("hidden", !open);
+    ctxBtn.classList.toggle("on", open);
+    ctxBtn.setAttribute("aria-pressed", open ? "true" : "false");
+    ctxBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if(ctxX) ctxX.classList.toggle("hidden", !open);
+    if(open) renderContext();
+  }
+  if(ctxBtn) ctxBtn.addEventListener("click", function(){
+    setContextOpen(ctxBar.classList.contains("hidden"));
+  });
+  document.querySelectorAll("[data-remember]").forEach(function(b){
+    b.addEventListener("click", function(){
+      cfg.remember = b.getAttribute("data-remember"); save(); renderContext();
+    });
+  });
+  var useHistory = $("cxCtxUseHistory");
+  if(useHistory) useHistory.addEventListener("change", function(){
+    cfg.useHistory = this.checked; save();
+  });
+  var answer = $("cxCtxAnswer");
+  if(answer) answer.addEventListener("change", function(){
+    var v = Math.max(1000, Math.min(15000, Number(this.value) || 15000));
+    cfg.maxAnswer = v; this.value = v; save();
+  });
+  var summarize = $("cxCtxSummarize");
+  if(summarize) summarize.addEventListener("click", function(){
+    setContextOpen(false);
+    if(window.sendChat)
+      sendChat("Summarize our conversation so far in a short, clear summary.");
+  });
+  var forget = $("cxCtxForget");
+  if(forget) forget.addEventListener("click", function(){
+    if(!confirm("Forget this chat history? The messages in this chat will be cleared."))
+      return;
+    try{
+      state.chat = [];
+      var c = window.activeChat ? activeChat() : null;
+      if(c){ c.messages = []; if(window.saveChatToDb) saveChatToDb(c); }
+      if(window.renderChat) renderChat();
+      if(window.renderChatHistory) renderChatHistory();
+    }catch(e){}
+    renderContext();
+  });
+
+  /* ---- Balance pill -> Buy tokens ---- */
+  var bal = $("cxBalancePill");
+  if(bal) bal.addEventListener("click", function(){
+    if(window.switchView) switchView("plans");
+  });
+
+  /* ---- Web search toggle ---- */
+  var web = $("cxWebBtn");
+  function renderWeb(){
+    if(!web) return;
+    web.classList.toggle("on", !!cfg.web);
+    web.setAttribute("aria-pressed", cfg.web ? "true" : "false");
+    web.title = cfg.web ? "Web search: on" : "Web search";
+  }
+  if(web) web.addEventListener("click", function(){
+    cfg.web = !cfg.web; save(); renderWeb(); input.focus();
+  });
+  renderWeb();
+
+  /* ---- Prompt library: insert into composer ---- */
+  document.querySelectorAll("[data-cxprompt]").forEach(function(b){
+    b.addEventListener("click", function(){
+      input.value = b.getAttribute("data-cxprompt");
+      input.dispatchEvent(new Event("input", {bubbles:true}));
+      input.focus();
+    });
+  });
+
+  /* ---- Clear text + char count ---- */
+  var clear = $("cxClearInput"), count = $("cxCharCount");
+  function renderInputBits(){
+    if(clear) clear.classList.toggle("hidden", !input.value);
+    if(count) count.textContent = input.value.length ? String(input.value.length) : "";
+  }
+  input.addEventListener("input", renderInputBits);
+  if(clear) clear.addEventListener("click", function(){
+    input.value = "";
+    input.dispatchEvent(new Event("input", {bubbles:true}));
+    input.focus();
+  });
+  renderInputBits();
+
+  /* ---- Auto-read responses aloud ---- */
+  var autoBtn = $("cxAutoReadBtn"), liveOn = false;
+  function renderAuto(){
+    if(!autoBtn) return;
+    autoBtn.classList.toggle("on", !!cfg.autoRead);
+    autoBtn.setAttribute("aria-pressed", cfg.autoRead ? "true" : "false");
+    var t = "Auto-read responses aloud: " + (cfg.autoRead ? "on" : "off");
+    autoBtn.title = t; autoBtn.setAttribute("aria-label", t);
+  }
+  if(autoBtn) autoBtn.addEventListener("click", function(){
+    cfg.autoRead = !cfg.autoRead; save(); renderAuto();
+    if(!cfg.autoRead && window.speechSynthesis) speechSynthesis.cancel();
+  });
+  renderAuto();
+  window.cxAutoRead = function(text){
+    if(!cfg.autoRead && !liveOn) return;
+    if(!window.speechSynthesis || !text) return;
+    var clean = String(text).replace(/```[\s\S]*?```/g, " code block ")
+      .replace(/[#>*_`~|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 1200);
+    if(!clean) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(clean);
+    u.lang = document.documentElement.lang || "en-IN";
+    speechSynthesis.speak(u);
+  };
+
+  /* ---- Live conversation: continuous voice input + spoken replies ---- */
+  var liveBtn = $("cxLiveBtn"), recog = null;
+  function setLive(on){
+    liveOn = on;
+    if(liveBtn){
+      liveBtn.classList.toggle("live-on", on);
+      liveBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      liveBtn.title = on ? "Stop live conversation" : "Live conversation";
+    }
+    if(!on && window.speechSynthesis) speechSynthesis.cancel();
+  }
+  if(liveBtn) liveBtn.addEventListener("click", function(){
+    if(liveOn){
+      if(recog) try{ recog.stop(); }catch(e){}
+      setLive(false);
+      return;
+    }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){
+      if(window.msg) msg("chatMsg",
+        "Live conversation is not supported in this browser. Please type your message.", "err");
+      return;
+    }
+    recog = new SR();
+    recog.lang = document.documentElement.lang || "en-IN";
+    recog.continuous = true;
+    recog.interimResults = false;
+    recog.onresult = function(ev){
+      var text = "";
+      for(var i = ev.resultIndex; i < ev.results.length; i++)
+        if(ev.results[i].isFinal) text += ev.results[i][0].transcript;
+      text = text.trim();
+      if(!text) return;
+      input.value = (input.value + " " + text).trim();
+      input.dispatchEvent(new Event("input", {bubbles:true}));
+    };
+    recog.onerror = function(){ setLive(false); };
+    recog.onend = function(){ if(liveOn) setLive(false); };
+    try{ recog.start(); setLive(true); }catch(e){ setLive(false); }
+  });
 })();
 </script>
 </body>
