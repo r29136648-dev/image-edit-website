@@ -13231,11 +13231,18 @@ html[data-theme="dark"] .cx-meme-form .cx-meme-opts input[type=color]{background
  letter-spacing:.02em;transition:border-color .18s ease,box-shadow .18s ease}
 html[data-theme="dark"] .cx-pw-field input{background:#171b1f!important;color:#f2f4f6!important;border-color:#333a41!important}
 .cx-pw-field input:focus{border-color:#00a884!important;box-shadow:0 0 0 1px #00a884!important;outline:none!important}
-.cx-pw-icons{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:4px}
-.cx-pw-icons button{width:40px;height:40px;border:0;border-radius:10px;background:transparent;
- color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
-.cx-pw-icons button:hover{background:var(--cx-row);color:#00a884}
-.cx-pw-icons svg{width:19px;height:19px}
+.cx-pw-form{transition:none!important;transform:none!important}
+.cx-pw-form:hover{transform:none!important;box-shadow:none!important}
+.cx-pw-icons{position:absolute;right:10px;top:10px;height:40px;transform:none!important;
+ display:flex;align-items:center;gap:4px;margin:0;padding:0}
+.cx-pw-icons button{flex:0 0 40px!important;width:40px!important;height:40px!important;
+ min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;
+ box-sizing:border-box!important;margin:0!important;border:0;border-radius:10px;background:transparent;
+ color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0!important;
+ transform:none!important;transition:background-color .15s ease,color .15s ease!important}
+.cx-pw-icons button:hover,.cx-pw-icons button:active,.cx-pw-icons button:focus{
+ background:var(--cx-row);color:#00a884;transform:none!important}
+.cx-pw-icons svg{width:19px;height:19px;display:block;flex:none;pointer-events:none}
 .cx-pw-strength{display:flex;align-items:center;gap:12px;margin:12px 0 20px;font-size:13px;color:var(--muted)}
 .cx-pw-strength b{color:var(--ink);font-weight:600}
 .cx-pw-meter{flex:1;height:6px;border-radius:99px;background:var(--cx-row);overflow:hidden}
@@ -14177,7 +14184,7 @@ function passwordTool(){
   +'<div class="cx-pw-field"><input id="cxPwOut" type="text" readonly autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Generated password">'
   +'<span class="cx-pw-icons">'
   +'<button type="button" id="cxPwCopy" aria-label="Copy password" title="Copy password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>'
-  +'<button type="button" id="cxPwNew" aria-label="Generate a new password" title="Generate a new password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>'
+  +'<button type="button" id="cxPwRegen" aria-label="Generate a new password" title="Generate a new password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>'
   +'</span></div>'
   +'<div class="cx-pw-strength"><span>Strength: <b id="cxPwRating"></b> &middot; <span id="cxPwBits"></span></span>'
   +'<span class="cx-pw-meter"><i id="cxPwMeter"></i></span>'
@@ -14230,7 +14237,7 @@ function passwordTool(){
   lenIn.min=rg.min;lenIn.max=rg.max;lenIn.value=saved[typeSel.value];gen();});
  ["cxPwLower","cxPwUpper","cxPwDigits","cxPwSymbols","cxPwExclude"].forEach(function(id){
   $(id).addEventListener("change",gen);});
- $("cxPwNew").addEventListener("click",gen);
+ $("cxPwRegen").addEventListener("click",gen);
  $("cxPwCopy").addEventListener("click",function(){
   function done(){copied.classList.remove("hidden");
    clearTimeout(copyTimer);
