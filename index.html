@@ -12523,7 +12523,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
     <div class="cx-acct-card"><h3>Password</h3>
      <p class="cx-acct-sub" id="cxPwIntro">Here you can set a password for signing in.</p>
      <div class="cx-acct-grid cx-acct-form cx-pw-grid">
-      <div><label for="cxPwNew">New password</label><div class="cx-pw-wrap"><input id="cxPwNew" type="password" required minlength="8" autocomplete="new-password"><button type="button" class="cx-pw-show" data-cxpwshow="cxPwNew" aria-label="Show new password">Show</button></div><div class="cx-pw-meter" aria-hidden="true"><i id="cxPwMeter"></i></div><span class="cx-acct-note" id="cxPwStrength">At least 8 characters.</span></div>
+      <div><label for="cxPwNew">New password</label><div class="cx-pw-wrap"><input id="cxPwNew" type="password" required minlength="8" autocomplete="new-password"><button type="button" class="cx-pw-show" data-cxpwshow="cxPwNew" aria-label="Show new password">Show</button></div><div class="cx-pw-meter" aria-hidden="true"><i id="cxAcctPwMeter"></i></div><span class="cx-acct-note" id="cxPwStrength">At least 8 characters.</span></div>
       <div><label for="cxPwRepeat">Repeat new password</label><div class="cx-pw-wrap"><input id="cxPwRepeat" type="password" required autocomplete="new-password"><button type="button" class="cx-pw-show" data-cxpwshow="cxPwRepeat" aria-label="Show repeated password">Show</button></div><span class="cx-acct-note" id="cxPwMatch"></span></div>
       <p class="cx-acct-note cx-acct-span3">At least 8 characters. Other devices will be logged out afterwards.</p>
       <div class="cx-acct-span3"><button class="cx-acct-save" id="cxPwSave" type="button">Save</button><div class="msg" id="cxPwMsg"></div></div>
@@ -12792,7 +12792,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
  function cxPwScore(pw){var sc=0;if(pw.length>=8)sc++;if(pw.length>=12)sc++;
    if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))sc++;if(/\d/.test(pw))sc++;if(/[^A-Za-z0-9]/.test(pw))sc++;return sc;}
  function cxPwPaint(){var p1=document.getElementById("cxPwNew").value,p2=document.getElementById("cxPwRepeat").value,
-   sc=cxPwScore(p1),meter=document.getElementById("cxPwMeter"),lab=document.getElementById("cxPwStrength"),
+   sc=cxPwScore(p1),meter=document.getElementById("cxAcctPwMeter"),lab=document.getElementById("cxPwStrength"),
    match=document.getElementById("cxPwMatch");
    var names=["Too short","Weak","Fair","Good","Strong","Very strong"];
    if(meter){meter.style.width=(sc*20)+"%";meter.style.background=sc<=1?"#e11d48":sc===2?"#f59e0b":"#00a884";}
@@ -13168,6 +13168,12 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    document.getElementById("cxBillNote").textContent=admin
      ?"Admin account \u2014 photo and video edits do not deduct tokens."
      :"Balance = free + purchased \u2212 used. Tokens do not expire and do not reset daily.";
+   var low=document.getElementById("cxBillLow");
+   if(low){var showLow=!admin&&bal<30;
+     low.classList.toggle("hidden",!showLow);
+     low.textContent=showLow?(bal<10
+       ?"Low balance: "+cxNum(bal)+" tokens left \u2014 not enough for a photo edit (10). Buy tokens to continue."
+       :"Low balance: "+cxNum(bal)+" tokens left \u2014 enough for "+Math.floor(bal/10)+" photo edit"+(Math.floor(bal/10)===1?"":"s")+"."):"";}
    document.getElementById("cxBillPhotoCount").textContent=admin?"Unlimited":cxNum(Math.floor(bal/10));
    document.getElementById("cxBillVideoCount").textContent=admin?"Unlimited":cxNum(Math.floor(bal/30));
    var pay=null;try{pay=window.latestApprovedPayment?latestApprovedPayment():null;}catch(e){}
@@ -13179,10 +13185,21 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
  }
  function renderCredits(){
    fillCredits();
-   if(window.rpc)rpc("ensure_profile").then(function(pr){
-     if(pr&&pr.id){state.profile=pr;fillCredits();}
-   }).catch(function(){});
+   if(cxBusy.credits)return;cxBusy.credits=true;
+   var btn=document.getElementById("cxBillRefresh");
+   if(btn){btn.disabled=true;btn.textContent="Refreshing\u2026";}
+   var jobs=[];
+   if(window.rpc)jobs.push(rpc("ensure_profile").then(function(pr){
+     if(pr&&pr.id)state.profile=pr;}).catch(function(){}));
+   if(state.user)jobs.push(sbFetch("/rest/v1/payments?select=*&user_id=eq."+state.user.id+"&order=created_at.desc")
+     .then(function(rows){state.myPayments=rows||[];}).catch(function(){}));
+   Promise.all(jobs).then(function(){
+     cxBusy.credits=false;fillCredits();
+     if(btn){btn.disabled=false;btn.textContent="Refresh";}
+     if(window.renderHeader)try{renderHeader();}catch(e){}
+   });
  }
+ document.getElementById("cxBillRefresh").addEventListener("click",renderCredits);
  function cxPackSave(pl,base){
    var t=planTokens(pl.edits);if(!t||!base)return 0;
    return Math.round((1-(pl.price_inr/t)/base)*100);
@@ -13197,9 +13214,11 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
        (cxUpiCache.payment_note?"<br>"+esc(cxUpiCache.payment_note):"");
      document.getElementById("cxUpiId").textContent=cxUpiCache.upi_id;
      row.classList.remove("hidden");
+     document.getElementById("cxBuyBtn").disabled=!!cxBusy.buy;
    }else{
      infoEl.textContent="UPI is not set yet. Contact support.";
      row.classList.add("hidden");
+     document.getElementById("cxBuyBtn").disabled=true;
    }
  }
  function cxSelectPlan(i){
@@ -13223,7 +13242,16 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
      document.getElementById("cxBuyInfo").textContent="Payment info could not be loaded. Try again.";
    });
  }
+ function cxBuyStatusPaint(){
+   var el=document.getElementById("cxBuyStatus");if(!el)return;
+   var pend=(state.myPayments||[]).filter(function(x){return x.status==="pending";})[0];
+   el.classList.toggle("hidden",!pend);
+   el.textContent=pend?("Payment pending approval: "+pend.plan_name+" \u00b7 \u20B9"+pend.amount_inr+
+     " \u00b7 Transaction ID "+pend.txn_id+". Tokens are added after admin approval."):"";
+ }
  function renderBuy(){
+   cxBuyStatusPaint();
+   if(cxBusy.plans)return;cxBusy.plans=true;
    sbFetch("/rest/v1/plans?select=*&is_active=eq.true&order=price_inr.asc").then(function(plans){
      state.plans=plans||[];
      var base=state.plans.length?state.plans[0].price_inr/Math.max(1,planTokens(state.plans[0].edits)):0;
@@ -13254,32 +13282,66 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
        x.addEventListener("click",pick);
        x.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick();}});
      });
+     cxBusy.plans=false;
      if(state.plans.length){
        var keep=cxPlan?state.plans.findIndex(function(pl){return pl.id===cxPlan.id;}):0;
        cxSelectPlan(keep>=0?keep:0);
+     }else{
+       document.getElementById("cxBuyBtn").disabled=true;
+       document.getElementById("cxBuySel").innerHTML="Your selection: <strong>\u2014</strong>";
      }
    }).catch(function(){
-     document.getElementById("cxPlans").innerHTML="<p class='cx-buy-sub'>Plans could not be loaded. Try again in a minute.</p>";
+     cxBusy.plans=false;
+     document.getElementById("cxPlans").innerHTML="<p class='cx-buy-sub'>Plans could not be loaded.</p><button type='button' class='cx-bill-refresh' id='cxPlansRetry'>Retry</button>";
      document.getElementById("cxTiers").innerHTML="<p class='cx-buy-sub'>Plans could not be loaded. Try again in a minute.</p>";
+     var r=document.getElementById("cxPlansRetry");if(r)r.addEventListener("click",renderBuy);
    });
  }
  document.getElementById("cxBuyBtn").addEventListener("click",function(){
-   var txn=document.getElementById("cxTxn").value.trim(),out=document.getElementById("cxBuyMsg");
+   if(cxBusy.buy)return;
+   var txnEl=document.getElementById("cxTxn"),
+       txn=txnEl.value.trim().replace(/\s+/g,""),
+       out=document.getElementById("cxBuyMsg"),btn=this;
    if(!cxPlan){cxMsg(out,"Choose a plan first.","err");return;}
-   if(txn.length<4){cxMsg(out,"Enter the transaction ID from your UPI payment.","err");document.getElementById("cxTxn").focus();return;}
-   var btn=this;btn.disabled=true;btn.textContent="Submitting\u2026";cxMsg(out,"Submitting\u2026");
-   sbFetch("/rest/v1/payments",{method:"POST",prefer:"return=representation",body:{
-     user_id:state.user.id,plan_id:cxPlan.id,plan_name:cxPlan.name,
-     amount_inr:cxPlan.price_inr,edits:cxPlan.edits,txn_id:txn,status:"pending"}})
-   .then(function(){cxMsg(out,"Submitted \u2713 Tokens will be added after admin approval.","ok");
-     document.getElementById("cxTxn").value="";if(window.loadMyPayments)loadMyPayments();})
-   .catch(function(){cxMsg(out,"Payment could not be submitted. Check the transaction ID and try again.","err");})
-   .then(function(){btn.disabled=false;btn.textContent="Submit payment";});
+   if(!cxUpiCache||!cxUpiCache.upi_id){cxMsg(out,"UPI is not set yet. Contact support.","err");return;}
+   if(!/^[A-Za-z0-9-]{6,30}$/.test(txn)){
+     cxErr(txnEl,true);
+     cxMsg(out,"Enter a valid transaction ID (6\u201330 letters, numbers or hyphens).","err");
+     txnEl.focus();return;}
+   cxErr(txnEl,false);
+   cxBusy.buy=true;btn.disabled=true;btn.textContent="Checking\u2026";cxMsg(out,"Checking\u2026");
+   function finish(){cxBusy.buy=false;btn.disabled=false;btn.textContent="Submit payment";}
+   sbFetch("/rest/v1/payments?select=*&user_id=eq."+state.user.id+"&order=created_at.desc")
+   .then(function(rows){
+     state.myPayments=rows||[];cxBuyStatusPaint();
+     var dup=state.myPayments.filter(function(x){
+       return String(x.txn_id||"").toLowerCase()===txn.toLowerCase()&&x.status!=="rejected";})[0];
+     if(dup){
+       cxErr(txnEl,true);finish();
+       cxMsg(out,dup.status==="approved"
+         ?"This transaction ID is already approved. Tokens were added for it."
+         :"This transaction ID is already submitted and pending approval.","err");
+       txnEl.focus();return null;}
+     btn.textContent="Submitting\u2026";cxMsg(out,"Submitting\u2026");
+     return sbFetch("/rest/v1/payments",{method:"POST",prefer:"return=representation",body:{
+       user_id:state.user.id,plan_id:cxPlan.id,plan_name:cxPlan.name,
+       amount_inr:cxPlan.price_inr,edits:cxPlan.edits,txn_id:txn,status:"pending"}});
+   })
+   .then(function(res){
+     if(!res)return;
+     if(Array.isArray(res)&&res[0])state.myPayments=[res[0]].concat(state.myPayments||[]);
+     cxBuyStatusPaint();
+     cxMsg(out,"Submitted \u2713 Tokens will be added after admin approval.","ok");
+     txnEl.value="";if(window.loadMyPayments)loadMyPayments();finish();
+   })
+   .catch(function(){finish();
+     cxMsg(out,"Payment could not be submitted. Check the transaction ID and try again.","err");});
  });
+ document.getElementById("cxTxn").addEventListener("input",function(){cxErr(this,false);});
  document.getElementById("cxUpiCopy").addEventListener("click",function(){
    var id=document.getElementById("cxUpiId").textContent,btn=this;
-   function done(){btn.textContent="Copied \u2713";setTimeout(function(){btn.textContent="Copy";},2000);}
-   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(done).catch(function(){});
+   function done(){btn.textContent="Copied \u2713";setTimeout(function(){btn.textContent="Copy";},3000);}
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(done).catch(function(){btn.textContent="Copy failed";setTimeout(function(){btn.textContent="Copy";},3000);});
    else{var t=document.createElement("textarea");t.value=id;document.body.appendChild(t);t.select();
      try{document.execCommand("copy");done();}catch(e){}t.remove();}
  });
