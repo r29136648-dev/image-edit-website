@@ -5056,7 +5056,6 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
     <div id="view-admin" class="hidden">
       <div class="page-head"><div><h2>Admin</h2><p>Users, plans, payments and settings.</p></div></div>
       <div class="card">
-        <h2>Overview</h2>
         <div class="stats">
           <div class="stat"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.4M18.5 15.4c1.4.8 2.3 2.3 2.7 4.6"/></svg></span><div class="n" id="stUsers">–</div><div class="l">Registered users</div></div>
           <div class="stat"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg></span><div class="n" id="stActive">–</div><div class="l">Active users</div></div>
@@ -5080,7 +5079,7 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
         <button class="tab" data-admin="settings" type="button">Settings</button><button class="tab" data-admin="logs" type="button">Logs</button>
       </div>
 
-      <div id="admin-logs" class="card hidden"><h2>Live Logs</h2>
+      <div id="admin-logs" class="card hidden">
         <p class="small">Request method, path, status and time only. Response bodies, tokens, keys, emails and chat content are never logged. Identical repeated requests are combined.</p>
         <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
           <input id="logFilter" type="search" placeholder="Filter logs (path or status)" autocomplete="off" aria-label="Filter logs" style="flex:1 1 220px">
@@ -5090,39 +5089,35 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
         </div>
         <p class="small" id="logsCount"></p>
         <pre id="liveLogs" style="max-height:520px;overflow:auto;white-space:pre-wrap;word-break:break-word"></pre></div><div id="admin-users" class="card">
-        <h2>Users</h2>
         <input id="userSearch" type="search" placeholder="Search by name or email" autocomplete="off" aria-label="Search users by name or email">
         <p class="small" id="usersCount"></p>
         <div id="usersList"></div>
       </div>
 
       <div id="admin-plans" class="card hidden">
-        <h2>Plans</h2>
+        <h3 id="planFormTitle">Create plan</h3>
         <input type="hidden" id="planId">
-        <label class="f" for="planName">Plan name</label>
-        <input id="planName" placeholder="Plan name">
-        <div class="grid2">
-          <div><label class="f" for="planPrice">Price (₹)</label><input id="planPrice" type="number" min="0" placeholder="99"></div>
-          <div><label class="f" for="planEdits">Tokens</label><input id="planEdits" type="number" min="1" placeholder="500" step="10"></div>
+        <div class="plan-form-grid">
+          <div class="plan-field plan-field-name"><label class="f" for="planName">Plan name</label><input id="planName" placeholder="Plan name" maxlength="60" autocomplete="off" aria-describedby="planNameHint"><p class="small plan-hint" id="planNameHint">Shown to users when they buy tokens.</p></div>
+          <div class="plan-field"><label class="f" for="planPrice">Price (₹)</label><input id="planPrice" type="number" min="0" max="1000000" step="1" inputmode="numeric" placeholder="99" autocomplete="off"></div>
+          <div class="plan-field"><label class="f" for="planEdits">Tokens</label><input id="planEdits" type="number" min="10" max="1000000" step="10" inputmode="numeric" placeholder="500" autocomplete="off" aria-describedby="planTokensHint"><p class="small plan-hint" id="planTokensHint">Multiples of 10.</p></div>
+          <div class="plan-field"><label class="f" for="planDays">Days</label><input id="planDays" type="number" min="0" max="3650" step="1" inputmode="numeric" placeholder="30" value="30" autocomplete="off" aria-describedby="planDaysHint"><p class="small plan-hint" id="planDaysHint">0 means no expiry.</p></div>
         </div>
-        <div style="height:14px"></div>
-        <div class="row">
+        <div class="row plan-form-actions">
           <button class="btn primary" id="savePlanBtn" type="button">Save plan</button>
-          <button class="btn hidden" id="cancelPlanBtn" type="button">Cancel</button>
+          <button class="btn hidden" id="cancelPlanBtn" type="button">Cancel editing</button>
         </div>
-        <div class="msg" id="planMsg"></div>
-        <div style="height:10px"></div>
+        <div class="msg" id="planMsg" role="status" aria-live="polite"></div>
+        <h3 class="plan-list-title">All plans</h3>
         <div id="adminPlansList"></div>
       </div>
 
       <div id="admin-payments" class="card hidden">
-        <h2>Payments</h2>
         
         <div id="paymentsList"></div>
       </div>
 
       <div id="admin-settings" class="card hidden">
-        <h2>Settings</h2>
         <h3 style="margin-top:4px">Account update SQL (run once)</h3>
         <p class="small">Lets a user save their profile name to the users list. Safe to run again. Delete account needs the latest Edge Function code below to be pasted into agnes-proxy and deployed.</p>
         <div class="row">
@@ -9895,13 +9890,13 @@ function loadMyPayments(){
 /* ---------- Admin ---------- */
 var _adminLoadAt=0,_adminLoading=false;
 function loadAdmin(force){
-  if(!isAdmin()) return;
+  if(!isAdmin()) return Promise.resolve(false);
   var now=Date.now();
   /* No polling: one load at a time, repeats within 15s are skipped
      unless an admin action forces a refresh. */
-  if(_adminLoading||(!force&&now-_adminLoadAt<15000)) return;
+  if(_adminLoading||(!force&&now-_adminLoadAt<15000)) return Promise.resolve(false);
   _adminLoading=true;_adminLoadAt=now;
-  Promise.all([
+  return Promise.all([
     sbFetch("/rest/v1/profiles?select=*&order=created_at.desc"),
     sbFetch("/rest/v1/plans?select=*&order=price_inr.asc"),
     sbFetch("/rest/v1/payments?select=*&order=created_at.desc"),
@@ -9918,8 +9913,8 @@ function loadAdmin(force){
         state.cloudflareReady=!!st.has_cloudflare_token&&!!(state.settings&&state.settings.cloudflare_account_id);
         renderSettings(); }
     }).catch(function(){});
-  }).catch(function(e){ msg("adminMsg", e.message, "err"); })
-  .then(function(){ _adminLoading=false; });
+  }).catch(function(e){ msg("adminMsg", e.message, "err"); return false; })
+  .then(function(ok){ _adminLoading=false; return ok !== false; });
 }
 function isToday(s){
   if(!s) return false;
@@ -10000,63 +9995,155 @@ function userAction(act, id){
     patchProfile(id, {role:"user"}, u.email + " is a user again.");
   }
 }
+function planById(id){
+  var plans = state.adminPlans || [];
+  for(var i=0;i<plans.length;i++) if(String(plans[i].id) === String(id)) return plans[i];
+  return null;
+}
+function setPlanFieldError(id, bad){
+  var el = $(id);
+  if(!el) return;
+  if(bad) el.setAttribute("aria-invalid","true");
+  else el.removeAttribute("aria-invalid");
+}
+function resetPlanForm(focusName){
+  $("planId").value = ""; $("planName").value = ""; $("planPrice").value = "";
+  $("planEdits").value = ""; $("planDays").value = "30";
+  ["planName","planPrice","planEdits","planDays"].forEach(function(id){ setPlanFieldError(id,false); });
+  $("cancelPlanBtn").classList.add("hidden");
+  $("savePlanBtn").textContent = "Save plan";
+  $("savePlanBtn").disabled = false;
+  $("planFormTitle").textContent = "Create plan";
+  document.querySelectorAll("#adminPlansList .plan-card.editing").forEach(function(card){
+    card.classList.remove("editing"); card.removeAttribute("aria-current");
+  });
+  if(focusName) $("planName").focus();
+}
+function editPlan(p){
+  if(!p) return;
+  $("planId").value = p.id; $("planName").value = p.name || "";
+  $("planPrice").value = p.price_inr;
+  $("planEdits").value = planTokens(p.edits);
+  $("planDays").value = (p.days == null ? 30 : p.days);
+  ["planName","planPrice","planEdits","planDays"].forEach(function(id){ setPlanFieldError(id,false); });
+  $("cancelPlanBtn").classList.remove("hidden");
+  $("savePlanBtn").textContent = "Update plan";
+  $("planFormTitle").textContent = "Edit plan — " + (p.name || "Plan");
+  msg("planMsg", "Editing " + (p.name || "plan") + ". Save or cancel editing.", "ok");
+  document.querySelectorAll("#adminPlansList .plan-card").forEach(function(card){
+    var on = card.getAttribute("data-plan-card") === String(p.id);
+    card.classList.toggle("editing", on);
+    if(on) card.setAttribute("aria-current","true"); else card.removeAttribute("aria-current");
+  });
+  var form = $("admin-plans");
+  if(form && form.scrollIntoView) form.scrollIntoView({behavior:"smooth", block:"start"});
+  setTimeout(function(){ $("planName").focus(); $("planName").select(); }, 80);
+}
+function setPlanButtonsDisabled(disabled){
+  document.querySelectorAll("#adminPlansList button").forEach(function(b){ b.disabled = disabled; });
+}
 function renderAdminPlans(plans){
-  state.adminPlans = plans;
-  $("adminPlansList").innerHTML = plans.length ? plans.map(function(p, i){
-    return "<div class='item'><b>" + esc(p.name) + "</b> · ₹" + p.price_inr + " · " + planTokens(p.edits) + " tokens · " +
-      (p.days > 0 ? p.days + " days" : "no expiry") + " " +
-      (p.is_active ? "<span class='tag ok'>Active</span>" : "<span class='tag bad'>Off</span>") +
-      "<div class='row' style='margin-top:10px'>" +
-      "<button class='btn' data-pedit='" + i + "' type='button'>Edit</button>" +
-      "<button class='btn' data-ptoggle='" + i + "' type='button'>" + (p.is_active ? "Turn off" : "Turn on") + "</button>" +
-      "<button class='btn danger' data-pdel='" + i + "' type='button'>Delete</button></div></div>";
+  state.adminPlans = plans || [];
+  var editingId = $("planId") ? $("planId").value : "";
+  if(editingId && !planById(editingId)) resetPlanForm(false);
+  $("adminPlansList").innerHTML = state.adminPlans.length ? state.adminPlans.map(function(p){
+    var active = !!p.is_active;
+    var editing = editingId && String(p.id) === String(editingId);
+    return "<article class='item plan-card" + (editing ? " editing" : "") + "' data-plan-card='" + esc(p.id) + "'" +
+      (editing ? " aria-current='true'" : "") + ">" +
+      "<div class='plan-card-head'><b>" + esc(p.name) + "</b>" +
+      (active ? "<span class='tag ok'>Active</span>" : "<span class='tag bad'>Inactive</span>") + "</div>" +
+      "<div class='plan-card-meta'><span>₹" + esc(p.price_inr) + "</span><span>" + esc(planTokens(p.edits)) +
+      " tokens</span><span>" + (Number(p.days) > 0 ? esc(p.days) + " days" : "No expiry") + "</span></div>" +
+      "<div class='row plan-card-actions'>" +
+      "<button class='btn' data-pedit='" + esc(p.id) + "' type='button'>Edit</button>" +
+      "<button class='btn' data-ptoggle='" + esc(p.id) + "' type='button' aria-pressed='" + active + "'>" +
+      (active ? "Turn off" : "Turn on") + "</button>" +
+      "<button class='btn danger' data-pdel='" + esc(p.id) + "' type='button'>Delete</button></div></article>";
   }).join("") : "<p class='small'>No plans. Create one above.</p>";
-  document.querySelectorAll("[data-pedit]").forEach(function(b){
+  document.querySelectorAll("#adminPlansList [data-pedit]").forEach(function(b){
+    b.addEventListener("click", function(){ editPlan(planById(b.getAttribute("data-pedit"))); });
+  });
+  document.querySelectorAll("#adminPlansList [data-ptoggle]").forEach(function(b){
     b.addEventListener("click", function(){
-      var p = state.adminPlans[Number(b.getAttribute("data-pedit"))];
-      $("planId").value = p.id; $("planName").value = p.name;
-      $("planPrice").value = p.price_inr; $("planEdits").value = planTokens(p.edits);
-      $("cancelPlanBtn").classList.remove("hidden");
-      $("savePlanBtn").textContent = "Update plan";
+      var p = planById(b.getAttribute("data-ptoggle"));
+      if(!p) return;
+      setPlanButtonsDisabled(true);
+      sbFetch("/rest/v1/plans?id=eq." + encodeURIComponent(p.id),
+        {method:"PATCH", body:{is_active:!p.is_active}})
+        .then(function(){ return loadAdmin(true); })
+        .then(function(){ msg("planMsg", p.name + " plan is now " + (p.is_active ? "inactive." : "active."), "ok"); })
+        .catch(function(e){ msg("planMsg", e.message, "err"); setPlanButtonsDisabled(false); });
     });
   });
-  document.querySelectorAll("[data-ptoggle]").forEach(function(b){
+  document.querySelectorAll("#adminPlansList [data-pdel]").forEach(function(b){
     b.addEventListener("click", function(){
-      var p = state.adminPlans[Number(b.getAttribute("data-ptoggle"))];
-      sbFetch("/rest/v1/plans?id=eq." + p.id, {method:"PATCH", body:{is_active:!p.is_active}})
-        .then(function(){loadAdmin(true);}).catch(function(e){ msg("planMsg", e.message, "err"); });
-    });
-  });
-  document.querySelectorAll("[data-pdel]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var p = state.adminPlans[Number(b.getAttribute("data-pdel"))];
-      sbFetch("/rest/v1/plans?id=eq." + p.id, {method:"DELETE"})
-        .then(function(){ msg("planMsg", p.name + " plan deleted.", "ok"); loadAdmin(true); })
-        .catch(function(e){ msg("planMsg", e.message, "err"); });
+      var p = planById(b.getAttribute("data-pdel"));
+      if(!p) return;
+      if(!confirm("Delete the " + p.name + " plan? Users will no longer be able to buy it. Past payment records will stay.")) return;
+      setPlanButtonsDisabled(true);
+      sbFetch("/rest/v1/plans?id=eq." + encodeURIComponent(p.id), {method:"DELETE"})
+        .then(function(){
+          if(String($("planId").value) === String(p.id)) resetPlanForm(false);
+          return loadAdmin(true);
+        })
+        .then(function(){ msg("planMsg", p.name + " plan deleted.", "ok"); })
+        .catch(function(e){ msg("planMsg", e.message, "err"); setPlanButtonsDisabled(false); });
     });
   });
 }
 function savePlan(){
   var name = $("planName").value.trim();
-  var price = parseInt($("planPrice").value, 10);
-  var tokenInput = parseInt($("planEdits").value, 10);
-  var edits = tokenInput / 10;
-  if(!name || isNaN(price) || price < 0 || isNaN(tokenInput) || tokenInput < 10 || tokenInput % 10 !== 0){
-    msg("planMsg","Enter the plan name, price and tokens correctly.","err"); return;
-  }
+  var priceText = String($("planPrice").value).trim();
+  var tokenText = String($("planEdits").value).trim();
+  var daysText = String($("planDays").value).trim();
+  var price = Number(priceText), tokenInput = Number(tokenText), days = Number(daysText);
   var id = $("planId").value;
-  var body = {name:name, price_inr:price, edits:edits, is_active:true};
+  var errors = [];
+  setPlanFieldError("planName", !name || name.length > 60);
+  setPlanFieldError("planPrice", !priceText || !Number.isInteger(price) || price < 0 || price > 1000000);
+  setPlanFieldError("planEdits", !tokenText || !Number.isInteger(tokenInput) || tokenInput < 10 || tokenInput > 1000000 || tokenInput % 10 !== 0);
+  setPlanFieldError("planDays", !daysText || !Number.isInteger(days) || days < 0 || days > 3650);
+  if(!name) errors.push(["planName","Enter a plan name."]);
+  else if(name.length > 60) errors.push(["planName","Plan name must be 60 characters or less."]);
+  else if((state.adminPlans || []).some(function(p){
+    return String(p.id) !== String(id) &&
+      String(p.name || "").trim().toLowerCase() === name.toLowerCase();
+  })) errors.push(["planName","A plan with this name already exists. Use another name."]);
+  if(!priceText || !Number.isInteger(price) || price < 0 || price > 1000000)
+    errors.push(["planPrice","Enter a whole-number price from ₹0 to ₹10,00,000."]);
+  if(!tokenText || !Number.isInteger(tokenInput) || tokenInput < 10 || tokenInput > 1000000 || tokenInput % 10 !== 0)
+    errors.push(["planEdits","Enter tokens in multiples of 10, from 10 to 10,00,000."]);
+  if(!daysText || !Number.isInteger(days) || days < 0 || days > 3650)
+    errors.push(["planDays","Enter days from 0 to 3650. Use 0 for no expiry."]);
+  if(errors.length){
+    setPlanFieldError(errors[0][0], true);
+    msg("planMsg", errors[0][1], "err");
+    $(errors[0][0]).focus();
+    if($(errors[0][0]).select) $(errors[0][0]).select();
+    return;
+  }
+  var existing = id ? planById(id) : null;
+  if(id && !existing){
+    msg("planMsg", "This plan no longer exists. The list has been refreshed.", "err");
+    resetPlanForm(true); loadAdmin(true); return;
+  }
+  var body = {name:name, price_inr:price, edits:tokenInput / 10, days:days,
+    is_active: existing ? !!existing.is_active : true};
+  var saveBtn = $("savePlanBtn");
+  saveBtn.disabled = true;
+  saveBtn.textContent = id ? "Updating..." : "Saving...";
   var req = id
-    ? sbFetch("/rest/v1/plans?id=eq." + id, {method:"PATCH", body:body})
+    ? sbFetch("/rest/v1/plans?id=eq." + encodeURIComponent(id), {method:"PATCH", body:body})
     : sbFetch("/rest/v1/plans", {method:"POST", body:body});
-  req.then(function(){
+  req.then(function(){ return loadAdmin(true); })
+  .then(function(){
+    resetPlanForm(false);
     msg("planMsg", name + " plan saved.", "ok");
-    $("planId").value = ""; $("planName").value = ""; $("planPrice").value = "";
-    $("planEdits").value = "";
-    $("cancelPlanBtn").classList.add("hidden");
-    $("savePlanBtn").textContent = "Save plan";
-    loadAdmin(true);
+    $("planName").focus();
   }).catch(function(e){
+    saveBtn.disabled = false;
+    saveBtn.textContent = id ? "Update plan" : "Save plan";
     msg("planMsg", /duplicate|unique/i.test(e.message) ? "A plan with this name already exists. Use another name." : e.message, "err");
   });
 }
@@ -10585,10 +10672,14 @@ $("buyBtn").addEventListener("click", submitPayment);
 $("userSearch").addEventListener("input", debounce(renderUsers, 140));
 $("savePlanBtn").addEventListener("click", savePlan);
 $("cancelPlanBtn").addEventListener("click", function(){
-  $("planId").value = ""; $("planName").value = ""; $("planPrice").value = "";
-  $("planEdits").value = "";
-  $("cancelPlanBtn").classList.add("hidden");
-  $("savePlanBtn").textContent = "Save plan";
+  resetPlanForm(true);
+  msg("planMsg", "Editing cancelled.", "ok");
+});
+["planName","planPrice","planEdits","planDays"].forEach(function(id){
+  $(id).addEventListener("input", function(){ setPlanFieldError(id,false); });
+  $(id).addEventListener("keydown", function(ev){
+    if(ev.key === "Enter"){ ev.preventDefault(); savePlan(); }
+  });
 });
 $("saveSettingsBtn").addEventListener("click", saveSettings);
 $("confirmOffBtn").addEventListener("click", function(){
@@ -16614,6 +16705,28 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
 #cxAdminModal .utable summary.btn,#cxAdminModal .utable button.btn{display:inline-flex;justify-content:center;min-width:64px;padding:8px 12px;box-sizing:border-box;white-space:nowrap}
 #cxAdminModal #usersList>div{overflow-x:visible!important}
 #cxAdminModal pre.sql,#cxAdminModal #liveLogs{max-width:100%;overflow:auto}
+#cxAdminModal #admin-plans{padding:20px}
+#cxAdminModal #admin-plans #planFormTitle{margin:0 0 4px}
+#cxAdminModal .plan-form-grid{display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(130px,1fr));gap:14px;align-items:start}
+#cxAdminModal .plan-field{min-width:0}
+#cxAdminModal .plan-field label.f{margin:14px 0 7px}
+#cxAdminModal .plan-field input{width:100%;height:44px;min-height:44px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:14px;line-height:20px}
+#cxAdminModal .plan-field input[aria-invalid="true"]{border-color:#e11d48!important;box-shadow:0 0 0 1px #e11d48!important}
+#cxAdminModal .plan-hint{margin:6px 0 0;color:var(--muted)}
+#cxAdminModal .plan-form-actions{margin-top:18px;gap:10px;flex-wrap:wrap}
+#cxAdminModal .plan-form-actions .btn,#cxAdminModal .plan-card-actions .btn{min-height:40px;padding:9px 16px;box-sizing:border-box}
+#cxAdminModal .plan-form-actions .btn:disabled,#cxAdminModal .plan-card-actions .btn:disabled{opacity:.55;cursor:not-allowed}
+#cxAdminModal #admin-plans #planMsg{margin-top:12px}
+#cxAdminModal .plan-list-title{margin:24px 0 4px}
+#cxAdminModal #adminPlansList{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
+#cxAdminModal #adminPlansList .plan-card{margin:0;padding:16px;min-width:0}
+#cxAdminModal #adminPlansList .plan-card.editing{border-color:#00a884;box-shadow:0 0 0 1px #00a884}
+#cxAdminModal .plan-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#cxAdminModal .plan-card-head b{font-size:16px;overflow-wrap:anywhere}
+#cxAdminModal .plan-card-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:var(--muted);font-size:14px}
+#cxAdminModal .plan-card-actions{margin-top:14px;gap:8px;flex-wrap:wrap}
+@media(max-width:1100px){#cxAdminModal .plan-form-grid{grid-template-columns:1fr 1fr}#cxAdminModal .plan-field-name{grid-column:1/-1}}
+
 @media(max-width:900px){
  #cxAdminModal{padding:10px}
  #cxAdminModal .cx-acct{width:96vw;height:94dvh;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:24px;row-gap:16px}
@@ -16624,6 +16737,11 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
  #cxAdminModal .cx-acct-card{padding:12px}
  #cxAdminModal .utable{min-width:720px}
  #cxAdminModal #usersList>div{overflow-x:auto!important}
+ #cxAdminModal #admin-plans{padding:14px}
+ #cxAdminModal .plan-form-grid{grid-template-columns:1fr}
+ #cxAdminModal .plan-field-name{grid-column:auto}
+ #cxAdminModal #adminPlansList{grid-template-columns:1fr}
+ #cxAdminModal .plan-form-actions .btn,#cxAdminModal .plan-card-actions .btn{flex:1 1 120px}
 }
 @media(prefers-reduced-motion:reduce){#cxAdminModal input,#cxAdminModal select,#cxAdminModal textarea{transition:none!important}}
 </style>
