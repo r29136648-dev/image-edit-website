@@ -16582,7 +16582,7 @@ window.__cxPdf={parsePages:parsePages};
 /* Admin popup: same structure/classes/scale as profile popup (#cxAcctModal) */
 #cxAdminModal{position:fixed;inset:0;z-index:1250;background:rgba(20,20,25,.48);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 #cxAdminModal.hidden{display:none!important}
-#cxAdminModal .cx-acct{position:relative;width:min(1632px,85vw);height:min(88dvh,820px);background:var(--panel-solid,#fff);color:var(--ink);border-radius:16px;display:grid;grid-template-columns:16rem minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:32px;padding:40px;box-sizing:border-box;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+#cxAdminModal .cx-acct{position:relative;width:min(1680px,96vw);height:min(92dvh,860px);background:var(--panel-solid,#fff);color:var(--ink);border-radius:16px;display:grid;grid-template-columns:11rem minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:20px;padding:24px;box-sizing:border-box;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35)}
 #cxAdminModal .cx-acct-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel-solid,#fff);color:var(--ink);font-size:20px;cursor:pointer;z-index:2}
 #cxAdminModal .cx-acct-nav{padding:0;display:flex;flex-direction:column;gap:4px;overflow-y:auto;overscroll-behavior:contain;min-height:0;box-sizing:border-box}
 #cxAdminModal .cx-acct-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;line-height:20px;font-weight:400;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:0}
@@ -16593,7 +16593,7 @@ window.__cxPdf={parsePages:parsePages};
 #cxAdminModal .cx-acct-main h2{font-size:30px;line-height:36px;font-weight:700;letter-spacing:-.02em;margin:0 0 24px}
 #cxAdminModal .cx-acct-pane.hidden{display:none!important}
 #cxAdminModal .cx-acct-pane p{font-size:14px;line-height:21px}
-#cxAdminModal .cx-acct-card{border:1px solid var(--line);border-radius:16px;padding:24px;margin:24px 0 0}
+#cxAdminModal .cx-acct-card{border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0 0;min-width:0}
 #cxAdminModal .cx-acct-card>h2{display:none}
 #cxAdminModal .cx-acct-card h3{font-size:16px;line-height:24px;font-weight:600}
 #cxAdminModal .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
@@ -16602,7 +16602,16 @@ window.__cxPdf={parsePages:parsePages};
 #cxAdminModal input:focus,#cxAdminModal select:focus,#cxAdminModal textarea:focus{border-color:#00a884!important;box-shadow:0 0 0 1px #00a884!important}
 html[data-theme="dark"] #cxAdminModal input,html[data-theme="dark"] #cxAdminModal select,html[data-theme="dark"] #cxAdminModal textarea{background:#17171c!important;border-color:rgba(255,255,255,.22)!important;color:#f5f5f7!important}
 html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdminModal select:focus,html[data-theme="dark"] #cxAdminModal textarea:focus{border-color:#00c896!important;box-shadow:0 0 0 1px #00c896!important}
-#cxAdminModal .utable{min-width:760px}
+#cxAdminModal .utable{min-width:0;width:100%;table-layout:fixed;font-size:13px}
+#cxAdminModal .utable th,#cxAdminModal .utable td{padding:9px 6px;overflow-wrap:anywhere;vertical-align:middle}
+#cxAdminModal .utable th:nth-child(1),#cxAdminModal .utable td:nth-child(1){width:20%}
+#cxAdminModal .utable th:nth-child(2),#cxAdminModal .utable td:nth-child(2){width:8%}
+#cxAdminModal .utable th:nth-child(3),#cxAdminModal .utable td:nth-child(3){width:10%}
+#cxAdminModal .utable th:nth-child(4),#cxAdminModal .utable td:nth-child(4){width:11%}
+#cxAdminModal .utable th:nth-child(5),#cxAdminModal .utable td:nth-child(5),#cxAdminModal .utable th:nth-child(6),#cxAdminModal .utable td:nth-child(6),#cxAdminModal .utable th:nth-child(7),#cxAdminModal .utable td:nth-child(7),#cxAdminModal .utable th:nth-child(8),#cxAdminModal .utable td:nth-child(8){width:9%}
+#cxAdminModal .utable th:nth-child(9),#cxAdminModal .utable td:nth-child(9){width:15%;text-align:right}
+#cxAdminModal .utable summary.btn{display:inline-flex;justify-content:center;min-width:64px;padding:8px 12px;box-sizing:border-box;white-space:nowrap}
+#cxAdminModal #usersList>div{overflow-x:visible!important}
 #cxAdminModal pre.sql,#cxAdminModal #liveLogs{max-width:100%;overflow:auto}
 @media(max-width:900px){
  #cxAdminModal{padding:10px}
@@ -16611,7 +16620,9 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
  #cxAdminModal .cx-acct-nav button{width:auto;flex:0 0 auto}
  #cxAdminModal .cx-acct-main{padding:0}
  #cxAdminModal .cx-acct-main h2{font-size:24px;line-height:30px}
- #cxAdminModal .cx-acct-card{padding:16px}
+ #cxAdminModal .cx-acct-card{padding:12px}
+ #cxAdminModal .utable{min-width:720px}
+ #cxAdminModal #usersList>div{overflow-x:auto!important}
 }
 @media(prefers-reduced-motion:reduce){#cxAdminModal input,#cxAdminModal select,#cxAdminModal textarea{transition:none!important}}
 </style>
