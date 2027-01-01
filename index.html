@@ -3637,6 +3637,13 @@ html[data-theme="light"] .app-side{background:#ffffff!important}
 .app-side .side-foot-row .theme-btn span{display:none!important}
 body.cx-side-collapsed .app-side .side-foot{flex-direction:column!important}
 body.cx-side-collapsed .app-side .side-foot-row{flex-direction:column!important}
+</style><style>/* ChatX header: search+minimize icons pinned to right edge */
+.app-side .cx-side-head{width:100%!important;box-sizing:border-box!important}
+.app-side .cx-side-head>div:not(.cx-side-actions){flex:0 1 auto!important;min-width:0!important}
+.app-side .cx-side-head .cx-side-actions{display:flex!important;flex:0 0 auto!important;
+ flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+ justify-content:flex-end!important;gap:2px!important;margin-left:auto!important}
+body.cx-side-collapsed .app-side .cx-side-head .cx-side-actions{flex-direction:column!important;margin:0!important}
 </style></head>
 <body>
 <div class="wrap">
