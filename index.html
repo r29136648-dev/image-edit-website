@@ -5543,7 +5543,7 @@ function debounce(fn, ms){
 }
 function safeMediaUrl(url, type){
   url = String(url || "");
-  if(/^https:\/\//.test(url)) return url;
+  if(/^https:\/\//.test(url)||/^blob:/.test(url)) return url;
   if(type === "video" && /^data:video\//.test(url)) return url;
   if(type !== "video" && /^data:image\/(jpeg|jpg|png|webp);base64,/.test(url)) return url;
   return "";
