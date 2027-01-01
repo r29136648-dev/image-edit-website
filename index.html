@@ -4895,6 +4895,7 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
                 </div>
                 <div class="cx-input-wrap">
                   <div class="cx-tool-banner hidden" id="cxToolBanner" data-tool-banner="translate"><span class="cx-tool-banner-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></span><span class="cx-tool-banner-name">AI translator</span><span class="cx-tool-banner-note">&middot; Every message in this chat goes through this tool</span><label class="cx-tool-banner-opt"><span class="cx-tool-banner-label">Target language</span><select id="cxTranslateLang" data-tool-opt="lang" aria-label="Target language"><option value="de">German</option><option value="en" selected>English</option><option value="te">Telugu</option><option value="fr">French</option><option value="es">Spanish</option><option value="it">Italian</option><option value="pt">Portuguese</option><option value="nl">Dutch</option><option value="pl">Polish</option><option value="tr">Turkish</option><option value="ru">Russian</option><option value="uk">Ukrainian</option><option value="zh">Chinese</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="ta">Tamil</option><option value="kn">Kannada</option><option value="ml">Malayalam</option><option value="bn">Bengali</option><option value="mr">Marathi</option><option value="ur">Urdu</option><option value="sv">Swedish</option><option value="da">Danish</option><option value="no">Norwegian</option><option value="fi">Finnish</option><option value="cs">Czech</option><option value="el">Greek</option><option value="hu">Hungarian</option><option value="ro">Romanian</option></select></label><label class="cx-tool-banner-opt"><span class="cx-tool-banner-label">Tone</span><select id="cxTranslateTone" data-tool-opt="tone" aria-label="Tone"><option value="neutral" selected>Neutral</option><option value="formal">Formal</option><option value="casual">Casual</option></select></label><button type="button" class="cx-tool-off" id="cxToolOff" aria-label="End tool, stay in chat" title="End tool, stay in chat" data-tool-off><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+                  <div class="cx-tool-banner hidden" id="cxGrammarBanner" data-tool-banner="grammar"><span class="cx-tool-banner-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 15-5.5 5.5L12 18"/><path d="m4 16 6-12 5.115 10.23"/><path d="M6 12h8"/></svg></span><span class="cx-tool-banner-name">Grammar Check</span><span class="cx-tool-banner-note">&middot; Every message in this chat goes through this tool</span><label class="cx-tool-banner-opt"><span class="cx-tool-banner-label">Output</span><select id="cxGrammarOutput" data-tool-opt="output" aria-label="Output"><option value="full" selected>Corrected text + list of corrections</option><option value="text">Corrected text only</option></select></label><button type="button" class="cx-tool-off" id="cxGrammarOff" aria-label="End tool, stay in chat" title="End tool, stay in chat" data-tool-off><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
                   <textarea id="chatInput" placeholder="What would you like to know?" data-placeholder="What would you like to know?" rows="1" aria-label="Chat message" spellcheck="false"></textarea>
                   <button type="button" class="cx-clear hidden" id="cxClearInput" aria-label="Clear text" title="Clear text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
                 </div>
@@ -4907,6 +4908,7 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
                       <button type="button" class="cx-pop-item" data-goto="edit"><span class="cx-pop-main"><span class="cx-pop-name">Photo edit</span><span class="cx-pop-desc">Edit a photo from a description</span></span></button>
                       <button type="button" class="cx-pop-item" data-goto="video"><span class="cx-pop-main"><span class="cx-pop-name">Video edit</span><span class="cx-pop-desc">Face swap into a reference video</span></span></button>
                       <button type="button" class="cx-pop-item" id="cxMenuTranslator"><span class="cx-pop-main"><span class="cx-pop-name">AI translator</span><span class="cx-pop-desc">Every message in this chat gets translated</span></span></button>
+                      <button type="button" class="cx-pop-item" id="cxMenuGrammar"><span class="cx-pop-main"><span class="cx-pop-name">Grammar Check</span><span class="cx-pop-desc">Every message in this chat gets checked</span></span></button>
                       <button type="button" class="cx-pop-item" data-goto="creations"><span class="cx-pop-main"><span class="cx-pop-name">My media</span><span class="cx-pop-desc">Your saved photos and videos</span></span></button>
                       <button type="button" class="cx-pop-item" data-goto="plans"><span class="cx-pop-main"><span class="cx-pop-name">Buy tokens</span><span class="cx-pop-desc">Plans and token packs</span></span></button>
                     </span>
@@ -13067,8 +13069,6 @@ function runChat(prompt){close();if(window.switchView)switchView("chat");
 
 /* ---- AI prompt tools (run in Pixora Chat) ---- */
 var PROMPTS={
- grammar:{t:"Grammar Check",d:"Fix grammar and spelling with AI Chat.",ph:"Type or paste text to check",
-   make:function(v){return "Correct the grammar and spelling of this text. Give the corrected text first, then a short list of what changed:\n\n"+v;}},
  paraphrase:{t:"Paraphrase text",d:"Rewrite text in fresh words with AI Chat.",opt:"Tone (e.g. simple, formal, friendly)",ph:"Type or paste text to rewrite",
    make:function(v,o){return "Paraphrase this text in a "+(o||"clear, natural")+" tone. Keep the meaning:\n\n"+v;}},
  summarize:{t:"AI summarizer",d:"Summarize long text with AI Chat.",ph:"Paste the text to summarize",
@@ -13231,6 +13231,7 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
       p.setSelectionRange(p.value.length,p.value.length);},80);}return;}
   var id=b.getAttribute("data-tool");if(!id)return;
   if(id==="translate"){if(window.cxStartTranslator)window.cxStartTranslator();return;}
+  if(id==="grammar"){if(window.cxStartGrammar)window.cxStartGrammar();return;}
   if(PROMPTS[id])promptTool(id);
   else if(IMG[id])imageTool(id);
   else if(TOOLS[id])TOOLS[id]();});});
@@ -13238,30 +13239,38 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
 </script>
 
 <script>
-/* AI translator composer banner (ChatX): no popup. Clicking the tool shows
-   the banner above the textarea; every message in this chat is translated
-   to the target language / tone until the tool is ended with the x. */
+/* AI translator / Grammar Check composer banners (ChatX): no popup.
+   Clicking a tool shows its banner above the textarea; every message in
+   this chat goes through that tool until it is ended with the x. */
 (function(){
  var banner=document.getElementById("cxToolBanner"),
+     grammarBanner=document.getElementById("cxGrammarBanner"),
      input=document.getElementById("chatInput"),
      langSel=document.getElementById("cxTranslateLang"),
      toneSel=document.getElementById("cxTranslateTone"),
-     offBtn=document.getElementById("cxToolOff");
- if(!banner||!input||!langSel||!toneSel||!offBtn)return;
- var KEY="pixoraTranslator", CHATKEY="pixoraChatTools";
- var active=false, toolChatId=null, pending=false;
+     outputSel=document.getElementById("cxGrammarOutput"),
+     offBtn=document.getElementById("cxToolOff"),
+     grammarOffBtn=document.getElementById("cxGrammarOff");
+ if(!banner||!grammarBanner||!input||!langSel||!toneSel||!outputSel||!offBtn||!grammarOffBtn)return;
+ var KEY="pixoraTranslator", GKEY="pixoraGrammar", CHATKEY="pixoraChatTools";
+ var active=false, activeTool=null, toolChatId=null, pending=false;
  try{var saved=JSON.parse(localStorage.getItem(KEY)||"{}");
    if(saved.lang)langSel.value=saved.lang;
    if(saved.tone)toneSel.value=saved.tone;}catch(e){}
  if(!langSel.value)langSel.value="en";
  if(!toneSel.value)toneSel.value="neutral";
+ try{var gSaved=JSON.parse(localStorage.getItem(GKEY)||"{}");
+   if(gSaved.output)outputSel.value=gSaved.output;}catch(e){}
+ if(!outputSel.value)outputSel.value="full";
  function savePrefs(){try{localStorage.setItem(KEY,JSON.stringify(
-   {lang:langSel.value,tone:toneSel.value}));}catch(e){}}
+   {lang:langSel.value,tone:toneSel.value}));
+   localStorage.setItem(GKEY,JSON.stringify({output:outputSel.value}));}catch(e){}}
  function chatTools(){try{var m=JSON.parse(localStorage.getItem(CHATKEY)||"{}");
    return (m&&typeof m==="object")?m:{};}catch(e){return{};}}
  function rememberForChat(){
    if(!toolChatId)return;
-   var m=chatTools();m[toolChatId]={tool:"translate",lang:langSel.value,tone:toneSel.value};
+   var m=chatTools();m[toolChatId]={tool:activeTool,lang:langSel.value,
+     tone:toneSel.value,output:outputSel.value};
    try{localStorage.setItem(CHATKEY,JSON.stringify(m));}catch(e){}}
  function forgetChat(id){
    if(!id)return;var m=chatTools();delete m[id];
@@ -13270,29 +13279,36 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
    var o=langSel.options[langSel.selectedIndex];
    return o?o.textContent.trim():"English";}
  function render(){
-   banner.classList.toggle("hidden",!active);
-   input.placeholder=active?"Enter text to translate\u2026":
-     (input.getAttribute("data-placeholder")||"What would you like to know?");
-   document.querySelectorAll('#cxTools .cx-tool[data-tool="translate"]')
-     .forEach(function(b){b.classList.toggle("on",active);});
+   banner.classList.toggle("hidden",!(active&&activeTool==="translate"));
+   grammarBanner.classList.toggle("hidden",!(active&&activeTool==="grammar"));
+   input.placeholder=!active?
+     (input.getAttribute("data-placeholder")||"What would you like to know?"):
+     (activeTool==="grammar"?"Enter text to check\u2026":
+       "Enter text to translate\u2026");
+   document.querySelectorAll("#cxTools .cx-tool[data-tool]").forEach(function(b){
+     var id=b.getAttribute("data-tool");
+     if(id==="translate"||id==="grammar")
+       b.classList.toggle("on",active&&activeTool===id);});
  }
- function start(){
-   active=true;
+ function start(tool){
+   active=true;activeTool=tool||"translate";
    toolChatId=(window.state&&state.activeChatId)||null;
    pending=!toolChatId;
    if(toolChatId)rememberForChat();
    if(window.switchView)switchView("chat");
    /* switchView -> renderChat -> sync must not kill the tool we just started */
-   active=true;render();
+   active=true;activeTool=tool||"translate";render();
    setTimeout(function(){input.focus();},60);
  }
  function end(silent,keepMemory){
-   if(!active&&banner.classList.contains("hidden"))return;
+   if(!active&&banner.classList.contains("hidden")&&
+      grammarBanner.classList.contains("hidden"))return;
    if(toolChatId&&!keepMemory)forgetChat(toolChatId);
-   active=false;toolChatId=null;pending=false;render();
+   active=false;activeTool=null;toolChatId=null;pending=false;render();
    if(!silent)input.focus();
  }
- window.cxStartTranslator=start;
+ window.cxStartTranslator=function(){start("translate");};
+ window.cxStartGrammar=function(){start("grammar");};
  window.cxEndTool=end;
  /* Keep banner tied to its chat: opening another chat restores that
     chat's tool (or none); a plain new chat has no banner. */
@@ -13302,14 +13318,18 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
    if(active&&pending&&cid){toolChatId=cid;pending=false;rememberForChat();render();return;}
    if(active&&toolChatId&&cid!==toolChatId){
      var m=chatTools()[cid];
-     if(m&&m.tool==="translate"){toolChatId=cid;
-       if(m.lang)langSel.value=m.lang;if(m.tone)toneSel.value=m.tone;render();}
+     if(m&&(m.tool==="translate"||m.tool==="grammar")){toolChatId=cid;
+       activeTool=m.tool;
+       if(m.lang)langSel.value=m.lang;if(m.tone)toneSel.value=m.tone;
+       if(m.output)outputSel.value=m.output;render();}
      else end(true,true);
      return;}
    if(!active&&cid){
      var s=chatTools()[cid];
-     if(s&&s.tool==="translate"){active=true;toolChatId=cid;pending=false;
-       if(s.lang)langSel.value=s.lang;if(s.tone)toneSel.value=s.tone;render();}}
+     if(s&&(s.tool==="translate"||s.tool==="grammar")){
+       active=true;activeTool=s.tool;toolChatId=cid;pending=false;
+       if(s.lang)langSel.value=s.lang;if(s.tone)toneSel.value=s.tone;
+       if(s.output)outputSel.value=s.output;render();}}
  };
  /* Instruction wrapped around every sent message (user bubble keeps the
     original text; only the AI payload gets the translate instruction). */
@@ -13318,6 +13338,17 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
    var cid=(window.state&&state.activeChatId)||null;
    if(pending&&cid){toolChatId=cid;pending=false;rememberForChat();}
    if(toolChatId&&cid&&toolChatId!==cid)return "";
+   if(activeTool==="grammar"){
+     return outputSel.value==="text"?
+       "[Grammar Check tool: Correct the grammar, spelling and punctuation "+
+       "of the user's message below. Keep the same language, meaning, names, "+
+       "numbers and line breaks. Reply with only the corrected text, "+
+       "nothing else.]":
+       "[Grammar Check tool: Correct the grammar, spelling and punctuation "+
+       "of the user's message below. Keep the same language, meaning, names, "+
+       "numbers and line breaks. Reply with the corrected text first, then "+
+       "a short list of corrections. If nothing needs changing, give the "+
+       "text as-is and say no corrections were needed.]";}
    return "[AI translator tool: Translate the user's message below into "+
      langName()+" with a "+toneSel.value+" tone. The source language is "+
      "detected automatically. Keep the meaning, names, numbers and line "+
@@ -13327,9 +13358,14 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
    savePrefs();rememberForChat();input.focus();});
  toneSel.addEventListener("change",function(){
    savePrefs();rememberForChat();input.focus();});
+ outputSel.addEventListener("change",function(){
+   savePrefs();rememberForChat();input.focus();});
  offBtn.addEventListener("click",function(){end(false);});
+ grammarOffBtn.addEventListener("click",function(){end(false);});
  var menuBtn=document.getElementById("cxMenuTranslator");
- if(menuBtn)menuBtn.addEventListener("click",start);
+ if(menuBtn)menuBtn.addEventListener("click",function(){start("translate");});
+ var grammarMenuBtn=document.getElementById("cxMenuGrammar");
+ if(grammarMenuBtn)grammarMenuBtn.addEventListener("click",function(){start("grammar");});
  render();
 })();
 </script>
