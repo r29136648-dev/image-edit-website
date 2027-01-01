@@ -11226,6 +11226,56 @@ html[data-theme="dark"] #cxAcctModal .cx-media-filters select,html[data-theme="d
 #cxMediaDetail .cx-detail-act button{border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:10px;padding:8px 14px;font:600 14px inherit;cursor:pointer}
 #cxMediaDetail .cx-detail-act button:disabled{opacity:.45;cursor:default}
 #cxMediaDetail .cx-detail-act .cx-media-del{border-color:#fecdd3}
+
+/* Balance and billing exact ChatX account structure, honest Pixora token data */
+#cxAcctModal .cx-bill-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+#cxAcctModal .cx-btn-brand{border:0;border-radius:10px;background:#00a884;color:#fff;padding:8px 16px;font:600 14px/20px inherit;cursor:pointer}
+#cxAcctModal .cx-btn-brand:hover{background:#008f71}
+#cxAcctModal .cx-bill-big{margin:8px 0 0!important;font-size:30px!important;line-height:36px!important;font-weight:600;letter-spacing:-.02em;color:var(--ink)!important;font-variant-numeric:tabular-nums}
+#cxAcctModal .cx-bill-big span{font-size:16px;font-weight:400;color:var(--muted)}
+#cxAcctModal .cx-bill-tiles{margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:14px}
+#cxAcctModal .cx-bill-tiles>div{border-radius:12px;background:var(--cx-row);padding:12px}
+#cxAcctModal .cx-bill-tiles dt{color:var(--muted)}
+#cxAcctModal .cx-bill-tiles dd{margin:4px 0 0;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+#cxAcctModal .cx-bill-note{margin:12px 0 0!important;font-size:12px!important;line-height:16px!important;color:var(--muted)}
+#cxAcctModal .cx-bill-sub{margin:8px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-bill-outline{margin-top:16px;border:1px solid var(--line-strong);border-radius:10px;background:transparent;color:var(--ink);padding:8px 16px;font:600 14px/20px inherit;cursor:pointer}
+#cxAcctModal .cx-bill-outline:hover{background:var(--cx-row)}
+#cxAcctModal .cx-bill-sec{margin-top:40px}
+#cxAcctModal .cx-bill-sec-lg{margin-top:64px}
+#cxAcctModal .cx-bill-title{margin:0!important}
+#cxAcctModal .cx-bill-lead{margin:12px 0 0!important;max-width:672px;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-bill-ex{margin:24px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:1024px){#cxAcctModal .cx-bill-ex{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#cxAcctModal .cx-bill-ex>div{border-radius:16px;background:var(--cx-row);padding:16px}
+@media(min-width:640px){#cxAcctModal .cx-bill-ex>div{padding:20px}}
+#cxAcctModal .cx-bill-ex dt{font-size:12px;color:var(--muted)}
+@media(min-width:640px){#cxAcctModal .cx-bill-ex dt{font-size:14px}}
+#cxAcctModal .cx-bill-ex dd{margin:4px 0 0;font-size:24px;line-height:32px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+#cxAcctModal .cx-bill-ex dd span{margin-right:4px;font-size:16px;font-weight:400;color:var(--muted)}
+#cxAcctModal .cx-bill-tablewrap{margin-top:32px;border:1px solid var(--line);border-radius:16px;overflow-x:auto}
+#cxAcctModal .cx-bill-table{width:100%;min-width:40rem;border-collapse:collapse;text-align:left;font-size:14px}
+#cxAcctModal .cx-bill-table th{padding:12px 20px;font-weight:500;color:var(--muted);background:var(--cx-row);border-bottom:1px solid var(--line)}
+#cxAcctModal .cx-bill-table td{padding:12px 20px;color:var(--muted);font-variant-numeric:tabular-nums}
+#cxAcctModal .cx-bill-table tbody tr+tr td{border-top:1px solid var(--line)}
+#cxAcctModal .cx-bill-table td:first-child{font-weight:500;color:var(--ink)}
+#cxAcctModal .cx-bill-cards{margin-top:32px;display:grid;gap:12px}
+@media(min-width:640px){#cxAcctModal .cx-bill-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){#cxAcctModal .cx-bill-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#cxAcctModal .cx-bill-cards>div{border:1px solid var(--line);border-radius:16px;padding:16px}
+#cxAcctModal .cx-bill-kind{margin:0!important;font-size:12px!important;line-height:16px!important;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+#cxAcctModal .cx-bill-name{margin:4px 0 0!important;font-size:14px!important;line-height:20px!important;font-weight:500;color:var(--ink)!important}
+#cxAcctModal .cx-bill-cost{margin:8px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted);font-variant-numeric:tabular-nums}
+#cxAcctModal .cx-bill-faq{margin-top:56px}
+#cxAcctModal .cx-bill-faq-list{margin-top:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#cxAcctModal .cx-bill-faq-list details{padding:20px 0}
+#cxAcctModal .cx-bill-faq-list details+details{border-top:1px solid var(--line)}
+#cxAcctModal .cx-bill-faq-list summary{display:flex;cursor:pointer;list-style:none;align-items:center;justify-content:space-between;gap:16px;font-size:14px;font-weight:500;color:var(--ink)}
+#cxAcctModal .cx-bill-faq-list summary::-webkit-details-marker{display:none}
+#cxAcctModal .cx-bill-faq-list summary svg{width:16px;height:16px;flex:0 0 auto;color:var(--muted);transition:transform .18s ease}
+#cxAcctModal .cx-bill-faq-list details[open] summary svg{transform:rotate(45deg)}
+#cxAcctModal .cx-bill-faq-list details p{margin:12px 0 0!important;max-width:768px;font-size:14px!important;line-height:1.6!important;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){#cxAcctModal .cx-bill-faq-list summary svg{transition:none}}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
@@ -11316,10 +11366,73 @@ html[data-theme="dark"] #cxAcctModal .cx-media-filters select,html[data-theme="d
      <div class="cx-detail-body" id="cxMediaDetailBody"></div>
     </dialog>
    </section>
-   <section class="cx-acct-pane hidden" data-cxacct-pane="credits"><h2>Credits and billing</h2>
-    <div class="cx-acct-card"><h3>Your balance</h3><div class="cx-rows" id="cxCreditsRows"></div>
-    <button class="cx-acct-save" data-cxacct-tab="buy" type="button">Buy tokens</button>
-    <button class="cx-acct-save cx-ghost" data-cxacct-tab="invoices" type="button">View invoices</button></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="credits">
+    <h2>Balance and billing</h2>
+    <div class="cx-acct-card">
+     <div class="cx-bill-head"><h3>Balance</h3>
+      <button class="cx-btn-brand" data-cxacct-tab="buy" type="button">Buy tokens</button></div>
+     <p class="cx-bill-big" id="cxBillBalance">&mdash; <span>Tokens</span></p>
+     <dl class="cx-bill-tiles">
+      <div><dt>Free tokens</dt><dd id="cxBillFree">&mdash;</dd></div>
+      <div><dt>Purchased</dt><dd id="cxBillPurchased">&mdash;</dd></div>
+      <div><dt>Used</dt><dd id="cxBillUsed">&mdash;</dd></div>
+     </dl>
+     <p class="cx-bill-note" id="cxBillNote">Balance = free + purchased &minus; used. Tokens do not expire and do not reset daily.</p>
+    </div>
+    <div class="cx-acct-card"><h3>Subscription</h3>
+     <p class="cx-bill-sub" id="cxBillSub">You don&rsquo;t have a subscription. Pixora sells one-time token packs instead &mdash; buy once, tokens stay on your account until you use them, and nothing renews automatically.</p>
+     <button class="cx-bill-outline" data-cxacct-tab="buy" type="button">View plans</button>
+    </div>
+    <section class="cx-bill-sec" aria-labelledby="cxBillExamplesTitle">
+     <h2 class="cx-bill-title" id="cxBillExamplesTitle">How far do your tokens go?</h2>
+     <dl class="cx-bill-ex">
+      <div><dt>Photo edits at 10 tokens each</dt><dd><span>approx.</span><b id="cxBillPhotoCount">&mdash;</b></dd></div>
+      <div><dt>Video edits at 30 tokens each</dt><dd><span>approx.</span><b id="cxBillVideoCount">&mdash;</b></dd></div>
+      <div><dt>AI Chat replies</dt><dd id="cxBillChatCount">Free</dd></div>
+     </dl>
+     <p class="cx-bill-lead">Fixed prices, not estimates: every photo edit costs 10 tokens and every video edit costs 30 tokens. AI Chat does not use tokens. If an edit does not finish, its tokens are returned to your balance.</p>
+    </section>
+    <section class="cx-bill-sec-lg" aria-labelledby="cxBillUsageTitle">
+     <h2 class="cx-bill-title" id="cxBillUsageTitle">What does each action cost?</h2>
+     <p class="cx-bill-lead">One fixed price per action. There is no per-word or per-model billing on Pixora.</p>
+     <div class="cx-bill-tablewrap"><table class="cx-bill-table">
+      <thead><tr><th>Action</th><th>Tokens</th><th>Notes</th><th>Access</th></tr></thead>
+      <tbody>
+       <tr><td>AI Chat reply</td><td>0</td><td>Chat never deducts tokens</td><td>With account</td></tr>
+       <tr><td>Photo edit</td><td>10</td><td>Returned if the edit does not finish</td><td>With account</td></tr>
+       <tr><td>Video edit</td><td>30</td><td>Returned if the edit does not finish</td><td>With account</td></tr>
+      </tbody>
+     </table></div>
+    </section>
+    <section class="cx-bill-sec-lg" aria-labelledby="cxBillMediaTitle">
+     <h2 class="cx-bill-title" id="cxBillMediaTitle">Images and Videos</h2>
+     <p class="cx-bill-lead">Images and videos cost a fixed amount per result.</p>
+     <div class="cx-bill-cards">
+      <div><p class="cx-bill-kind">Image</p><p class="cx-bill-name">Photo edit</p><p class="cx-bill-cost">10 tokens</p></div>
+      <div><p class="cx-bill-kind">Video</p><p class="cx-bill-name">Video edit</p><p class="cx-bill-cost">30 tokens</p></div>
+      <div><p class="cx-bill-kind">Chat</p><p class="cx-bill-name">AI Chat</p><p class="cx-bill-cost">Free</p></div>
+     </div>
+    </section>
+    <section class="cx-bill-faq" aria-labelledby="cxBillFaqTitle">
+     <h2 class="cx-bill-title" id="cxBillFaqTitle">Frequently asked questions</h2>
+     <div class="cx-bill-faq-list">
+      <details><summary>Do purchased tokens expire?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+       <p>No. Purchased tokens stay on your account until you use them. There is no expiry date.</p></details>
+      <details><summary>Do free tokens reset every day?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+       <p>No. Your free tokens are added once and stay on your account until you use them. They do not reset daily.</p></details>
+      <details><summary>In what order are tokens used?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+       <p>Free and purchased tokens form one balance: free + purchased &minus; used. Photo edits deduct 10 tokens and video edits deduct 30 tokens from that balance.</p></details>
+      <details><summary>What happens if an edit fails?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+       <p>If a photo or video edit does not finish, its tokens are returned to your balance automatically.</p></details>
+      <details><summary>Is there a monthly subscription?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+       <p>No. Pixora plans are one-time token packs. You pay once by UPI, enter the transaction ID, and the tokens are added after admin approval. Nothing renews automatically.</p></details>
+      <details><summary>Can I get a refund?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+       <p>Once a payment is approved and the tokens are added, it is normally not refundable, including for unused tokens. If something went wrong with your payment, contact support and it will be reviewed.</p></details>
+      <details><summary>Where are my invoices?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+       <p>Open <b>Invoices</b> in this menu to see your payments and download a receipt for each one.</p></details>
+     </div>
+    </section>
+   </section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="buy"><h2>Buy tokens &amp; subscription</h2>
     <div class="cx-plans" id="cxPlans"></div>
     <div class="cx-acct-card" id="cxBuyCard"><h3 id="cxBuyTitle">Choose a plan</h3><p id="cxBuyInfo">Select a plan above. Pay by UPI, then enter the transaction ID.</p>
@@ -11652,21 +11765,32 @@ html[data-theme="dark"] #cxAcctModal .cx-media-filters select,html[data-theme="d
  document.getElementById("cxMediaDetailClose").addEventListener("click",function(){
    document.getElementById("cxMediaDetail").close();
  });
- function renderCredits(){
-   var p=state.profile||{},rows=[
-     ["Plan",window.planText?planText():"Free plan"],
-     ["Token balance",isAdmin()?"Unlimited":balance(p)+" tokens"],
-     ["Free tokens",planTokens(p.free_edits)+" tokens"],
-     ["Paid tokens",planTokens(p.paid_edits)+" tokens"],
-     ["Tokens used",planTokens(p.edits_used)+" tokens"],
-     ["Photo edit","10 tokens"],["Video edit","30 tokens"],["AI Chat","Free"]];
-   document.getElementById("cxCreditsRows").innerHTML=rows.map(function(r){
-     return "<div class='cx-row'><b>"+esc(r[0])+"</b><span>"+esc(r[1])+"</span></div>";}).join("");
-   if(window.rpc)rpc("ensure_profile").then(function(pr){if(pr&&pr.id){state.profile=pr;renderCreditsRowsOnly();}}).catch(function(){});
+ function cxNum(n){return Number(n||0).toLocaleString("en-IN");}
+ function fillCredits(){
+   var p=state.profile||{},admin=isAdmin(),bal=balance(p);
+   var big=document.getElementById("cxBillBalance");if(!big)return;
+   big.innerHTML=(admin?"Unlimited":cxNum(bal))+" <span>Tokens</span>";
+   document.getElementById("cxBillFree").textContent=cxNum(planTokens(p.free_edits));
+   document.getElementById("cxBillPurchased").textContent=cxNum(planTokens(p.paid_edits));
+   document.getElementById("cxBillUsed").textContent=cxNum(planTokens(p.edits_used));
+   document.getElementById("cxBillNote").textContent=admin
+     ?"Admin account \u2014 photo and video edits do not deduct tokens."
+     :"Balance = free + purchased \u2212 used. Tokens do not expire and do not reset daily.";
+   document.getElementById("cxBillPhotoCount").textContent=admin?"Unlimited":cxNum(Math.floor(bal/10));
+   document.getElementById("cxBillVideoCount").textContent=admin?"Unlimited":cxNum(Math.floor(bal/30));
+   var pay=null;try{pay=window.latestApprovedPayment?latestApprovedPayment():null;}catch(e){}
+   document.getElementById("cxBillSub").textContent=admin
+     ?"Admin plan \u00b7 Unlimited tokens. Pixora plans are one-time token packs, not a recurring subscription."
+     :pay
+       ?"You are on the "+pay.plan_name+" plan. Pixora plans are one-time token packs, not a recurring subscription \u2014 your tokens do not expire and nothing renews automatically."
+       :"You don\u2019t have a subscription. Pixora sells one-time token packs instead \u2014 buy once, tokens stay on your account until you use them, and nothing renews automatically.";
  }
- function renderCreditsRowsOnly(){var p=state.profile||{};
-   var el=document.getElementById("cxCreditsRows");if(!el)return;
-   el.children[1].querySelector("span").textContent=isAdmin()?"Unlimited":balance(p)+" tokens";}
+ function renderCredits(){
+   fillCredits();
+   if(window.rpc)rpc("ensure_profile").then(function(pr){
+     if(pr&&pr.id){state.profile=pr;fillCredits();}
+   }).catch(function(){});
+ }
  function renderBuy(){
    sbFetch("/rest/v1/plans?select=*&is_active=eq.true&order=price_inr.asc").then(function(plans){
      state.plans=plans||[];
@@ -11749,6 +11873,15 @@ html[data-theme="dark"] #cxAcctModal .cx-media-filters select,html[data-theme="d
  var cxRender={media:renderMedia,credits:renderCredits,buy:renderBuy,invoices:renderInvoices};
  modal.querySelectorAll("[data-cxacct]").forEach(function(b){b.addEventListener("click",function(){
    var k=b.getAttribute("data-cxacct");if(cxRender[k])try{cxRender[k]();}catch(e){}
+ });});
+ modal.querySelectorAll("[data-cxacct-tab]").forEach(function(b){b.addEventListener("click",function(){
+   var k=b.getAttribute("data-cxacct-tab");
+   modal.querySelectorAll("[data-cxacct]").forEach(function(x){
+     x.classList.toggle("on",x.getAttribute("data-cxacct")===k);});
+   modal.querySelectorAll("[data-cxacct-pane]").forEach(function(p){
+     p.classList.toggle("hidden",p.getAttribute("data-cxacct-pane")!==k);});
+   var main=modal.querySelector(".cx-acct-main");if(main)main.scrollTop=0;
+   if(cxRender[k])try{cxRender[k]();}catch(e){}
  });});
 })();
 </script>
