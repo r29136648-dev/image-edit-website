@@ -5113,7 +5113,18 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
       </div>
 
       <div id="admin-payments" class="card hidden">
-        
+        <div id="paymentsSummary" class="payment-summary" aria-label="Payment summary"></div>
+        <div class="payment-toolbar">
+          <input id="paymentSearch" type="search" placeholder="Search user, plan or transaction ID" autocomplete="off" aria-label="Search payments">
+          <select id="paymentStatusFilter" aria-label="Filter payments by status">
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <p class="small" id="paymentsCount"></p>
+        <div class="msg" id="paymentMsg" role="status" aria-live="polite"></div>
         <div id="paymentsList"></div>
       </div>
 
@@ -10149,32 +10160,144 @@ function savePlan(){
     msg("planMsg", /duplicate|unique/i.test(e.message) ? "A plan with this name already exists. Use another name." : e.message, "err");
   });
 }
+var _paymentBusy = {};
+function paymentStatus(p){
+  var st = String((p && p.status) || "").trim().toLowerCase();
+  return st === "approved" || st === "rejected" ? st : "pending";
+}
+function paymentAmount(p){ return Number(p && p.amount_inr) || 0; }
+function fmtMoney(n){
+  return "\u20B9" + (Number(n) || 0).toLocaleString("en-IN");
+}
+function paymentById(id){
+  var rows = state.payments || [];
+  for(var i=0;i<rows.length;i++) if(String(rows[i].id) === String(id)) return rows[i];
+  return null;
+}
 function renderPayments(){
-  $("paymentsList").innerHTML = state.payments.length ? state.payments.map(function(p){
+  var all = (state.payments || []).slice();
+  /* Pending first (action needed), then newest first inside each status. */
+  var rank = {pending:0, approved:1, rejected:2};
+  all.sort(function(a,b){
+    var d = rank[paymentStatus(a)] - rank[paymentStatus(b)];
+    if(d) return d;
+    return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+  });
+  var summary = {pending:[0,0], approved:[0,0], rejected:[0,0], total:[0,0]};
+  all.forEach(function(p){
+    var st = paymentStatus(p);
+    summary[st][0]++; summary[st][1] += paymentAmount(p);
+    summary.total[0]++; summary.total[1] += paymentAmount(p);
+  });
+  function stat(label, v){
+    return "<div class='stat'><div class='n'>" + v[0] + "</div>" +
+      "<div class='l'>" + label + " \u00B7 " + fmtMoney(v[1]) + "</div></div>";
+  }
+  $("paymentsSummary").innerHTML =
+    stat("Pending", summary.pending) + stat("Approved", summary.approved) +
+    stat("Rejected", summary.rejected) + stat("Total payments", summary.total);
+  var q = ($("paymentSearch").value || "").trim().toLowerCase();
+  var filter = $("paymentStatusFilter").value || "";
+  var rows = all.filter(function(p){
+    if(filter && paymentStatus(p) !== filter) return false;
+    if(!q) return true;
     var u = userById(p.user_id);
-    return "<div class='item'><b>" + esc(p.plan_name) + "</b> · ₹" + p.amount_inr + " · " + planTokens(p.edits) + " tokens " + statusTag(p.status) +
-      "<div class='meta'>User: " + esc(u ? (u.name + " · " + u.email) : p.user_id) +
-      "<br>Transaction ID: " + esc(p.txn_id) + " · " + fmtDate(p.created_at) + "</div>" +
-      (p.status === "pending"
-        ? "<div class='row' style='margin-top:10px'>" +
-          "<button class='btn okbtn' data-approve='" + p.id + "' type='button'>Approve — give tokens</button>" +
-          "<button class='btn danger' data-reject='" + p.id + "' type='button'>Reject</button></div>"
-        : "") +
+    var hay = [p.plan_name, p.txn_id, p.amount_inr, paymentStatus(p),
+      fmtDate(p.created_at), u ? u.name : "", u ? u.email : ""]
+      .join(" ").toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+  $("paymentsCount").textContent = all.length
+    ? "Showing " + rows.length + " of " + all.length + " payments"
+    : "";
+  if(!rows.length){
+    $("paymentsList").innerHTML = "<div class='item payment-empty'>" +
+      (all.length
+        ? "<b>No payments match.</b><br>Try another search or status." +
+          "<br><button class='btn' id='clearPaymentFilters' type='button'>Clear search &amp; filter</button>"
+        : "<b>No payments yet.</b><br>Payment requests will show here.") +
       "</div>";
-  }).join("") : "<p class='small'>No payments yet.</p>";
-  document.querySelectorAll("[data-approve]").forEach(function(b){
+    var clear = $("clearPaymentFilters");
+    if(clear) clear.addEventListener("click", function(){
+      $("paymentSearch").value = "";
+      $("paymentStatusFilter").value = "";
+      renderPayments();
+      $("paymentSearch").focus();
+    });
+    return;
+  }
+  $("paymentsList").innerHTML = rows.map(function(p){
+    var u = userById(p.user_id);
+    var st = paymentStatus(p);
+    var busy = !!_paymentBusy[p.id];
+    return "<article class='item payment-card'>" +
+      "<div class='payment-card-head'><b>" + esc(p.plan_name || "Plan") + "</b>" +
+        statusTag(st) + "</div>" +
+      "<div class='payment-amount'>" + fmtMoney(paymentAmount(p)) + "</div>" +
+      "<div class='payment-meta'>" +
+        "<div><span class='k'>User</span><span class='v'>" +
+          esc(u ? (u.name || u.email || "User") : "Unknown user") +
+          (u && u.name && u.email ? "<br>" + esc(u.email) : "") + "</span></div>" +
+        "<div><span class='k'>Tokens</span><span class='v'>" +
+          esc(planTokens(p.edits)) + " tokens</span></div>" +
+        "<div><span class='k'>Date</span><span class='v'>" +
+          esc(fmtDate(p.created_at) || "\u2014") + "</span></div>" +
+        "<div><span class='k'>Status</span><span class='v'>" +
+          esc(st.charAt(0).toUpperCase() + st.slice(1)) + "</span></div>" +
+        "<div class='payment-txn'><span><span class='k'>Transaction ID</span>" +
+          "<code>" + esc(p.txn_id || "\u2014") + "</code></span>" +
+          (p.txn_id
+            ? "<button class='btn' data-copy-txn='" + esc(p.id) +
+              "' type='button'>Copy</button>" : "") +
+        "</div>" +
+      "</div>" +
+      (st === "pending"
+        ? "<div class='row payment-actions'>" +
+          "<button class='btn okbtn' data-approve='" + esc(p.id) +
+            "' type='button'" + (busy ? " disabled" : "") + ">" +
+            (busy ? "Working\u2026" : "Approve \u2014 give tokens") + "</button>" +
+          "<button class='btn danger' data-reject='" + esc(p.id) +
+            "' type='button'" + (busy ? " disabled" : "") + ">Reject</button></div>"
+        : "") +
+      "</article>";
+  }).join("");
+  document.querySelectorAll("#paymentsList [data-copy-txn]").forEach(function(b){
     b.addEventListener("click", function(){
-      rpc("approve_payment", {pid:b.getAttribute("data-approve")}).then(function(){
-        msg("adminMsg","Payment approved, tokens added.","ok"); loadAdmin(true);
-      }).catch(function(e){ msg("adminMsg", e.message, "err"); });
+      var p = paymentById(b.getAttribute("data-copy-txn"));
+      if(p && p.txn_id) copyText(String(p.txn_id), "paymentMsg", "Transaction ID copied.");
     });
   });
-  document.querySelectorAll("[data-reject]").forEach(function(b){
-    b.addEventListener("click", function(){
-      rpc("reject_payment", {pid:b.getAttribute("data-reject")}).then(function(){
-        msg("adminMsg","Payment rejected.","ok"); loadAdmin(true);
-      }).catch(function(e){ msg("adminMsg", e.message, "err"); });
-    });
+  document.querySelectorAll("#paymentsList [data-approve]").forEach(function(b){
+    b.addEventListener("click", function(){ paymentAction(b.getAttribute("data-approve"), true); });
+  });
+  document.querySelectorAll("#paymentsList [data-reject]").forEach(function(b){
+    b.addEventListener("click", function(){ paymentAction(b.getAttribute("data-reject"), false); });
+  });
+}
+function paymentAction(id, approve){
+  var p = paymentById(id);
+  if(!p || paymentStatus(p) !== "pending" || _paymentBusy[id]) return;
+  var u = userById(p.user_id);
+  var who = u ? (u.name || u.email || "this user") : "this user";
+  var ok = approve
+    ? confirm("Approve " + fmtMoney(paymentAmount(p)) + " for " + who +
+        " and add " + planTokens(p.edits) + " tokens?")
+    : confirm("Reject the " + fmtMoney(paymentAmount(p)) +
+        " payment from " + who + "? No tokens will be added.");
+  if(!ok) return;
+  _paymentBusy[id] = true;
+  renderPayments();
+  rpc(approve ? "approve_payment" : "reject_payment", {pid:id})
+  .then(function(){ return loadAdmin(true); })
+  .then(function(){
+    delete _paymentBusy[id];
+    renderPayments();
+    msg("paymentMsg", approve ? "Payment approved, tokens added." : "Payment rejected.", "ok");
+  })
+  .catch(function(e){
+    delete _paymentBusy[id];
+    renderPayments();
+    msg("paymentMsg", e.message, "err");
   });
 }
 function renderSettings(){
@@ -10672,6 +10795,8 @@ $("chatMicBtn").addEventListener("click", function(){
 renderChat(); renderChatHistory();
 $("buyBtn").addEventListener("click", submitPayment);
 $("userSearch").addEventListener("input", debounce(renderUsers, 140));
+$("paymentSearch").addEventListener("input", debounce(renderPayments, 140));
+$("paymentStatusFilter").addEventListener("change", renderPayments);
 $("savePlanBtn").addEventListener("click", savePlan);
 $("cancelPlanBtn").addEventListener("click", function(){
   resetPlanForm(true);
@@ -16729,6 +16854,29 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
 #cxAdminModal .plan-card-head b{font-size:16px;overflow-wrap:anywhere}
 #cxAdminModal .plan-card-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:var(--muted);font-size:14px}
 #cxAdminModal .plan-card-actions{margin-top:14px;gap:8px;flex-wrap:wrap}
+#cxAdminModal #admin-payments{padding:20px}
+#cxAdminModal .payment-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+#cxAdminModal .payment-summary .stat{min-width:0}
+#cxAdminModal .payment-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#cxAdminModal .payment-toolbar input{flex:1 1 260px;height:44px;min-height:44px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:14px}
+#cxAdminModal .payment-toolbar select{flex:0 1 190px;height:44px;min-height:44px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:14px}
+#cxAdminModal #paymentsCount{margin:10px 0 0;color:var(--muted)}
+#cxAdminModal #admin-payments #paymentMsg{margin-top:12px}
+#cxAdminModal #paymentsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:12px}
+#cxAdminModal #paymentsList .payment-card{margin:0;padding:16px;min-width:0}
+#cxAdminModal .payment-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#cxAdminModal .payment-card-head b{font-size:16px;overflow-wrap:anywhere}
+#cxAdminModal .payment-amount{font-size:24px;font-weight:700;margin-top:10px}
+#cxAdminModal .payment-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:14px;font-size:14px}
+#cxAdminModal .payment-meta .k{display:block;color:var(--muted);font-size:12px;margin-bottom:3px}
+#cxAdminModal .payment-meta .v{overflow-wrap:anywhere}
+#cxAdminModal .payment-txn{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#cxAdminModal .payment-txn code{font:inherit;overflow-wrap:anywhere}
+#cxAdminModal .payment-actions{margin-top:16px;gap:8px;flex-wrap:wrap}
+#cxAdminModal .payment-actions .btn,#cxAdminModal .payment-txn .btn{min-height:40px;padding:9px 16px;box-sizing:border-box}
+#cxAdminModal .payment-actions .btn:disabled{opacity:.55;cursor:not-allowed}
+#cxAdminModal .payment-empty{grid-column:1/-1;text-align:center;padding:28px 16px;color:var(--muted)}
+#cxAdminModal .payment-empty .btn{margin-top:12px}
 @media(max-width:1100px){#cxAdminModal .plan-form-grid{grid-template-columns:1fr 1fr}#cxAdminModal .plan-field-name{grid-column:1/-1}}
 
 @media(max-width:900px){
@@ -16746,6 +16894,12 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
  #cxAdminModal .plan-field-name{grid-column:auto}
  #cxAdminModal #adminPlansList{grid-template-columns:1fr}
  #cxAdminModal .plan-form-actions .btn,#cxAdminModal .plan-card-actions .btn{flex:1 1 120px}
+ #cxAdminModal #admin-payments{padding:14px}
+ #cxAdminModal .payment-summary{grid-template-columns:1fr 1fr}
+ #cxAdminModal .payment-toolbar input,#cxAdminModal .payment-toolbar select{flex:1 1 100%}
+ #cxAdminModal #paymentsList{grid-template-columns:1fr}
+ #cxAdminModal .payment-meta{grid-template-columns:1fr}
+ #cxAdminModal .payment-actions .btn{flex:1 1 140px}
 }
 @media(prefers-reduced-motion:reduce){#cxAdminModal input,#cxAdminModal select,#cxAdminModal textarea{transition:none!important}}
 </style>
