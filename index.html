@@ -4167,6 +4167,26 @@ img,video,canvas,iframe{max-width:100%}
   tick();
 })();
 </script>
+<script>
+/* Deep-link fast path: open LOGIN modal as soon as auth markup is parsed,
+   without waiting for the full app script to download/parse. */
+(function(){
+  if(!/[?&](tool|view)=/.test(location.search)) return;
+  try{var x=JSON.parse(localStorage.getItem("pe_session")||"null");if(x&&x.token)return;}catch(e){}
+  function tryOpen(){
+    var av=document.getElementById("authView"); if(!av) return false;
+    av.classList.remove("hidden"); av.classList.add("cx-auth-open");
+    document.body&&document.body.classList.add("cx-modal-open");
+    var t=document.getElementById("tabLogin"); if(t)t.click();
+    var shell=document.getElementById("vizlunaLoading"); if(shell)shell.remove();
+    return true;
+  }
+  if(tryOpen()) return;
+  var mo=new MutationObserver(function(){ if(tryOpen()) mo.disconnect(); });
+  mo.observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(function(){mo.disconnect();},15000);
+})();
+</script>
 <div class="wrap">
 
   <!-- ============ SETUP (before connecting Supabase) ============ -->
@@ -19402,14 +19422,14 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
   function openSignup(){
     var av=document.getElementById("authView");
     if(av&&av.classList.contains("cx-auth-open")){authOpened=true;return;}
-    var hs=document.getElementById("cxHeadSignup");
+    var hs=document.getElementById("cxHeadLogin");
     if(hs) hs.click();
     /* Verify the modal really opened; if the header handler was not
        attached (stale cache / script order), open it directly. */
     if(av&&!av.classList.contains("cx-auth-open")){
       av.classList.remove("hidden"); av.classList.add("cx-auth-open");
       document.body.classList.add("cx-modal-open");
-      var t=document.getElementById("tabRegister"); if(t)t.click();
+      var t=document.getElementById("tabLogin"); if(t)t.click();
     }
     authOpened=!!(av&&av.classList.contains("cx-auth-open"));
   }
