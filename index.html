@@ -7279,7 +7279,21 @@ function logout(){
   document.body.classList.remove("chat-mode");
   saveSession();
   clearStatusMsgs();
+  /* Logout goes to the landing page, not the login screen:
+     close the auth modal (and any account/admin popups) so only
+     the landing hero/sections are visible. Login opens only when
+     the visitor clicks Log in / Sign up. */
+  var av = $("authView");
+  if(av) av.classList.remove("cx-auth-open");
+  document.body.classList.remove("cx-modal-open");
+  document.body.style.overflow = "";
+  ["cxAcctModal","cxAdminModal","cxEditUserModal","cxToolModal"].forEach(function(id){
+    var m = document.getElementById(id);
+    if(m){ m.classList.add("hidden"); m.classList.remove("open"); }
+  });
   show("authView"); setAuthMode("login");
+  try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+  window.scrollTo(0, 0);
 }
 function fetchProfile(){
   /* ensure_profile creates the profile if missing (Google login fix).
