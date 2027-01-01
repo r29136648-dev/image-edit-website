@@ -13055,8 +13055,10 @@ html[data-theme="dark"] .cx-tool-card input[type=number],html[data-theme="dark"]
 .cx-tool-modal.cx-sum .cx-tool-close{width:36px;height:36px;font-size:22px;border-radius:8px}
 .cx-tool-modal.cx-sum .cx-tool-desc{display:none}
 .cx-tool-modal.cx-sum #cxToolBody{padding:8px}
-.cx-sum-form{padding:20px}
-.cx-sum-form label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+/* Inner form: card p-5, border/shadow removed by dialog mount, max-w-none */
+.cx-sum-form{padding:20px;margin:0;max-width:none;border:0;box-shadow:none;
+ background:transparent;transform:none!important}
+.cx-sum-form label{display:block;font-size:14px;font-weight:600;margin:0 0 6px;color:var(--ink)}
 .cx-sum-file-row{display:flex;align-items:center;gap:8px}
 .cx-sum-file-row input[type=file]{flex:1;min-width:0;width:auto!important;box-sizing:border-box;
  padding:8px 12px!important;border:1px solid #d8dde3!important;border-radius:12px!important;
@@ -13066,26 +13068,49 @@ html[data-theme="dark"] .cx-sum-file-row input[type=file]{background:#171b1f!imp
  color:#f2f4f6!important;border-color:#333a41!important}
 .cx-sum-file-row input[type=file]:focus{border-color:#00a884!important;
  box-shadow:0 0 0 1px #00a884!important;outline:none!important}
-.cx-sum-clear{width:24px;height:24px;flex:none;border:0;border-radius:50%;cursor:pointer;
- display:grid;place-items:center;background:#fff;color:#00a884;font-size:15px;line-height:1;
- box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.cx-sum-clear:hover{background:rgba(0,0,0,.08)}
+/* File clear: size-6 round white, brand icon, expanded hit area, hidden until file */
+.cx-sum-clear{position:relative;width:24px;height:24px;flex:none;border:0;border-radius:50%;
+ cursor:pointer;display:grid;place-items:center;background:#fff;color:#00a884;padding:0}
+.cx-sum-clear::after{content:"";position:absolute;inset:-8px}
+.cx-sum-clear svg{width:14px;height:14px}
+.cx-sum-clear:hover{background:rgba(0,0,0,.1)}
+html[data-theme="dark"] .cx-sum-clear{background:rgba(255,255,255,.1);color:#2dd4bf}
+html[data-theme="dark"] .cx-sum-clear:hover{background:rgba(255,255,255,.15)}
 .cx-sum-clear.hidden{display:none!important}
-.cx-sum-note{margin:4px 0 0;font-size:12px;color:var(--muted)}
+/* Note: mt-1 text-xs text-subtle */
+.cx-sum-note{margin:4px 0 0;font-size:12px;line-height:1.5;color:#8a8a94}
+html[data-theme="dark"] .cx-sum-note{color:#7c7c86}
+/* Options: flex flex-wrap items-center gap-x-3 gap-y-2 mt-4 */
 .cx-sum-opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
-.cx-sum-opts label{display:inline-flex;max-width:100%;align-items:center;gap:6px;
+.cx-sum-form .cx-sum-opts label{display:inline-flex;max-width:100%;align-items:center;gap:6px;
  font-size:12px;font-weight:400;color:var(--muted);margin:0}
-.cx-sum-opts select{width:auto!important;max-width:100%;padding:4px 8px!important;
- border-radius:8px!important;font-size:12px!important;font-weight:500!important}
-.cx-sum-q{margin-top:16px}
+/* Length select: rounded-lg border-line bg-surface px-2 py-1 text-xs font-medium */
+.cx-sum-form .cx-sum-opts select{width:auto!important;min-width:0;max-width:100%;
+ padding:4px 8px!important;border:1px solid var(--line)!important;border-radius:8px!important;
+ background:var(--cx-row)!important;color:var(--ink)!important;
+ font:500 12px inherit!important}
+.cx-sum-form .cx-sum-opts select:focus{border-color:#00a884!important;
+ box-shadow:0 0 0 1px #00a884!important;outline:none!important}
+/* Question label mt-4 (beats base label margin), textarea rows-2 input */
+.cx-sum-form label.cx-sum-q{margin-top:16px}
+.cx-sum-form textarea{width:100%!important;box-sizing:border-box;min-height:0!important;
+ padding:8px 12px!important;border:1px solid #d8dde3!important;border-radius:12px!important;
+ background:#fff!important;color:#111!important;font:400 14px inherit!important;line-height:1.5;
+ resize:vertical;transition:border-color .18s ease,box-shadow .18s ease}
+html[data-theme="dark"] .cx-sum-form textarea{background:#171b1f!important;
+ color:#f2f4f6!important;border-color:#333a41!important}
+.cx-sum-form textarea:focus{border-color:#00a884!important;
+ box-shadow:0 0 0 1px #00a884!important;outline:none!important}
+/* Actions mt-4 flex items-center gap-3; Start btn-brand; status text-sm muted */
 .cx-sum-actions{display:flex;align-items:center;gap:12px;margin-top:16px}
-.cx-sum-start{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;
- padding:10px 18px;background:#00a884;color:#fff;font:600 14px inherit;cursor:pointer}
+.cx-sum-start{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;
+ padding:8px 16px;background:#00a884;color:#fff;font:500 14px inherit;cursor:pointer}
 .cx-sum-start:hover{background:#009473}
 .cx-sum-start:disabled{opacity:.5;cursor:default}
-.cx-sum-start svg{width:16px;height:16px}
+.cx-sum-start svg{width:16px;height:16px;flex:none}
 .cx-sum-status{font-size:14px;color:var(--muted)}
 .cx-sum-status.hidden{display:none!important}
+/* Msg mt-3 text-sm */
 .cx-sum-msg{margin:12px 0 0;font-size:14px;color:#e11d48}
 .cx-sum-msg.hidden{display:none!important}
 /* Attachment chip above composer: ChatX file chip */
@@ -13276,22 +13301,25 @@ function summarizerTool(){
  modal.classList.add("cx-sum");
  title.innerHTML='<span class="cx-sum-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5h11"/><path d="M10 12h11"/><path d="M10 19h11"/><path d="m3 10 3-3-3-3"/><path d="m3 20 3-3-3-3"/></svg></span>AI summarizer';
  desc.textContent="";
- body.innerHTML='<form class="cx-sum-form" id="cxSumForm" novalidate>'
+ body.innerHTML='<form class="cx-sum-form" id="cxSumForm" novalidate data-tool-ui="attach"'
+  +' data-attach="document" data-tool="ai-summarizer"'
+  +' data-default-prompt="Please summarize the content.">'
   +'<label for="cxSumFile">File</label>'
-  +'<div class="cx-sum-file-row"><input id="cxSumFile" type="file" required accept="'+SUM_ACCEPT+'">'
-  +'<button type="button" class="cx-sum-clear hidden" id="cxSumClear" aria-label="Remove file" title="Remove file">&times;</button></div>'
-  +'<p class="cx-sum-note">PDF, Word (.docx), Excel (XLSX), PowerPoint (.pptx) or text, up to 30 MB. '
+  +'<div class="cx-sum-file-row"><input id="cxSumFile" type="file" required data-tool-file accept="'+SUM_ACCEPT+'">'
+  +'<button type="button" class="cx-sum-clear hidden" id="cxSumClear" data-file-clear aria-label="Remove file" title="Remove file">'
+  +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>'
+  +'<p class="cx-sum-note">PDF, Word, Excel (XLSX), PowerPoint or text, up to 30 MB. '
   +'Text is read on your device; scanned PDFs without a text layer cannot be read.</p>'
-  +'<div class="cx-sum-opts"><label><span>Length</span>'
-  +'<select id="cxSumLength" aria-label="Length">'
+  +'<div class="cx-sum-opts" data-tool-options><label><span>Length</span>'
+  +'<select id="cxSumLength" name="tool_options[length]" data-tool-opt="length" aria-label="Length">'
   +'<option value="short">Short</option><option value="medium" selected>Medium</option>'
   +'<option value="long">Detailed</option></select></label></div>'
   +'<label class="cx-sum-q" for="cxSumQuestion">Your question or task (optional)</label>'
-  +'<textarea id="cxSumQuestion" rows="2" placeholder="Leave empty for a summary"></textarea>'
-  +'<div class="cx-sum-actions"><button class="cx-sum-start" id="cxSumStart" type="submit">'
+  +'<textarea id="cxSumQuestion" rows="2" data-tool-prompt placeholder="Leave empty for a summary"></textarea>'
+  +'<div class="cx-sum-actions"><button class="cx-sum-start" id="cxSumStart" type="submit" data-tool-run>'
   +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Start</button>'
-  +'<span class="cx-sum-status hidden" id="cxSumStatus" role="status"></span></div>'
-  +'<p class="cx-sum-msg hidden" id="cxSumMsg" role="alert"></p></form>';
+  +'<span class="cx-sum-status hidden" id="cxSumStatus" data-tool-status role="status"></span></div>'
+  +'<p class="cx-sum-msg hidden" id="cxSumMsg" data-tool-msg role="alert"></p></form>';
  modal.classList.remove("hidden");
  var fileIn=$("cxSumFile"),clearBtn=$("cxSumClear"),startBtn=$("cxSumStart"),
      status=$("cxSumStatus"),msgEl=$("cxSumMsg");
