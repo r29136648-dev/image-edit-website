@@ -18994,5 +18994,78 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape")document.b
    counts:counts,last:last};
 })();
 </script>
+
+<!-- Pixora offline screen: full black, shown only when internet is gone -->
+<style>
+#pixoraOffline{position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#pixoraOffline.show{display:flex}
+#pixoraOffline .px-off-in{max-width:340px;width:100%;display:flex;flex-direction:column;align-items:center}
+#pixoraOffline svg{width:150px;height:150px;margin-bottom:8px}
+#pixoraOffline h1{font-size:26px;line-height:1.2;font-weight:800;margin:14px 0 8px;color:#fff}
+#pixoraOffline p{font-size:15px;line-height:1.5;color:#a1a1ab;margin:0 0 26px}
+#pixoraOffline button{appearance:none;border:0;cursor:pointer;background:#fff;color:#000;font:inherit;font-size:16px;font-weight:700;min-width:168px;min-height:52px;padding:14px 28px;border-radius:999px}
+#pixoraOffline button:active{transform:scale(.98)}
+#pixoraOffline button:focus-visible{outline:3px solid #8ab4ff;outline-offset:3px}
+#pixoraOffline .px-off-note{min-height:22px;margin:14px 0 0;font-size:14px;color:#fbbf24}
+@keyframes pxOffShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#pixoraOffline.shake .px-off-in{animation:pxOffShake .32s ease}
+@media (prefers-reduced-motion:reduce){#pixoraOffline.shake .px-off-in{animation:none}}
+</style>
+<div id="pixoraOffline" role="alertdialog" aria-modal="true" aria-labelledby="pixoraOfflineTitle" aria-describedby="pixoraOfflineText" aria-hidden="true">
+  <div class="px-off-in">
+    <svg viewBox="0 0 200 200" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="100" cy="100" r="88" fill="#111114" stroke="#2a2a30" stroke-width="2"/>
+      <path d="M38 82a92 92 0 0 1 124 0" stroke="#3f3f46" stroke-width="11" stroke-linecap="round"/>
+      <path d="M57 104a64 64 0 0 1 86 0" stroke="#71717a" stroke-width="11" stroke-linecap="round"/>
+      <path d="M76 125a36 36 0 0 1 48 0" stroke="#d4d4d8" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="100" cy="146" r="9" fill="#fff"/>
+      <path d="M42 158 158 42" stroke="#ff5c5c" stroke-width="12" stroke-linecap="round"/>
+    </svg>
+    <h1 id="pixoraOfflineTitle">No internet connection</h1>
+    <p id="pixoraOfflineText">Check your Wi-Fi or mobile data, then try again. Pixora will reopen automatically when you are back online.</p>
+    <button id="pixoraOfflineRetry" type="button">Retry</button>
+    <p class="px-off-note" id="pixoraOfflineNote" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function(){
+  var el=document.getElementById("pixoraOffline");
+  var btn=document.getElementById("pixoraOfflineRetry");
+  var note=document.getElementById("pixoraOfflineNote");
+  if(!el||!btn)return;
+  var prevOverflow="";
+  function show(){
+    if(el.classList.contains("show"))return;
+    prevOverflow=document.documentElement.style.overflow;
+    document.documentElement.style.overflow="hidden";
+    el.classList.add("show");
+    el.setAttribute("aria-hidden","false");
+    try{btn.focus({preventScroll:true})}catch(e){btn.focus()}
+  }
+  function hide(){
+    if(!el.classList.contains("show"))return;
+    el.classList.remove("show");
+    el.setAttribute("aria-hidden","true");
+    document.documentElement.style.overflow=prevOverflow;
+    if(note)note.textContent="";
+    if(window.pixoraRefresh&&window.pixoraRefresh.all)window.pixoraRefresh.all(true);
+  }
+  function sync(){ if(navigator.onLine===false)show(); else hide(); }
+  btn.addEventListener("click",function(){
+    if(navigator.onLine===false){
+      if(note)note.textContent="Still no connection. Please check and retry.";
+      el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+      return;
+    }
+    hide();
+  });
+  window.addEventListener("offline",show);
+  window.addEventListener("online",hide);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)sync()});
+  window.addEventListener("focus",sync);
+  window.pixoraOffline={show:show,hide:hide,sync:sync,isShown:function(){return el.classList.contains("show")}};
+  sync();
+})();
+</script>
 </body>
 </html>
