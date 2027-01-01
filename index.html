@@ -11276,6 +11276,54 @@ html[data-theme="dark"] #cxAcctModal .cx-media-filters select,html[data-theme="d
 #cxAcctModal .cx-bill-faq-list details[open] summary svg{transform:rotate(45deg)}
 #cxAcctModal .cx-bill-faq-list details p{margin:12px 0 0!important;max-width:768px;font-size:14px!important;line-height:1.6!important;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){#cxAcctModal .cx-bill-faq-list summary svg{transition:none}}
+/* Buy tokens & subscription: ChatX two-card pricing structure, Pixora UPI packs */
+#cxAcctModal .cx-buy-grid{display:grid;gap:24px}
+@media(min-width:1024px){#cxAcctModal .cx-buy-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+#cxAcctModal .cx-buy-card{padding:20px!important;margin-bottom:0!important}
+#cxAcctModal .cx-buy-eyebrow{margin:0!important;font-size:11px!important;line-height:16px!important;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#008f71}
+html[data-theme="dark"] #cxAcctModal .cx-buy-eyebrow{color:#00c896}
+#cxAcctModal .cx-buy-sub{margin:4px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-pack-grid{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#cxAcctModal .cx-tier-grid{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cxAcctModal .cx-pack,#cxAcctModal .cx-tier{position:relative;display:flex;flex-direction:column;border:1px solid var(--line-strong);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease;background:transparent}
+#cxAcctModal .cx-pack{align-items:center;text-align:center}
+#cxAcctModal .cx-pack:hover,#cxAcctModal .cx-tier:hover{border-color:#00a884}
+#cxAcctModal .cx-pack.sel,#cxAcctModal .cx-tier.sel{border-color:#00a884;box-shadow:0 0 0 2px rgba(0,168,132,.3)}
+#cxAcctModal .cx-pack input{position:absolute;opacity:0;pointer-events:none}
+#cxAcctModal .cx-pack-name{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#cxAcctModal .cx-pack-tokens{margin-top:4px;font-size:20px;line-height:24px;font-weight:600;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+#cxAcctModal .cx-pack-unit{font-size:11px;line-height:14px;color:var(--muted)}
+#cxAcctModal .cx-pack-price{margin-top:8px;font-size:14px;font-weight:600;color:var(--ink)}
+#cxAcctModal .cx-buy-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#00a884;color:#fff;font-size:10px;line-height:14px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+#cxAcctModal .cx-tier .cx-buy-badge{left:auto;right:12px;transform:none}
+#cxAcctModal .cx-tier-name{font-size:14px;font-weight:600;color:var(--ink)}
+#cxAcctModal .cx-tier-price{margin-top:4px;font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+#cxAcctModal .cx-tier-price span{font-size:12px;font-weight:400;color:var(--muted)}
+#cxAcctModal .cx-tier-tokens{margin-top:4px;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+#cxAcctModal .cx-tier-tokens span{font-size:12px;color:var(--muted)}
+#cxAcctModal .cx-tier-hint{margin-top:4px;font-size:11px;line-height:14px;color:var(--muted)}
+#cxAcctModal .cx-buy-sel{margin:16px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-buy-sel strong{color:var(--ink)}
+#cxAcctModal .cx-upi{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:16px}
+#cxAcctModal .cx-upi-title{margin:0!important;font-size:14px!important;line-height:20px!important;font-weight:600;color:var(--ink)!important}
+#cxAcctModal .cx-upi-row{margin-top:12px;display:flex;align-items:center;gap:8px}
+#cxAcctModal .cx-upi-row.hidden{display:none!important}
+#cxAcctModal .cx-upi-row code{flex:1;min-width:0;word-break:break-all;background:var(--cx-row,rgba(127,127,127,.1));border-radius:8px;padding:10px 12px;font-size:14px;color:var(--ink)}
+#cxAcctModal .cx-upi-copy{flex:0 0 auto;border:1px solid var(--line-strong);border-radius:10px;background:transparent;color:var(--ink);padding:9px 14px;font:600 14px/20px inherit;cursor:pointer}
+#cxAcctModal .cx-upi-copy:hover{background:var(--cx-row)}
+#cxAcctModal .cx-upi label{display:block;margin:14px 0 6px;font-size:14px;line-height:20px;font-weight:600;color:var(--ink)}
+#cxAcctModal .cx-upi input{width:100%;height:44px;box-sizing:border-box;background:#fff!important;border:1px solid #d8dde3!important;border-radius:12px!important;color:#101014!important;font:inherit;font-size:14px;padding:0 12px;box-shadow:none!important;transition:border-color .18s ease,box-shadow .18s ease}
+#cxAcctModal .cx-upi input:focus{border-color:#00a884!important;outline:none!important;box-shadow:0 0 0 1px #00a884!important}
+html[data-theme="dark"] #cxAcctModal .cx-upi input{background:#17171c!important;border-color:rgba(255,255,255,.22)!important;color:#f5f5f7!important}
+#cxAcctModal .cx-buy-pay{width:100%;margin-top:16px;padding:12px 16px!important;font-size:14px!important}
+#cxAcctModal .cx-buy-pay:disabled{opacity:.55;cursor:wait}
+#cxAcctModal .cx-buy-terms{margin:12px 0 0!important;font-size:12px!important;line-height:17px!important;color:var(--muted)}
+#cxAcctModal .cx-buy-terms button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+#cxAcctModal .cx-buy-checks{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+#cxAcctModal .cx-buy-checks li{display:flex;gap:6px;font-size:12px;line-height:17px;color:var(--muted)}
+#cxAcctModal .cx-buy-checks svg{width:14px;height:14px;flex:0 0 auto;margin-top:1px;color:#008f71}
+@media(max-width:560px){#cxAcctModal .cx-pack-tokens{font-size:16px}#cxAcctModal .cx-tier-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#cxAcctModal .cx-pack,#cxAcctModal .cx-tier,#cxAcctModal .cx-upi input{transition:none}}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
@@ -11434,10 +11482,38 @@ html[data-theme="dark"] #cxAcctModal .cx-media-filters select,html[data-theme="d
     </section>
    </section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="buy"><h2>Buy tokens &amp; subscription</h2>
-    <div class="cx-plans" id="cxPlans"></div>
-    <div class="cx-acct-card" id="cxBuyCard"><h3 id="cxBuyTitle">Choose a plan</h3><p id="cxBuyInfo">Select a plan above. Pay by UPI, then enter the transaction ID.</p>
-    <div class="cx-acct-grid"><div><label for="cxTxn">UPI transaction ID</label><input id="cxTxn" placeholder="Transaction ID"></div></div>
-    <button class="cx-acct-save" id="cxBuyBtn" type="button">Submit payment</button><div class="msg" id="cxBuyMsg"></div></div></section>
+    <div class="cx-buy-grid">
+     <div class="cx-acct-card cx-buy-card" id="pakete">
+      <p class="cx-buy-eyebrow">Top up tokens &middot; no subscription</p>
+      <p class="cx-buy-sub">Buy once, no subscription. Purchased tokens never expire.</p>
+      <div class="cx-pack-grid" id="cxPlans" role="radiogroup" aria-label="Token packs"><p class="cx-buy-sub">Loading plans&hellip;</p></div>
+      <p class="cx-buy-sel" id="cxBuySel">Your selection: <strong>&mdash;</strong></p>
+      <div class="cx-upi" id="cxBuyCard">
+       <p class="cx-upi-title" id="cxBuyTitle">Pay by UPI</p>
+       <p class="cx-buy-sub" id="cxBuyInfo">Select a pack above. Pay by UPI, then enter the transaction ID.</p>
+       <div class="cx-upi-row hidden" id="cxUpiRow"><code id="cxUpiId"></code><button class="cx-upi-copy" id="cxUpiCopy" type="button">Copy</button></div>
+       <label for="cxTxn">UPI transaction ID</label>
+       <input id="cxTxn" placeholder="Transaction ID" autocomplete="off">
+       <button class="cx-btn-brand cx-buy-pay" id="cxBuyBtn" type="button">Submit payment</button>
+       <div class="msg" id="cxBuyMsg"></div>
+      </div>
+      <p class="cx-buy-terms">By purchasing you accept the <button type="button" data-cxlegal="terms">Terms</button> and the <button type="button" data-cxlegal="refund">refund policy</button>. Tokens are added after admin approval.</p>
+     </div>
+     <div class="cx-acct-card cx-buy-card" id="abo">
+      <p class="cx-buy-eyebrow">Monthly subscription</p>
+      <p class="cx-buy-sub">Pixora has no monthly subscription. The same packs are one-time payments &mdash; nothing renews automatically and there is nothing to cancel.</p>
+      <div class="cx-tier-grid" id="cxTiers"><p class="cx-buy-sub">Loading plans&hellip;</p></div>
+      <ul class="cx-buy-checks">
+       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>AI Chat included free, with no token usage</li>
+       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Photo edit 10 tokens &middot; Video edit 30 tokens</li>
+       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>No watermark on paid results</li>
+       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Tokens never expire &middot; no auto-renewal</li>
+      </ul>
+      <p class="cx-buy-sel" id="cxTierSel">Your selection: <strong>&mdash;</strong></p>
+      <button class="cx-btn-brand cx-buy-pay" id="cxTierBtn" type="button">Continue with UPI payment</button>
+      <p class="cx-buy-terms">By purchasing you accept the <button type="button" data-cxlegal="terms">Terms</button> and the <button type="button" data-cxlegal="refund">refund policy</button>.</p>
+     </div>
+    </div></section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="invoices"><h2>Invoices</h2>
     <div class="cx-acct-card"><div class="cx-rows" id="cxInvoices"></div><div class="msg" id="cxInvMsg"></div></div></section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="data"><h2>Data control</h2>
@@ -11618,7 +11694,7 @@ html[data-theme="dark"] #cxAcctModal .cx-media-filters select,html[data-theme="d
  function cxMsg(out,t,kind){if(!out)return;clearTimeout(out._msgTimer);
    out.className="msg show"+(kind?" "+kind:"");out.textContent=t;
    if(kind&&window.autoHideMsg)autoHideMsg(out);}
- var cxPlan=null;
+ var cxPlan=null,cxUpiCache=null;
  var cxMF={type:"",fav:false,model:"",from:"",to:"",q:""}, cxMSel={}, cxMShown=[];
  function cxMId(c){return String(c.id||c.ts);}
  function cxMType(c){return c.type==="video"?"video":(c.type==="audio"?"audio":"image");}
@@ -11791,38 +11867,113 @@ html[data-theme="dark"] #cxAcctModal .cx-media-filters select,html[data-theme="d
      if(pr&&pr.id){state.profile=pr;fillCredits();}
    }).catch(function(){});
  }
+ function cxPackSave(pl,base){
+   var t=planTokens(pl.edits);if(!t||!base)return 0;
+   return Math.round((1-(pl.price_inr/t)/base)*100);
+ }
+ function cxRenderUpi(){
+   var infoEl=document.getElementById("cxBuyInfo"),row=document.getElementById("cxUpiRow");
+   if(!cxPlan)return;
+   document.getElementById("cxBuyTitle").textContent="Pay \u20B9"+cxPlan.price_inr+" by UPI";
+   if(cxUpiCache===null){infoEl.textContent="Loading UPI\u2026";row.classList.add("hidden");return;}
+   if(cxUpiCache&&cxUpiCache.upi_id){
+     infoEl.innerHTML="Pay <b>\u20B9"+esc(cxPlan.price_inr)+"</b> to this UPI ID, then enter the transaction ID below."+
+       (cxUpiCache.payment_note?"<br>"+esc(cxUpiCache.payment_note):"");
+     document.getElementById("cxUpiId").textContent=cxUpiCache.upi_id;
+     row.classList.remove("hidden");
+   }else{
+     infoEl.textContent="UPI is not set yet. Contact support.";
+     row.classList.add("hidden");
+   }
+ }
+ function cxSelectPlan(i){
+   cxPlan=(state.plans||[])[i]||null;if(!cxPlan)return;
+   modal.querySelectorAll("[data-cxplan]").forEach(function(x){
+     var on=Number(x.getAttribute("data-cxplan"))===i;
+     x.classList.toggle("sel",on);
+     var r=x.querySelector("input");if(r)r.checked=on;
+   });
+   modal.querySelectorAll("[data-cxtier]").forEach(function(x){
+     x.classList.toggle("sel",Number(x.getAttribute("data-cxtier"))===i);
+   });
+   var label=cxNum(planTokens(cxPlan.edits))+" tokens",price="\u20B9"+cxPlan.price_inr;
+   document.getElementById("cxBuySel").innerHTML="Your selection: <strong>"+esc(label)+"</strong> \u00B7 "+esc(price)+" ("+esc(cxPlan.name)+")";
+   document.getElementById("cxTierSel").innerHTML="Your selection: <strong>"+esc(cxPlan.name)+"</strong> \u00B7 "+esc(price)+" one-time";
+   document.getElementById("cxTierBtn").textContent="Pay "+price+" by UPI";
+   cxRenderUpi();
+   if(cxUpiCache===null&&window.rpc)rpc("get_payment_info").then(function(info){
+     cxUpiCache=info||{};cxRenderUpi();
+   }).catch(function(){
+     document.getElementById("cxBuyInfo").textContent="Payment info could not be loaded. Try again.";
+   });
+ }
  function renderBuy(){
    sbFetch("/rest/v1/plans?select=*&is_active=eq.true&order=price_inr.asc").then(function(plans){
      state.plans=plans||[];
+     var base=state.plans.length?state.plans[0].price_inr/Math.max(1,planTokens(state.plans[0].edits)):0;
      document.getElementById("cxPlans").innerHTML=state.plans.map(function(pl,i){
-       return "<div class='cx-plan' data-cxplan='"+i+"'><h3>"+esc(pl.name)+"</h3><div class='pr'>₹"+esc(pl.price_inr)+"</div><p>"+esc(planTokens(pl.edits))+" tokens<br>No watermark<br>No expiry</p><button class='cx-acct-save' type='button' data-cxbuy='"+i+"'>Buy</button></div>";
-     }).join("")||"<p>No plans available.</p>";
-     modal.querySelectorAll("[data-cxbuy]").forEach(function(b){b.addEventListener("click",function(){
-       cxPlan=state.plans[Number(b.getAttribute("data-cxbuy"))];
-       modal.querySelectorAll(".cx-plan").forEach(function(x){x.classList.toggle("sel",x.getAttribute("data-cxplan")===b.getAttribute("data-cxbuy"));});
-       document.getElementById("cxBuyTitle").textContent=cxPlan.name+" — ₹"+cxPlan.price_inr+" ("+planTokens(cxPlan.edits)+" tokens)";
-       document.getElementById("cxBuyInfo").textContent="Loading UPI…";
-       rpc("get_payment_info").then(function(info){
-         document.getElementById("cxBuyInfo").innerHTML=info&&info.upi_id?
-           "Pay <b>₹"+esc(cxPlan.price_inr)+"</b> to <code>"+esc(info.upi_id)+"</code>"+(info.payment_note?"<br>"+esc(info.payment_note):""):"UPI is not set yet. Contact support.";
-       }).catch(function(){document.getElementById("cxBuyInfo").textContent="Payment info could not be loaded. Try again.";});
-       document.getElementById("cxBuyCard").scrollIntoView({behavior:"smooth"});
-     });});
-   }).catch(function(){document.getElementById("cxPlans").innerHTML="<p>Plans could not be loaded. Try again in a minute.</p>";});
+       var save=cxPackSave(pl,base);
+       return "<label class='cx-pack' data-cxplan='"+i+"'>"+
+         "<input type='radio' name='cxPack' value='"+i+"'>"+
+         "<span class='cx-pack-name'>"+esc(pl.name)+"</span>"+
+         "<span class='cx-pack-tokens'>"+esc(cxNum(planTokens(pl.edits)))+"</span>"+
+         "<span class='cx-pack-unit'>Token</span>"+
+         "<span class='cx-pack-price'>\u20B9"+esc(pl.price_inr)+"</span>"+
+         (save>0?"<span class='cx-buy-badge'>saves "+save+"%</span>":"")+"</label>";
+     }).join("")||"<p class='cx-buy-sub'>No plans available.</p>";
+     document.getElementById("cxTiers").innerHTML=state.plans.map(function(pl,i){
+       var photos=Math.floor(planTokens(pl.edits)/10);
+       return "<div class='cx-tier' data-cxtier='"+i+"' role='button' tabindex='0' aria-label='Select "+esc(pl.name)+" pack'>"+
+         "<span class='cx-tier-name'>"+esc(pl.name)+"</span>"+
+         (i===1?"<span class='cx-buy-badge'>Popular</span>":"")+
+         "<span class='cx-tier-price'>\u20B9"+esc(pl.price_inr)+"<span> / one-time</span></span>"+
+         "<span class='cx-tier-tokens'>"+esc(cxNum(planTokens(pl.edits)))+" <span>tokens</span></span>"+
+         "<span class='cx-tier-hint'>Approx. "+esc(cxNum(photos))+" photo edits, no expiry</span></div>";
+     }).join("")||"<p class='cx-buy-sub'>No plans available.</p>";
+     modal.querySelectorAll("[data-cxplan]").forEach(function(x){
+       x.addEventListener("click",function(){cxSelectPlan(Number(x.getAttribute("data-cxplan")));});
+     });
+     modal.querySelectorAll("[data-cxtier]").forEach(function(x){
+       function pick(){cxSelectPlan(Number(x.getAttribute("data-cxtier")));}
+       x.addEventListener("click",pick);
+       x.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick();}});
+     });
+     if(state.plans.length){
+       var keep=cxPlan?state.plans.findIndex(function(pl){return pl.id===cxPlan.id;}):0;
+       cxSelectPlan(keep>=0?keep:0);
+     }
+   }).catch(function(){
+     document.getElementById("cxPlans").innerHTML="<p class='cx-buy-sub'>Plans could not be loaded. Try again in a minute.</p>";
+     document.getElementById("cxTiers").innerHTML="<p class='cx-buy-sub'>Plans could not be loaded. Try again in a minute.</p>";
+   });
  }
  document.getElementById("cxBuyBtn").addEventListener("click",function(){
    var txn=document.getElementById("cxTxn").value.trim(),out=document.getElementById("cxBuyMsg");
    if(!cxPlan){cxMsg(out,"Choose a plan first.","err");return;}
-   if(txn.length<4){cxMsg(out,"Enter the transaction ID from your UPI payment.","err");return;}
-   this.disabled=true;cxMsg(out,"Submitting…");
+   if(txn.length<4){cxMsg(out,"Enter the transaction ID from your UPI payment.","err");document.getElementById("cxTxn").focus();return;}
+   var btn=this;btn.disabled=true;btn.textContent="Submitting\u2026";cxMsg(out,"Submitting\u2026");
    sbFetch("/rest/v1/payments",{method:"POST",prefer:"return=representation",body:{
      user_id:state.user.id,plan_id:cxPlan.id,plan_name:cxPlan.name,
      amount_inr:cxPlan.price_inr,edits:cxPlan.edits,txn_id:txn,status:"pending"}})
-   .then(function(){cxMsg(out,"Submitted ✓ Admin approval tarvata tokens add avuthayi.","ok");
+   .then(function(){cxMsg(out,"Submitted \u2713 Tokens will be added after admin approval.","ok");
      document.getElementById("cxTxn").value="";if(window.loadMyPayments)loadMyPayments();})
    .catch(function(){cxMsg(out,"Payment could not be submitted. Check the transaction ID and try again.","err");})
-   .then(function(){document.getElementById("cxBuyBtn").disabled=false;});
+   .then(function(){btn.disabled=false;btn.textContent="Submit payment";});
  });
+ document.getElementById("cxUpiCopy").addEventListener("click",function(){
+   var id=document.getElementById("cxUpiId").textContent,btn=this;
+   function done(){btn.textContent="Copied \u2713";setTimeout(function(){btn.textContent="Copy";},2000);}
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(done).catch(function(){});
+   else{var t=document.createElement("textarea");t.value=id;document.body.appendChild(t);t.select();
+     try{document.execCommand("copy");done();}catch(e){}t.remove();}
+ });
+ document.getElementById("cxTierBtn").addEventListener("click",function(){
+   document.getElementById("cxBuyCard").scrollIntoView({behavior:"smooth",block:"center"});
+   setTimeout(function(){document.getElementById("cxTxn").focus();},350);
+ });
+ modal.querySelectorAll("[data-cxlegal]").forEach(function(b){b.addEventListener("click",function(){
+   closeAcct();var c=document.querySelector('[data-legal="'+b.getAttribute("data-cxlegal")+'"]');if(c)c.click();
+ });});
  function renderInvoices(){
    var box=document.getElementById("cxInvoices");box.innerHTML="<p>Loading…</p>";
    sbFetch("/rest/v1/payments?select=*&user_id=eq."+state.user.id+"&order=created_at.desc").then(function(rows){
