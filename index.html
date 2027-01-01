@@ -7925,7 +7925,11 @@ function receiptHtml(){
 
 /* ---------- Tabs ---------- */
 function switchView(name){
-  if(name === "admin" && !isAdmin()) name = "chat";
+  /* Admin is a profile-popup style modal, not a full page. */
+  if(name === "admin"){
+    if(isAdmin() && window.openCxAdmin){ window.openCxAdmin(); return; }
+    name = "chat";
+  }
   var cxSegName = name === "chat" ? "chats" : name === "creations" ? "media"
     : (name === "edit" || name === "video") ? "tools" : "";
   document.querySelectorAll("[data-cxseg]").forEach(function(b){
@@ -7966,27 +7970,23 @@ function switchView(name){
   if(name === "settings") renderProfileSettings();
   if(name === "plans") loadPlans();
   if(name === "mypay") loadMyPayments();
-  if(name === "admin" && isAdmin()){ loadAdmin(); switchAdmin((document.querySelector("[data-admin].on")||{}).getAttribute ? document.querySelector("[data-admin].on").getAttribute("data-admin") : "users"); }
 }
 function switchAdmin(name){
+  if(["overview","users","plans","payments","settings","logs"].indexOf(name)===-1) name="overview";
   document.querySelectorAll("[data-admin]").forEach(function(t){
-    t.classList.toggle("on", t.getAttribute("data-admin") === name);
+    var on=t.getAttribute("data-admin")===name;
+    t.classList.toggle("on", on);
+    if(t.hasAttribute("aria-selected")) t.setAttribute("aria-selected", on?"true":"false");
   });
-  ["users","plans","payments","settings","logs"].forEach(function(v){
-    $("admin-" + v).classList.toggle("hidden", v !== name);
+  ["overview","users","plans","payments","settings","logs"].forEach(function(v){
+    var el=$("admin-"+v); if(el) el.classList.toggle("hidden", v!==name);
   });
-  if(name === "logs" && window.renderLogs) renderLogs();
-  /* Indicator measured while hidden can be 0/wrong: re-measure after paint. */
-  requestAnimationFrame(function(){
-    document.querySelectorAll("#view-admin .tabs").forEach(function(bar){
-      var ind = bar.querySelector(".tab-ind"), on = bar.querySelector(".tab.on");
-      if(!ind || !on || !on.offsetWidth) return;
-      ind.style.opacity = "1";
-      ind.style.width = on.offsetWidth + "px";
-      ind.style.height = on.offsetHeight + "px";
-      ind.style.transform = "translate(" + on.offsetLeft + "px," + on.offsetTop + "px)";
-    });
+  document.querySelectorAll("[data-cxadmin-pane]").forEach(function(pn){
+    pn.classList.toggle("hidden", pn.getAttribute("data-cxadmin-pane")!==name);
   });
+  var main=document.querySelector("#cxAdminModal .cx-acct-main");
+  if(main) main.scrollTop=0;
+  if(name==="logs" && window.renderLogs) renderLogs();
 }
 
 /* ---------- Photos ---------- */
@@ -8459,7 +8459,7 @@ function _logRedact(x){
     .slice(0,160);
 }
 function _logVisible(){
-  var v=document.getElementById("view-admin"),l=document.getElementById("admin-logs");
+  var v=document.getElementById("cxAdminModal"),l=document.getElementById("admin-logs");
   return !!(v&&l&&!v.classList.contains("hidden")&&!l.classList.contains("hidden"));
 }
 function renderLogs(){
@@ -16575,6 +16575,116 @@ document.querySelectorAll("#cxTools .cx-tool[data-tool]").forEach(function(b){
  var id=b.getAttribute("data-tool");if(!PDF_TOOLS[id])return;
  b.addEventListener("click",function(){pdfTool(id);});});
 window.__cxPdf={parsePages:parsePages};
+})();
+</script>
+
+<style>
+/* Admin popup: same structure/classes/scale as profile popup (#cxAcctModal) */
+#cxAdminModal{position:fixed;inset:0;z-index:1250;background:rgba(20,20,25,.48);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cxAdminModal.hidden{display:none!important}
+#cxAdminModal .cx-acct{position:relative;width:min(1632px,85vw);height:min(88dvh,820px);background:var(--panel-solid,#fff);color:var(--ink);border-radius:16px;display:grid;grid-template-columns:16rem minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:32px;padding:40px;box-sizing:border-box;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+#cxAdminModal .cx-acct-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel-solid,#fff);color:var(--ink);font-size:20px;cursor:pointer;z-index:2}
+#cxAdminModal .cx-acct-nav{padding:0;display:flex;flex-direction:column;gap:4px;overflow-y:auto;overscroll-behavior:contain;min-height:0;box-sizing:border-box}
+#cxAdminModal .cx-acct-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;line-height:20px;font-weight:400;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:0}
+#cxAdminModal .cx-acct-nav button svg{width:16px;height:16px;flex:0 0 auto}
+#cxAdminModal .cx-acct-nav button:hover{background:var(--hover);color:var(--ink)}
+#cxAdminModal .cx-acct-nav button.on{background:var(--hover);color:var(--ink);font-weight:600}
+#cxAdminModal .cx-acct-main{padding:0;overflow-y:auto;overscroll-behavior:contain;min-height:0;height:100%;box-sizing:border-box}
+#cxAdminModal .cx-acct-main h2{font-size:30px;line-height:36px;font-weight:700;letter-spacing:-.02em;margin:0 0 24px}
+#cxAdminModal .cx-acct-pane.hidden{display:none!important}
+#cxAdminModal .cx-acct-pane p{font-size:14px;line-height:21px}
+#cxAdminModal .cx-acct-card{border:1px solid var(--line);border-radius:16px;padding:24px;margin:24px 0 0}
+#cxAdminModal .cx-acct-card>h2{display:none}
+#cxAdminModal .cx-acct-card h3{font-size:16px;line-height:24px;font-weight:600}
+#cxAdminModal .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+#cxAdminModal input,#cxAdminModal select,#cxAdminModal textarea{background:#fff!important;border:1px solid #d8dde3!important;border-radius:12px!important;color:#101014!important;box-shadow:none!important;transition:border-color .18s ease,box-shadow .18s ease!important;outline:none!important}
+#cxAdminModal input:hover,#cxAdminModal select:hover,#cxAdminModal textarea:hover{border-color:#b9c2cb!important}
+#cxAdminModal input:focus,#cxAdminModal select:focus,#cxAdminModal textarea:focus{border-color:#00a884!important;box-shadow:0 0 0 1px #00a884!important}
+html[data-theme="dark"] #cxAdminModal input,html[data-theme="dark"] #cxAdminModal select,html[data-theme="dark"] #cxAdminModal textarea{background:#17171c!important;border-color:rgba(255,255,255,.22)!important;color:#f5f5f7!important}
+html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdminModal select:focus,html[data-theme="dark"] #cxAdminModal textarea:focus{border-color:#00c896!important;box-shadow:0 0 0 1px #00c896!important}
+#cxAdminModal .utable{min-width:760px}
+#cxAdminModal pre.sql,#cxAdminModal #liveLogs{max-width:100%;overflow:auto}
+@media(max-width:900px){
+ #cxAdminModal{padding:10px}
+ #cxAdminModal .cx-acct{width:96vw;height:94dvh;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:24px;row-gap:16px}
+ #cxAdminModal .cx-acct-nav{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-top:40px;max-height:none}
+ #cxAdminModal .cx-acct-nav button{width:auto;flex:0 0 auto}
+ #cxAdminModal .cx-acct-main{padding:0}
+ #cxAdminModal .cx-acct-main h2{font-size:24px;line-height:30px}
+ #cxAdminModal .cx-acct-card{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){#cxAdminModal input,#cxAdminModal select,#cxAdminModal textarea{transition:none!important}}
+</style>
+<div id="cxAdminModal" class="hidden" role="dialog" aria-modal="true" aria-label="Admin">
+ <div class="cx-acct">
+  <button class="cx-acct-close" id="cxAdminClose" type="button" aria-label="Close">&times;</button>
+  <nav class="cx-acct-nav" aria-label="Admin">
+   <button type="button" class="on" data-admin="overview" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></button>
+   <button type="button" data-admin="users" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.4M18.5 15.4c1.4.8 2.3 2.3 2.7 4.6"/></svg><span>Users</span></button>
+   <button type="button" data-admin="plans" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a2 2 0 0 1 2-2h2M20 7V5a2 2 0 0 0-2-2h-2M4 17v2a2 2 0 0 0 2 2h2M20 17v2a2 2 0 0 1-2 2h-2"/><path d="M9 12h6M12 9v6"/></svg><span>Plans</span></button>
+   <button type="button" data-admin="payments" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Payments</span></button>
+   <button type="button" data-admin="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+   <button type="button" data-admin="logs" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Logs</span></button>
+  </nav>
+  <div class="cx-acct-main">
+   <section class="cx-acct-pane" data-cxadmin-pane="overview"><h2>Overview</h2></section>
+   <section class="cx-acct-pane hidden" data-cxadmin-pane="users"><h2>Users</h2></section>
+   <section class="cx-acct-pane hidden" data-cxadmin-pane="plans"><h2>Plans</h2></section>
+   <section class="cx-acct-pane hidden" data-cxadmin-pane="payments"><h2>Payments</h2></section>
+   <section class="cx-acct-pane hidden" data-cxadmin-pane="settings"><h2>Settings</h2></section>
+   <section class="cx-acct-pane hidden" data-cxadmin-pane="logs"><h2>Logs</h2></section>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ var modal=document.getElementById("cxAdminModal"),built=false,lastFocus=null,current="overview";
+ function build(){
+  if(built)return; built=true;
+  var view=document.getElementById("view-admin"); if(!view)return;
+  var overview=view.querySelector(".card");
+  if(overview&&!overview.id)overview.id="admin-overview";
+  ["overview","users","plans","payments","settings","logs"].forEach(function(k){
+   var card=document.getElementById("admin-"+k);
+   var pane=modal.querySelector('[data-cxadmin-pane="'+k+'"]');
+   if(card&&pane){card.classList.add("cx-acct-card");pane.appendChild(card);}
+  });
+  view.classList.add("hidden");
+ }
+ function openAdmin(){
+  if(window.isAdmin&&!isAdmin())return;
+  build();
+  lastFocus=document.activeElement;
+  modal.classList.remove("hidden");
+  document.body.style.overflow="hidden";
+  if(window.loadAdmin)loadAdmin();
+  if(window.switchAdmin)switchAdmin(current);
+  var c=document.getElementById("cxAdminClose"); if(c)c.focus();
+ }
+ function closeAdmin(){
+  modal.classList.add("hidden");
+  if(document.getElementById("cxAcctModal").classList.contains("hidden"))
+   document.body.style.overflow="";
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+ }
+ window.openCxAdmin=openAdmin;
+ window.closeCxAdmin=closeAdmin;
+ modal.querySelectorAll("[data-admin]").forEach(function(b){
+  b.addEventListener("click",function(){
+   current=b.getAttribute("data-admin");
+   if(window.switchAdmin)switchAdmin(current);
+  });
+ });
+ document.getElementById("cxAdminClose").addEventListener("click",closeAdmin);
+ modal.addEventListener("click",function(ev){if(ev.target===modal)closeAdmin();});
+ document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"&&!modal.classList.contains("hidden"))closeAdmin();
+ });
+ document.addEventListener("click",function(ev){
+  if(ev.target.closest&&ev.target.closest("#logoutBtn,#sideLogoutBtn,#blockedLogout"))
+   closeAdmin();
+ },true);
+ build();
 })();
 </script>
 </body>
