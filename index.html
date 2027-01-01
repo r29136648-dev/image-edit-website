@@ -4427,6 +4427,18 @@ img,video,canvas,iframe{max-width:100%}
           <a href="#modules">Features</a><a href="#how">How it works</a>
           <a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
           <a href="#authView">Sign in</a>
+          <a href="tools/ai-photo-editor/">AI Photo Editor</a>
+          <a href="tools/ai-video-editor/">AI Video Editor</a>
+          <a href="tools/gif-maker/">GIF Maker</a>
+          <a href="tools/pdf-tools/">PDF Tools</a>
+          <a href="tools/qr-code-generator/">QR Generator</a>
+          <a href="tools/image-to-text-ocr/">Image to Text</a>
+          <a href="tools/ai-translator/">Translator</a>
+          <a href="tools/grammar-checker/">Grammar Checker</a>
+          <a href="tools/background-remover/">Background Remover</a>
+          <a href="tools/meme-generator/">Meme Generator</a>
+          <a href="tools/image-compressor/">Image Compressor</a>
+          <a href="tools/ai-summarizer/">AI Summarizer</a>
           <button class="btn primary pwa-install hidden" data-pwa-install type="button">Install app</button>
           <button class="legal-link" data-legal="privacy" type="button">Privacy</button>
           <button class="legal-link" data-legal="terms" type="button">Terms</button>
@@ -19336,6 +19348,33 @@ if(retry)retry.addEventListener("click",function(){
 /* On load (refresh) while offline: black screen + app shell behind it */
 guard();setTimeout(guard,300);setTimeout(guard,1200);
 window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:restoreShell};
+})();
+</script>
+<script>
+/* SEO tool pages deep link: ?view=edit|video or ?tool=<data-tool id>.
+   Applies after login; param stays so sign-in first still lands on tool. */
+(function(){
+  var q; try{ q=new URLSearchParams(location.search); }catch(e){ return; }
+  var view=q.get("view"), tool=q.get("tool");
+  if(!view && !tool) return;
+  var done=false, tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    var app=document.getElementById("appView");
+    var loggedIn=app && !app.classList.contains("hidden");
+    if(loggedIn && !done){
+      done=true; clearInterval(iv);
+      try{ history.replaceState(null,"",location.pathname); }catch(e){}
+      if(tool){
+        var b=document.querySelector('#cxTools .cx-tool[data-tool="'+tool.replace(/[^a-z0-9-]/gi,"")+'"]')
+             || document.querySelector('[data-tool="'+tool.replace(/[^a-z0-9-]/gi,"")+'"]');
+        if(b){ b.click(); return; }
+      }
+      if(view && ["home","edit","video","chat","creations","plans"].indexOf(view)>-1
+         && typeof switchView==="function") switchView(view);
+    }
+    if(tries>120) clearInterval(iv);
+  },500);
 })();
 </script>
 </body>
