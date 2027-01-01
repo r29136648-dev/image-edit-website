@@ -4163,7 +4163,7 @@ img,video,canvas,iframe{max-width:100%}
         <span class="hero-badge"><i></i>Photo · Video · AI Chat · 60+ tools</span>
         <h1>Photo edit, Video edit, AI Chat and 60+ tools</h1>
         <p class="hero-sub">Edit photos with AI, create a video from your photo, chat with AI (1 token per message), and use 60+ everyday tools — image, GIF and PDF utilities, OCR, translator, QR codes, memes and more. New accounts include <span data-free-tokens>50</span> free tokens — create a free account to start, no card needed.</p>
-        <div class="hero-cta"><button class="btn primary" type="button" onclick="document.getElementById('cxHeadSignup').click()">Create free account</button><a class="btn" href="#modules">Explore features</a></div>
+        <div class="hero-cta"><button class="btn primary" type="button" data-auth-open="register">Create free account</button><a class="btn" href="#modules">Explore features</a></div>
         <div class="hero-chips">
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/></svg><span data-free-tokens>50</span> free tokens</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>Photo edit</span>
@@ -4286,20 +4286,20 @@ img,video,canvas,iframe{max-width:100%}
         <article class="biz-price"><h3>Free</h3><p class="amt">₹0</p>
           <p class="per">signup · 30 days validity</p>
           <ul><li><b><span data-free-tokens>60</span></b> free tokens</li><li>AI Chat · 1 token</li><li>AI tools · 2 tokens</li><li>Browser tools free</li><li>Referral +50 tokens</li><li>Free tokens expire after 30 days</li></ul>
-          <a class="btn" href="#authView">Create free account</a></article>
+          <a class="btn" href="#authView" data-auth-open="register">Create free account</a></article>
         <article class="biz-price"><h3>Starter</h3><p class="amt">₹99</p>
           <p class="per">monthly · 30 days · one-time UPI</p>
           <ul><li><b>600</b> tokens</li><li>Photo edit</li><li>Video edit</li><li>AI Chat · 1 token</li><li>AI tools · 2 tokens</li><li>60+ tools</li><li>No watermark</li></ul>
-          <a class="btn" href="#authView">Create free account</a></article>
+          <a class="btn" href="#authView" data-auth-open="register">Create free account</a></article>
         <article class="biz-price featured"><span class="pop">Popular</span>
           <h3>Pro</h3><p class="amt">₹249</p>
           <p class="per">monthly · 30 days · one-time UPI</p>
           <ul><li><b>2,000</b> tokens</li><li>Photo edit</li><li>Video edit</li><li>AI Chat · 1 token</li><li>AI tools · 2 tokens</li><li>60+ tools</li><li>No watermark</li></ul>
-          <a class="btn primary" href="#authView">Create free account</a></article>
+          <a class="btn primary" href="#authView" data-auth-open="register">Create free account</a></article>
         <article class="biz-price"><h3>Max</h3><p class="amt">₹699</p>
           <p class="per">monthly · 30 days · one-time UPI</p>
           <ul><li><b>6,000</b> tokens</li><li>Photo edit</li><li>Video edit</li><li>AI Chat · 1 token</li><li>AI tools · 2 tokens</li><li>60+ tools</li><li>No watermark</li></ul>
-          <a class="btn" href="#authView">Create free account</a></article>
+          <a class="btn" href="#authView" data-auth-open="register">Create free account</a></article>
       </div>
     </div>
 
@@ -4322,7 +4322,7 @@ img,video,canvas,iframe{max-width:100%}
       <div class="biz-cta">
         <h2>Get started</h2>
         <p>Create a free account and get <span data-free-tokens>50</span> free tokens for photo and video edits, free AI Chat, and 60+ tools for images, GIFs, PDFs and text.</p>
-        <a class="btn primary" href="#authView" style="padding:14px 30px;font-size:15.5px">Create free account</a>
+        <a class="btn primary" href="#authView" data-auth-open="register" style="padding:14px 30px;font-size:15.5px">Create free account</a>
       </div>
       <footer class="biz-foot">
         <div>
@@ -18696,6 +18696,22 @@ body.cx-side-collapsed .cx-tools-empty{display:none!important}
  window.cxToolsSearchApply=apply;
  apply();
 })();
+</script>
+<script>
+/* Landing CTA -> signup (delegated, independent) */
+document.addEventListener("click",function(ev){
+ var a=ev.target.closest("[data-auth-open]");if(!a)return;
+ ev.preventDefault();
+ var app=document.getElementById("appView");
+ if(app&&!app.classList.contains("hidden")){if(window.switchView)switchView("chat");window.scrollTo(0,0);return;}
+ var av=document.getElementById("authView");if(!av)return;
+ av.classList.remove("hidden");av.classList.add("cx-auth-open");
+ document.body.classList.add("cx-modal-open");
+ var t=document.getElementById(a.dataset.authOpen==="login"?"tabLogin":"tabRegister");
+ if(t)t.click();
+ var e=document.getElementById(a.dataset.authOpen==="login"?"authEmail":"authName");
+ if(e)setTimeout(function(){e.focus();},90);
+},true);
 </script>
 </body>
 </html>
