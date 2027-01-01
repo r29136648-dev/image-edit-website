@@ -19377,5 +19377,52 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
   },500);
 })();
 </script>
+<script id="vizluna-blank-watchdog">
+/* Blank-page watchdog: if no main view is visibly rendered shortly
+   after load (stale cache / stuck animation / failed restore),
+   recover to the landing page instead of leaving a blank screen. */
+(function(){
+  function visible(el){
+    if(!el || el.classList.contains("hidden")) return false;
+    var r=el.getBoundingClientRect(), cs=getComputedStyle(el);
+    return r.width>0 && r.height>0 && cs.display!=="none" &&
+      cs.visibility!=="hidden" && parseFloat(cs.opacity||"1")>0.05;
+  }
+  function anyMainVisible(){
+    return ["authView","appView","setupView","resetView","blockedView"]
+      .some(function(id){ return visible(document.getElementById(id)); });
+  }
+  function appHasVisibleView(){
+    var app=document.getElementById("appView");
+    if(!visible(app)) return true;
+    var views=app.querySelectorAll('[id^="view-"]');
+    for(var i=0;i<views.length;i++) if(visible(views[i])) return true;
+    return views.length===0;
+  }
+  function recover(){
+    try{
+      document.querySelectorAll(".rv,.rv-late,.px-anim-in,.px-pop-in")
+        .forEach(function(el){ el.classList.remove("rv","rv-late","in","px-anim-in","px-pop-in"); });
+      var off=document.getElementById("pixoraOffline");
+      if(off && navigator.onLine!==false) off.classList.remove("show");
+      if(!anyMainVisible() || !appHasVisibleView()){
+        if(typeof window.show==="function") window.show("authView");
+        else{
+          ["setupView","resetView","blockedView","appView"].forEach(function(id){
+            var el=document.getElementById(id); if(el) el.classList.add("hidden");
+          });
+          var auth=document.getElementById("authView");
+          if(auth) auth.classList.remove("hidden");
+        }
+        document.body.classList.remove("cx-modal-open","chat-mode");
+        document.body.style.overflow="";
+        window.scrollTo(0,0);
+      }
+    }catch(e){}
+  }
+  [1200,3000,6500].forEach(function(t){ setTimeout(recover,t); });
+  window.addEventListener("pageshow",function(){ setTimeout(recover,400); });
+})();
+</script>
 </body>
 </html>
