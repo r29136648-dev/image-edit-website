@@ -14183,9 +14183,10 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
  function cxFbSeenKey(){return "pixoraSupportSeenReplies:"+
    ((state.user&&state.user.id)||"guest");}
  function cxFbSeen(){try{return JSON.parse(localStorage.getItem(cxFbSeenKey())||"{}");}catch(e){return{};}}
+ function cxFbReplyVer(it){return it.replied_at||("txt:"+it.admin_reply);}
  function cxFbMarkSeen(items){var seen=cxFbSeen(),changed=false;
-   (items||[]).forEach(function(it){if(it.id&&it.admin_reply&&seen[it.id]!==it.replied_at){
-     seen[it.id]=it.replied_at||"1";changed=true;}});
+   (items||[]).forEach(function(it){if(it.id&&it.admin_reply&&seen[it.id]!==cxFbReplyVer(it)){
+     seen[it.id]=cxFbReplyVer(it);changed=true;}});
    if(changed)try{localStorage.setItem(cxFbSeenKey(),JSON.stringify(seen));}catch(e){}}
  function cxFbParse(row){
    var msg=String((row&&row.message)||""),subject=(row&&row.subject)||"";
@@ -14212,7 +14213,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
    if(!items.length)empty.textContent="No requests yet. Send a message above and it will appear here.";
    var seen=cxFbSeen();
    list.innerHTML=items.map(function(it){
-     var unread=!!(it.id&&it.admin_reply&&seen[it.id]!==it.replied_at);
+     var unread=!!(it.id&&it.admin_reply&&seen[it.id]!==cxFbReplyVer(it));
      var d=it.created_at?new Date(it.created_at):null;
      var when=d&&!isNaN(d)?d.toLocaleString("en-IN",
        {day:"2-digit",month:"short",year:"numeric",
@@ -18429,10 +18430,19 @@ html[data-theme="dark"] #cxAdminModal #liveLogs .log-slow{color:#fcd34d}
    .then(function(r){
      var seen={};try{seen=JSON.parse(localStorage.getItem(
        "pixoraSupportSeenReplies:"+state.user.id)||"{}");}catch(e){}
+     function ver(x){return x.replied_at||("txt:"+x.admin_reply);}
      var fresh=(r||[]).filter(function(x){
-       return x.admin_reply&&seen[x.id]!==x.replied_at;});
-     if(fresh.length&&window.showBanner)showBanner(
-       "You have a new support reply. Open Profile → Support & feedback to read it.");
+       return x.admin_reply&&seen[x.id]!==ver(x);});
+     if(fresh.length){
+       /* Mark seen the moment the banner is shown, so OK/dismiss/reload
+          never repeats it. A new reply has a new replied_at, so it
+          shows again. Opening Support also marks seen (cxFbMarkSeen). */
+       fresh.forEach(function(x){seen[x.id]=ver(x);});
+       try{localStorage.setItem(
+         "pixoraSupportSeenReplies:"+state.user.id,JSON.stringify(seen));}catch(e){}
+       if(window.showBanner)showBanner(
+         "You have a new support reply. Open Profile \u2192 Support & feedback to read it.");
+     }
    }).catch(function(e){
      if(/admin_reply|replied_at/i.test((e&&e.message)||""))
        try{localStorage.pixoraFbNoReply="1";}catch(err){}
