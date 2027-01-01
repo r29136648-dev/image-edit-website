@@ -3797,6 +3797,20 @@ html[data-theme="dark"] .cx-balance-pill{border-color:rgba(0,200,150,.4);backgro
 @media(max-width:900px){
  #view-chat{height:calc(100dvh - 190px)}
 }
+</style><style>/* Main side menu FIXED on every screen (ChatX): sidebar never scrolls away,
+   only the right content scrolls. Sticky was defeated by page scroll on
+   Photo/Video/Plans, so pin it with position:fixed and offset the main. */
+@media(min-width:901px){
+ #appView{display:block!important}
+ #appView>.app-side{position:fixed!important;left:0!important;top:0!important;bottom:0!important;
+  width:288px!important;height:100dvh!important;max-height:100dvh!important;z-index:40!important}
+ #appView>.app-main{margin-left:288px!important;min-height:100dvh}
+ body.cx-side-collapsed #appView>.app-side{width:76px!important}
+ body.cx-side-collapsed #appView>.app-main{margin-left:76px!important}
+}
+@media(max-width:900px){
+ #appView>.app-side{position:sticky!important;top:0!important;z-index:40!important}
+}
 </style></head>
 <body>
 <div class="wrap">
