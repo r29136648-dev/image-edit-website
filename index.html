@@ -18878,5 +18878,23 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape")document.b
  document.addEventListener('focusin',function(e){if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))setTimeout(upd,350)});
  document.addEventListener('focusout',function(){setTimeout(upd,350)});upd();})();
 </script>
+<style id="pixora-mobile-final-validate">
+@media(max-width:900px){
+ #cxAcctModal .cx-acct-nav,#cxAdminModal .cx-acct-nav,#cxEditUserModal .cx-acct-nav{width:calc(100% - 62px)!important;padding-right:8px!important}
+ #view-edit,#view-video{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:170px!important}
+ #cxAcctModal select,#cxAdminModal select,#cxEditUserModal select{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+}
+</style>
+<script>
+(function(){var base=innerHeight;function upd(){var vv=window.visualViewport;var h=vv?vv.height:innerHeight;
+ if(h>base)base=h;var kb=(base-h>120)||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&h<base-80);
+ document.body.classList.toggle('kb-open',!!kb);
+ document.documentElement.style.setProperty('--vvh',h+'px');
+ if(kb){var c=document.querySelector('.gpt-col');if(c)c.scrollTop=c.scrollHeight;}}
+ if(window.visualViewport){visualViewport.addEventListener('resize',upd)}
+ addEventListener('resize',upd);addEventListener('orientationchange',function(){base=innerHeight;setTimeout(upd,300)});
+ document.addEventListener('focusin',function(){setTimeout(upd,100);setTimeout(upd,400)});
+ document.addEventListener('focusout',function(){setTimeout(upd,400)});upd();})();
+</script>
 </body>
 </html>
