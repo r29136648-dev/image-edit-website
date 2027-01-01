@@ -11115,6 +11115,12 @@ html[data-theme="dark"] #cxAcctModal input:-webkit-autofill{-webkit-box-shadow:0
 #cxAcctModal .cx-acct-pane p{font-size:14px!important;line-height:21px!important}
 #cxAcctModal .cx-acct-save{margin-top:18px!important;padding:10px 20px!important;font-size:14px!important;line-height:20px!important;font-weight:600!important;border-radius:10px!important;min-height:0!important}
 @media(max-width:900px){#cxAcctModal{padding:10px!important}#cxAcctModal .cx-acct{width:96vw!important;height:94dvh!important;grid-template-columns:1fr!important}#cxAcctModal .cx-acct-nav{padding:56px 14px 6px!important}#cxAcctModal .cx-acct-main{padding:16px!important}#cxAcctModal .cx-acct-main h2{font-size:24px!important;line-height:30px!important}}
+/* Profile popup side menu: ChatX width/space proportions (nav ~27% of modal, not fixed 400px) */
+#cxAcctModal .cx-acct{grid-template-columns:clamp(280px,27%,440px) minmax(0,1fr)!important}
+#cxAcctModal .cx-acct-nav{padding:72px 16px 24px 36px!important;gap:8px!important;box-sizing:border-box!important}
+#cxAcctModal .cx-acct-nav button{padding:12px!important;gap:12px!important;border-radius:12px!important}
+#cxAcctModal .cx-acct-main{padding:72px 56px 36px 32px!important}
+@media(max-width:900px){#cxAcctModal .cx-acct{grid-template-columns:1fr!important}#cxAcctModal .cx-acct-nav{padding:56px 14px 6px!important;gap:4px!important}#cxAcctModal .cx-acct-main{padding:16px!important}}
 </style>
 <div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
  <div class="cx-acct">
