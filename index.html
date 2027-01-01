@@ -9964,10 +9964,11 @@ function renderUsers(){
   var q = ($("userSearch").value || "").toLowerCase();
   var list = state.users.filter(function(u){return !q || (u.name||"").toLowerCase().indexOf(q)!==-1 || (u.email||"").toLowerCase().indexOf(q)!==-1;});
   $("usersList").innerHTML = list.length ? "<div style='overflow-x:auto'><table class='utable'><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Registered</th><th>Free tokens</th><th>Plan tokens</th><th>Used tokens</th><th>Tokens left</th><th>Actions</th></tr></thead><tbody>" + list.map(function(u){
-    return "<tr><td><b>"+esc(u.name||"(no name)")+"</b><br><span class='meta'>"+esc(u.email)+"</span></td><td>"+(u.role==="admin"?"Admin":"User")+"</td><td>"+(u.is_active?"Active":"Deactivated")+"</td><td>"+fmtDate(u.created_at)+"</td><td>"+(u.free_edits*10)+"</td><td>"+(u.paid_edits*10)+"</td><td>"+(u.edits_used*10)+"</td><td><b>"+(u.role==="admin"?"Unlimited":balance(u))+"</b></td><td><details><summary class='btn'>Edit</summary><div class='row'><h3>Edit User</h3><label>Free tokens</label><input class='num' type='number' min='0' step='10' id='free-"+u.id+"' value='"+(u.free_edits*10)+"'><button class='btn' data-act='setfree' data-id='"+u.id+"' type='button'>Update</button>"+(u.is_active?"<button class='btn danger' data-act='deactivate' data-id='"+u.id+"' type='button'"+(state.user&&u.id===state.user.id?" disabled title='You cannot deactivate yourself'":"")+">Deactivate</button>":"<button class='btn okbtn' data-act='activate' data-id='"+u.id+"' type='button'>Activate</button>")+(u.role==="admin"?"<button class='btn' data-act='makeuser' data-id='"+u.id+"' type='button'"+(state.user&&u.id===state.user.id?" disabled title='You cannot remove your own admin access'":"")+">Make user</button>":"<button class='btn' data-act='makeadmin' data-id='"+u.id+"' type='button'>Make Admin</button>")+"</div></details></td></tr>";
+    return "<tr><td><b>"+esc(u.name||"(no name)")+"</b><br><span class='meta'>"+esc(u.email)+"</span></td><td>"+(u.role==="admin"?"Admin":"User")+"</td><td>"+(u.is_active?"Active":"Deactivated")+"</td><td>"+fmtDate(u.created_at)+"</td><td>"+(u.free_edits*10)+"</td><td>"+(u.paid_edits*10)+"</td><td>"+(u.edits_used*10)+"</td><td><b>"+(u.role==="admin"?"Unlimited":balance(u))+"</b></td><td><button class='btn' data-edituser='"+u.id+"' type='button'>Edit</button></td></tr>";
   }).join("") + "</tbody></table></div>" : "<p class='small'>No users.</p>";
   $("usersCount").textContent = list.length + (list.length===1?" user":" users");
   document.querySelectorAll("#usersList [data-act]").forEach(function(b){b.addEventListener("click",function(){userAction(b.getAttribute("data-act"),b.getAttribute("data-id"));});});
+  document.querySelectorAll("#usersList [data-edituser]").forEach(function(b){b.addEventListener("click",function(){if(window.openCxEditUser)openCxEditUser(b.getAttribute("data-edituser"));});});
 }
 function patchProfile(id, patch, okText){
   sbFetch("/rest/v1/profiles?id=eq." + id, {method:"PATCH", prefer:"return=representation", body:patch})
@@ -16610,7 +16611,7 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
 #cxAdminModal .utable th:nth-child(4),#cxAdminModal .utable td:nth-child(4){width:11%}
 #cxAdminModal .utable th:nth-child(5),#cxAdminModal .utable td:nth-child(5),#cxAdminModal .utable th:nth-child(6),#cxAdminModal .utable td:nth-child(6),#cxAdminModal .utable th:nth-child(7),#cxAdminModal .utable td:nth-child(7),#cxAdminModal .utable th:nth-child(8),#cxAdminModal .utable td:nth-child(8){width:9%}
 #cxAdminModal .utable th:nth-child(9),#cxAdminModal .utable td:nth-child(9){width:15%;text-align:right}
-#cxAdminModal .utable summary.btn{display:inline-flex;justify-content:center;min-width:64px;padding:8px 12px;box-sizing:border-box;white-space:nowrap}
+#cxAdminModal .utable summary.btn,#cxAdminModal .utable button.btn{display:inline-flex;justify-content:center;min-width:64px;padding:8px 12px;box-sizing:border-box;white-space:nowrap}
 #cxAdminModal #usersList>div{overflow-x:visible!important}
 #cxAdminModal pre.sql,#cxAdminModal #liveLogs{max-width:100%;overflow:auto}
 @media(max-width:900px){
@@ -16696,6 +16697,196 @@ html[data-theme="dark"] #cxAdminModal input:focus,html[data-theme="dark"] #cxAdm
    closeAdmin();
  },true);
  build();
+})();
+</script>
+
+<style>
+/* Edit User popup: same structure/classes as profile popup (#cxAcctModal) */
+#cxEditUserModal{position:fixed;inset:0;z-index:1300;background:rgba(20,20,25,.48);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cxEditUserModal.hidden{display:none!important}
+#cxEditUserModal .cx-acct{position:relative;width:min(1100px,94vw);height:min(88dvh,760px);background:var(--panel-solid,#fff);color:var(--ink);border-radius:16px;display:grid;grid-template-columns:11rem minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:20px;padding:24px;box-sizing:border-box;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+#cxEditUserModal .cx-acct-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel-solid,#fff);color:var(--ink);font-size:20px;cursor:pointer;z-index:2}
+#cxEditUserModal .cx-acct-nav{padding:0;display:flex;flex-direction:column;gap:4px;overflow-y:auto;overscroll-behavior:contain;min-height:0;box-sizing:border-box}
+#cxEditUserModal .cx-acct-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;line-height:20px;font-weight:400;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:0}
+#cxEditUserModal .cx-acct-nav button svg{width:16px;height:16px;flex:0 0 auto}
+#cxEditUserModal .cx-acct-nav button:hover{background:var(--hover);color:var(--ink)}
+#cxEditUserModal .cx-acct-nav button.on{background:var(--hover);color:var(--ink);font-weight:600}
+#cxEditUserModal .cx-acct-main{padding:0;overflow-y:auto;overscroll-behavior:contain;min-height:0;height:100%;box-sizing:border-box}
+#cxEditUserModal .cx-acct-main h2{font-size:30px;line-height:36px;font-weight:700;letter-spacing:-.02em;margin:0 0 24px}
+#cxEditUserModal .cx-acct-pane.hidden{display:none!important}
+#cxEditUserModal .cx-acct-pane p{font-size:14px;line-height:21px;color:var(--muted)}
+#cxEditUserModal .cx-acct-card{border:1px solid var(--line);border-radius:16px;padding:24px;margin:24px 0 0;min-width:0}
+#cxEditUserModal .cx-acct-card h3{font-size:16px;line-height:24px;font-weight:600;margin:0}
+#cxEditUserModal .cx-acct-sub{margin:4px 0 0!important;font-size:14px!important;line-height:20px!important}
+#cxEditUserModal .cx-acct-form{margin-top:16px}
+#cxEditUserModal .cx-acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#cxEditUserModal .cx-acct-grid label{display:block;font-size:14px;line-height:20px;font-weight:600;margin-bottom:6px}
+#cxEditUserModal .cx-acct-grid input{width:100%;height:44px;min-height:44px;border:1px solid #d8dde3!important;border-radius:12px;background:#fff!important;color:#101014!important;box-shadow:none!important;font:inherit;font-size:14px;line-height:20px;padding:0 12px;box-sizing:border-box;transition:border-color .18s ease,box-shadow .18s ease;outline:none}
+#cxEditUserModal .cx-acct-grid input:hover{border-color:#b9c2cb!important}
+#cxEditUserModal .cx-acct-grid input:focus{border-color:#00a884!important;box-shadow:0 0 0 1px #00a884!important}
+#cxEditUserModal .cx-acct-grid input[readonly]{background:var(--cx-row,rgba(127,127,127,.08))!important;color:var(--muted)!important}
+html[data-theme="dark"] #cxEditUserModal .cx-acct-grid input{background:#17171c!important;border-color:rgba(255,255,255,.22)!important;color:#f5f5f7!important}
+html[data-theme="dark"] #cxEditUserModal .cx-acct-grid input:focus{border-color:#00c896!important;box-shadow:0 0 0 1px #00c896!important}
+#cxEditUserModal .cx-acct-note{display:block;font-size:12px;line-height:16px;color:var(--muted);margin-top:4px}
+#cxEditUserModal .cx-acct-save{background:#111;color:#fff;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-size:14px;line-height:20px;font-weight:600;cursor:pointer}
+html[data-theme="dark"] #cxEditUserModal .cx-acct-save{background:#fff;color:#111}
+#cxEditUserModal .cx-edit-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#cxEditUserModal .cx-edit-actions .btn:disabled{opacity:.5;cursor:not-allowed}
+#cxEditUserModal .msg:not(:empty){display:block;margin-top:16px}
+@media(max-width:900px){
+ #cxEditUserModal{padding:10px}
+ #cxEditUserModal .cx-acct{width:96vw;height:94dvh;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:24px;row-gap:16px}
+ #cxEditUserModal .cx-acct-nav{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-top:40px;max-height:none}
+ #cxEditUserModal .cx-acct-nav button{width:auto;flex:0 0 auto}
+ #cxEditUserModal .cx-acct-main h2{font-size:24px;line-height:30px}
+ #cxEditUserModal .cx-acct-card{padding:16px}
+ #cxEditUserModal .cx-acct-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#cxEditUserModal .cx-acct-grid input{transition:none}}
+</style>
+<div id="cxEditUserModal" class="hidden" role="dialog" aria-modal="true" aria-label="Edit user">
+ <div class="cx-acct">
+  <button class="cx-acct-close" id="cxEditUserClose" type="button" aria-label="Close">&times;</button>
+  <nav class="cx-acct-nav" aria-label="Edit user">
+   <button type="button" class="on" data-cxedituser="details" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span>User details</span></button>
+   <button type="button" data-cxedituser="tokens" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>Tokens</span></button>
+   <button type="button" data-cxedituser="role" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg><span>Role &amp; status</span></button>
+  </nav>
+  <div class="cx-acct-main">
+   <section class="cx-acct-pane" data-cxedituser-pane="details">
+    <h2>User details</h2>
+    <div class="cx-acct-card"><h3>Profile</h3>
+     <div class="cx-acct-grid cx-acct-form">
+      <div><label for="cxEditName">Name</label><input id="cxEditName" readonly autocomplete="off"></div>
+      <div><label for="cxEditEmail">Email address</label><input id="cxEditEmail" type="email" readonly autocomplete="off"></div>
+      <div><label for="cxEditRegistered">Registered</label><input id="cxEditRegistered" readonly autocomplete="off"></div>
+      <div><label for="cxEditRoleStatus">Role &amp; status</label><input id="cxEditRoleStatus" readonly autocomplete="off"></div>
+     </div>
+    </div>
+   </section>
+   <section class="cx-acct-pane hidden" data-cxedituser-pane="tokens">
+    <h2>Tokens</h2>
+    <div class="cx-acct-card"><h3>Balance</h3>
+     <div class="cx-acct-grid cx-acct-form">
+      <div><label for="cxEditFreeNow">Free tokens</label><input id="cxEditFreeNow" readonly autocomplete="off"></div>
+      <div><label for="cxEditPlanNow">Plan tokens</label><input id="cxEditPlanNow" readonly autocomplete="off"></div>
+      <div><label for="cxEditUsedNow">Used tokens</label><input id="cxEditUsedNow" readonly autocomplete="off"></div>
+      <div><label for="cxEditLeftNow">Tokens left</label><input id="cxEditLeftNow" readonly autocomplete="off"></div>
+     </div>
+    </div>
+    <div class="cx-acct-card"><h3>Update free tokens</h3>
+     <p class="cx-acct-sub">Set the free token balance for this user.</p>
+     <div class="cx-acct-grid cx-acct-form">
+      <div><label for="cxEditFreeInput" id="cxEditFreeLabel">Free tokens</label><input id="cxEditFreeInput" type="number" min="0" step="10" autocomplete="off"><span class="cx-acct-note">Multiples of 10, for example 50.</span></div>
+      <div><button class="cx-acct-save" id="cxEditFreeSave" type="button">Update</button></div>
+     </div>
+    </div>
+   </section>
+   <section class="cx-acct-pane hidden" data-cxedituser-pane="role">
+    <h2>Role &amp; status</h2>
+    <div class="cx-acct-card"><h3>Access</h3>
+     <p class="cx-acct-sub" id="cxEditAccessText"></p>
+     <div class="cx-edit-actions" id="cxEditRoleActions"></div>
+    </div>
+   </section>
+   <div class="msg" id="cxEditUserMsg"></div>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ var modal=document.getElementById("cxEditUserModal"),currentId=null,lastFocus=null,watcher=null;
+ function $(id){return document.getElementById(id);}
+ function findUser(id){
+  var list=(window.state&&state.users)||[];
+  for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];
+  return null;
+ }
+ function sig(u){return u?[u.role,u.is_active,u.free_edits,u.paid_edits,u.edits_used].join("|"):"";}
+ function switchSection(name){
+  modal.querySelectorAll("[data-cxedituser]").forEach(function(b){
+   var on=b.getAttribute("data-cxedituser")===name;
+   b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");
+  });
+  modal.querySelectorAll("[data-cxedituser-pane]").forEach(function(pn){
+   pn.classList.toggle("hidden",pn.getAttribute("data-cxedituser-pane")!==name);
+  });
+  var main=modal.querySelector(".cx-acct-main");if(main)main.scrollTop=0;
+ }
+ function populate(u){
+  $("cxEditName").value=u.name||"(no name)";
+  $("cxEditEmail").value=u.email||"";
+  $("cxEditRegistered").value=window.fmtDate?fmtDate(u.created_at):(u.created_at||"");
+  $("cxEditRoleStatus").value=(u.role==="admin"?"Admin":"User")+" \u00b7 "+(u.is_active?"Active":"Deactivated");
+  $("cxEditFreeNow").value=(u.free_edits||0)*10;
+  $("cxEditPlanNow").value=(u.paid_edits||0)*10;
+  $("cxEditUsedNow").value=(u.edits_used||0)*10;
+  $("cxEditLeftNow").value=u.role==="admin"?"Unlimited":(window.balance?balance(u):"");
+  var inp=modal.querySelector('input[type="number"]');
+  inp.id="free-"+u.id;inp.value=(u.free_edits||0)*10;
+  $("cxEditFreeLabel").setAttribute("for",inp.id);
+  $("cxEditAccessText").textContent=(u.email||"This user")+" is currently "+(u.role==="admin"?"an Admin with unlimited tokens":"a User")+" and "+(u.is_active?"Active":"Deactivated")+".";
+  var self=window.state&&state.user&&u.id===state.user.id;
+  var html="";
+  if(u.is_active)html+="<button class='btn danger' data-cxedit-act='deactivate' type='button'"+(self?" disabled title='You cannot deactivate yourself'":"")+">Deactivate</button>";
+  else html+="<button class='btn okbtn' data-cxedit-act='activate' type='button'>Activate</button>";
+  if(u.role==="admin")html+="<button class='btn' data-cxedit-act='makeuser' type='button'"+(self?" disabled title='You cannot remove your own admin access'":"")+">Make user</button>";
+  else html+="<button class='btn' data-cxedit-act='makeadmin' type='button'>Make Admin</button>";
+  $("cxEditRoleActions").innerHTML=html;
+  $("cxEditRoleActions").querySelectorAll("[data-cxedit-act]").forEach(function(b){
+   b.addEventListener("click",function(){runAction(b.getAttribute("data-cxedit-act"));});
+  });
+ }
+ function copyAdminMsg(){
+  var a=$("adminMsg"),m=$("cxEditUserMsg");
+  if(a&&m&&a.textContent){m.textContent=a.textContent;m.className="msg "+a.className.replace("msg","").trim();}
+ }
+ function runAction(act){
+  if(!currentId||!window.userAction)return;
+  var before=sig(findUser(currentId));
+  userAction(act,currentId);
+  copyAdminMsg();
+  if(watcher)clearInterval(watcher);
+  var tries=0;
+  watcher=setInterval(function(){
+   tries++;copyAdminMsg();
+   var u=findUser(currentId);
+   if(u&&sig(u)!==before){populate(u);copyAdminMsg();clearInterval(watcher);watcher=null;}
+   else if(tries>=16||modal.classList.contains("hidden")){clearInterval(watcher);watcher=null;}
+  },500);
+ }
+ function openEditUser(id){
+  if(window.isAdmin&&!isAdmin())return;
+  var u=findUser(id);if(!u)return;
+  currentId=id;lastFocus=document.activeElement;
+  var m=$("cxEditUserMsg");m.textContent="";m.className="msg";
+  populate(u);switchSection("details");
+  modal.classList.remove("hidden");
+  document.body.style.overflow="hidden";
+  var c=$("cxEditUserClose");if(c)c.focus();
+ }
+ function closeEditUser(){
+  modal.classList.add("hidden");
+  if(watcher){clearInterval(watcher);watcher=null;}
+  var admin=$("cxAdminModal"),acct=$("cxAcctModal");
+  if((!admin||admin.classList.contains("hidden"))&&(!acct||acct.classList.contains("hidden")))
+   document.body.style.overflow="";
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+ }
+ window.openCxEditUser=openEditUser;
+ window.closeCxEditUser=closeEditUser;
+ modal.querySelectorAll("[data-cxedituser]").forEach(function(b){
+  b.addEventListener("click",function(){switchSection(b.getAttribute("data-cxedituser"));});
+ });
+ $("cxEditFreeSave").addEventListener("click",function(){runAction("setfree");});
+ $("cxEditUserClose").addEventListener("click",closeEditUser);
+ modal.addEventListener("click",function(ev){if(ev.target===modal)closeEditUser();});
+ document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"&&!modal.classList.contains("hidden")){ev.stopPropagation();closeEditUser();}
+ },true);
+ document.addEventListener("click",function(ev){
+  if(ev.target.closest&&ev.target.closest("#logoutBtn,#sideLogoutBtn,#blockedLogout"))closeEditUser();
+ },true);
 })();
 </script>
 </body>
