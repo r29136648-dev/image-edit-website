@@ -3433,6 +3433,15 @@ display:block;width:100%!important;box-sizing:border-box;margin-left:0;margin-ri
 @media(max-width:640px){#authView.cx-auth-open .auth-card{width:96vw!important;height:94dvh;padding:64px 16px 32px!important}}
 </style><style>/* auth popup blink fix: keep centering transform on hover */
 #authView.cx-auth-open .auth-card,#authView.cx-auth-open .auth-card:hover{transform:translate(-50%,-50%)!important;transition:none!important;animation:none!important}
+</style><style>/* auth modal fixes: height/scroll, close X, forgot, checkbox */
+#authView.cx-auth-open .auth-card{height:auto!important;max-height:92dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding:56px 24px 40px!important;scrollbar-width:thin}
+#authView.cx-auth-open .auth-card>.cx-auth-back{top:14px!important;right:14px!important;width:44px!important;height:44px!important;max-width:44px!important;display:grid!important;place-items:center!important;font-size:28px!important;line-height:1!important;border-radius:10px!important;padding:0!important}
+#authView.cx-auth-open #passRow{position:relative!important}
+#authView.cx-auth-open #passRow #forgotBtn{position:absolute!important;top:2px!important;right:0!important;float:none!important;margin:0!important;padding:0!important;font-size:13px!important;line-height:1.2!important;background:none!important;border:0!important;cursor:pointer}
+#authView.cx-auth-open .cx-stay{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;text-align:left!important;line-height:1.3!important}
+#authView.cx-auth-open .cx-stay.hidden{display:none!important}
+#authView.cx-auth-open .cx-stay input[type=checkbox]{width:17px!important;height:17px!important;min-height:17px!important;margin:0!important;padding:0!important;flex:0 0 17px!important;accent-color:#00a884}
+@media(max-width:640px){#authView.cx-auth-open .auth-card{height:auto!important;max-height:94dvh!important;padding:52px 16px 32px!important}}
 </style></head>
 <body>
 <div class="wrap">
@@ -6251,10 +6260,10 @@ function setAuthMode(mode){
   var sw=document.getElementById("cxAuthSwitch");
   if(sw){sw.innerHTML = mode==="register" ? 'Already registered? <button type="button" id="cxSwitchLogin">Log in</button>' : mode==="login" ? 'Don\'t have an account yet? <button type="button" id="cxSwitchRegister">Sign up</button>' : "";
     var sl=document.getElementById("cxSwitchLogin"),sr=document.getElementById("cxSwitchRegister");
-    if(sl)sl.addEventListener("click",function(){setAuthMode("login");});
-    if(sr)sr.addEventListener("click",function(){setAuthMode("register");});}
+    if(sl)sl.addEventListener("click",function(){setAuthMode("login");var e=$("authEmail");if(e)setTimeout(function(){e.focus();},80);});
+    if(sr)sr.addEventListener("click",function(){setAuthMode("register");var n=$("authName");if(n)setTimeout(function(){n.focus();},80);});}
   var stay=document.getElementById("cxStayRow");
-  if(stay)stay.style.display = mode==="login" ? "" : "none";
+  if(stay){stay.classList.toggle("hidden",mode!=="login");stay.style.display="";}
   if(mode==="otp") $("otpEmail").textContent = $("authEmail").value.trim();
   $("authBtn").textContent = mode === "login" ? "Log In"
     : mode === "register" ? "Send code"
@@ -9755,7 +9764,8 @@ else initSetup();
   function openAuth(tabId){if(av)av.classList.add("cx-auth-open");
     document.body.classList.add("cx-modal-open");
     var t=document.getElementById(tabId);if(t)t.click();
-    var e=document.getElementById("authEmail");if(e)setTimeout(function(){e.focus();},80);}
+    var e=document.getElementById(tabId==="tabRegister"?"authName":"authEmail");
+    if(e)setTimeout(function(){e.focus();},80);}
   function closeAuth(){if(av)av.classList.remove("cx-auth-open");
     document.body.classList.remove("cx-modal-open");}
   if(av)av.addEventListener("click",function(ev){
