@@ -10235,5 +10235,119 @@ else initSetup();
   }
 })();
 </script>
-<script>["authEmail","authPass","authName"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",function(){var m={authEmail:"emailError",authPass:"passError",authName:"nameError"};var x=document.getElementById(m[id]);if(x)x.textContent="";e.classList.remove("invalid")})});</script></body>
+<script>["authEmail","authPass","authName"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",function(){var m={authEmail:"emailError",authPass:"passError",authName:"nameError"};var x=document.getElementById(m[id]);if(x)x.textContent="";e.classList.remove("invalid")})});</script>
+<style>
+#cxAcctModal{position:fixed;inset:0;z-index:1200;background:rgba(20,20,25,.48);display:flex;align-items:center;justify-content:center;padding:18px}
+#cxAcctModal.hidden{display:none!important}
+.cx-acct{position:relative;width:min(1720px,96vw);height:min(92dvh,980px);background:var(--panel-solid,#fff);color:var(--ink);border-radius:18px;display:grid;grid-template-columns:400px 1fr;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.cx-acct-close{position:absolute;top:22px;right:22px;width:52px;height:52px;border:1px solid var(--line);border-radius:12px;background:var(--panel-solid,#fff);color:var(--ink);font-size:26px;cursor:pointer;z-index:2}
+.cx-acct-nav{padding:64px 28px 28px 36px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.cx-acct-nav button{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font:inherit;font-size:19px;padding:15px 18px;border-radius:12px;cursor:pointer}
+.cx-acct-nav button svg{width:24px;height:24px;flex:0 0 auto}
+.cx-acct-nav button:hover{background:var(--hover);color:var(--ink)}
+.cx-acct-nav button.on{background:var(--hover);color:var(--ink);font-weight:650}
+.cx-acct-main{padding:64px 90px 50px 30px;overflow-y:auto}
+.cx-acct-main h2{font-size:38px;margin:0 0 34px;font-weight:700;letter-spacing:-.02em}
+.cx-acct-card{border:1px solid var(--line);border-radius:18px;padding:34px 38px;margin-bottom:30px}
+.cx-acct-card h3{font-size:22px;margin:0 0 26px}
+.cx-acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.cx-acct-grid label{display:block;font-size:17px;font-weight:600;margin-bottom:10px}
+.cx-acct-grid input,.cx-acct-card select{width:100%;height:56px;border:1px solid var(--line-strong);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:0 18px;box-sizing:border-box}
+.cx-acct-note{color:var(--muted);font-size:15px;margin-top:10px}
+.cx-acct-save{margin-top:28px;background:#111;color:#fff;border:0;border-radius:12px;padding:15px 30px;font:inherit;font-size:17px;font-weight:650;cursor:pointer}
+html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
+.cx-acct-pane.hidden{display:none!important}
+.cx-acct-pane p{color:var(--muted);font-size:17px;line-height:1.55}
+@media(max-width:900px){.cx-acct{grid-template-columns:1fr;height:94dvh}.cx-acct-nav{flex-direction:row;flex-wrap:wrap;padding:70px 16px 8px}.cx-acct-nav button{width:auto;font-size:15px;padding:10px 12px}.cx-acct-main{padding:20px}.cx-acct-grid{grid-template-columns:1fr}.cx-acct-main h2{font-size:28px}}
+</style>
+<div id="cxAcctModal" class="hidden" role="dialog" aria-modal="true" aria-label="Profile and settings">
+ <div class="cx-acct">
+  <button class="cx-acct-close" id="cxAcctClose" type="button" aria-label="Close">&times;</button>
+  <nav class="cx-acct-nav" aria-label="Account">
+   <button type="button" class="on" data-cxacct="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Profile and settings</button>
+   <button type="button" data-cxacct="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>Media</button>
+   <button type="button" data-cxacct="credits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>Credits and billing</button>
+   <button type="button" data-cxacct="buy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.5 12h10L20 7H6"/></svg>Buy tokens &amp; subscription</button>
+   <button type="button" data-cxacct="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6"/></svg>Invoices</button>
+   <button type="button" data-cxacct="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/></svg>Data control</button>
+   <button type="button" data-cxacct="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12v1"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>Support &amp; feedback</button>
+   <button type="button" data-cxacct="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log out</button>
+  </nav>
+  <div class="cx-acct-main">
+   <section class="cx-acct-pane" data-cxacct-pane="profile">
+    <h2>Profile and settings</h2>
+    <div class="cx-acct-card"><h3>Profile</h3>
+     <div class="cx-acct-grid">
+      <div><label for="cxAcctName">Name</label><input id="cxAcctName" autocomplete="name" maxlength="60"></div>
+      <div><label for="cxAcctEmail">Email address</label><input id="cxAcctEmail" readonly aria-readonly="true"><div class="cx-acct-note">Email address cannot be changed here.</div></div>
+     </div>
+     <button class="cx-acct-save" id="cxAcctSave" type="button">Save</button>
+     <div class="msg" id="cxAcctMsg"></div>
+    </div>
+    <div class="cx-acct-card"><h3>Settings</h3>
+     <div class="cx-acct-grid">
+      <div><label for="cxAcctLang">Language</label><select id="cxAcctLang"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select></div>
+      <div><label>Appearance</label><button class="cx-acct-save" style="margin-top:0" id="cxAcctTheme" type="button"><span>Light / Dark</span></button></div>
+     </div>
+    </div>
+   </section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="media"><h2>Media</h2><div class="cx-acct-card"><h3>My media</h3><p>Your photo and video creations.</p><button class="cx-acct-save" data-cxacct-go="creations" type="button">Open My media</button></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="credits"><h2>Credits and billing</h2><div class="cx-acct-card"><h3>Tokens</h3><p id="cxAcctCredits"></p><button class="cx-acct-save" data-cxacct-go="plans" type="button">Buy tokens</button></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="buy"><h2>Buy tokens &amp; subscription</h2><div class="cx-acct-card"><h3>Plans</h3><p>Choose a token plan for Photo edit, Video edit and AI Chat.</p><button class="cx-acct-save" data-cxacct-go="plans" type="button">View plans</button></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="invoices"><h2>Invoices</h2><div class="cx-acct-card"><h3>Payments</h3><p>Your payment history and receipts.</p><button class="cx-acct-save" data-cxacct-go="mypay" type="button">Open payments</button></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="data"><h2>Data control</h2><div class="cx-acct-card"><h3>Your data</h3><p>Download your creations, or delete your account and data from Settings.</p><button class="cx-acct-save" data-cxacct-go="settings" type="button">Open data settings</button></div></section>
+   <section class="cx-acct-pane hidden" data-cxacct-pane="support"><h2>Support &amp; feedback</h2><div class="cx-acct-card"><h3>Contact</h3><p>Privacy, terms, refund policy and contact details.</p><button class="cx-acct-save" id="cxAcctSupport" type="button">Open support</button></div></section>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ var modal=document.getElementById("cxAcctModal");
+ function openAcct(){
+   if(window.renderProfileSettings)try{renderProfileSettings();}catch(e){}
+   var n=document.getElementById("profileName"),e=document.getElementById("profileEmail");
+   document.getElementById("cxAcctName").value=n?n.value:"";
+   document.getElementById("cxAcctEmail").value=e?e.value:"";
+   var plan=document.getElementById("settingsPlan"),cr=document.getElementById("settingsCredits");
+   document.getElementById("cxAcctCredits").textContent=((plan?plan.textContent:"")+" "+(cr?cr.textContent:"")).trim();
+   var lang=localStorage.getItem("pixoraLang")||"en";document.getElementById("cxAcctLang").value=lang;
+   modal.classList.remove("hidden");document.body.style.overflow="hidden";
+ }
+ function closeAcct(){modal.classList.add("hidden");document.body.style.overflow="";}
+ window.openCxAccount=openAcct;
+ document.addEventListener("click",function(ev){
+   if(ev.target.closest(".side-profile,#topAvatarBtn")){ev.preventDefault();ev.stopPropagation();openAcct();}
+ },true);
+ document.getElementById("cxAcctClose").addEventListener("click",closeAcct);
+ modal.addEventListener("click",function(ev){if(ev.target===modal)closeAcct();});
+ document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!modal.classList.contains("hidden"))closeAcct();});
+ modal.querySelectorAll("[data-cxacct]").forEach(function(b){b.addEventListener("click",function(){
+   var k=b.getAttribute("data-cxacct");
+   if(k==="logout"){closeAcct();var l=document.getElementById("logoutBtn");if(l)l.click();return;}
+   modal.querySelectorAll("[data-cxacct]").forEach(function(x){x.classList.toggle("on",x===b);});
+   modal.querySelectorAll("[data-cxacct-pane]").forEach(function(p){p.classList.toggle("hidden",p.getAttribute("data-cxacct-pane")!==k);});
+ });});
+ modal.querySelectorAll("[data-cxacct-go]").forEach(function(b){b.addEventListener("click",function(){
+   closeAcct();if(window.switchView)switchView(b.getAttribute("data-cxacct-go"));
+ });});
+ document.getElementById("cxAcctSupport").addEventListener("click",function(){
+   closeAcct();var c=document.querySelector('[data-legal="contact"]');if(c)c.click();
+ });
+ document.getElementById("cxAcctSave").addEventListener("click",function(){
+   var v=document.getElementById("cxAcctName").value.trim(),n=document.getElementById("profileName");
+   if(!v){document.getElementById("cxAcctMsg").textContent="Enter your name.";return;}
+   if(n)n.value=v;
+   if(window.saveProfile)saveProfile();
+   document.getElementById("cxAcctMsg").textContent="Saving\u2026";
+   setTimeout(function(){var m=document.getElementById("profileMsg");
+     document.getElementById("cxAcctMsg").textContent=m?m.textContent:"";},1200);
+ });
+ document.getElementById("cxAcctTheme").addEventListener("click",function(){var t=document.querySelector(".side-foot [data-theme-toggle]");if(t)t.click();});
+ document.getElementById("cxAcctLang").addEventListener("change",function(){
+   localStorage.setItem("pixoraLang",this.value);
+   var b=document.querySelector('#cxLangMenu [data-lang="'+this.value+'"]');if(b)b.click();
+ });
+})();
+</script>
+</body>
 </html>
