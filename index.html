@@ -6370,16 +6370,29 @@ function initTheme(){
   /* Style 2 dark gradient glow is the default; only the toggle
      (saved choice) switches to light. */
 }
+function autoHideMsg(el){
+  /* Validation/result messages show for 3 seconds, then disappear. */
+  if(!el) return;
+  clearTimeout(el._msgTimer);
+  el._msgTimer = setTimeout(function(){
+    el.className = "msg"; el.textContent = "";
+  }, 3000);
+}
+window.autoHideMsg = autoHideMsg;
 function msg(id, text, kind){
   var el = $(id);
+  if(!el) return;
+  clearTimeout(el._msgTimer);
   if(!text){ el.className = "msg"; el.textContent = ""; return; }
   el.className = "msg show" + (kind ? " " + kind : "");
   el.textContent = text;
+  if(kind) autoHideMsg(el);
 }
 function clearStatusMsgs(){
   /* Every error/status box starts empty and hidden; a message is
      shown only after an actual attempt or result in this visit. */
   document.querySelectorAll(".msg").forEach(function(el){
+    clearTimeout(el._msgTimer);
     el.className = "msg"; el.textContent = "";
   });
 }
@@ -6835,7 +6848,8 @@ function doAuth(){
   var pass = $("authPass").value;
   var name = $("authName").value.trim();
   var bad=null;
-  function verr(input,err,msgText){document.getElementById(err).textContent=msgText;$(input).classList.add("invalid");if(!bad)bad=$(input);}
+  function verr(input,err,msgText){var e=document.getElementById(err);e.textContent=msgText;$(input).classList.add("invalid");if(!bad)bad=$(input);
+    clearTimeout(e._msgTimer);e._msgTimer=setTimeout(function(){e.textContent="";$(input).classList.remove("invalid");},3000);}
   if(state.authMode==="register" && !name) verr("authName","nameError","Enter your name.");
   if(!email) verr("authEmail","emailError","Enter your email.");
   else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.split("@")[0].length>64) verr("authEmail","emailError","Enter a correct email.");
@@ -11168,7 +11182,8 @@ html[data-theme="dark"] .gpt-actions button{color:#9aa3b2}
        n=document.getElementById("profileName"),
        em=document.getElementById("cxAcctEmail").value.trim(),
        cur=(state.user&&state.user.email)||"";
-   function show(t,kind){out.className="msg show"+(kind?" "+kind:"");out.textContent=t;}
+   function show(t,kind){clearTimeout(out._msgTimer);out.className="msg show"+(kind?" "+kind:"");out.textContent=t;
+     if(kind&&window.autoHideMsg)autoHideMsg(out);}
    if(!v){show("Enter your name.","err");document.getElementById("cxAcctName").focus();return;}
    if(em&&em!==cur&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
      show("Enter a correct email.","err");document.getElementById("cxAcctEmail").focus();return;}
@@ -11196,6 +11211,9 @@ html[data-theme="dark"] .gpt-actions button{color:#9aa3b2}
    localStorage.setItem("pixoraLang",this.value);
    var b=document.querySelector('#cxLangMenu [data-lang="'+this.value+'"]');if(b)b.click();
  });
+ function cxMsg(out,t,kind){if(!out)return;clearTimeout(out._msgTimer);
+   out.className="msg show"+(kind?" "+kind:"");out.textContent=t;
+   if(kind&&window.autoHideMsg)autoHideMsg(out);}
  var cxPlan=null, cxMediaFilter="all";
  function cxTab(k){var b=modal.querySelector('[data-cxacct="'+k+'"]');if(b)b.click();}
  modal.querySelectorAll("[data-cxacct-tab]").forEach(function(b){b.addEventListener("click",function(){cxTab(b.getAttribute("data-cxacct-tab"));});});
@@ -11252,15 +11270,15 @@ html[data-theme="dark"] .gpt-actions button{color:#9aa3b2}
  }
  document.getElementById("cxBuyBtn").addEventListener("click",function(){
    var txn=document.getElementById("cxTxn").value.trim(),out=document.getElementById("cxBuyMsg");
-   if(!cxPlan){out.textContent="Choose a plan first.";return;}
-   if(txn.length<4){out.textContent="Enter the transaction ID from your UPI payment.";return;}
-   this.disabled=true;out.textContent="Submitting…";
+   if(!cxPlan){cxMsg(out,"Choose a plan first.","err");return;}
+   if(txn.length<4){cxMsg(out,"Enter the transaction ID from your UPI payment.","err");return;}
+   this.disabled=true;cxMsg(out,"Submitting…");
    sbFetch("/rest/v1/payments",{method:"POST",prefer:"return=representation",body:{
      user_id:state.user.id,plan_id:cxPlan.id,plan_name:cxPlan.name,
      amount_inr:cxPlan.price_inr,edits:cxPlan.edits,txn_id:txn,status:"pending"}})
-   .then(function(){out.textContent="Submitted ✓ Admin approval tarvata tokens add avuthayi.";
+   .then(function(){cxMsg(out,"Submitted ✓ Admin approval tarvata tokens add avuthayi.","ok");
      document.getElementById("cxTxn").value="";if(window.loadMyPayments)loadMyPayments();})
-   .catch(function(){out.textContent="Payment could not be submitted. Check the transaction ID and try again.";})
+   .catch(function(){cxMsg(out,"Payment could not be submitted. Check the transaction ID and try again.","err");})
    .then(function(){document.getElementById("cxBuyBtn").disabled=false;});
  });
  function renderInvoices(){
@@ -11289,7 +11307,7 @@ html[data-theme="dark"] .gpt-actions button{color:#9aa3b2}
    if(window.deleteAllChatsFromDb)deleteAllChatsFromDb();
    if(window.renderCreations)try{renderCreations();}catch(e){}
    if(window.renderChatHistory)try{renderChatHistory();}catch(e){}
-   document.getElementById("cxDataMsg").textContent="Creations and chat history cleared.";
+   cxMsg(document.getElementById("cxDataMsg"),"Creations and chat history cleared.","ok");
  });
  document.getElementById("cxDeleteConfirm").addEventListener("input",function(){
    document.getElementById("cxDeleteBtn").disabled=this.value.trim()!=="DELETE"||isAdmin();
@@ -11301,13 +11319,13 @@ html[data-theme="dark"] .gpt-actions button{color:#9aa3b2}
  });
  document.getElementById("cxFbBtn").addEventListener("click",function(){
    var m=document.getElementById("cxFbMsg").value.trim(),out=document.getElementById("cxFbOut");
-   if(m.length<3){out.textContent="Write a message first.";return;}
-   this.disabled=true;out.textContent="Sending…";
+   if(m.length<3){cxMsg(out,"Write a message first.","err");return;}
+   this.disabled=true;cxMsg(out,"Sending…");
    sbFetch("/rest/v1/feedback",{method:"POST",prefer:"return=minimal",body:{
      user_id:state.user.id,email:(state.user&&state.user.email)||"",
      category:document.getElementById("cxFbCat").value,message:m}})
-   .then(function(){out.textContent="Sent ✓ Thank you.";document.getElementById("cxFbMsg").value="";})
-   .catch(function(){out.textContent="Could not send. Use Open policies → Contact to reach support.";})
+   .then(function(){cxMsg(out,"Sent ✓ Thank you.","ok");document.getElementById("cxFbMsg").value="";})
+   .catch(function(){cxMsg(out,"Could not send. Use Open policies → Contact to reach support.","err");})
    .then(function(){document.getElementById("cxFbBtn").disabled=false;});
  });
  var cxRender={media:renderMedia,credits:renderCredits,buy:renderBuy,invoices:renderInvoices};
