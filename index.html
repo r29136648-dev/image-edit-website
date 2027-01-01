@@ -4085,6 +4085,32 @@ img,video,canvas,iframe{max-width:100%}
  .stats,.logs-summary,.users-summary{grid-template-columns:1fr 1fr!important}
 }
 </style>
+<style id="pixora-mobile-afterlogin">
+/* After-login mobile: chat pinned composer, compact tools/profile/admin */
+@media(max-width:760px){
+ #view-chat{height:calc(100dvh - 64px - env(safe-area-inset-bottom,0px))!important}
+ #view-chat .gpt-shell{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important}
+ #view-chat .gpt-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+ #view-chat .gpt-composer-wrap{flex:0 0 auto!important;padding:16px 10px 8px!important;margin:0!important}
+ #view-chat .gpt-composer-in{max-width:100%!important}
+ #chatComposer{margin:0!important;width:100%!important;max-width:100%!important;border-radius:18px!important}
+ #chatComposer .cx-model-row{padding:14px 8px 0!important}
+ #chatComposer textarea{min-height:40px!important;max-height:120px!important;padding:6px 36px 2px 14px!important;font-size:16px!important;line-height:1.4!important}
+ #chatComposer .cx-tool-row{flex-wrap:nowrap!important;gap:0!important;padding:0 6px 6px!important;overflow:hidden}
+ #chatComposer .cx-icon-btn{width:38px!important;height:38px!important;min-height:38px!important;flex:0 0 38px!important}
+ #chatComposer .cx-send{width:38px!important;height:38px!important;min-height:38px!important;flex:0 0 38px!important;margin-left:4px!important}
+ #chatComposer .cx-char-count{display:none!important}
+ .cx-pill-left{left:10px!important;max-width:34%!important}
+ .cx-pill-right{right:10px!important;max-width:62%!important}
+ .cx-context-pill,.cx-balance-pill{font-size:11px!important;padding:3px 8px!important;min-height:0!important;max-width:100%!important}
+ .cx-balance-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .cx-tools-menu,.cx-prompt-menu{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:none!important;max-height:55dvh!important;z-index:90!important}
+ .cx-model-menu{max-width:calc(100vw - 24px)!important}
+ #cxAcctModal,#cxAdminModal,#cxEditUserModal{position:fixed!important;inset:0!important;z-index:200!important;padding:0!important}
+ #cxAcctModal .cx-acct,#cxAdminModal .cx-acct,#cxEditUserModal .cx-acct{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;margin:0!important}
+ .cx-welcome-boxes{gap:10px!important}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -12178,6 +12204,7 @@ else initSetup();
     document.body.classList.remove("cx-modal-open");}
   if(av)av.addEventListener("click",function(ev){
     if(av.classList.contains("cx-auth-open")&&!ev.target.closest(".auth-card")&&
+       !ev.target.closest("[data-auth-open]")&&
        !ev.target.closest(".landing-top"))closeAuth();});
   document.addEventListener("keydown",function(ev){
     if(ev.key==="Escape"&&av&&av.classList.contains("cx-auth-open"))closeAuth();});
@@ -18748,7 +18775,7 @@ body.cx-side-collapsed .cx-tools-empty{display:none!important}
 /* Landing CTA -> signup (delegated, independent) */
 document.addEventListener("click",function(ev){
  var a=ev.target.closest("[data-auth-open]");if(!a)return;
- ev.preventDefault();
+ ev.preventDefault();ev.stopPropagation();
  var app=document.getElementById("appView");
  if(app&&!app.classList.contains("hidden")){if(window.switchView)switchView("chat");window.scrollTo(0,0);return;}
  var av=document.getElementById("authView");if(!av)return;
