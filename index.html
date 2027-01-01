@@ -6546,13 +6546,14 @@ function initTheme(){
   /* Style 2 dark gradient glow is the default; only the toggle
      (saved choice) switches to light. */
 }
-function autoHideMsg(el){
-  /* Validation/result messages show for 3 seconds, then disappear. */
+function autoHideMsg(el, delay){
+  /* Validation/result messages show for exactly 3 seconds, then disappear.
+     A copied message can pass its remaining time so both copies hide together. */
   if(!el) return;
   clearTimeout(el._msgTimer);
   el._msgTimer = setTimeout(function(){
-    el.className = "msg"; el.textContent = "";
-  }, 3000);
+    el.className = "msg"; el.textContent = ""; el._msgShownAt = 0;
+  }, Math.max(0, delay == null ? 3000 : delay));
 }
 window.autoHideMsg = autoHideMsg;
 function msg(id, text, kind){
@@ -6562,6 +6563,7 @@ function msg(id, text, kind){
   if(!text){ el.className = "msg"; el.textContent = ""; return; }
   el.className = "msg show" + (kind ? " " + kind : "");
   el.textContent = text;
+  el._msgShownAt = Date.now();
   if(kind) autoHideMsg(el);
 }
 function clearStatusMsgs(){
@@ -11495,7 +11497,9 @@ else initSetup();
 .cx-acct-note{color:var(--muted);font-size:13.5px;margin-top:10px}
 .cx-acct-save{margin-top:22px;background:#111;color:#fff;border:0;border-radius:10px;padding:12px 26px;font:inherit;font-size:15px;font-weight:650;cursor:pointer}
 .cx-acct-save:disabled{opacity:.55;cursor:wait}
-#cxAcctModal .msg:not(:empty){display:block}
+#cxAcctModal .msg,#cxAdminModal .msg,#cxEditUserModal .msg{display:block;visibility:hidden;opacity:0;min-height:52px;box-sizing:border-box;transition:opacity .18s ease,visibility .18s ease}
+#cxAcctModal .msg.show,#cxAdminModal .msg.show,#cxEditUserModal .msg.show{visibility:visible;opacity:1;animation:none}
+@media(prefers-reduced-motion:reduce){#cxAcctModal .msg,#cxAdminModal .msg,#cxEditUserModal .msg{transition:none}}
 html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
 .cx-acct-pane.hidden{display:none!important}
 .cx-acct-pane p{color:var(--muted);font-size:15px;line-height:1.55}
@@ -12200,7 +12204,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
        n=document.getElementById("profileName"),
        em=document.getElementById("cxAcctEmail").value.trim(),
        cur=(state.user&&state.user.email)||"";
-   function show(t,kind){clearTimeout(out._msgTimer);out.className="msg show"+(kind?" "+kind:"");out.textContent=t;
+   function show(t,kind){clearTimeout(out._msgTimer);out.className="msg show"+(kind?" "+kind:"");out.textContent=t;out._msgShownAt=Date.now();
      if(kind&&window.autoHideMsg)autoHideMsg(out);}
    if(!v){show("Enter your name.","err");document.getElementById("cxAcctName").focus();return;}
    if(em&&em!==cur&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
@@ -12305,7 +12309,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-form input[type="text"]:focus{borde
    cxMsg(document.getElementById("cxDelReqMsg"),"Deletion cancelled. Your account stays.","ok");
  });
  function cxMsg(out,t,kind){if(!out)return;clearTimeout(out._msgTimer);
-   out.className="msg show"+(kind?" "+kind:"");out.textContent=t;
+   out.className="msg show"+(kind?" "+kind:"");out.textContent=t;out._msgShownAt=Date.now();
    if(kind&&window.autoHideMsg)autoHideMsg(out);}
  var cxPlan=null,cxUpiCache=null;
  var cxMF={type:"",fav:false,model:"",from:"",to:"",q:""}, cxMSel={}, cxMShown=[];
@@ -16850,7 +16854,7 @@ html[data-theme="dark"] #cxEditUserModal .cx-acct-grid input:focus{border-color:
 html[data-theme="dark"] #cxEditUserModal .cx-acct-save{background:#fff;color:#111}
 #cxEditUserModal .cx-edit-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 #cxEditUserModal .cx-edit-actions .btn:disabled{opacity:.5;cursor:not-allowed}
-#cxEditUserModal .msg:not(:empty){display:block;margin-top:16px}
+#cxEditUserModal .msg{margin-top:16px}
 @media(max-width:900px){
  #cxEditUserModal{padding:10px}
  #cxEditUserModal .cx-acct{width:96vw;height:94dvh;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:24px;row-gap:16px}
@@ -16956,8 +16960,15 @@ html[data-theme="dark"] #cxEditUserModal .cx-acct-save{background:#fff;color:#11
   });
  }
  function copyAdminMsg(){
-  var a=$("adminMsg"),m=$("cxEditUserMsg");
-  if(a&&m&&a.textContent){m.textContent=a.textContent;m.className="msg "+a.className.replace("msg","").trim();}
+  var a=$("adminMsg"),m=$("cxEditUserMsg");if(!a||!m)return;
+  if(!a.textContent){
+   if(m.textContent){clearTimeout(m._msgTimer);m.textContent="";m.className="msg";m._msgShownAt=0;}
+   return;
+  }
+  var cls="msg "+a.className.replace("msg","").trim();
+  if(m.textContent===a.textContent&&m.className===cls)return; /* watcher must not reset the 3s timer */
+  m.textContent=a.textContent;m.className=cls;m._msgShownAt=a._msgShownAt||Date.now();
+  if(window.autoHideMsg)autoHideMsg(m,3000-(Date.now()-m._msgShownAt));
  }
  function runAction(act){
   if(!currentId||!window.userAction)return;
@@ -16977,7 +16988,7 @@ html[data-theme="dark"] #cxEditUserModal .cx-acct-save{background:#fff;color:#11
   if(window.isAdmin&&!isAdmin())return;
   var u=findUser(id);if(!u)return;
   currentId=id;lastFocus=document.activeElement;
-  var m=$("cxEditUserMsg");m.textContent="";m.className="msg";
+  var m=$("cxEditUserMsg");clearTimeout(m._msgTimer);m.textContent="";m.className="msg";m._msgShownAt=0;
   populate(u);switchSection("details");
   modal.classList.remove("hidden");
   document.body.style.overflow="hidden";
