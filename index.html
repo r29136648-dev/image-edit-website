@@ -10367,9 +10367,9 @@ html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
    var n=document.getElementById("profileName"),e=document.getElementById("profileEmail");
    document.getElementById("cxAcctName").value=n?n.value:"";
    document.getElementById("cxAcctEmail").value=e?e.value:"";
-   var plan=document.getElementById("settingsPlan"),cr=document.getElementById("settingsCredits");
-   document.getElementById("cxAcctCredits").textContent=((plan?plan.textContent:"")+" "+(cr?cr.textContent:"")).trim();
-   var lang=localStorage.getItem("pixoraLang")||"en";document.getElementById("cxAcctLang").value=lang;
+   var plan=document.getElementById("settingsPlan"),cr=document.getElementById("settingsCredits"),cc=document.getElementById("cxAcctCredits");
+   if(cc)cc.textContent=((plan?plan.textContent:"")+" "+(cr?cr.textContent:"")).trim();
+   var lang=localStorage.getItem("pixoraLang")||"en",lg=document.getElementById("cxAcctLang");if(lg)lg.value=lang;
    modal.classList.remove("hidden");document.body.style.overflow="hidden";
  }
  function closeAcct(){modal.classList.add("hidden");document.body.style.overflow="";}
