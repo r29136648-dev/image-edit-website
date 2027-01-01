@@ -3987,6 +3987,13 @@ html[data-theme="dark"] #authView .biz-head .kicker{color:#8ab4ff;background:rgb
 #authView .biz-cta h2,#authView .biz-cta p{margin-left:auto;margin-right:auto;text-align:center}
 #authView .biz-cta .btn{height:52px;min-height:52px;min-width:220px;justify-content:center;text-align:center;box-sizing:border-box}
 @media(max-width:640px){#authView:not(.cx-auth-open) .auth-layout{padding:40px 16px 4px}#authView .hero-cta{flex-direction:column;align-items:center}#authView .hero-cta .btn{width:100%;max-width:360px;flex:none}#authView .biz-cta .btn{width:100%;max-width:360px}}
+/* Get started CTA contrast final: blue panel in both themes */
+html[data-theme] #authView .biz-cta{background:linear-gradient(135deg,#1a73e8,#1557b0)!important;color:#fff!important;border:0!important;padding:44px 28px!important}
+html[data-theme] #authView .biz-cta h2{color:#fff!important;margin:0 auto 10px!important}
+html[data-theme] #authView .biz-cta p{color:rgba(255,255,255,.92)!important;margin:0 auto 24px!important}
+html[data-theme] #authView .biz-cta .btn{background:#fff!important;color:#1557b0!important;border:0!important;box-shadow:0 8px 20px rgba(0,0,0,.18);text-decoration:none!important}
+html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;color:#0f4c9c!important}
+@media(max-width:640px){html[data-theme] #authView .biz-cta{padding:36px 20px!important}}
 </style>
 </head>
 <body>
