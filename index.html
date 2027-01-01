@@ -11021,6 +11021,8 @@ else initSetup();
 .cx-acct-grid input,.cx-acct-card select{width:100%;height:48px;border:1px solid var(--line-strong);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:15px;padding:0 14px;box-sizing:border-box}
 .cx-acct-note{color:var(--muted);font-size:13.5px;margin-top:10px}
 .cx-acct-save{margin-top:22px;background:#111;color:#fff;border:0;border-radius:10px;padding:12px 26px;font:inherit;font-size:15px;font-weight:650;cursor:pointer}
+.cx-acct-save:disabled{opacity:.55;cursor:wait}
+#cxAcctModal .msg:not(:empty){display:block}
 html[data-theme="dark"] .cx-acct-save{background:#fff;color:#111}
 .cx-acct-pane.hidden{display:none!important}
 .cx-acct-pane p{color:var(--muted);font-size:15px;line-height:1.55}
@@ -11156,21 +11158,33 @@ html[data-theme="dark"] .gpt-actions button{color:#9aa3b2}
    closeAcct();var c=document.querySelector('[data-legal="contact"]');if(c)c.click();
  });
  document.getElementById("cxAcctSave").addEventListener("click",function(){
-   var v=document.getElementById("cxAcctName").value.trim(),n=document.getElementById("profileName");
-   if(!v){document.getElementById("cxAcctMsg").textContent="Enter your name.";return;}
-   if(n)n.value=v;
-   var em=document.getElementById("cxAcctEmail").value.trim(),
+   var btn=this,out=document.getElementById("cxAcctMsg"),
+       v=document.getElementById("cxAcctName").value.trim(),
+       n=document.getElementById("profileName"),
+       em=document.getElementById("cxAcctEmail").value.trim(),
        cur=(state.user&&state.user.email)||"";
-   if(em&&em!==cur){
-     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){document.getElementById("cxAcctMsg").textContent="Enter a correct email.";return;}
-     sbFetch("/auth/v1/user",{method:"PUT",body:{email:em}}).then(function(){
-       document.getElementById("cxAcctMsg").textContent="Confirmation link sent to "+em;
-     }).catch(function(){document.getElementById("cxAcctMsg").textContent="Email could not be changed. Try again.";});
-   }
-   if(window.saveProfile)saveProfile();
-   document.getElementById("cxAcctMsg").textContent="Saving\u2026";
-   setTimeout(function(){var m=document.getElementById("profileMsg");
-     document.getElementById("cxAcctMsg").textContent=m?m.textContent:"";},1200);
+   function show(t,kind){out.className="msg show"+(kind?" "+kind:"");out.textContent=t;}
+   if(!v){show("Enter your name.","err");document.getElementById("cxAcctName").focus();return;}
+   if(em&&em!==cur&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
+     show("Enter a correct email.","err");document.getElementById("cxAcctEmail").focus();return;}
+   if(n)n.value=v;
+   btn.disabled=true;btn.textContent="Saving\u2026";show("Saving\u2026");
+   var jobs=[sbFetch("/auth/v1/user",{method:"PUT",body:{data:{name:v,full_name:v}}})
+     .then(function(u){if(u&&u.id)state.user=u;
+       if(state.profile)state.profile.name=v;state._shownName=v;saveSession();
+       return rpc("update_profile_name",{new_name:v}).catch(function(){});})];
+   if(em&&em!==cur)jobs.push(sbFetch("/auth/v1/user",{method:"PUT",body:{email:em}}));
+   Promise.all(jobs).then(function(){
+     btn.disabled=false;btn.textContent="Saved \u2713";
+     if(window.renderHeader)try{renderHeader();}catch(e){}
+     show(em&&em!==cur
+       ? "Profile saved. Confirmation link sent to "+em
+       : "Profile saved.","ok");
+     setTimeout(function(){btn.textContent="Save";},2500);
+   }).catch(function(){
+     btn.disabled=false;btn.textContent="Save";
+     show("Your profile could not be saved. Try again in a minute.","err");
+   });
  });
  document.getElementById("cxAcctTheme").addEventListener("click",function(){var t=document.querySelector(".side-foot [data-theme-toggle]");if(t)t.click();});
  document.getElementById("cxAcctLang").addEventListener("change",function(){
