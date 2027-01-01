@@ -3340,6 +3340,28 @@ background:var(--ink)!important;color:var(--bg)!important}
  .cx-balance-pill{max-width:58%;overflow:hidden;text-overflow:ellipsis}
 }
 
+/* ===== Landing page first; Log in/Sign up opens auth screen ===== */
+#authView:not(.cx-auth-open) .auth-card{display:none!important}
+#authView:not(.cx-auth-open) .auth-hero{display:block!important}
+#authView:not(.cx-auth-open) .biz{display:block!important}
+#authView:not(.cx-auth-open) .biz-foot{display:flex!important}
+#authView:not(.cx-auth-open) .auth-layout{display:block;max-width:1120px;margin:0 auto;padding:64px 22px 30px}
+#authView:not(.cx-auth-open) .auth-hero{text-align:center}
+#authView:not(.cx-auth-open) .auth-hero h1{text-align:center;margin:0 auto 16px;max-width:760px}
+#authView:not(.cx-auth-open) .auth-hero .hero-sub{text-align:center;margin:0 auto 24px!important;max-width:620px}
+#authView:not(.cx-auth-open) .hero-chips{justify-content:center}
+#authView:not(.cx-auth-open) .hero-strip{justify-content:center;margin-left:auto;margin-right:auto}
+#authView:not(.cx-auth-open) .hero-visual{margin:34px auto 0!important}
+#authView:not(.cx-auth-open) .biz{max-width:1120px;margin:0 auto;padding:56px 22px 10px}
+#authView.cx-auth-open .auth-hero,#authView.cx-auth-open .biz,#authView.cx-auth-open .biz-foot{display:none!important}
+.cx-auth-back{border:0;background:transparent;color:var(--muted);font:600 13.5px inherit;
+padding:6px 2px;margin:0 0 14px;cursor:pointer}
+.cx-auth-back:hover{color:var(--ink)}
+@media(max-width:640px){
+ #authView:not(.cx-auth-open) .auth-layout{padding:40px 16px 20px}
+ #authView:not(.cx-auth-open) .biz{padding:40px 16px 6px}
+}
+
 </style>
 </head>
 <body>
@@ -3501,6 +3523,7 @@ background:var(--ink)!important;color:var(--bg)!important}
         </div>
       </div>
     <div class="card auth-card">
+      <button class="cx-auth-back" id="cxAuthBack" type="button">&larr; Back to home</button>
       <div class="auth-head"><h2>Log in to continue</h2><p>Log in or create an account to continue.</p></div>
       <div class="tabs" style="margin-top:0">
         <button class="tab on" id="tabLogin" type="button">Sign in</button>
@@ -9567,9 +9590,25 @@ else initSetup();
   }
   setInterval(sync,800);sync();
   var hl=document.getElementById("cxHeadLogin"),hs=document.getElementById("cxHeadSignup"),hg=document.getElementById("cxHeadGoogle");
-  function focusAuth(){var e=document.getElementById("authEmail");if(e){e.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){e.focus();},350);}}
-  if(hl)hl.addEventListener("click",function(){var t=document.getElementById("tabLogin");if(t)t.click();focusAuth();});
-  if(hs)hs.addEventListener("click",function(){var t=document.getElementById("tabRegister");if(t)t.click();focusAuth();});
+  var av=document.getElementById("authView");
+  function openAuth(tabId){if(av)av.classList.add("cx-auth-open");
+    var t=document.getElementById(tabId);if(t)t.click();
+    window.scrollTo(0,0);
+    var e=document.getElementById("authEmail");if(e)setTimeout(function(){e.focus();},80);}
+  function closeAuth(){if(av)av.classList.remove("cx-auth-open");window.scrollTo(0,0);}
+  if(hl)hl.addEventListener("click",function(){openAuth("tabLogin");});
+  if(hs)hs.addEventListener("click",function(){openAuth("tabRegister");});
+  var bk=document.getElementById("cxAuthBack");
+  if(bk)bk.addEventListener("click",closeAuth);
+  if(av){
+    var brand=av.querySelector(".landing-brand");
+    if(brand)brand.addEventListener("click",function(ev){ev.preventDefault();closeAuth();});
+    av.querySelectorAll('a[href="#authView"]').forEach(function(a){
+      if(a===brand)return;
+      a.addEventListener("click",function(ev){ev.preventDefault();
+        openAuth(/sign in/i.test(a.textContent)?"tabLogin":"tabRegister");});
+    });
+  }
   if(hg)hg.addEventListener("click",function(){var g=document.getElementById("googleBtn");if(g)g.click();});
   var sp=document.querySelector(".side-profile");
   if(sp)sp.addEventListener("click",function(){if(window.switchView)switchView("settings");});
