@@ -5055,21 +5055,35 @@ body.cx-side-collapsed .cx-side-search{display:none!important}
     <!-- ADMIN -->
     <div id="view-admin" class="hidden">
       <div class="page-head"><div><h2>Admin</h2><p>Users, plans, payments and settings.</p></div></div>
-      <div class="card">
-        <div class="stats">
-          <div class="stat"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.4M18.5 15.4c1.4.8 2.3 2.3 2.7 4.6"/></svg></span><div class="n" id="stUsers">–</div><div class="l">Registered users</div></div>
-          <div class="stat"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg></span><div class="n" id="stActive">–</div><div class="l">Active users</div></div>
-          <div class="stat"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><div class="n" id="stPending">–</div><div class="l">Pending payments</div></div>
+      <div class="card" id="admin-overview">
+        <div class="overview-toolbar">
+          <p class="small overview-updated" id="overviewUpdated" role="status" aria-live="polite">Not loaded yet</p>
+          <button class="btn" id="refreshOverviewBtn" type="button">Refresh</button>
+        </div>
+        <div class="stats overview-stats">
+          <button class="stat stat-link" type="button" data-overview-go="users" aria-label="Open Users"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.4M18.5 15.4c1.4.8 2.3 2.3 2.7 4.6"/></svg></span><span class="n" id="stUsers">–</span><span class="l">Registered users</span><span class="stat-sub" id="stUsersSub">Open Users ›</span></button>
+          <button class="stat stat-link" type="button" data-overview-go="users-active" aria-label="Open active users"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg></span><span class="n" id="stActive">–</span><span class="l">Active users</span><span class="stat-sub" id="stAdminsSub">– admins</span></button>
+          <button class="stat stat-link" type="button" data-overview-go="users-deactivated" aria-label="Open deactivated users"><span class="n" id="stDeactivated">–</span><span class="l">Deactivated users</span><span class="stat-sub">Open Users ›</span></button>
+          <button class="stat stat-link" type="button" data-overview-go="payments-pending" aria-label="Open pending payments"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span class="n" id="stPending">–</span><span class="l">Pending payments</span><span class="stat-sub" id="stPendingAmount">– waiting</span></button>
+          <button class="stat stat-link" type="button" data-overview-go="payments-approved" aria-label="Open approved payments"><span class="n" id="stRevenue">–</span><span class="l">Approved revenue</span><span class="stat-sub" id="stApprovedSub">– approved payments</span></button>
           <div class="stat"><span class="stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/></svg></span><div class="n" id="stEdits">–</div><div class="l">Tokens used</div></div>
         </div>
         <h3 class="today-label">Today</h3>
-        <div class="stats">
-          <div class="stat"><div class="n" id="stTodayUsers">–</div><div class="l">New users today</div></div>
+        <div class="stats overview-stats">
+          <button class="stat stat-link" type="button" data-overview-go="users" aria-label="Open Users"><span class="n" id="stTodayUsers">–</span><span class="l">New users today</span></button>
           <div class="stat"><div class="n" id="stTodayEdits">–</div><div class="l">Creations today</div></div>
-          <div class="stat"><div class="n" id="stTodayPayments">–</div><div class="l">Payments today</div></div>
-          <div class="stat"><div class="n" id="stTodayPending">–</div><div class="l">Pending payments</div></div>
+          <button class="stat stat-link" type="button" data-overview-go="payments" aria-label="Open Payments"><span class="n" id="stTodayPayments">–</span><span class="l">Payments today</span><span class="stat-sub" id="stTodayPaymentsAmount">–</span></button>
+          <button class="stat stat-link" type="button" data-overview-go="payments-pending" aria-label="Open pending payments"><span class="n" id="stTodayPending">–</span><span class="l">Pending payments today</span><span class="stat-sub" id="stTodayPendingAmount">– waiting</span></button>
         </div>
-        <div class="msg" id="adminMsg"></div>
+        <h3 class="today-label">Quick actions</h3>
+        <div class="overview-actions">
+          <button class="btn primary" type="button" data-overview-go="payments-pending">Review pending payments</button>
+          <button class="btn" type="button" data-overview-go="users">Manage users</button>
+          <button class="btn" type="button" data-overview-go="plans">Manage plans</button>
+          <button class="btn" type="button" data-overview-go="settings">Open settings</button>
+        </div>
+        <div class="msg" id="adminMsg" role="status" aria-live="polite"></div>
+        <button class="btn hidden" id="overviewRetryBtn" type="button">Retry loading</button>
       </div>
 
       <div class="tabs">
@@ -10048,6 +10062,7 @@ function loadAdmin(force){
      unless an admin action forces a refresh. */
   if(_adminLoading||(!force&&now-_adminLoadAt<15000)) return Promise.resolve(false);
   _adminLoading=true;_adminLoadAt=now;
+  setOverviewLoading(true);
   return Promise.all([
     sbFetch("/rest/v1/profiles?select=*&order=created_at.desc"),
     sbFetch("/rest/v1/plans?select=*&order=price_inr.asc"),
@@ -10055,6 +10070,8 @@ function loadAdmin(force){
     /* Never fetch secret keys into the browser. */
     sbFetch("/rest/v1/settings?select=id,free_edits_default,upi_id,payment_note,email_confirmation,photo_provider,cloudflare_account_id&id=eq.1")
   ]).then(function(r){
+    state.adminLoadedAt = new Date();
+    setOverviewLoading(false);
     state.users = r[0] || []; state.payments = r[2] || [];
     state.settings = (r[3] && r[3][0]) || null;
     renderStats(); renderUsers(); renderAdminPlans(r[1] || []); renderPayments(); renderSettings();
@@ -10081,7 +10098,11 @@ function loadAdmin(force){
         }
       });
     }
-  }).catch(function(e){ msg("adminMsg", e.message, "err"); return false; })
+  }).catch(function(e){
+    setOverviewLoading(false, true);
+    msg("adminMsg", "Admin data could not be loaded. " + ((e && e.message) || "Check your connection and retry."), "err");
+    return false;
+  })
   .then(function(ok){ _adminLoading=false; return ok !== false; });
 }
 function isToday(s){
@@ -10090,19 +10111,74 @@ function isToday(s){
   return !isNaN(d) && d.getFullYear() === now.getFullYear() &&
     d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
 }
+function overviewMoney(n){
+  return "\u20B9" + (Number(n) || 0).toLocaleString("en-IN");
+}
+function setOverviewLoading(loading, failed){
+  var btn = $("refreshOverviewBtn"), retry = $("overviewRetryBtn"),
+      upd = $("overviewUpdated");
+  if(btn){ btn.disabled = !!loading; btn.textContent = loading ? "Refreshing..." : "Refresh"; }
+  if(retry) retry.classList.toggle("hidden", !failed);
+  if(!upd) return;
+  if(loading) upd.textContent = "Loading latest data...";
+  else if(failed) upd.textContent = state.adminLoadedAt
+    ? "Refresh failed \u00B7 Last updated " + state.adminLoadedAt.toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit"})
+    : "Could not load \u00B7 tap Retry loading";
+  else if(state.adminLoadedAt) upd.textContent =
+    "Last updated " + state.adminLoadedAt.toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit", second:"2-digit"});
+}
+function goOverview(target){
+  var pane = target.split("-")[0];
+  if(target.indexOf("users") === 0){
+    if($("userSearch")) $("userSearch").value = "";
+    if($("userRoleFilter")) $("userRoleFilter").value = "";
+    if($("userStatusFilter")) $("userStatusFilter").value =
+      target === "users-active" ? "active" :
+      target === "users-deactivated" ? "deactivated" : "";
+    if(window.renderUsers) renderUsers();
+  }
+  if(target.indexOf("payments") === 0){
+    if($("paymentSearch")) $("paymentSearch").value = "";
+    if($("paymentStatusFilter")) $("paymentStatusFilter").value =
+      target === "payments-pending" ? "pending" :
+      target === "payments-approved" ? "approved" : "";
+    if(window.renderPayments) renderPayments();
+  }
+  var nav = document.querySelector('#cxAdminModal [data-admin="' + pane + '"]');
+  if(nav) nav.click(); else switchAdmin(pane);
+}
 function renderStats(){
-  $("stUsers").textContent = state.users.length;
-  $("stActive").textContent = state.users.filter(function(u){ return u.is_active; }).length;
-  $("stPending").textContent = state.payments.filter(function(p){ return p.status === "pending"; }).length;
-  $("stEdits").textContent = state.users.reduce(function(a,u){ return a + (u.edits_used||0); }, 0) * 10;
-  $("stTodayUsers").textContent =
-    state.users.filter(function(u){ return isToday(u.created_at); }).length;
-  $("stTodayEdits").textContent =
-    state.todayEdits == null ? "\u2013" : state.todayEdits;
-  $("stTodayPayments").textContent =
-    state.payments.filter(function(p){ return isToday(p.created_at); }).length;
-  $("stTodayPending").textContent =
-    state.payments.filter(function(p){ return p.status === "pending" && isToday(p.created_at); }).length;
+  var users = state.users || [], payments = state.payments || [];
+  function payStatus(p){
+    var st = String((p && p.status) || "").trim().toLowerCase();
+    return st === "approved" || st === "rejected" ? st : "pending";
+  }
+  function sum(list){ return list.reduce(function(a,p){ return a + (Number(p.amount_inr) || 0); }, 0); }
+  var active = users.filter(function(u){ return u.is_active; });
+  var admins = users.filter(function(u){
+    return typeof userIsAdmin === "function" ? userIsAdmin(u) :
+      String(u.role || "").trim().toLowerCase() === "admin";
+  });
+  var pending = payments.filter(function(p){ return payStatus(p) === "pending"; });
+  var approved = payments.filter(function(p){ return payStatus(p) === "approved"; });
+  var todayPayments = payments.filter(function(p){ return isToday(p.created_at); });
+  var todayPending = pending.filter(function(p){ return isToday(p.created_at); });
+  function set(id, v){ var el = $(id); if(el) el.textContent = v; }
+  set("stUsers", users.length);
+  set("stActive", active.length);
+  set("stDeactivated", users.length - active.length);
+  set("stAdminsSub", admins.length + (admins.length === 1 ? " admin" : " admins"));
+  set("stPending", pending.length);
+  set("stPendingAmount", overviewMoney(sum(pending)) + " waiting");
+  set("stRevenue", overviewMoney(sum(approved)));
+  set("stApprovedSub", approved.length + (approved.length === 1 ? " approved payment" : " approved payments"));
+  set("stEdits", users.reduce(function(a,u){ return a + (u.edits_used||0); }, 0) * 10);
+  set("stTodayUsers", users.filter(function(u){ return isToday(u.created_at); }).length);
+  set("stTodayEdits", state.todayEdits == null ? "\u2013" : state.todayEdits);
+  set("stTodayPayments", todayPayments.length);
+  set("stTodayPaymentsAmount", overviewMoney(sum(todayPayments)) + " requested today");
+  set("stTodayPending", todayPending.length);
+  set("stTodayPendingAmount", overviewMoney(sum(todayPending)) + " waiting");
 }
 function loadTodayEdits(){
   /* Creations today come from edit_logs (one row per photo / video).
@@ -11174,6 +11250,11 @@ $("userSearch").addEventListener("input", debounce(renderUsers, 140));
 $("userRoleFilter").addEventListener("change", renderUsers);
 $("userStatusFilter").addEventListener("change", renderUsers);
 $("exportUsersBtn").addEventListener("click", exportUsersCsv);
+document.querySelectorAll("[data-overview-go]").forEach(function(b){
+  b.addEventListener("click", function(){ goOverview(b.getAttribute("data-overview-go")); });
+});
+if($("refreshOverviewBtn")) $("refreshOverviewBtn").addEventListener("click", function(){ loadAdmin(true); });
+if($("overviewRetryBtn")) $("overviewRetryBtn").addEventListener("click", function(){ loadAdmin(true); });
 $("paymentSearch").addEventListener("input", debounce(renderPayments, 140));
 $("paymentStatusFilter").addEventListener("change", renderPayments);
 $("savePlanBtn").addEventListener("click", savePlan);
@@ -17227,6 +17308,19 @@ window.__cxPdf={parsePages:parsePages};
 #cxAdminModal .cx-acct-card>h2{display:none}
 #cxAdminModal .cx-acct-card h3{font-size:16px;line-height:24px;font-weight:600}
 #cxAdminModal .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+#cxAdminModal #admin-overview{padding:20px}
+#cxAdminModal .overview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#cxAdminModal .overview-updated{margin:0;color:var(--muted)}
+#cxAdminModal .overview-toolbar .btn,#cxAdminModal .overview-actions .btn,#cxAdminModal #overviewRetryBtn{min-height:40px;padding:9px 16px;box-sizing:border-box}
+#cxAdminModal .overview-toolbar .btn:disabled{opacity:.55;cursor:not-allowed}
+#cxAdminModal button.stat{font:inherit;color:inherit;text-align:left;width:100%}
+#cxAdminModal .stat .n,#cxAdminModal .stat .l,#cxAdminModal .stat .stat-sub{display:block}
+#cxAdminModal .stat-sub{margin-top:5px;color:var(--muted);font-size:12px;line-height:16px}
+#cxAdminModal .stat-link{cursor:pointer;transition:border-color .18s ease,transform .18s ease}
+#cxAdminModal .stat-link:hover{border-color:#00a884}
+#cxAdminModal .stat-link:focus-visible{outline:2px solid #00a884;outline-offset:2px}
+#cxAdminModal .overview-actions{display:flex;gap:10px;flex-wrap:wrap}
+#cxAdminModal #overviewRetryBtn{margin-top:4px}
 #cxAdminModal input,#cxAdminModal select,#cxAdminModal textarea{background:#fff!important;border:1px solid #d8dde3!important;border-radius:12px!important;color:#101014!important;box-shadow:none!important;transition:border-color .18s ease,box-shadow .18s ease!important;outline:none!important}
 #cxAdminModal input:hover,#cxAdminModal select:hover,#cxAdminModal textarea:hover{border-color:#b9c2cb!important}
 #cxAdminModal input:focus,#cxAdminModal select:focus,#cxAdminModal textarea:focus{border-color:#00a884!important;box-shadow:0 0 0 1px #00a884!important}
@@ -17379,6 +17473,12 @@ html[data-theme="dark"] #cxAdminModal #liveLogs .log-slow{color:#fcd34d}
  #cxAdminModal .logs-toolbar input,#cxAdminModal .logs-toolbar select{flex:1 1 100%}
  #cxAdminModal .logs-toolbar .btn{flex:1 1 130px}
  #cxAdminModal #liveLogs{max-height:420px;font-size:12px}
+ #cxAdminModal #admin-overview{padding:14px}
+ #cxAdminModal .overview-stats{grid-template-columns:1fr 1fr;gap:10px}
+ #cxAdminModal .overview-toolbar{align-items:stretch}
+ #cxAdminModal .overview-updated{flex:1 1 100%}
+ #cxAdminModal .overview-toolbar .btn{flex:1 1 100%}
+ #cxAdminModal .overview-actions .btn{flex:1 1 100%}
 }
 @media(prefers-reduced-motion:reduce){#cxAdminModal input,#cxAdminModal select,#cxAdminModal textarea{transition:none!important}}
 </style>
