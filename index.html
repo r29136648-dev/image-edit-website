@@ -13119,6 +13119,38 @@ html[data-theme="dark"] .cx-sum-form textarea{background:#171b1f!important;
 .cx-sum-msg.hidden{display:none!important}
 /* Prompt generator dialog: exact ChatX header/form classes, same shell */
 .cx-tool-modal.cx-sum .cx-tool-close svg{width:16px;height:16px;display:block;margin:auto}
+/* QR Code Generator dialog: wider, two-column (fields | preview) */
+.cx-tool-modal.cx-sum.cx-qr .cx-tool-card{width:min(96vw,64rem)}
+.cx-qr-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+@media(max-width:760px){.cx-qr-grid{grid-template-columns:minmax(0,1fr)}}
+.cx-qr-form input[type=text],.cx-qr-form input[type=url],.cx-qr-form input[type=email],
+.cx-qr-form input[type=tel],.cx-qr-form input[type=password]{
+ width:100%!important;box-sizing:border-box;padding:8px 12px!important;
+ border:1px solid #d8dde3!important;border-radius:12px!important;background:#fff!important;
+ color:#111!important;font:400 14px inherit!important;margin:0 0 12px;
+ transition:border-color .18s ease,box-shadow .18s ease}
+html[data-theme="dark"] .cx-qr-form input[type=text],html[data-theme="dark"] .cx-qr-form input[type=url],
+html[data-theme="dark"] .cx-qr-form input[type=email],html[data-theme="dark"] .cx-qr-form input[type=tel],
+html[data-theme="dark"] .cx-qr-form input[type=password]{
+ background:#171b1f!important;color:#f2f4f6!important;border-color:#333a41!important}
+.cx-qr-form input:focus{border-color:#00a884!important;
+ box-shadow:0 0 0 1px #00a884!important;outline:none!important}
+.cx-qr-form textarea{margin:0 0 12px}
+.cx-qr-form .cx-qr-two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:520px){.cx-qr-form .cx-qr-two{grid-template-columns:1fr}}
+.cx-qr-form label.cx-qr-check{display:flex;align-items:center;gap:8px;font-weight:400;
+ font-size:13px;color:var(--muted);margin:0 0 12px;cursor:pointer}
+.cx-qr-section.hidden{display:none!important}
+.cx-qr-preview{border:1px dashed var(--line);border-radius:16px;min-height:300px;
+ display:grid;place-items:center;text-align:center;padding:16px;color:var(--muted);font-size:13px}
+.cx-qr-preview img{width:256px;height:256px;max-width:100%;border-radius:8px;background:#fff}
+.cx-qr-side .cx-qr-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cx-qr-side .cx-qr-actions.hidden{display:none!important}
+.cx-qr-dl{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;
+ padding:8px 16px;background:#111;color:#fff;font:500 14px inherit;cursor:pointer;text-decoration:none}
+.cx-qr-chat{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
+ border-radius:8px;padding:8px 16px;background:transparent;color:var(--ink);
+ font:500 14px inherit;cursor:pointer}
 /* Attachment chip above composer: ChatX file chip */
 .attach-chips{margin:0 0 16px!important;gap:8px!important}
 .attach-chip{gap:8px!important;background:rgba(0,168,132,.1)!important;border:0!important;
@@ -13154,9 +13186,9 @@ var modal=document.getElementById("cxToolModal"),title=document.getElementById("
  desc=document.getElementById("cxToolDesc"),body=document.getElementById("cxToolBody");
 if(!modal)return;
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function open(t,d,html){modal.classList.remove("cx-sum");resetHead();title.textContent=t;desc.textContent=d||"";body.innerHTML=html;modal.classList.remove("hidden");
+function open(t,d,html){modal.classList.remove("cx-sum");modal.classList.remove("cx-qr");resetHead();title.textContent=t;desc.textContent=d||"";body.innerHTML=html;modal.classList.remove("hidden");
  var f=body.querySelector("textarea,input,select");if(f)setTimeout(function(){f.focus();},0);}
-function close(){modal.classList.add("hidden");modal.classList.remove("cx-sum");body.innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();}
+function close(){modal.classList.add("hidden");modal.classList.remove("cx-sum");modal.classList.remove("cx-qr");body.innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();}
 var closeBtn=document.getElementById("cxToolClose");
 closeBtn.addEventListener("click",close);
 function resetHead(){title.className="";closeBtn.className="cx-tool-close";
@@ -13527,17 +13559,209 @@ function hashtagTool(){
   },60);
  });}
 
-/* ---- QR ---- */
-function qrTool(){open("QR Code Generator","Create a QR code for a link or text.",
- '<label>Link or text</label><input type="text" id="ctText" placeholder="https://example.com">'
- +'<div class="cx-tool-row"><button class="cx-tool-btn" id="ctRun" type="button">Generate QR</button>'
- +'<a class="cx-tool-btn alt hidden" id="ctDl" download="pixora-qr.png" style="text-decoration:none">Download</a></div>'
- +'<div class="cx-tool-out" id="ctOut"></div>');
- $("ctRun").addEventListener("click",function(){var v=$("ctText").value.trim();
-  if(!v){$("ctOut").textContent="Please enter a link or text.";return;}
-  var url="https://api.qrserver.com/v1/create-qr-code/?size=512x512&margin=16&data="+encodeURIComponent(v);
-  $("ctOut").innerHTML='<img alt="QR code" src="'+url+'" width="256" height="256">';
-  var dl=$("ctDl");dl.href=url;dl.classList.remove("hidden");});}
+/* ---- QR Code Generator: ChatX dialog, wider two-column.
+   The code is created on the device (qrcode-generator library from CDN,
+   same pattern as pdf.js); no QR service ever sees the content. ---- */
+function qrEscapeWifi(v){return String(v||"").replace(/([\\;,:"])/g,"\\$1");}
+function qrPayload(type,f){
+ if(type==="link"){
+   var url=String(f.link||"").trim();
+   if(!url)return {error:"Please enter a link first.",focus:"cxQrLink"};
+   if(/\s/.test(url))return {error:"A link cannot contain spaces.",focus:"cxQrLink"};
+   if(!/^[a-z][a-z0-9+.-]*:/i.test(url))url="https://"+url;
+   return {data:url,label:"Link"};}
+ if(type==="text"){
+   var text=String(f.text||"").trim();
+   if(!text)return {error:"Please enter some text first.",focus:"cxQrText"};
+   return {data:text,label:"Free text"};}
+ if(type==="wifi"){
+   var ssid=String(f.ssid||"").trim();
+   if(!ssid)return {error:"Please enter the network name (SSID) first.",focus:"cxQrSsid"};
+   var sec=f.security||"WPA";
+   if(sec!=="nopass"&&!f.password)
+     return {error:"Please enter the Wi-Fi password, or choose Open.",focus:"cxQrWifiPass"};
+   var data="WIFI:T:"+sec+";S:"+qrEscapeWifi(ssid)+";";
+   if(sec!=="nopass")data+="P:"+qrEscapeWifi(f.password)+";";
+   if(f.hidden)data+="H:true;";
+   return {data:data+";",label:"Wi-Fi"};}
+ var first=String(f.first||"").trim(),last=String(f.last||"").trim(),
+     phone=String(f.phone||"").trim(),email=String(f.email||"").trim(),
+     company=String(f.company||"").trim(),website=String(f.website||"").trim();
+ if(!first&&!last&&!phone&&!email)
+   return {error:"Please enter at least a name, phone or email.",focus:"cxQrFirst"};
+ var lines=["BEGIN:VCARD","VERSION:3.0",
+   "N:"+last+";"+first+";;;","FN:"+((first+" "+last).trim()||phone||email)];
+ if(company)lines.push("ORG:"+company);
+ if(phone)lines.push("TEL;TYPE=CELL:"+phone);
+ if(email)lines.push("EMAIL:"+email);
+ if(website)lines.push("URL:"+website);
+ lines.push("END:VCARD");
+ return {data:lines.join("\n"),label:"vCard"};}
+function qrLoadLib(){
+ if(window.qrcode)return Promise.resolve(window.qrcode);
+ return new Promise(function(resolve,reject){
+  var sc=document.createElement("script");
+  sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+  sc.onload=function(){if(window.qrcode)resolve(window.qrcode);
+    else reject(new Error("QR library could not load. Check internet and try again."));};
+  sc.onerror=function(){reject(new Error("QR library could not load. Check internet and try again."));};
+  document.head.appendChild(sc);});}
+function qrRenderPng(lib,data,size){
+ if(lib.stringToBytesFuncs&&lib.stringToBytesFuncs["UTF-8"])
+   lib.stringToBytes=lib.stringToBytesFuncs["UTF-8"];
+ var qr=lib(0,"M");qr.addData(data,"Byte");qr.make();
+ var count=qr.getModuleCount(),margin=4,total=count+margin*2;
+ var scale=Math.max(1,Math.floor(size/total));
+ var drawn=scale*total,offset=Math.floor((size-drawn)/2);
+ var cv=document.createElement("canvas");cv.width=size;cv.height=size;
+ var cx=cv.getContext("2d");
+ cx.fillStyle="#fff";cx.fillRect(0,0,size,size);
+ cx.fillStyle="#000";
+ for(var r=0;r<count;r++)for(var c=0;c<count;c++)
+   if(qr.isDark(r,c))
+     cx.fillRect(offset+(c+margin)*scale,offset+(r+margin)*scale,scale,scale);
+ return cv.toDataURL("image/png");}
+function qrTool(){
+ modal.classList.add("cx-sum");modal.classList.add("cx-qr");
+ title.className="flex items-center gap-2 text-lg font-semibold";
+ title.innerHTML='<span class="size-5 text-muted [&>svg]:size-5 cx-sum-ic"><svg class="size-4" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg></span>QR Code Generator';
+ closeBtn.className="icon-btn cx-tool-close";
+ closeBtn.setAttribute("aria-label","Cancel");
+ closeBtn.innerHTML='<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+ desc.textContent="";
+ body.innerHTML='<div class="p-2 [&>[data-tool-ui]]:max-w-none [&>[data-tool-ui]]:border-0 [&>[data-tool-ui]]:shadow-none" data-tool-mount>'
+  +'<form class="card p-5 cx-sum-form cx-qr-form" id="cxQrForm" novalidate data-tool-ui="qr" data-tool="qr-code-generator" data-chat="1" data-track="qr-code-generator">'
+  +'<div class="cx-qr-grid"><div class="cx-qr-fields">'
+  +'<label class="label" for="cxQrContent">Content</label>'
+  +'<div class="cx-sum-opts" style="margin:0 0 16px" data-tool-options>'
+  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Content</span>'
+  +'<select id="cxQrContent" name="tool_options[content]" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" data-tool-opt="content" aria-label="Content">'
+  +'<option value="link" selected>Link</option><option value="text">Free text</option>'
+  +'<option value="wifi">WiFi</option><option value="vcard">vCard</option></select></label>'
+  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Size</span>'
+  +'<select id="cxQrSize" name="tool_options[size]" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" data-tool-opt="size" aria-label="Size">'
+  +'<option value="256">256 \u00d7 256</option><option value="512" selected>512 \u00d7 512</option>'
+  +'<option value="1024">1024 \u00d7 1024</option><option value="2048">2048 \u00d7 2048</option></select></label>'
+  +'</div>'
+  +'<div class="cx-qr-section" data-qr-section="link">'
+  +'<label class="label" for="cxQrLink">Link</label>'
+  +'<input id="cxQrLink" type="url" data-tool-prompt placeholder="https://example.com" autocomplete="off"></div>'
+  +'<div class="cx-qr-section hidden" data-qr-section="text">'
+  +'<label class="label" for="cxQrText">Free text</label>'
+  +'<textarea id="cxQrText" rows="4" class="input" maxlength="2000" placeholder="Type any text\u2026"></textarea></div>'
+  +'<div class="cx-qr-section hidden" data-qr-section="wifi">'
+  +'<label class="label" for="cxQrSsid">Network name (SSID)</label>'
+  +'<input id="cxQrSsid" type="text" placeholder="My Wi-Fi" autocomplete="off">'
+  +'<label class="label" for="cxQrWifiPass">Password</label>'
+  +'<input id="cxQrWifiPass" type="password" placeholder="Wi-Fi password" autocomplete="off">'
+  +'<div class="cx-sum-opts" style="margin:0 0 12px"><label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Security</span>'
+  +'<select id="cxQrSecurity" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" data-tool-opt="security" aria-label="Security">'
+  +'<option value="WPA" selected>WPA/WPA2</option><option value="WEP">WEP</option>'
+  +'<option value="nopass">Open (no password)</option></select></label></div>'
+  +'<label class="cx-qr-check"><input type="checkbox" id="cxQrHidden"> Hidden network</label></div>'
+  +'<div class="cx-qr-section hidden" data-qr-section="vcard">'
+  +'<div class="cx-qr-two"><div><label class="label" for="cxQrFirst">First name</label>'
+  +'<input id="cxQrFirst" type="text" placeholder="Rajesh" autocomplete="off"></div>'
+  +'<div><label class="label" for="cxQrLast">Last name</label>'
+  +'<input id="cxQrLast" type="text" placeholder="Bandaru" autocomplete="off"></div></div>'
+  +'<div class="cx-qr-two"><div><label class="label" for="cxQrPhone">Phone</label>'
+  +'<input id="cxQrPhone" type="tel" placeholder="+91 98765 43210" autocomplete="off"></div>'
+  +'<div><label class="label" for="cxQrEmail">Email</label>'
+  +'<input id="cxQrEmail" type="email" placeholder="name@example.com" autocomplete="off"></div></div>'
+  +'<div class="cx-qr-two"><div><label class="label" for="cxQrCompany">Company</label>'
+  +'<input id="cxQrCompany" type="text" placeholder="Company" autocomplete="off"></div>'
+  +'<div><label class="label" for="cxQrWebsite">Website</label>'
+  +'<input id="cxQrWebsite" type="url" placeholder="https://example.com" autocomplete="off"></div></div></div>'
+  +'<p class="cx-sum-note">The content sits directly in the code, so it never expires. '
+  +'Pixora creates the code on your device and cannot track scans. '
+  +'Anyone who scans a Wi-Fi code can read its password \u2014 test the code with your phone before printing.</p>'
+  +'<div class="mt-4 flex items-center gap-3 cx-sum-actions">'
+  +'<button class="btn-brand cx-sum-start" data-tool-run>'
+  +'<svg class="size-4" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Generate QR</button>'
+  +'<span class="hidden text-sm text-muted cx-sum-status" data-tool-status role="status"></span>'
+  +'</div>'
+  +'<p class="mt-3 hidden text-sm cx-sum-msg" data-tool-msg role="alert"></p>'
+  +'</div>'
+  +'<div class="cx-qr-side"><div class="cx-qr-preview" id="cxQrPreview">'
+  +'<span id="cxQrPlaceholder">Your QR code will appear here</span>'
+  +'<img id="cxQrImg" class="hidden" alt="QR code"></div>'
+  +'<div class="cx-qr-actions hidden" id="cxQrActions">'
+  +'<a class="cx-qr-dl" id="cxQrDownload" download="pixora-qr.png">Download PNG</a>'
+  +'<button class="cx-qr-chat" id="cxQrToChat" type="button">Add to chat</button>'
+  +'</div></div>'
+  +'</div></form></div>';
+ modal.classList.remove("hidden");
+ var form=$("cxQrForm"),contentSel=$("cxQrContent"),sizeSel=$("cxQrSize"),
+     startBtn=form.querySelector("[data-tool-run]"),
+     status=form.querySelector("[data-tool-status]"),
+     msgEl=form.querySelector("[data-tool-msg]"),
+     img=$("cxQrImg"),placeholder=$("cxQrPlaceholder"),
+     actions=$("cxQrActions"),dl=$("cxQrDownload");
+ var result=null;
+ setTimeout(function(){$("cxQrLink").focus();},0);
+ function showMsg(t){msgEl.textContent=t||"";msgEl.classList.toggle("hidden",!t);}
+ function showSection(){
+  form.querySelectorAll("[data-qr-section]").forEach(function(sec){
+   sec.classList.toggle("hidden",sec.getAttribute("data-qr-section")!==contentSel.value);});
+  showMsg("");}
+ contentSel.addEventListener("change",function(){
+  showSection();
+  var first=form.querySelector('[data-qr-section="'+contentSel.value+'"] input,'+
+   '[data-qr-section="'+contentSel.value+'"] textarea');
+  if(first)first.focus();});
+ $("cxQrSecurity").addEventListener("change",function(){
+  $("cxQrWifiPass").disabled=this.value==="nopass";});
+ form.addEventListener("submit",function(e){
+  e.preventDefault();showMsg("");
+  var payload=qrPayload(contentSel.value,{
+   link:$("cxQrLink").value,text:$("cxQrText").value,
+   ssid:$("cxQrSsid").value,password:$("cxQrWifiPass").value,
+   security:$("cxQrSecurity").value,hidden:$("cxQrHidden").checked,
+   first:$("cxQrFirst").value,last:$("cxQrLast").value,
+   phone:$("cxQrPhone").value,email:$("cxQrEmail").value,
+   company:$("cxQrCompany").value,website:$("cxQrWebsite").value});
+  if(payload.error){showMsg(payload.error);
+   var f=$(payload.focus);if(f)f.focus();return;}
+  if(payload.data.length>2000){
+   showMsg("Content is too long for a QR code (max 2,000 characters).");return;}
+  var size=parseInt(sizeSel.value,10)||512;
+  startBtn.disabled=true;
+  status.textContent="Generating\u2026";status.classList.remove("hidden");
+  qrLoadLib().then(function(lib){
+   var dataUrl;
+   try{dataUrl=qrRenderPng(lib,payload.data,size);}
+   catch(err){throw new Error("This content is too long for a QR code. Shorten it and try again.");}
+   result={dataUrl:dataUrl,size:size,label:payload.label};
+   img.src=dataUrl;img.classList.remove("hidden");
+   placeholder.classList.add("hidden");
+   dl.href=dataUrl;dl.download="pixora-qr-"+size+".png";
+   actions.classList.remove("hidden");
+   status.textContent=size+" \u00d7 "+size+" PNG, created on your device.";
+  }).catch(function(err){
+   status.classList.add("hidden");
+   showMsg((err&&err.message)||"Could not create the QR code.");
+  }).then(function(){startBtn.disabled=false;});
+ });
+ $("cxQrToChat").addEventListener("click",function(){
+  if(!result)return;
+  var dataUrl=result.dataUrl,size=result.size,label=result.label;
+  close();
+  if(window.switchView)window.switchView("chat");
+  setTimeout(function(){
+   if(!window.state||!window.ensureChat)return;
+   var c=ensureChat();
+   if(!c.messages.length)c.title="QR Code Generator";
+   c.messages.push({role:"user",
+     content:"QR code ("+label+", "+size+" \u00d7 "+size+")",
+     attachments:[{kind:"image",name:"pixora-qr-"+size+".png",
+       size:Math.round(dataUrl.length*3/4),uri:dataUrl}],
+     images:[dataUrl]});
+   state.chat=c.messages;
+   if(window.saveChatToDb)saveChatToDb(c);
+   if(window.renderChat)renderChat();
+   if(window.renderChatHistory)renderChatHistory();
+  },60);
+ });}
 
 /* ---- Password ---- */
 function passwordTool(){open("Password generator","Strong random password, generated on your device.",
