@@ -13170,8 +13170,6 @@ function runChat(prompt){close();if(window.switchView)switchView("chat");
 
 /* ---- AI prompt tools (run in Pixora Chat) ---- */
 var PROMPTS={
- hashtags:{t:"Hashtag Generator",d:"Generate hashtags for a post with AI Chat.",ph:"Describe your post or paste its caption",
-   make:function(v){return "Generate 20 relevant hashtags for this post. Give only the hashtags:\n\n"+v;}},
  describe:{t:"AI Image Describer",d:"Attach a photo in Chat and AI will describe it.",attach:true,
    make:function(){return "Please describe the attached photo in detail: people, clothes, background, colors and mood.";}},
  imgprompt:{t:"Image to Prompt Generator",d:"Attach a photo in Chat and AI will write a prompt for it.",attach:true,
@@ -13452,6 +13450,83 @@ function promptGenTool(){
   },60);
  });}
 
+/* ---- Hashtag Generator: exact ChatX dialog HTML/classes.
+   Start creates a new chat: user message is their text/idea, platform
+   instruction goes only to the AI payload. Defaults reset every open. ---- */
+var HASHTAG_PLATFORMS=[
+ ["instagram","Instagram","20 to 30"],
+ ["tiktok","TikTok","4 to 6"],
+ ["x","X","1 to 3"],
+ ["linkedin","LinkedIn","3 to 5"],
+ ["youtube","YouTube","3 to 5"],
+ ["facebook","Facebook","5 to 10"],
+ ["pinterest","Pinterest","5 to 10"]];
+function hashtagTool(){
+ modal.classList.add("cx-sum");
+ title.className="flex items-center gap-2 text-lg font-semibold";
+ title.innerHTML='<span class="size-5 text-muted [&>svg]:size-5 cx-sum-ic"><svg class="size-4" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg></span>Hashtag Generator';
+ closeBtn.className="icon-btn cx-tool-close";
+ closeBtn.setAttribute("aria-label","Cancel");
+ closeBtn.innerHTML='<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+ desc.textContent="";
+ body.innerHTML='<div class="p-2 [&>[data-tool-ui]]:max-w-none [&>[data-tool-ui]]:border-0 [&>[data-tool-ui]]:shadow-none" data-tool-mount>'
+  +'<form class="card p-5 cx-sum-form" id="cxHtForm" novalidate data-tool-ui="prompt" data-tool="hashtag-generator" data-chat="1" data-track="hashtag-generator">'
+  +'<label class="label" for="tool-idea">Your text or idea</label>'
+  +'<textarea id="tool-idea" rows="4" class="input" required maxlength="20000" data-tool-prompt placeholder="Describe your post in a few sentences or paste the finished post text."></textarea>'
+  +'<div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-4 cx-sum-opts" data-tool-options>'
+  +'<label class="inline-flex max-w-full items-center gap-1.5 text-xs text-muted"><span>Platform</span>'
+  +'<select name="tool_options[platform]" class="min-w-0 max-w-full rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink" data-tool-opt="platform" aria-label="Platform">'
+  +HASHTAG_PLATFORMS.map(function(p,i){
+     return '<option value="'+p[0]+'"'+(i===0?" selected":"")+'>'+p[1]+'</option>';}).join("")
+  +'</select></label>'
+  +'</div>'
+  +'<div class="mt-4 flex items-center gap-3 cx-sum-actions">'
+  +'<button class="btn-brand cx-sum-start" data-tool-run>'
+  +'<svg class="size-4" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Start</button>'
+  +'<span class="hidden text-sm text-muted cx-sum-status" data-tool-status role="status"></span>'
+  +'</div>'
+  +'<p class="mt-3 hidden text-sm cx-sum-msg" data-tool-msg role="alert"></p>'
+  +'</form></div>';
+ modal.classList.remove("hidden");
+ var form=$("cxHtForm"),idea=$("tool-idea"),
+     platformSel=form.querySelector('[data-tool-opt="platform"]'),
+     startBtn=form.querySelector("[data-tool-run]"),
+     status=form.querySelector("[data-tool-status]"),
+     msgEl=form.querySelector("[data-tool-msg]");
+ setTimeout(function(){idea.focus();},0);
+ function showMsg(t){msgEl.textContent=t||"";msgEl.classList.toggle("hidden",!t);}
+ idea.addEventListener("input",function(){showMsg("");});
+ form.addEventListener("submit",function(e){
+  e.preventDefault();showMsg("");
+  var v=idea.value.trim();
+  if(!v){showMsg("Please enter your text or idea first.");idea.focus();return;}
+  if(window.state&&state.chatBusy){
+   showMsg("A reply is still generating. Wait for it to finish, then press Start.");
+   return;}
+  var p=HASHTAG_PLATFORMS.filter(function(x){return x[0]===platformSel.value;})[0]
+        ||HASHTAG_PLATFORMS[0];
+  var instruction="[Hashtag Generator tool: Generate hashtags for "+p[1]+
+   " from the user's text or idea below. Give "+p[2]+" hashtags, the number "+
+   "usual for "+p[1]+", mixed from broad, medium and niche tags that fit "+
+   "the topic, place, style and audience. Reply first with one ready-to-copy "+
+   "line of hashtags only, each starting with # and containing no spaces or "+
+   "special characters; capitalize each word in multi-word tags. "+
+   "If you give more than eight hashtags, add a short breakdown below the "+
+   "line into broad, medium and niche. Write the hashtags in the same "+
+   "language as the user's input, adding common English tags where they are "+
+   "usual on "+p[1]+". Do not state hashtag usage figures.]";
+  startBtn.disabled=true;
+  status.textContent="Starting\u2026";status.classList.remove("hidden");
+  close();
+  if(window.switchView)window.switchView("chat");
+  setTimeout(function(){
+   if(window.newChat)window.newChat();
+   window.cxOneShotInstruction=instruction;
+   if(window.sendChat)window.sendChat(v);
+   window.cxOneShotInstruction="";
+  },60);
+ });}
+
 /* ---- QR ---- */
 function qrTool(){open("QR Code Generator","Create a QR code for a link or text.",
  '<label>Link or text</label><input type="text" id="ctText" placeholder="https://example.com">'
@@ -13589,6 +13664,7 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
   if(id==="paraphrase"){if(window.cxStartParaphrase)window.cxStartParaphrase();return;}
   if(id==="summarize"){summarizerTool();return;}
   if(id==="promptgen"){promptGenTool();return;}
+  if(id==="hashtags"){hashtagTool();return;}
   if(PROMPTS[id])promptTool(id);
   else if(IMG[id])imageTool(id);
   else if(TOOLS[id])TOOLS[id]();});});
