@@ -3625,6 +3625,18 @@ body.cx-side-collapsed .cx-side-head{flex-direction:column!important;height:auto
 </style><style>/* side menu white background (ChatX light) */
 html[data-theme="light"]{--cx-side:#ffffff}
 html[data-theme="light"] .app-side{background:#ffffff!important}
+</style><style>/* ChatX sidebar footer: ONE row — avatar+name left, globe+theme right */
+.app-side .side-foot{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;gap:8px!important;padding:6px 12px!important}
+.app-side .side-profile{display:flex!important;flex:1 1 auto!important;min-width:0!important;
+ align-items:center!important;gap:10px!important;padding:6px 8px!important}
+.app-side .side-who{flex:1 1 auto!important;min-width:0!important}
+.app-side .side-name{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.app-side .side-foot-row{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;gap:2px!important;flex:0 0 auto!important;margin:0!important}
+.app-side .side-foot-row .theme-btn span{display:none!important}
+body.cx-side-collapsed .app-side .side-foot{flex-direction:column!important}
+body.cx-side-collapsed .app-side .side-foot-row{flex-direction:column!important}
 </style></head>
 <body>
 <div class="wrap">
