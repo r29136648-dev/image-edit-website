@@ -13042,6 +13042,70 @@ html[data-theme="dark"] .cx-tool-card input[type=number],html[data-theme="dark"]
 .cx-tool-stats div{background:var(--cx-row);border-radius:12px;padding:12px}
 .cx-tool-stats b{display:block;font-size:20px;color:var(--ink)}
 .cx-tool-stats span{font-size:12px;color:var(--muted)}
+/* AI summarizer dialog: ChatX exact metrics (46rem, header, p-2/p-5 form) */
+.cx-tool-modal.cx-sum .cx-tool-card{width:min(94vw,46rem);max-height:92vh;padding:0;
+ border-radius:16px;overflow-y:auto}
+.cx-tool-modal.cx-sum .cx-tool-head{gap:12px;border-bottom:1px solid var(--line);
+ padding:12px 20px;margin:0}
+.cx-tool-modal.cx-sum .cx-tool-head h2{display:flex;align-items:center;gap:8px;
+ font-size:18px;font-weight:600}
+.cx-tool-modal.cx-sum .cx-tool-head h2 .cx-sum-ic{width:20px;height:20px;color:var(--muted);
+ display:inline-flex;flex:none}
+.cx-tool-modal.cx-sum .cx-tool-head h2 .cx-sum-ic svg{width:20px;height:20px}
+.cx-tool-modal.cx-sum .cx-tool-close{width:36px;height:36px;font-size:22px;border-radius:8px}
+.cx-tool-modal.cx-sum .cx-tool-desc{display:none}
+.cx-tool-modal.cx-sum #cxToolBody{padding:8px}
+.cx-sum-form{padding:20px}
+.cx-sum-form label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.cx-sum-file-row{display:flex;align-items:center;gap:8px}
+.cx-sum-file-row input[type=file]{flex:1;min-width:0;width:auto!important;box-sizing:border-box;
+ padding:8px 12px!important;border:1px solid #d8dde3!important;border-radius:12px!important;
+ background:#fff!important;color:#111!important;font:400 14px inherit!important;
+ transition:border-color .18s ease,box-shadow .18s ease}
+html[data-theme="dark"] .cx-sum-file-row input[type=file]{background:#171b1f!important;
+ color:#f2f4f6!important;border-color:#333a41!important}
+.cx-sum-file-row input[type=file]:focus{border-color:#00a884!important;
+ box-shadow:0 0 0 1px #00a884!important;outline:none!important}
+.cx-sum-clear{width:24px;height:24px;flex:none;border:0;border-radius:50%;cursor:pointer;
+ display:grid;place-items:center;background:#fff;color:#00a884;font-size:15px;line-height:1;
+ box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.cx-sum-clear:hover{background:rgba(0,0,0,.08)}
+.cx-sum-clear.hidden{display:none!important}
+.cx-sum-note{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.cx-sum-opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
+.cx-sum-opts label{display:inline-flex;max-width:100%;align-items:center;gap:6px;
+ font-size:12px;font-weight:400;color:var(--muted);margin:0}
+.cx-sum-opts select{width:auto!important;max-width:100%;padding:4px 8px!important;
+ border-radius:8px!important;font-size:12px!important;font-weight:500!important}
+.cx-sum-q{margin-top:16px}
+.cx-sum-actions{display:flex;align-items:center;gap:12px;margin-top:16px}
+.cx-sum-start{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;
+ padding:10px 18px;background:#00a884;color:#fff;font:600 14px inherit;cursor:pointer}
+.cx-sum-start:hover{background:#009473}
+.cx-sum-start:disabled{opacity:.5;cursor:default}
+.cx-sum-start svg{width:16px;height:16px}
+.cx-sum-status{font-size:14px;color:var(--muted)}
+.cx-sum-status.hidden{display:none!important}
+.cx-sum-msg{margin:12px 0 0;font-size:14px;color:#e11d48}
+.cx-sum-msg.hidden{display:none!important}
+/* Attachment chip above composer: ChatX file chip */
+.attach-chips{margin:0 0 16px!important;gap:8px!important}
+.attach-chip{gap:8px!important;background:rgba(0,168,132,.1)!important;border:0!important;
+ border-radius:12px!important;padding:6px 6px 6px 10px!important;box-shadow:none!important;
+ animation:none!important}
+html[data-theme="light"] .attach-chip{background:rgba(0,168,132,.1)!important;
+ border:0!important;box-shadow:none!important}
+.attach-chip img{width:36px!important;height:36px!important;border-radius:8px!important}
+.attach-chip .fic{width:16px!important;height:16px!important;background:transparent!important;
+ color:#00a884;flex:0 0 16px!important}
+.attach-chip .fic svg{width:16px!important;height:16px!important}
+.attach-chip .meta{display:flex;flex-direction:column;line-height:1.25;max-width:16rem}
+.attach-chip .nm{font-size:14px!important;font-weight:500!important;max-width:16rem!important}
+.attach-chip .sz{font-size:12px!important;max-width:16rem!important}
+.attach-chip .rm{width:24px!important;height:24px!important;background:#fff!important;
+ color:#00a884!important;font-size:15px!important;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.attach-chip .rm:hover{background:rgba(0,0,0,.08)!important}
+html[data-theme="dark"] .attach-chip .rm{background:rgba(255,255,255,.1)!important;color:#2dd4bf!important}
 </style>
 
 <div class="cx-tool-modal hidden" id="cxToolModal" role="dialog" aria-modal="true" aria-labelledby="cxToolTitle">
@@ -13059,9 +13123,9 @@ var modal=document.getElementById("cxToolModal"),title=document.getElementById("
  desc=document.getElementById("cxToolDesc"),body=document.getElementById("cxToolBody");
 if(!modal)return;
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function open(t,d,html){title.textContent=t;desc.textContent=d||"";body.innerHTML=html;modal.classList.remove("hidden");
+function open(t,d,html){modal.classList.remove("cx-sum");title.textContent=t;desc.textContent=d||"";body.innerHTML=html;modal.classList.remove("hidden");
  var f=body.querySelector("textarea,input,select");if(f)setTimeout(function(){f.focus();},0);}
-function close(){modal.classList.add("hidden");body.innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();}
+function close(){modal.classList.add("hidden");modal.classList.remove("cx-sum");body.innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel();}
 document.getElementById("cxToolClose").addEventListener("click",close);
 modal.addEventListener("click",function(e){if(e.target===modal)close();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!modal.classList.contains("hidden"))close();});
@@ -13071,8 +13135,6 @@ function runChat(prompt){close();if(window.switchView)switchView("chat");
 
 /* ---- AI prompt tools (run in Pixora Chat) ---- */
 var PROMPTS={
- summarize:{t:"AI summarizer",d:"Summarize long text with AI Chat.",ph:"Paste the text to summarize",
-   make:function(v){return "Summarize this in a short paragraph plus key bullet points:\n\n"+v;}},
  promptgen:{t:"Prompt generator",d:"Turn an idea into a strong AI prompt.",ph:"Describe your idea, e.g. stylish photo edit for a profile picture",
    make:function(v){return "Write one strong, detailed prompt for this idea. Give only the prompt:\n\n"+v;}},
  hashtags:{t:"Hashtag Generator",d:"Generate hashtags for a post with AI Chat.",ph:"Describe your post or paste its caption",
@@ -13097,6 +13159,191 @@ function promptTool(id){var p=PROMPTS[id];if(!p)return;
   var v=$("ctText").value.trim();
   if(!v){$("ctOut").textContent="Please enter some text first.";$("ctText").focus();return;}
   runChat(p.make(v,$("ctOpt")?$("ctOpt").value.trim():""));});}
+
+/* ---- AI summarizer: ChatX dialog, real document extraction on device ---- */
+var SUM_ACCEPT=".pdf,.doc,.docx,.pptx,.xlsx,.csv,.txt,.md,.html,.htm,.json,.xml,.rtf";
+var SUM_MAX=30*1024*1024, SUM_CAP=60000;
+function sumExt(name){var m=String(name||"").toLowerCase().match(/\.([a-z0-9]+)$/);return m?m[1]:"";}
+function sumSize(n){if(n<1024)return n+" B";if(n<1048576)return Math.round(n/102.4)/10+" KB";
+ return Math.round(n/104857.6)/10+" MB";}
+function sumClean(t){return String(t||"").replace(/\r\n?/g,"\n")
+ .replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();}
+function sumXmlText(xml,local){
+ var doc=new DOMParser().parseFromString(xml,"text/xml"),out=[];
+ var nodes=doc.getElementsByTagName("*");
+ for(var i=0;i<nodes.length;i++)
+   if(nodes[i].localName===local)out.push(nodes[i].textContent);
+ return out;}
+function sumZip(file){if(typeof JSZip==="undefined")
+   return Promise.reject(new Error("Document reader could not load. Check internet and try again."));
+ return JSZip.loadAsync(file);}
+function sumDocx(file){return sumZip(file).then(function(zip){
+  var names=Object.keys(zip.files).filter(function(n){
+   return /^word\/(document|header\d*|footer\d*)\.xml$/.test(n);}).sort();
+  if(!names.length)throw new Error("No readable text found in this Word file.");
+  return Promise.all(names.map(function(n){return zip.files[n].async("string");}))
+   .then(function(xmls){return {text:sumClean(xmls.map(function(xml){
+     var doc=new DOMParser().parseFromString(xml,"text/xml"),paras=[],ps=doc.getElementsByTagName("*");
+     for(var i=0;i<ps.length;i++)if(ps[i].localName==="p"){
+       var ts=ps[i].getElementsByTagName("*"),line="";
+       for(var j=0;j<ts.length;j++)if(ts[j].localName==="t")line+=ts[j].textContent;
+       if(line.trim())paras.push(line);}
+     return paras.join("\n");}).join("\n\n"))};});});}
+function sumPptx(file){return sumZip(file).then(function(zip){
+  var names=Object.keys(zip.files).filter(function(n){
+   return /^ppt\/slides\/slide\d+\.xml$/.test(n);})
+   .sort(function(a,b){return (+a.match(/(\d+)\.xml$/)[1])-(+b.match(/(\d+)\.xml$/)[1]);});
+  if(!names.length)throw new Error("No slides found in this PowerPoint file.");
+  return Promise.all(names.map(function(n){return zip.files[n].async("string");}))
+   .then(function(xmls){return {pages:names.length,text:sumClean(xmls.map(function(xml,i){
+     return "Slide "+(i+1)+":\n"+sumXmlText(xml,"t").join("\n");}).join("\n\n"))};});});}
+function sumXlsx(file){return sumZip(file).then(function(zip){
+  var shared=zip.files["xl/sharedStrings.xml"]
+   ?zip.files["xl/sharedStrings.xml"].async("string").then(function(xml){
+      var doc=new DOMParser().parseFromString(xml,"text/xml"),items=doc.getElementsByTagName("*"),out=[];
+      for(var i=0;i<items.length;i++)if(items[i].localName==="si"){
+        var ts=items[i].getElementsByTagName("*"),v="";
+        for(var j=0;j<ts.length;j++)if(ts[j].localName==="t")v+=ts[j].textContent;
+        out.push(v);}
+      return out;})
+   :Promise.resolve([]);
+  var sheets=Object.keys(zip.files).filter(function(n){
+   return /^xl\/worksheets\/sheet\d+\.xml$/.test(n);})
+   .sort(function(a,b){return (+a.match(/(\d+)\.xml$/)[1])-(+b.match(/(\d+)\.xml$/)[1]);});
+  if(!sheets.length)throw new Error("No sheets found in this Excel file.");
+  return shared.then(function(strings){
+   return Promise.all(sheets.map(function(n){return zip.files[n].async("string");}))
+    .then(function(xmls){return {pages:sheets.length,text:sumClean(xmls.map(function(xml,si){
+      var doc=new DOMParser().parseFromString(xml,"text/xml"),rows=[],rs=doc.getElementsByTagName("*");
+      for(var i=0;i<rs.length;i++)if(rs[i].localName==="row"){
+        var cells=[],cs=rs[i].getElementsByTagName("*");
+        for(var j=0;j<cs.length;j++)if(cs[j].localName==="c"){
+          var t=cs[j].getAttribute("t"),v="",kids=cs[j].getElementsByTagName("*");
+          for(var k=0;k<kids.length;k++){
+            if(kids[k].localName==="v")v=kids[k].textContent;
+            if(kids[k].localName==="t"&&t==="inlineStr")v+=kids[k].textContent;}
+          if(t==="s")v=strings[+v]||"";
+          cells.push(v);}
+        if(cells.join("").trim())rows.push(cells.join("\t"));}
+      return "Sheet "+(si+1)+":\n"+rows.join("\n");}).join("\n\n"))};});});});}
+function sumPdf(file){
+ function loadLib(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  return new Promise(function(resolve,reject){
+   var sc=document.createElement("script");
+   sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+   sc.onload=function(){if(window.pdfjsLib)resolve(window.pdfjsLib);
+     else reject(new Error("PDF reader could not load. Check internet and try again."));};
+   sc.onerror=function(){reject(new Error("PDF reader could not load. Check internet and try again."));};
+   document.head.appendChild(sc);});}
+ return loadLib().then(function(lib){
+  lib.GlobalWorkerOptions.workerSrc=
+   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  return file.arrayBuffer().then(function(buf){
+   return lib.getDocument({data:buf}).promise;}).then(function(pdf){
+   var pages=[],chain=Promise.resolve();
+   for(var n=1;n<=pdf.numPages;n++)(function(pageNo){
+     chain=chain.then(function(){return pdf.getPage(pageNo);})
+      .then(function(page){return page.getTextContent();})
+      .then(function(tc){var line="",lastY=null;
+        tc.items.forEach(function(it){
+          var y=it.transform?Math.round(it.transform[5]):null;
+          if(lastY!==null&&y!==null&&Math.abs(y-lastY)>2)line+="\n";
+          line+=it.str+(it.hasEOL?"\n":" ");lastY=y;});
+        pages.push(line);});})(n);
+   return chain.then(function(){
+     return {pages:pdf.numPages,text:sumClean(pages.join("\n\n"))};});});});}
+function sumExtract(file){
+ var ext=sumExt(file.name);
+ if(ext==="pdf")return sumPdf(file);
+ if(ext==="docx")return sumDocx(file);
+ if(ext==="pptx")return sumPptx(file);
+ if(ext==="xlsx")return sumXlsx(file);
+ if(ext==="doc")return Promise.reject(new Error(
+   "Old .doc files cannot be read here. Save it as .docx or PDF and try again."));
+ if(["txt","md","csv","html","htm","json","xml","rtf"].indexOf(ext)!==-1)
+  return file.text().then(function(t){
+   if(ext==="html"||ext==="htm"){
+     var d=new DOMParser().parseFromString(t,"text/html");
+     d.querySelectorAll("script,style,noscript").forEach(function(x){x.remove();});
+     t=(d.body?d.body.innerText||d.body.textContent:"")||"";}
+   else if(ext==="rtf"){
+     t=t.replace(/\\par[d]?\b/g,"\n").replace(/\\'[0-9a-fA-F]{2}/g," ")
+        .replace(/\\[a-zA-Z]+-?\d* ?/g,"").replace(/[{}]/g,"");}
+   return {text:sumClean(t)};});
+ return Promise.reject(new Error(
+  "This file type cannot be read. Use PDF, Word (.docx), Excel (XLSX), PowerPoint (.pptx) or text."));}
+function summarizerTool(){
+ modal.classList.add("cx-sum");
+ title.innerHTML='<span class="cx-sum-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5h11"/><path d="M10 12h11"/><path d="M10 19h11"/><path d="m3 10 3-3-3-3"/><path d="m3 20 3-3-3-3"/></svg></span>AI summarizer';
+ desc.textContent="";
+ body.innerHTML='<form class="cx-sum-form" id="cxSumForm" novalidate>'
+  +'<label for="cxSumFile">File</label>'
+  +'<div class="cx-sum-file-row"><input id="cxSumFile" type="file" required accept="'+SUM_ACCEPT+'">'
+  +'<button type="button" class="cx-sum-clear hidden" id="cxSumClear" aria-label="Remove file" title="Remove file">&times;</button></div>'
+  +'<p class="cx-sum-note">PDF, Word (.docx), Excel (XLSX), PowerPoint (.pptx) or text, up to 30 MB. '
+  +'Text is read on your device; scanned PDFs without a text layer cannot be read.</p>'
+  +'<div class="cx-sum-opts"><label><span>Length</span>'
+  +'<select id="cxSumLength" aria-label="Length">'
+  +'<option value="short">Short</option><option value="medium" selected>Medium</option>'
+  +'<option value="long">Detailed</option></select></label></div>'
+  +'<label class="cx-sum-q" for="cxSumQuestion">Your question or task (optional)</label>'
+  +'<textarea id="cxSumQuestion" rows="2" placeholder="Leave empty for a summary"></textarea>'
+  +'<div class="cx-sum-actions"><button class="cx-sum-start" id="cxSumStart" type="submit">'
+  +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Start</button>'
+  +'<span class="cx-sum-status hidden" id="cxSumStatus" role="status"></span></div>'
+  +'<p class="cx-sum-msg hidden" id="cxSumMsg" role="alert"></p></form>';
+ modal.classList.remove("hidden");
+ var fileIn=$("cxSumFile"),clearBtn=$("cxSumClear"),startBtn=$("cxSumStart"),
+     status=$("cxSumStatus"),msgEl=$("cxSumMsg");
+ setTimeout(function(){fileIn.focus();},0);
+ function showMsg(t){msgEl.textContent=t||"";msgEl.classList.toggle("hidden",!t);}
+ function setBusy(busy,text){startBtn.disabled=busy;
+  status.textContent=text||"";status.classList.toggle("hidden",!text);}
+ fileIn.addEventListener("change",function(){
+  clearBtn.classList.toggle("hidden",!(fileIn.files&&fileIn.files.length));
+  showMsg("");});
+ clearBtn.addEventListener("click",function(){
+  fileIn.value="";clearBtn.classList.add("hidden");showMsg("");fileIn.focus();});
+ $("cxSumForm").addEventListener("submit",function(e){
+  e.preventDefault();showMsg("");
+  var file=fileIn.files&&fileIn.files[0];
+  if(!file){showMsg("Please choose a file first.");fileIn.focus();return;}
+  if(file.size>SUM_MAX){showMsg("File is too big (max 30 MB).");fileIn.focus();return;}
+  if(window.state&&state.chatAttachments&&state.chatAttachments.length>=8){
+   showMsg("Maximum 8 attachments per message. Remove one in Chat first.");return;}
+  var length=$("cxSumLength").value,question=$("cxSumQuestion").value.trim();
+  setBusy(true,"Reading file\u2026");
+  sumExtract(file).then(function(res){
+   var text=(res&&res.text)||"";
+   if(!text)throw new Error(sumExt(file.name)==="pdf"
+     ?"No text found in this PDF. It may be a scanned PDF without a text layer, which cannot be read here."
+     :"No readable text found in this file.");
+   var truncated=text.length>SUM_CAP;
+   var guide=length==="short"?"Keep it short: a 2-3 sentence summary plus up to 5 key bullet points."
+     :length==="long"?"Give a detailed summary with clear sections, key points, important names, numbers and dates."
+     :"Give a medium-length summary: one short paragraph plus key bullet points.";
+   var prompt=question
+     ?question+"\n\nAnswer using only the attached document. "+guide
+     :"Please summarize the attached document. "+guide;
+   if(truncated)prompt+="\n\nNote: the document was long, so only its first "+
+     SUM_CAP.toLocaleString("en-IN")+" characters are attached.";
+   var note=(res.pages?res.pages+(res.pages===1?" page":" pages")+" \u00b7 ":"")+sumSize(file.size);
+   close();
+   if(window.switchView)switchView("chat");
+   setTimeout(function(){
+    if(window.pushAttachment)pushAttachment({id:Date.now()+"-sum",kind:"file",
+      name:file.name,size:file.size,note:note,
+      text:"File: "+file.name+"\n---\n"+text.slice(0,SUM_CAP),images:[]});
+    var inp=$("chatInput");
+    if(inp){inp.value=prompt;inp.dispatchEvent(new Event("input",{bubbles:true}));}
+    if(window.state&&state.chatBusy){
+      if(window.msg)msg("chatMsg","File attached. Send it when the current reply finishes.","err");
+      if(inp)inp.focus();return;}
+    if(window.sendChat)sendChat();
+   },60);
+  }).catch(function(err){
+   setBusy(false,"");showMsg((err&&err.message)||"Could not read this file.");});
+ });}
 
 /* ---- QR ---- */
 function qrTool(){open("QR Code Generator","Create a QR code for a link or text.",
@@ -13233,6 +13480,7 @@ document.querySelectorAll("#cxTools .cx-tool").forEach(function(b){
   if(id==="translate"){if(window.cxStartTranslator)window.cxStartTranslator();return;}
   if(id==="grammar"){if(window.cxStartGrammar)window.cxStartGrammar();return;}
   if(id==="paraphrase"){if(window.cxStartParaphrase)window.cxStartParaphrase();return;}
+  if(id==="summarize"){summarizerTool();return;}
   if(PROMPTS[id])promptTool(id);
   else if(IMG[id])imageTool(id);
   else if(TOOLS[id])TOOLS[id]();});});
