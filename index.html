@@ -4603,12 +4603,12 @@ img,video,canvas,iframe{max-width:100%}
 })();
 </script>
     <div class="app-main">
-      <nav id="mobileNav" aria-label="Pixora">
-        <button type="button" data-mview="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button>
-        <button type="button" data-mview="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg><span>Photo</span></button>
-        <button type="button" data-mview="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg><span>Video</span></button>
-        <button type="button" data-mview="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Chat</span></button>
-        <button type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>More</span></button>
+      <nav id="mobileNav" aria-label="Pixora"><span id="mobileNavIndicator" aria-hidden="true"></span>
+        <button type="button" data-mview="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 10.2 8.5-7 8.5 7"/><path d="M5.5 8.8V20a1.5 1.5 0 0 0 1.5 1.5h10A1.5 1.5 0 0 0 18.5 20V8.8"/><path class="px-nav-acc" d="M10 21.5v-5.2a2 2 0 0 1 4 0v5.2Z"/><circle class="px-nav-acc" cx="17.6" cy="5.2" r="1.15" stroke="none"/></svg><span>Home</span></button>
+        <button type="button" data-mview="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle class="px-nav-acc" cx="8.6" cy="9.2" r="1.9" stroke="none"/><path d="m4.5 18 4.6-4.6 3.4 3.4 2.6-2.6 4.4 4.4"/><path class="px-nav-acc" d="M17.8 3.2l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" stroke="none"/></svg><span>Photo</span></button>
+        <button type="button" data-mview="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="5" width="18.4" height="14" rx="3.5"/><path class="px-nav-acc" d="M10.2 9.2v5.6c0 .8.9 1.3 1.6.9l4.4-2.8c.6-.4.6-1.4 0-1.8l-4.4-2.8c-.7-.4-1.6.1-1.6.9Z" stroke="none"/><circle class="px-nav-acc" cx="6.2" cy="8.4" r=".95" stroke="none"/><circle class="px-nav-acc" cx="6.2" cy="15.6" r=".95" stroke="none"/></svg><span>Video</span></button>
+        <button type="button" data-mview="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.8a8 8 0 0 1-11.7 7L3.5 20.5l1.7-5A8 8 0 1 1 20.5 11.8Z"/><circle class="px-nav-acc" cx="8.2" cy="11.8" r="1.25" stroke="none"/><circle class="px-nav-acc" cx="12" cy="11.8" r="1.25" stroke="none"/><circle class="px-nav-acc" cx="15.8" cy="11.8" r="1.25" stroke="none"/></svg><span>Chat</span></button>
+        <button type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect class="px-nav-acc" x="13" y="4" width="7" height="7" rx="2.2" stroke="none"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><circle class="px-nav-acc" cx="16.5" cy="16.5" r="3.4" stroke="none"/></svg><span>More</span></button>
       </nav>
       <div id="moreSheet" class="hidden" role="dialog" aria-modal="true" aria-label="More">
         <div class="more-backdrop" id="moreBackdrop"></div>
@@ -19065,6 +19065,261 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape")document.b
   window.addEventListener("focus",sync);
   window.pixoraOffline={show:show,hide:hide,sync:sync,isShown:function(){return el.classList.contains("show")}};
   sync();
+})();
+</script>
+
+<!-- Pixora bottom navigation: rich icons + sliding active indicator -->
+<style>
+#mobileNav{--px-nav-accent:#8ab4ff;--px-nav-accent2:#a78bfa;--px-nav-soft:rgba(138,180,255,.16)}
+html[data-theme="light"] #mobileNav{--px-nav-accent:#1a73e8;--px-nav-accent2:#7c3aed;--px-nav-soft:rgba(26,115,232,.12)}
+#mobileNavIndicator{position:absolute;top:0;left:0;width:28px;height:3.5px;border-radius:0 0 99px 99px;background:linear-gradient(90deg,var(--px-nav-accent),var(--px-nav-accent2));opacity:0;pointer-events:none;transform:translateX(0);transition:transform .34s cubic-bezier(.22,.9,.28,1),width .34s cubic-bezier(.22,.9,.28,1),opacity .2s ease;z-index:2}
+#mobileNav button{transition:color .25s ease;-webkit-tap-highlight-color:transparent}
+#mobileNav button::before{display:none!important}
+#mobileNav button::after{content:"";position:absolute;top:5px;left:50%;width:48px;height:31px;border-radius:999px;background:var(--px-nav-soft);transform:translateX(-50%) scale(.55);opacity:0;transition:transform .3s cubic-bezier(.22,.9,.28,1),opacity .22s ease;pointer-events:none}
+#mobileNav button svg{position:relative;z-index:1;width:25px;height:25px;transform:translateY(0) scale(1);transition:transform .3s cubic-bezier(.22,.9,.28,1)}
+#mobileNav button svg .px-nav-acc{fill:currentColor;opacity:.28;transition:opacity .25s ease,fill .25s ease}
+#mobileNav button span{position:relative;z-index:1;transition:color .25s ease,transform .3s cubic-bezier(.22,.9,.28,1)}
+#mobileNav button.on{color:var(--px-nav-accent);font-weight:700}
+#mobileNav button.on::after{transform:translateX(-50%) scale(1);opacity:1}
+#mobileNav button.on svg{transform:translateY(-3px) scale(1.14)}
+#mobileNav button.on svg .px-nav-acc{fill:var(--px-nav-accent);opacity:1}
+#mobileNav button.on span{color:var(--px-nav-accent);transform:translateY(1px)}
+#mobileNav button:active svg{transform:translateY(-1px) scale(.94)}
+#mobileNav button.on:active svg{transform:translateY(-3px) scale(1.05)}
+@media (prefers-reduced-motion:reduce){
+ #mobileNavIndicator,#mobileNav button,#mobileNav button::after,#mobileNav button svg,#mobileNav button span{transition:none!important}
+}
+</style>
+<script>
+(function(){
+  var nav=document.getElementById("mobileNav");
+  var ind=document.getElementById("mobileNavIndicator");
+  if(!nav||!ind)return;
+  var btns=[].slice.call(nav.querySelectorAll("button"));
+  function place(){
+    var on=nav.querySelector("button.on");
+    if(!on||!on.offsetWidth){ind.style.opacity="0";return}
+    var w=30;
+    ind.style.width=w+"px";
+    ind.style.transform="translateX("+(on.offsetLeft+(on.offsetWidth-w)/2)+"px)";
+    ind.style.opacity="1";
+  }
+  btns.forEach(function(b){
+    new MutationObserver(place).observe(b,{attributes:true,attributeFilter:["class"]});
+    b.addEventListener("click",function(){requestAnimationFrame(place);setTimeout(place,60)});
+  });
+  window.addEventListener("resize",place);
+  window.addEventListener("orientationchange",function(){setTimeout(place,120)});
+  requestAnimationFrame(place);setTimeout(place,150);setTimeout(place,600);
+  window.pixoraNavIndicator=place;
+})();
+</script>
+<!-- Pixora rich icons everywhere + smooth tab/function switch animations -->
+<style>
+#mobileNav #mobileNavIndicator{display:block;background:linear-gradient(90deg,var(--px-nav-accent),var(--px-nav-accent2))!important}
+#mobileNav button.on svg{transform:translateY(-3px) scale(1.14)!important}
+#mobileNav button:active svg{transform:translateY(-1px) scale(.94)!important}
+#mobileNav button.on:active svg{transform:translateY(-3px) scale(1.05)!important}
+/* Rich two-tone icons */
+.px-rich-ic{flex:none;vertical-align:-3px}
+.px-rich-ic .px-acc{fill:currentColor;opacity:.3;transition:opacity .22s ease}
+[data-cxacct] svg,[data-admin] svg,#moreSheet .more-item svg{width:20px;height:20px}
+[data-cxseg] svg{width:17px;height:17px;margin-right:6px}
+.cx-side-nav button svg,.tabs .tab svg{width:20px;height:20px}
+button svg{transition:transform .22s cubic-bezier(.22,.9,.28,1),color .22s ease}
+@media (hover:hover){button:hover>svg,button:hover .px-rich-ic{transform:translateY(-1px) scale(1.07)}}
+button:active>svg{transform:scale(.92)}
+[data-cxacct].on,[data-admin].on,[data-cxseg].on,.tabs .tab.on{color:var(--accent)}
+[data-cxacct].on svg,[data-admin].on svg,[data-cxseg].on svg,.tabs .tab.on svg{transform:translateY(-1px) scale(1.1)}
+[data-cxacct].on .px-acc,[data-admin].on .px-acc,[data-cxseg].on .px-acc,.tabs .tab.on .px-acc{opacity:1}
+[data-cxacct],[data-admin],[data-cxseg],.tabs .tab{transition:background-color .24s ease,color .24s ease,transform .24s cubic-bezier(.22,.9,.28,1)}
+/* Smooth swift switch animation */
+@keyframes pxViewIn{from{opacity:0;transform:translateY(10px) scale(.996)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes pxPopIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.px-anim-in{animation:pxViewIn .3s cubic-bezier(.22,.9,.28,1)}
+.px-pop-in{animation:pxPopIn .3s cubic-bezier(.22,.9,.28,1)}
+@media (prefers-reduced-motion:reduce){
+ .px-anim-in,.px-pop-in{animation:none!important}
+ button svg,[data-cxacct],[data-admin],[data-cxseg],.tabs .tab{transition:none!important}
+}
+</style>
+<script>
+(function(){
+"use strict";
+var A='class="px-acc" stroke="none"';
+function ic(inner){return '<svg class="px-rich-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>'}
+var ICONS={
+ chats:ic('<path d="M20.5 11.8a8 8 0 0 1-11.7 7L3.5 20.5l1.7-5A8 8 0 1 1 20.5 11.8Z"/><circle '+A+' cx="8.2" cy="11.8" r="1.25"/><circle '+A+' cx="12" cy="11.8" r="1.25"/><circle '+A+' cx="15.8" cy="11.8" r="1.25"/>'),
+ tools:ic('<path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L3 17.6V21h3.4l5.7-5.7a4.5 4.5 0 0 0 5.6-6l-3 3-2.4-.6-.6-2.4Z"/><circle '+A+' cx="17.8" cy="17.8" r="2.6"/>'),
+ media:ic('<rect x="3" y="4" width="18" height="16" rx="3"/><circle '+A+' cx="8.6" cy="9.2" r="1.9"/><path d="m4.5 18 4.6-4.6 3.4 3.4 2.6-2.6 4.4 4.4"/>'),
+ profile:ic('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/><circle '+A+' cx="18.6" cy="5.4" r="1.6"/>'),
+ credits:ic('<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M15 8.2c-.7-1-1.8-1.4-3-1.4-1.7 0-3 .9-3 2.2 0 3 6.2 1.6 6.2 4.2 0 1.3-1.4 2.2-3.2 2.2-1.3 0-2.5-.5-3.2-1.5"/>'),
+ buy:ic('<path d="M4 5h2l2.4 11.2A2 2 0 0 0 10.4 18h7.9a2 2 0 0 0 2-1.6L21.5 8H7"/><circle '+A+' cx="10" cy="21" r="1.5"/><circle '+A+' cx="18" cy="21" r="1.5"/>'),
+ invoices:ic('<path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6"/><circle '+A+' cx="12" cy="16.4" r="1.4"/>'),
+ data:ic('<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
+ support:ic('<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M19 19a3 3 0 0 1-3 3h-3"/><circle '+A+' cx="12" cy="10" r="1.6"/>'),
+ admin:ic('<path d="M12 3l7 3v5c0 4.8-3 8.4-7 10-4-1.6-7-5.2-7-10V6Z"/><path '+A+' d="m9 11.6 2.2 2.2 4-4.2 1.3 1.3-5.3 5.5-3.5-3.5Z"/>'),
+ gochat:ic('<path d="M20.5 11.8a8 8 0 0 1-11.7 7L3.5 20.5l1.7-5A8 8 0 1 1 20.5 11.8Z"/><path d="m10 9.5 4.5 2.3L10 14.1Z" '+A+'/>'),
+ logout:ic('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h11"/>'),
+ overview:ic('<rect x="4" y="4" width="7" height="7" rx="2.2"/><rect '+A+' x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><circle '+A+' cx="16.5" cy="16.5" r="3.4"/>'),
+ users:ic('<circle cx="9" cy="8.5" r="3.6"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.4a3.6 3.6 0 0 1 0 6.4M17.8 14.3a6.2 6.2 0 0 1 3.4 5.7"/>'),
+ plans:ic('<path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path '+A+' d="M12 6.5l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5Z"/>'),
+ payments:ic('<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18"/><rect '+A+' x="6" y="14.5" width="5" height="2" rx="1"/>'),
+ settings:ic('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>'),
+ logs:ic('<path d="M6 3h9l4 4v14H6Z"/><path d="M15 3v4h4M9 12h6M9 16h6"/><circle '+A+' cx="9" cy="8" r="1.2"/>'),
+ creations:ic('<rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect '+A+' x="4" y="13" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/>'),
+ home:ic('<path d="m3.5 10.2 8.5-7 8.5 7"/><path d="M5.5 8.8V20a1.5 1.5 0 0 0 1.5 1.5h10A1.5 1.5 0 0 0 18.5 20V8.8"/><path '+A+' d="M10 21.5v-5.2a2 2 0 0 1 4 0v5.2Z"/>'),
+ edit:ic('<rect x="3" y="4" width="18" height="16" rx="3"/><circle '+A+' cx="8.6" cy="9.2" r="1.9"/><path d="m4.5 18 4.6-4.6 3.4 3.4 2.6-2.6 4.4 4.4"/>'),
+ video:ic('<rect x="2.8" y="5" width="18.4" height="14" rx="3.5"/><path '+A+' d="M10.2 9.2v5.6c0 .8.9 1.3 1.6.9l4.4-2.8c.6-.4.6-1.4 0-1.8l-4.4-2.8c-.7-.4-1.6.1-1.6.9Z"/>'),
+ chat:ic('<path d="M20.5 11.8a8 8 0 0 1-11.7 7L3.5 20.5l1.7-5A8 8 0 1 1 20.5 11.8Z"/><circle '+A+' cx="8.2" cy="11.8" r="1.25"/><circle '+A+' cx="12" cy="11.8" r="1.25"/><circle '+A+' cx="15.8" cy="11.8" r="1.25"/>'),
+ mypay:ic('<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18"/><rect '+A+' x="6" y="14.5" width="5" height="2" rx="1"/>'),
+ newchat:ic('<path d="M12 5v14M5 12h14"/><circle '+A+' cx="19" cy="5" r="1.8"/>'),
+ close:ic('<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>')
+};
+function setIcon(el,svg){
+  if(!el||!svg||el.dataset.pxIconed)return;
+  var old=el.querySelector(":scope > svg, :scope .more-ic svg, :scope .cx-ic svg");
+  var host=(old&&old.parentElement!==el)?old.parentElement:el;
+  if(old)old.remove();
+  host.insertAdjacentHTML("afterbegin",svg);
+  el.dataset.pxIconed="1";
+}
+function applyIcons(){
+  document.querySelectorAll("[data-cxacct]").forEach(function(e){setIcon(e,ICONS[e.dataset.cxacct])});
+  document.querySelectorAll("[data-admin]").forEach(function(e){setIcon(e,ICONS[e.dataset.admin])});
+  document.querySelectorAll("[data-cxseg]").forEach(function(e){setIcon(e,ICONS[e.dataset.cxseg]||ICONS[e.textContent.trim().toLowerCase()])});
+  document.querySelectorAll(".tabs .tab[data-view]").forEach(function(e){setIcon(e,ICONS[e.dataset.view])});
+  document.querySelectorAll("#moreSheet [data-goto]").forEach(function(e){setIcon(e,ICONS[e.dataset.goto])});
+  var nc=document.getElementById("cxNewChat");if(nc)setIcon(nc,ICONS.newchat);
+  document.querySelectorAll("button").forEach(function(e){
+    var t=(e.textContent||"").trim();
+    if((t==="×"||t==="✕"||t==="✖")&&!e.querySelector("svg")&&!e.dataset.pxIconed){
+      e.innerHTML=ICONS.close;e.dataset.pxIconed="1";
+      var s=e.querySelector("svg");if(s){s.style.width="18px";s.style.height="18px"}
+      if(!e.getAttribute("aria-label"))e.setAttribute("aria-label","Close");
+    }
+  });
+}
+/* Switch animations */
+function animate(el,pop){
+  if(!el)return;
+  var cls=pop?"px-pop-in":"px-anim-in";
+  el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+  setTimeout(function(){el.classList.remove(cls)},380);
+}
+function visiblePane(){
+  var sels=["#cxAdminModal:not(.hidden) .cx-acct","#cxAcctModal:not(.hidden) .cx-acct","#cxToolModal:not(.hidden) .cx-tool-card","#moreSheet:not(.hidden) .more-panel"];
+  for(var i=0;i<sels.length;i++){var e=document.querySelector(sels[i]);if(e&&e.offsetParent!==null)return e}
+  return null;
+}
+if(typeof window.switchView==="function"&&!window.switchView._pxAnim){
+  var _sv=window.switchView;
+  var wrapped=function(name){
+    var r=_sv.apply(this,arguments);
+    requestAnimationFrame(function(){
+      var v=document.getElementById("view-"+name)||document.querySelector(".app-main > div:not(.hidden)");
+      animate(v,false);
+    });
+    return r;
+  };
+  wrapped._pxAnim=true;window.switchView=wrapped;
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest&&e.target.closest("[data-cxacct],[data-admin],[data-cxseg],[data-goto],#moreBtn,#sideProfileBtn,#cxAcctAdmin");
+  if(!t)return;
+  setTimeout(function(){animate(visiblePane(),true)},70);
+},true);
+applyIcons();setTimeout(applyIcons,700);setTimeout(applyIcons,2000);
+window.pixoraRichIcons={apply:applyIcons,icons:ICONS};
+})();
+</script>
+<!-- Pixora offline refresh guard: no landing redirect while offline, restore session/view when back online -->
+<style>
+.px-anim-in{animation:pxViewIn .3s cubic-bezier(.22,.9,.28,1)!important}
+.px-pop-in{animation:pxPopIn .3s cubic-bezier(.22,.9,.28,1)!important}
+@media (prefers-reduced-motion:reduce){.px-anim-in,.px-pop-in{animation:none!important}}
+</style>
+<script>
+(function(){
+"use strict";
+var VIEW_KEY="px_last_view", LOGGED_KEY="px_was_logged";
+function savedView(){try{return localStorage.getItem(VIEW_KEY)||"chat"}catch(e){return "chat"}}
+function hasSession(){try{var s=JSON.parse(localStorage.getItem("pe_session")||"null");return !!(s&&s.token)}catch(e){return false}}
+function wasLogged(){try{return localStorage.getItem(LOGGED_KEY)==="1"}catch(e){return false}}
+function appVisible(){var a=document.getElementById("appView");return a&&!a.classList.contains("hidden")}
+function authVisible(){var a=document.getElementById("authView");return a&&!a.classList.contains("hidden")}
+/* Persist current view + logged-in state */
+if(typeof window.switchView==="function"&&!window.switchView._pxPersist){
+  var _sv=window.switchView;
+  var wrapped=function(name){
+    var r=_sv.apply(this,arguments);
+    try{if(name)localStorage.setItem(VIEW_KEY,name)}catch(e){}
+    return r;
+  };
+  wrapped._pxPersist=true;window.switchView=wrapped;
+}
+setInterval(function(){
+  try{
+    if(appVisible())localStorage.setItem(LOGGED_KEY,"1");
+    else if(authVisible()&&navigator.onLine&&!hasSession())localStorage.removeItem(LOGGED_KEY);
+  }catch(e){}
+},2000);
+/* Restore app shell behind the offline screen (no landing) */
+var restoring=false;
+function restoreShell(){
+  if(!hasSession()&&!wasLogged())return false;
+  try{
+    if(typeof loadSession==="function")loadSession();
+    if(typeof show==="function")show("appView");
+    if(typeof switchView==="function")switchView(savedView());
+    if(typeof renderHeader==="function"&&window.state&&state.profile)renderHeader();
+    return true;
+  }catch(e){return false}
+}
+function guard(){
+  if(navigator.onLine===false){
+    if(window.pixoraOffline)window.pixoraOffline.show();
+    if((hasSession()||wasLogged())&&authVisible())restoreShell();
+  }
+}
+/* Watch for the auth/landing view being shown while offline
+   (profile fetch fails on refresh -> afterLogin catch shows landing) */
+["authView","appView"].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el)new MutationObserver(function(){setTimeout(guard,30)}).observe(el,{attributes:true,attributeFilter:["class"]});
+});
+/* Back online: restore session + saved view, not landing/chat reset */
+function restoreOnline(){
+  if(restoring)return;
+  if(!hasSession())return;
+  if(appVisible()&&window.state&&state.profile){
+    if(typeof switchView==="function")switchView(savedView());
+    return;
+  }
+  restoring=true;
+  try{
+    if(typeof loadSession==="function")loadSession();
+    if(typeof afterLogin==="function"){
+      afterLogin(true);
+      /* afterLogin lands on chat; put the user back on their view */
+      [600,1400,2600].forEach(function(t){
+        setTimeout(function(){
+          if(appVisible()&&typeof switchView==="function")switchView(savedView());
+        },t);
+      });
+    }else restoreShell();
+  }catch(e){restoreShell()}
+  setTimeout(function(){restoring=false},3000);
+}
+window.addEventListener("offline",guard);
+window.addEventListener("online",function(){setTimeout(restoreOnline,80)});
+var retry=document.getElementById("pixoraOfflineRetry");
+if(retry)retry.addEventListener("click",function(){
+  if(navigator.onLine!==false)setTimeout(restoreOnline,80);
+});
+/* On load (refresh) while offline: black screen + app shell behind it */
+guard();setTimeout(guard,300);setTimeout(guard,1200);
+window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:restoreShell};
 })();
 </script>
 </body>
