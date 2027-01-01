@@ -4238,11 +4238,11 @@ html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;colo
     <div class="biz" id="pricing">
       <div class="biz-head"><span class="kicker">Plans</span>
         <h2>Pricing</h2>
-        <p>Every new account starts with <span data-free-tokens>50</span> free tokens (free tokens do not expire). Monthly plan tokens expire after 30 days. plans only (30 days). Chat 1 token, AI tools 2, photo 10, video 30; browser tools are free. Free-plan photos have a small Pixora watermark; paid plans have no watermark. Plans are one-time UPI payments — pay, enter your transaction ID, and tokens are added after approval. No subscription and no auto-renewal. Invite a friend and you both get +50 free tokens.</p></div>
+        <p>Every new account starts with <span data-free-tokens>50</span> free tokens (valid for 30 days). Monthly plans only (30 days); free and plan tokens expire after 30 days. Chat 1 token, AI tools 2, photo 10, video 30; browser tools are free. Free-plan photos have a small Pixora watermark; paid plans have no watermark. Plans are one-time UPI payments — pay, enter your transaction ID, and tokens are added after approval. No subscription and no auto-renewal. Invite a friend and you both get +50 free tokens.</p></div>
       <div class="biz-prices">
         <article class="biz-price"><h3>Free</h3><p class="amt">₹0</p>
-          <p class="per">signup</p>
-          <ul><li><b><span data-free-tokens>60</span></b> free tokens</li><li>AI Chat · 1 token</li><li>AI tools · 2 tokens</li><li>Browser tools free</li><li>Referral +50 tokens</li></ul>
+          <p class="per">signup · 30 days validity</p>
+          <ul><li><b><span data-free-tokens>60</span></b> free tokens</li><li>AI Chat · 1 token</li><li>AI tools · 2 tokens</li><li>Browser tools free</li><li>Referral +50 tokens</li><li>Free tokens expire after 30 days</li></ul>
           <a class="btn" href="#authView">Create free account</a></article>
         <article class="biz-price"><h3>Starter</h3><p class="amt">₹99</p>
           <p class="per">monthly · 30 days · one-time UPI</p>
@@ -4265,11 +4265,11 @@ html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;colo
         <h2>Questions</h2></div>
       <div class="biz-faq">
         <details class="faq-item"><summary>How many free tokens do I get?</summary>
-          <p>Every new account gets <span data-free-tokens>50</span> free tokens, and they stay on your account until you use them — they do not reset daily. Invite a friend with your referral link and you both get +50 more. After that, pick a one-time plan to add more tokens.</p></details>
+          <p>Every new account gets <span data-free-tokens>50</span> free tokens, and they are valid for 30 days from signup, then unused free tokens expire. Invite a friend with your referral link and you both get +50 more; the bonus extends free-token validity to 30 days from the bonus. After that, pick a one-time plan to add more tokens.</p></details>
         <details class="faq-item"><summary>What can I create with Pixora?</summary>
           <p>AI photo edits with styles and background changes, video edits made from your photo and a reference video, and AI Chat (1 token per message) with photo and file attachments. You also get 60+ tools: image converter/compressor/resizer/crop, GIF maker and GIF editing, PDF merge/split/rotate/watermark, OCR image-to-text, translator, grammar check, summarizer, QR codes, memes, passport photos and more.</p></details>
         <details class="faq-item"><summary>How do plans and tokens work?</summary>
-          <p>Each plan is a one-time UPI payment that adds tokens to your account: Free signup tokens, then monthly Starter 600, Pro 2,000 and Max 6,000 tokens (30 days each). Plan tokens expire 30 days after approval and nothing renews automatically. Pay by UPI, enter the transaction ID, and the tokens are added after approval. Chat uses 1 token per message, AI tools 2, photo 10 and video 30; browser tools are free. If a chat, tool, photo or video does not finish, its tokens are returned. Your balance, purchases and invoices are shown in your account after you sign in.</p></details>
+          <p>Each plan is a one-time UPI payment that adds tokens to your account: Free signup tokens, then monthly Starter 600, Pro 2,000 and Max 6,000 tokens (30 days each). Free tokens expire 30 days after signup and plan tokens expire 30 days after approval; nothing renews automatically. Pay by UPI, enter the transaction ID, and the tokens are added after approval. Chat uses 1 token per message, AI tools 2, photo 10 and video 30; browser tools are free. If a chat, tool, photo or video does not finish, its tokens are returned. Your balance, purchases and invoices are shown in your account after you sign in.</p></details>
         <details class="faq-item"><summary>How do I sign in?</summary>
           <p>Create an account with your email and password, or continue with Google. Your tokens, chats and account settings are saved to your account, so you can sign in again and continue where you left off.</p></details>
       </div>
@@ -4571,7 +4571,7 @@ html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;colo
         <div class="settings-row"><div><h3>Plan and tokens</h3><p id="settingsPlan"></p><p id="settingsCredits"></p><p class="credit-note">Chat = 1 token, AI tools = 2, photo edit = 10, video edit = 30. Browser tools are free.</p></div><button class="btn" data-goto="plans" type="button">Buy tokens</button></div>
         <div class="settings-block" id="referralBlock">
           <h3>Invite a friend, get +50 free tokens</h3>
-          <p>Share your link. When a friend creates a new Pixora account with it, you both get <b>+50 free tokens</b>. One bonus per new account.</p>
+          <p>Share your link. When a friend creates a new Pixora account with it, you both get <b>+50 free tokens</b>. One bonus per new account. Bonus tokens are valid for 30 days and extend free-token validity.</p>
           <label class="f" for="refLinkSettings">Your referral link</label>
           <div class="ref-link-row">
             <input id="refLinkSettings" class="ref-link" readonly aria-readonly="true">
@@ -5094,7 +5094,7 @@ html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;colo
       <div class="m-only m-current-plan">
         <p class="m-cp-label">Your current plan</p>
         <p class="m-cp-text" id="mCurrentPlanText">Free plan</p>
-        <p class="m-cp-note">Plan tokens expire 30 days after approval; free tokens do not expire.</p>
+        <p class="m-cp-note">Free tokens expire 30 days after signup; plan tokens expire 30 days after approval.</p>
       </div>
       <div class="card">
         <h2>Available plans</h2>
@@ -5108,7 +5108,7 @@ html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;colo
       </div>
       <div class="card" id="referralCard">
         <h2>Invite a friend, get +50 free tokens</h2>
-        <p class="sub">When a friend creates a new Pixora account with your link, you both get <b>+50 free tokens</b>. One bonus per new account.</p>
+        <p class="sub">When a friend creates a new Pixora account with your link, you both get <b>+50 free tokens</b>. One bonus per new account. Bonus tokens are valid for 30 days and extend free-token validity.</p>
         <label class="f" for="refLinkPlans">Your referral link</label>
         <div class="ref-link-row">
           <input id="refLinkPlans" class="ref-link" readonly aria-readonly="true">
@@ -5420,11 +5420,11 @@ html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;colo
   create or replace function public.handle_new_user()
   returns trigger language plpgsql security definer set search_path = public as $$
   begin
-    insert into public.profiles (id, email, name, free_edits)
+    insert into public.profiles (id, email, name, free_edits, free_expires_at)
     values (new.id, coalesce(new.email,''),
             coalesce(new.raw_user_meta_data-&gt;&gt;'name',
                      new.raw_user_meta_data-&gt;&gt;'full_name',''),
-            coalesce((select free_edits_default from public.settings where id = 1), 5))
+            coalesce((select free_edits_default from public.settings where id = 1), 5), now() + interval '30 days')
     on conflict (id) do nothing;
     return new;
   end $$;
@@ -5435,11 +5435,11 @@ html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;colo
 
 
   -- Backfill: profile for every existing user who is missing one
-  insert into public.profiles (id, email, name, free_edits)
+  insert into public.profiles (id, email, name, free_edits, free_expires_at)
   select u.id, coalesce(u.email,''),
          coalesce(u.raw_user_meta_data-&gt;&gt;'name',
                   u.raw_user_meta_data-&gt;&gt;'full_name',''),
-         coalesce((select free_edits_default from public.settings where id = 1), 5)
+         coalesce((select free_edits_default from public.settings where id = 1), 5), now() + interval '30 days'
   from auth.users u
   on conflict (id) do nothing;
 
@@ -5449,11 +5449,11 @@ html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;colo
   declare p public.profiles;
   begin
     if auth.uid() is null then raise exception 'login_required'; end if;
-    insert into public.profiles (id, email, name, free_edits)
+    insert into public.profiles (id, email, name, free_edits, free_expires_at)
     select u.id, coalesce(u.email,''),
            coalesce(u.raw_user_meta_data-&gt;&gt;'name',
                     u.raw_user_meta_data-&gt;&gt;'full_name',''),
-           coalesce((select free_edits_default from public.settings where id = 1), 5)
+           coalesce((select free_edits_default from public.settings where id = 1), 5), now() + interval '30 days'
     from auth.users u where u.id = auth.uid()
     on conflict (id) do nothing;
     update public.profiles pr set
@@ -5513,6 +5513,7 @@ html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;colo
   -- and only accounts created in the last 30 days can redeem.
   alter table public.profiles
     add column if not exists referral_code text;
+  alter table public.profiles add column if not exists free_expires_at timestamptz;
 
   -- Every existing user gets a code: PIX + first 10 characters of their id.
   update public.profiles
@@ -5582,6 +5583,7 @@ html[data-theme] #authView .biz-cta .btn:hover{background:#eaf2fe!important;colo
     end if;
     update public.profiles
        set free_edits = free_edits + 5,
+         free_expires_at = greatest(coalesce(free_expires_at, now()), now() + interval '30 days'),
            referral_code = coalesce(nullif(referral_code, &#x27;&#x27;),
              &#x27;PIX&#x27; || upper(substr(replace(id::text, &#x27;-&#x27;, &#x27;&#x27;), 1, 10)))
      where id in (me, inviter.id);
@@ -5640,8 +5642,13 @@ create table if not exists public.profiles (
   paid_edits numeric(12,1) not null default 0,
   edits_used numeric(12,1) not null default 0,
   referral_code text,
+  free_expires_at timestamptz,
+  paid_expires_at timestamptz,
   created_at timestamptz not null default now()
 );
+alter table public.profiles add column if not exists free_expires_at timestamptz;
+alter table public.profiles add column if not exists paid_expires_at timestamptz;
+update public.profiles set free_expires_at = now() + interval '30 days' where free_expires_at is null;
 
 create table if not exists public.plans (
   id uuid primary key default gen_random_uuid(),
@@ -5744,11 +5751,11 @@ $$;
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email, name, free_edits)
+  insert into public.profiles (id, email, name, free_edits, free_expires_at)
   values (new.id, coalesce(new.email,''),
           coalesce(new.raw_user_meta_data->>'name',
                    new.raw_user_meta_data->>'full_name',''),
-          coalesce((select free_edits_default from public.settings where id = 1), 5))
+          coalesce((select free_edits_default from public.settings where id = 1), 5), now() + interval '30 days')
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -5759,11 +5766,11 @@ create trigger on_auth_user_created
 
 -- Backfill: profile for every existing user who is missing one
 -- (fixes profile_not_found for Google users created before the trigger)
-insert into public.profiles (id, email, name, free_edits)
+insert into public.profiles (id, email, name, free_edits, free_expires_at)
 select u.id, coalesce(u.email,''),
        coalesce(u.raw_user_meta_data->>'name',
                 u.raw_user_meta_data->>'full_name',''),
-       coalesce((select free_edits_default from public.settings where id = 1), 5)
+       coalesce((select free_edits_default from public.settings where id = 1), 5), now() + interval '30 days'
 from auth.users u
 on conflict (id) do nothing;
 
@@ -5774,11 +5781,11 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare p public.profiles;
 begin
   if auth.uid() is null then raise exception 'login_required'; end if;
-  insert into public.profiles (id, email, name, free_edits)
+  insert into public.profiles (id, email, name, free_edits, free_expires_at)
   select u.id, coalesce(u.email,''),
          coalesce(u.raw_user_meta_data->>'name',
                   u.raw_user_meta_data->>'full_name',''),
-         coalesce((select free_edits_default from public.settings where id = 1), 5)
+         coalesce((select free_edits_default from public.settings where id = 1), 5), now() + interval '30 days'
   from auth.users u where u.id = auth.uid()
   on conflict (id) do nothing;
   update public.profiles pr set
@@ -5860,6 +5867,7 @@ end $$;
 -- and only accounts created in the last 30 days can redeem.
 alter table public.profiles
   add column if not exists referral_code text;
+  alter table public.profiles add column if not exists free_expires_at timestamptz;
 
 -- Every existing user gets a code: PIX + first 10 characters of their id.
 update public.profiles
@@ -5929,6 +5937,7 @@ begin
   end if;
   update public.profiles
      set free_edits = free_edits + 5,
+         free_expires_at = greatest(coalesce(free_expires_at, now()), now() + interval '30 days'),
          referral_code = coalesce(nullif(referral_code, ''),
            'PIX' || upper(substr(replace(id::text, '-', ''), 1, 10)))
    where id in (me, inviter.id);
@@ -6140,6 +6149,7 @@ Deno.serve(async (req) => {
         email: userData.user.email || "",
         name: meta.name || meta.full_name || "",
         free_edits: s0 && s0.free_edits_default != null ? s0.free_edits_default : 5,
+        free_expires_at: new Date(Date.now() + 30*24*60*60*1000).toISOString(),
       }, { onConflict: "id", ignoreDuplicates: true });
       const retry = await admin.from("profiles")
         .select("*").eq("id", uid).maybeSingle();
@@ -6179,7 +6189,10 @@ Deno.serve(async (req) => {
       : isChat ? (body.kind === "tool" ? 0.2 : 0.1) : 1;
     const _expired = p && p.paid_expires_at &&
       new Date(p.paid_expires_at).getTime() <= Date.now();
-    const _freeLeft = Math.max(0, Number(p.free_edits) - Number(p.edits_used));
+    const _freeExpired = p && p.free_expires_at &&
+      new Date(p.free_expires_at).getTime() <= Date.now();
+    const _freeLeft = _freeExpired ? 0 :
+      Math.max(0, Number(p.free_edits) - Number(p.edits_used));
     const _paidLeft = _expired ? 0 : Math.max(0,
       Number(p.paid_edits) - Math.max(0, Number(p.edits_used) - Number(p.free_edits)));
     if (!isFreeAction && !isAdminUser && costUnits > _freeLeft + _paidLeft + 1e-9) {
@@ -6883,7 +6896,8 @@ function balance(p){
   if(!p) return 0;
   var free=Number(p.free_edits)||0, paid=Number(p.paid_edits)||0, used=Number(p.edits_used)||0;
   var expired = p.paid_expires_at && new Date(p.paid_expires_at).getTime() <= Date.now();
-  var freeLeft=Math.max(0,free-used);
+  var freeExpired = p.free_expires_at && new Date(p.free_expires_at).getTime() <= Date.now();
+  var freeLeft=freeExpired?0:Math.max(0,free-used);
   var paidLeft=expired?0:Math.max(0,paid-Math.max(0,used-free));
   return Math.round((freeLeft+paidLeft)*10);
 }
@@ -7219,7 +7233,7 @@ function setAuthMode(mode){
   $("nameRow").classList.toggle("hidden", mode !== "register");
   $("passRow").classList.toggle("hidden", mode === "forgot" || mode === "otp");
   document.querySelector(".auth-head h2").textContent = mode === "otp" ? "Check your email" : mode === "forgot" ? "Forgot Password" : mode === "register" ? "Create a free account" : "Welcome back";
-  document.querySelector(".auth-head p").textContent = mode === "otp" ? "Enter the code sent to your email." : mode === "register" ? (window._freeTokens||50) + " free tokens, saved creations, and all features." : mode === "forgot" ? "Enter your email to reset your password." : "Log in to continue to Pixora.";
+  document.querySelector(".auth-head p").textContent = mode === "otp" ? "Enter the code sent to your email." : mode === "register" ? (window._freeTokens||50) + " free tokens valid for 30 days, saved creations, and all features." : mode === "forgot" ? "Enter your email to reset your password." : "Log in to continue to Pixora.";
   var sw=document.getElementById("cxAuthSwitch");
   if(sw){sw.innerHTML = mode==="register" ? 'Already registered? <button type="button" id="cxSwitchLogin">Log in</button>' : mode==="login" ? 'Don\'t have an account yet? <button type="button" id="cxSwitchRegister">Sign up</button>' : "";
     var sl=document.getElementById("cxSwitchLogin"),sr=document.getElementById("cxSwitchRegister");
@@ -7260,7 +7274,7 @@ function applyFreeTokens(n){
   });
   var h=document.querySelector(".auth-head p");
   if(h && /free tokens, saved creations/.test(h.textContent))
-    h.textContent = n + " free tokens, saved creations, and all features.";
+    h.textContent = n + " free tokens valid for 30 days, saved creations, and all features.";
 }
 try{ var _ft=parseInt(localStorage.getItem("pixoraFreeTokens")||"",10);
   if(_ft>=0) applyFreeTokens(_ft); }catch(e){}
@@ -7656,9 +7670,9 @@ function renderPlanInfo(){
   if(!state.profile) return;
   var t = planText();
   if($("plansSub")) $("plansSub").textContent = isAdmin() ? t :
-    t + " \u00b7 Plan tokens expire 30 days after approval; free tokens do not expire.";
+    t + " \u00b7 Free tokens expire 30 days after signup; plan tokens expire 30 days after approval.";
   if($("settingsPlan")) $("settingsPlan").textContent = isAdmin() ? t :
-    t + ". Plan tokens expire 30 days after approval; free tokens do not expire.";
+    t + ". Free tokens expire 30 days after signup; plan tokens expire 30 days after approval.";
   if($("sidePlan")) $("sidePlan").textContent = t;
   if($("sideProfilePlan")) $("sideProfilePlan").textContent = t;
   if($("moreEmail")) $("moreEmail").textContent = t;
@@ -10483,7 +10497,7 @@ function userAction(act, id){
   if(act === "setfree"){
     var v = parseInt($("free-" + id).value, 10);
     if(isNaN(v) || v < 0 || !Number.isInteger(v)){ msg("adminMsg","Enter free tokens as a whole number (for example 60).","err"); return; }
-    patchProfile(id, {free_edits:v / 10}, u.email + " free tokens set to " + v + ".");
+    patchProfile(id, {free_edits:v / 10, free_expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString()}, u.email + " free tokens set to " + v + " (valid 30 days).");
   }
   else if(act === "addpaid") patchProfile(id, {paid_edits:(u.paid_edits||0)+10}, "Gave 100 tokens to " + u.email + ".");
   else if(act === "deactivate"){
@@ -12156,7 +12170,7 @@ else initSetup();
       <h3>Edits and plans</h3>
       <ul>
         <li>New accounts include 50 free tokens. Monthly plans (30 days). Chat 1 token, AI tools 2, photo 10, video 30; browser tools free.</li>
-        <li>Monthly plan tokens expire 30 days after approval; free tokens do not expire. Payment is by UPI, and tokens are added after the admin checks and approves your payment.</li>
+        <li>Free tokens expire 30 days after signup; monthly plan tokens expire 30 days after approval. Payment is by UPI, and tokens are added after the admin checks and approves your payment.</li>
         <li>If a photo edit or video does not finish, the edit used for it is normally returned to your balance once the failure is confirmed. If it is not returned, contact Pixora support.</li>
       </ul>
       <h3>The service</h3>
@@ -12821,7 +12835,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
       <div><dt>Purchased</dt><dd id="cxBillPurchased">&mdash;</dd></div>
       <div><dt>Used</dt><dd id="cxBillUsed">&mdash;</dd></div>
      </dl>
-     <p class="cx-lowbal hidden" id="cxBillLow" role="status"></p><p class="cx-bill-note" id="cxBillNote">Free tokens do not expire. Purchased plan tokens expire 30 days after approval.</p>
+     <p class="cx-lowbal hidden" id="cxBillLow" role="status"></p><p class="cx-bill-note" id="cxBillNote">Free tokens expire 30 days after signup. Purchased plan tokens expire 30 days after approval.</p>
     </div>
     <div class="cx-acct-card"><h3>Subscription</h3>
      <p class="cx-bill-sub" id="cxBillSub">You don&rsquo;t have a subscription. Pixora sells one-time token packs instead &mdash; buy a monthly plan, tokens expire after 30 days, and nothing renews automatically.</p>
@@ -12861,7 +12875,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
      <h2 class="cx-bill-title" id="cxBillFaqTitle">Frequently asked questions</h2>
      <div class="cx-bill-faq-list">
       <details><summary>Do purchased tokens expire?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
-       <p>Yes. Purchased plan tokens expire 30 days after approval. Free signup/referral tokens do not expire.</p></details>
+       <p>Yes. Free signup tokens expire 30 days after signup and purchased plan tokens expire 30 days after approval. Referral bonus tokens extend free-token validity to 30 days from the bonus.</p></details>
       <details><summary>Do free tokens reset every day?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
        <p>No. Your free tokens are added once and stay on your account until you use them. They do not reset daily.</p></details>
       <details><summary>In what order are tokens used?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
@@ -13407,7 +13421,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
    document.getElementById("cxBillUsed").textContent=cxNum(planTokens(p.edits_used));
    document.getElementById("cxBillNote").textContent=admin
      ?"Admin account \u2014 photo and video edits do not deduct tokens."
-     :"Free tokens do not expire. Purchased plan tokens expire 30 days after approval."+(p.paid_expires_at?" Your plan tokens expire on "+fmtDate(p.paid_expires_at)+".":"");
+     :"Free tokens expire 30 days after signup"+(p.free_expires_at?" (yours expire on "+fmtDate(p.free_expires_at)+")":"")+". Purchased plan tokens expire 30 days after approval"+(p.paid_expires_at?" (yours expire on "+fmtDate(p.paid_expires_at)+")":"")+".";
    var low=document.getElementById("cxBillLow");
    if(low){var showLow=!admin&&bal<30;
      low.classList.toggle("hidden",!showLow);
