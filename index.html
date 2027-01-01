@@ -17,9 +17,9 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <script>/* Theme: saved choice first, otherwise light. */
 (function(){try{var t=localStorage.getItem("pe_theme_v2");
-if(t!=="light"&&t!=="dark")t="light";
+if(t!=="light"&&t!=="dark")t="dark";
 document.documentElement.setAttribute("data-theme",t);}
-catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a73e8'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
 <title>Pixora – Photo and video editor</title>
 <meta name="description" content="Pixora lets you edit photos, create short videos from a photo and a reference video, and chat. New accounts include 5 free edits.">
@@ -37,7 +37,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   /* ============================================================
      Pixora — Style 2: Gradient Glow Professional
@@ -90,7 +90,7 @@ catch(e){document.documentElement.setAttribute("data-theme","light");}})();</scr
   }
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
     overflow-x:hidden;-webkit-font-smoothing:antialiased}
   /* Diagonal gradient light beams drifting slowly behind everything */
@@ -3174,7 +3174,86 @@ textarea{min-height:120px!important;scrollbar-color:#cbd5e1 transparent}
 .composer:focus-within{border-color:#CBD5E1!important;box-shadow:none!important}
 .composer textarea{min-height:40px!important;height:40px}
 textarea:focus,input:focus{outline:none!important;border-color:transparent!important;box-shadow:none!important}.composer:focus-within{border-color:#E2E8F0!important;box-shadow:none!important}.composer{border-radius:999px!important;padding:6px 10px!important}.composer textarea{min-height:36px!important;height:36px!important}.composer{max-width:760px;margin:0 auto;border-radius:28px!important;background:#fff!important;box-shadow:0 2px 12px rgba(0,0,0,.08)!important}.gpt-composer{border-radius:28px!important;padding:6px 10px!important}.gpt-composer textarea{min-height:36px!important;height:36px!important;border:none!important;outline:none!important}.gpt-composer textarea{padding-top:8px!important;line-height:20px!important}.gpt-composer{align-items:center!important}.gpt-composer textarea{display:flex;align-items:center;padding:10px 0!important;margin:0!important}.gpt-chips,.chat-chips{display:none!important}.chip-row{display:none!important}#chatSuggest{display:none!important}.utable{width:100%;border-collapse:collapse}.utable th{background:#F8FAFC;text-align:left;padding:10px;font-size:12px;text-transform:uppercase;color:#64748B}.utable td{padding:10px;border-bottom:1px solid #E2E8F0}.utable details[open] div{position:fixed;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:20px;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.2);z-index:9999;display:flex;flex-direction:column;gap:10px}.utable details[open] div{top:0!important;right:0!important;left:auto!important;transform:none!important;height:100vh!important;width:min(480px,92vw)!important;border-radius:0!important}.utable details[open] div{align-items:stretch!important;text-align:left}.utable details[open] div .btn{width:100%}.utable details[open] div input{width:100%!important;height:48px}.utable details[open] div{justify-content:flex-start!important;gap:12px!important}.utable details[open] div{width:min(560px,100vw)!important;gap:16px!important;padding:20px 24px!important}.utable details[open] div{background:#fff;border-left:1px solid #E2E8F0}.drawer{width:min(560px,100vw);height:100vh;background:#fff;display:flex;flex-direction:column}.drawer-header{display:flex;justify-content:space-between;padding:16px 24px;border-bottom:1px solid #e2e8f0}.close-btn{width:32px;height:32px;border-radius:999px;background:#eff6ff;border:none}.drawer-footer{display:flex;justify-content:center;gap:14px;padding:16px 24px;border-top:1px solid #e2e8f0}.btn-update{background:#2563eb;color:#fff}.utable details[open] div{position:fixed!important;top:0;right:0;height:100vh;width:min(560px,100vw);background:#fff;z-index:9999;display:flex;flex-direction:column;gap:16px;padding:20px 24px;box-shadow:-8px 0 24px rgba(0,0,0,.08)}</style>
-<style>body{background:#0b0d10!important;color:#fff!important}.card{background:#15181d!important;color:#fff!important;border-color:#262b33!important}button{border-radius:12px}</style><style>*{font-family:Inter,Arial,sans-serif!important}</style><style>body,.app,main,aside,nav,section,div{background-color:#0b0d10!important;color:#fff!important}input,textarea,select{background:#15181d!important;color:#fff!important}</style></head>
+
+<style id="chatx-ui">
+/* ===== ChatX-style UI: flat sidebar, teal accent, Inter ===== */
+:root{--cx-accent:#00c896;--cx-side:#101216;--cx-main:#0a0c0e;--cx-row:#1b1f24;--cx-row2:#22272e;
+--bg:#0a0c0e;--panel:#14171b;--panel-solid:#14171b;--panel2:#1b1f24;--inset:#171b1f;--bar:#101216;
+--line:rgba(255,255,255,.09);--line-strong:rgba(255,255,255,.2);--ink:#f4f6f7;--muted:#9aa3ab;
+--accent:#00c896;--accent2:#00c896;--pink:#00c896;--grad:linear-gradient(92deg,#00c896,#00a87e);
+--grad-soft:rgba(0,200,150,.12);--btn-bg:#fff;--btn-ink:#0a0c0e;--hover:rgba(255,255,255,.06);
+--bubble:#1d2126;--chip:#171b1f;--shadow:none;--shadow-lg:none;--glow:none;--radius:16px;--beam-opacity:0}
+html[data-theme="light"]{--cx-side:#fbfbfc;--cx-main:#fff;--cx-row:#f0f0f2;--cx-row2:#e7e7ea;
+--bg:#fff;--panel:#fff;--panel-solid:#fff;--panel2:#f0f0f2;--inset:#f4f4f6;--bar:#fbfbfc;
+--line:rgba(10,15,20,.1);--line-strong:rgba(10,15,20,.22);--ink:#111417;--muted:#626a72;
+--accent:#009e78;--accent2:#009e78;--pink:#009e78;--grad:linear-gradient(92deg,#00b386,#009e78);
+--grad-soft:rgba(0,179,134,.1);--btn-bg:#111417;--btn-ink:#fff;--hover:rgba(10,15,20,.05);
+--bubble:#f0f0f2;--chip:#f4f4f6;--shadow:none;--shadow-lg:none;--glow:none;--beam-opacity:0}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+body::before,body::after{display:none!important}
+.card,.panel{box-shadow:none!important;backdrop-filter:none!important}
+.panel:hover,.card:hover{transform:none!important}
+.btn.primary{background:#00b386!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+input,textarea,select{background:var(--inset)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:12px!important}
+body:has(#appView:not(.hidden)) .wrap{max-width:none;padding:0}
+#appView{grid-template-columns:304px minmax(0,1fr);gap:0;max-width:none;margin:0;min-height:100dvh;background:var(--cx-main)}
+.app-side{position:sticky;top:0;height:100dvh;max-height:100dvh;border-radius:0;border:0;border-right:1px solid var(--line);
+background:var(--cx-side);box-shadow:none;backdrop-filter:none;padding:20px 14px 14px;gap:10px}
+.app-side .brand{border:0;margin:0;padding:2px 8px 8px}
+.app-side .brand-mark{display:none}
+.app-side .brand h1{font-size:29px;font-weight:800;letter-spacing:-.045em}
+.cx-x{color:var(--cx-accent)}
+.cx-newchat{display:flex;align-items:center;gap:10px;width:100%;padding:14px 16px;border:1px solid var(--line);
+border-radius:13px;background:var(--cx-row);color:var(--ink);font:600 15px inherit;cursor:pointer;text-align:left}
+.cx-newchat:hover{background:var(--cx-row2)}
+.cx-newchat svg{width:19px;height:19px}
+.cx-seg{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:6px}
+.cx-seg button{padding:10px 4px;border:0;border-radius:11px;background:transparent;color:var(--muted);
+font:600 14.5px inherit;cursor:pointer}
+.cx-seg button.on{background:var(--cx-row);color:var(--ink)}
+.cx-seg sup{color:var(--cx-accent);font-size:9px;font-weight:800;letter-spacing:.04em;margin-left:2px}
+.cx-tools{display:flex;flex-direction:column;gap:2px}
+.cx-tools.hidden{display:none!important}
+.cx-tools input{width:100%;padding:12px 14px;margin:2px 0 8px;border:1px solid var(--cx-accent)!important;border-radius:13px!important;background:transparent!important;font:500 14.5px inherit}
+.cx-tool{display:flex;align-items:center;gap:13px;width:100%;padding:11px 10px;border:0;border-radius:11px;
+background:transparent;color:var(--ink);font:500 15px inherit;cursor:pointer;text-align:left}
+.cx-tool:hover{background:var(--hover)}
+.cx-tool svg{width:20px;height:20px;color:var(--muted);flex:0 0 auto}
+.app-side .tabs{padding:0;gap:2px}
+.app-side .tab[data-view="home"],.app-side .tab[data-view="edit"],.app-side .tab[data-view="video"],
+.app-side .tab[data-view="chat"],.app-side .tab[data-view="creations"]{display:none!important}
+.app-side .tab{padding:11px 10px;border-radius:11px;font-size:15px;font-weight:550;min-height:44px;background:transparent!important;box-shadow:none!important}
+.app-side .tab:hover{transform:none;background:var(--hover)}
+.app-side .tab svg{width:20px;height:20px;padding:0;border-radius:0;background:transparent!important;border:0;color:var(--muted)}
+.app-side .tab.on{color:var(--ink);background:var(--cx-row)!important}
+.app-side .tab.on svg{color:var(--cx-accent)}
+.app-side .tab-ind{display:none!important}
+.side-invite{background:transparent!important;border:0!important;box-shadow:none!important;justify-content:flex-start;padding:11px 10px}
+.side-foot{border-top:1px solid var(--line);padding-top:12px}
+.side-avatar{background:var(--cx-accent)!important;color:#fff!important;border-radius:50%!important}
+.side-foot-row{display:flex;gap:8px}.side-foot-row .theme-btn{flex:0 0 auto}.side-foot-row .btn{flex:1}
+.app-main{padding:24px clamp(16px,3vw,40px) 48px;background:var(--cx-main);min-width:0}
+.app-main>[id^="view-"]:not(#view-chat){max-width:1120px;margin:0 auto}
+.app-topbar{max-width:1120px;margin:0 auto 14px}
+.gpt-shell{border-radius:18px;background:var(--cx-main);box-shadow:none;backdrop-filter:none;height:calc(100dvh - 110px)}
+.gpt-side{background:var(--cx-side)}
+.gpt-composer{border-radius:20px!important;background:var(--cx-row)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.gpt-send{background:var(--ink)!important;color:var(--bg)!important}
+.gpt-composer textarea,.composer textarea{background:transparent!important;border:0!important}
+.utable details[open] div,.drawer{background:var(--panel-solid)!important;color:var(--ink)!important}
+@media(max-width:900px){
+ #appView{grid-template-columns:minmax(0,1fr)}
+ .app-side{position:sticky;top:0;height:auto;max-height:none;flex-direction:column;align-items:stretch;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px;z-index:30}
+ .app-side .brand h1{font-size:23px}
+ .cx-newchat{padding:11px 14px}
+ .app-side .tabs{flex-direction:row;overflow-x:auto;order:initial}
+ .app-side .tab{width:auto;flex:0 0 auto}
+ .side-foot{flex-direction:row;align-items:center}
+ .app-main{padding:16px 14px 96px}
+ .gpt-shell{height:calc(100dvh - 190px)}
+}
+</style>
+</head>
 <body>
 <div class="wrap">
 
@@ -3506,8 +3585,21 @@ textarea:focus,input:focus{outline:none!important;border-color:transparent!impor
       <div class="brand">
         <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span>
         <div>
-          <h1>Pixora</h1>
+          <h1>Pixor<span class="cx-x">a</span></h1>
         </div>
+      </div>
+      <button class="cx-newchat" id="cxNewChat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>New Chat</button>
+      <div class="cx-seg" role="tablist" aria-label="Chats, tools and media">
+        <button type="button" data-cxseg="chats">Chats</button>
+        <button type="button" data-cxseg="tools" class="on">Tools<sup>BETA</sup></button>
+        <button type="button" data-cxseg="media">Media</button>
+      </div>
+      <div class="cx-tools" id="cxTools">
+        <input id="cxToolSearch" type="search" placeholder="Search for a tool ..." aria-label="Search for a tool" autocomplete="off">
+        <button class="cx-tool" type="button" data-goto="edit" data-cxtool="photo edit image generator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>Photo edit</button>
+        <button class="cx-tool" type="button" data-goto="video" data-cxtool="video edit generator face swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>Video edit</button>
+        <button class="cx-tool" type="button" data-goto="chat" data-cxtool="chat ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat</button>
+        <button class="cx-tool" type="button" data-goto="creations" data-cxtool="media creations photos videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>My media</button>
       </div>
       <nav class="tabs" aria-label="Main">
         <button class="tab" data-view="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>Home</button>
@@ -3533,6 +3625,24 @@ textarea:focus,input:focus{outline:none!important;border-color:transparent!impor
         </div>
       </div>
     </aside>
+<script>
+(function(){
+  var seg=document.querySelectorAll("[data-cxseg]"),tools=document.getElementById("cxTools");
+  function setSeg(n){seg.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-cxseg")===n)});}
+  seg.forEach(function(b){b.addEventListener("click",function(){
+    var n=b.getAttribute("data-cxseg");setSeg(n);
+    if(n==="tools"){tools.classList.remove("hidden");}
+    else{tools.classList.add("hidden");if(window.switchView)switchView(n==="media"?"creations":"chat");}
+  });});
+  var nc=document.getElementById("cxNewChat");
+  if(nc)nc.addEventListener("click",function(){setSeg("chats");tools.classList.add("hidden");
+    if(window.switchView)switchView("chat");if(window.newChat)newChat();});
+  var q=document.getElementById("cxToolSearch");
+  if(q)q.addEventListener("input",function(){var v=q.value.toLowerCase();
+    document.querySelectorAll("[data-cxtool]").forEach(function(t){
+      t.style.display=t.getAttribute("data-cxtool").indexOf(v)>-1?"":"none";});});
+})();
+</script>
     <div class="app-main">
       <nav id="mobileNav" aria-label="Pixora">
         <button type="button" data-mview="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button>
