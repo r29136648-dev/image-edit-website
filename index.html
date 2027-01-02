@@ -5324,7 +5324,7 @@ img,video,canvas,iframe{max-width:100%}
 
     <!-- MY CREATIONS -->
     <div id="view-creations" class="hidden">
-      <div class="page-head"><div><h2>My media</h2><p>All photos and videos you have created with Vizluna. Saved on this device only.</p></div></div>
+      <div class="page-head"><div><h2>My media</h2><p>All photos and videos you have created with Vizluna. Saved to your account.</p></div></div>
       <div class="card" style="margin:0">
         <div class="row" style="justify-content:space-between">
           <p class="small" id="creationsCount" style="margin:0"></p>
@@ -5849,6 +5849,36 @@ img,video,canvas,iframe{max-width:100%}
   end $$;
   grant execute on function public.redeem_referral(text) to authenticated;</pre></details>
           <div class="msg" id="referralSqlMsg"></div>
+          <h3 style="margin-top:18px">Media SQL (run once)</h3>
+          <p class="small">Saves My media to the account database, so media shows on every device and clearing media deletes it from the database and the device together. Until this SQL is run, media stays on the device only.</p>
+          <div class="row">
+            <button class="btn primary" id="copyMediaSqlBtn" type="button">Copy media SQL</button>
+            <button class="btn" id="downloadMediaSqlBtn" type="button">Download media SQL</button>
+          </div>
+          <details class="codebox"><summary>Media SQL code</summary><pre class="sql" id="mediaSqlView">-- My media in DB: creations saved per user, loaded on every login.
+-- Run once in the Supabase SQL Editor. Safe to run again. No data is lost.
+-- Until this is run, media stays on the device only and clear/delete
+-- will say nothing was removed instead of pretending DB is cleared.
+create table if not exists public.creations (
+  id text not null,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  type text not null default 'photo' check (type in ('photo','video','audio')),
+  url text not null,
+  fav boolean not null default false,
+  prompt text not null default '',
+  model text not null default '',
+  created_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.creations enable row level security;
+drop policy if exists creations_own on public.creations;
+create policy creations_own on public.creations for all
+  to authenticated using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+grant select, insert, update, delete on public.creations to authenticated;
+create index if not exists creations_user_created_idx
+  on public.creations(user_id, created_at desc);</pre></details>
+          <div class="msg" id="mediaSqlMsg"></div>
           </div>
         </details>
         <div class="settings-savebar">
@@ -5997,6 +6027,28 @@ create policy chats_own on public.chats for all
   to authenticated using (user_id = auth.uid())
   with check (user_id = auth.uid());
 grant select, insert, update, delete on public.chats to authenticated;
+
+-- My media: saved per user in DB, loaded on every login (any device).
+-- Clearing media deletes these rows and the device copy together.
+create table if not exists public.creations (
+  id text not null,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  type text not null default 'photo' check (type in ('photo','video','audio')),
+  url text not null,
+  fav boolean not null default false,
+  prompt text not null default '',
+  model text not null default '',
+  created_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.creations enable row level security;
+drop policy if exists creations_own on public.creations;
+create policy creations_own on public.creations for all
+  to authenticated using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+grant select, insert, update, delete on public.creations to authenticated;
+create index if not exists creations_user_created_idx
+  on public.creations(user_id, created_at desc);
 
 -- Admin check
 create or replace function public.is_admin()
@@ -7861,7 +7913,7 @@ function afterLogin(fromSavedSession){
     }
     switchView(restoreView);
     renderHeader();
-    loadPlans(); loadMyPayments(); loadChatsFromDb();
+    loadPlans(); loadMyPayments(); loadChatsFromDb(); loadCreationsFromDb();
     redeemReferral();
     if(window.checkSupportReplies) checkSupportReplies();
     if(syncAdminUI()) loadAdmin();
@@ -8187,7 +8239,11 @@ function deleteAccount(){
   });
 }
 
-/* Creations: result links kept on this device only. */
+/* Creations (My media): saved to the account DB (public.creations)
+   and cached on this device. Load merges DB + device on login and
+   backfills device-only items to the DB. Delete/clear removes the
+   DB rows first, then the device copy, so cleared media cannot
+   come back on reload or on another device. */
 function creationsKey(){
   return "pe_creations_" + (state.user ? state.user.id : "guest");
 }
@@ -8199,14 +8255,110 @@ function loadCreations(){
   }catch(e){}
   return [];
 }
+var creationsSyncSuppress = 0;
+function creationDbRow(c){
+  return {id: String(c.id), user_id: state.user.id,
+    type: c.type === "video" ? "video" : (c.type === "audio" ? "audio" : "photo"),
+    url: String(c.url).slice(0, 4000), fav: !!c.fav,
+    prompt: String(c.prompt || "").slice(0, 1000),
+    model: String(c.model || "").slice(0, 120),
+    created_at: new Date(c.ts || Date.now()).toISOString()};
+}
+function saveCreationToDb(c){
+  if(!c || !state.user || !state.token) return Promise.resolve();
+  if(String(c.url || "").indexOf("data:") === 0) return Promise.resolve();
+  return sbFetch("/rest/v1/creations?on_conflict=user_id,id", {method: "POST",
+    prefer: "resolution=merge-duplicates,return=minimal",
+    body: creationDbRow(c)}).catch(function(){});
+}
+function deleteCreationsFromDb(ids){
+  if(!state.user || !state.token) return Promise.resolve();
+  var path = "/rest/v1/creations?user_id=eq." + state.user.id;
+  if(ids && ids.length)
+    path += "&id=in.(" + ids.map(function(id){
+      return '"' + String(id).replace(/"/g, "") + '"'; }).join(",") + ")";
+  return sbFetch(path, {method: "DELETE", prefer: "return=minimal"});
+}
+function clearAllCreations(){
+  /* DB first: on failure nothing is removed anywhere. */
+  state.creationsEpoch = (state.creationsEpoch || 0) + 1;
+  return Promise.resolve(deleteCreationsFromDb()).then(function(){
+    creationsSyncSuppress++;
+    try{ saveCreations([]); }finally{ creationsSyncSuppress--; }
+    renderHomePreview(); renderRecentEdits();
+    if(!$("view-creations").classList.contains("hidden")) renderCreations();
+  });
+}
+function loadCreationsFromDb(retried){
+  if(!state.user || !state.token) return;
+  var uid = state.user.id;
+  var epoch = state.creationsEpoch || 0;
+  sbFetch("/rest/v1/creations?select=id,type,url,fav,prompt,model,created_at" +
+    "&user_id=eq." + uid + "&order=created_at.desc&limit=100")
+  .then(function(rows){
+    if(!state.user || state.user.id !== uid) return;
+    if((state.creationsEpoch || 0) !== epoch) return; /* cleared while loading */
+    var local = loadCreations();
+    var seen = {}, merged = [];
+    (rows || []).forEach(function(r){
+      var url = safeMediaUrl(r.url, r.type);
+      if(!url || seen[r.id]) return;
+      seen[r.id] = true;
+      merged.push({id: r.id, type: r.type, url: url, fav: !!r.fav,
+        prompt: r.prompt || "", model: r.model || "",
+        ts: new Date(r.created_at).getTime() || Date.now()});
+    });
+    /* Keep + backfill any device-only item not yet in DB */
+    local.forEach(function(c){
+      if(seen[c.id]) return;
+      var dupe = merged.some(function(m){
+        return m.type === c.type && m.url === c.url; });
+      if(dupe) return;
+      seen[c.id] = true;
+      merged.push(c);
+      saveCreationToDb(c);
+    });
+    merged.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+    creationsSyncSuppress++;
+    try{ saveCreations(merged); }finally{ creationsSyncSuppress--; }
+    renderHomePreview(); renderRecentEdits();
+    if(!$("view-creations").classList.contains("hidden")) renderCreations();
+    if(window.renderMedia) try{ renderMedia(); }catch(e){}
+  }).catch(function(){
+    if(!retried) setTimeout(function(){ loadCreationsFromDb(true); }, 1500);
+  });
+}
+window.clearAllCreations = clearAllCreations;
+window.deleteCreationsFromDb = deleteCreationsFromDb;
+window.loadCreationsFromDb = loadCreationsFromDb;
+window.saveCreationToDb = saveCreationToDb;
 function saveCreations(list){
+  var prev = creationsSyncSuppress ? null : loadCreations();
   list = list.slice(0, 30);
-  try{ localStorage.setItem(creationsKey(), JSON.stringify(list)); return; }
-  catch(e){}
-  try{
-    localStorage.setItem(creationsKey(),
-      JSON.stringify(list.slice(0, Math.ceil(list.length / 2))));
-  }catch(e2){}
+  try{ localStorage.setItem(creationsKey(), JSON.stringify(list)); }
+  catch(e){
+    try{
+      localStorage.setItem(creationsKey(),
+        JSON.stringify(list.slice(0, Math.ceil(list.length / 2))));
+    }catch(e2){}
+  }
+  /* Mirror the change to the DB: new/changed rows upsert,
+     removed rows delete. Explicit clear/delete paths delete in
+     the DB first and suppress this mirror. */
+  if(prev && state.user && state.token){
+    var nextIds = {};
+    list.forEach(function(c){
+      nextIds[c.id] = true;
+      var old = null;
+      prev.forEach(function(o){ if(o.id === c.id) old = o; });
+      if(!old || !!old.fav !== !!c.fav || old.url !== c.url)
+        saveCreationToDb(c);
+    });
+    var removed = prev.filter(function(o){ return !nextIds[o.id]; })
+      .map(function(o){ return o.id; });
+    if(removed.length)
+      deleteCreationsFromDb(removed).catch(function(){});
+  }
 }
 function addCreation(type, url){
   url = safeMediaUrl(url, type);
@@ -8267,8 +8419,8 @@ function renderCreations(){
   var list = loadCreations();
   $("creationsCount").textContent = list.length
     ? list.length + (list.length === 1 ? " media item" : " media items") +
-      " \u00b7 Saved on this device only."
-    : "0 media items \u00b7 Saved on this device only.";
+      " \u00b7 Saved to your account."
+    : "0 media items \u00b7 Saved to your account.";
   $("clearCreationsBtn").classList.toggle("hidden", !list.length);
   var shown = list.map(function(c, i){ return {c:c, i:i}; }).filter(function(x){
     if(mediaFilter !== "all" && x.c.type !== mediaFilter) return false;
@@ -8332,9 +8484,17 @@ function renderCreations(){
         renderCreations();
       }
       else if(act === "delete"){
-        saveCreations(all.filter(function(c){ return c.id !== item.id; }));
-        renderCreations();
-        msg("creationsMsg", "Removed from this device.", "ok");
+        Promise.resolve(deleteCreationsFromDb([item.id])).then(function(){
+          creationsSyncSuppress++;
+          try{ saveCreations(loadCreations().filter(function(c){
+            return c.id !== item.id; })); }
+          finally{ creationsSyncSuppress--; }
+          renderCreations();
+          msg("creationsMsg", "Deleted from your account and this device.", "ok");
+        }).catch(function(){
+          msg("creationsMsg",
+            "Could not delete. Nothing was removed. Try again.", "err");
+        });
       }
     });
   });
@@ -12673,10 +12833,18 @@ $("mediaSearch").addEventListener("input", function(){
 $("clearCreationsBtn").addEventListener("click", function(){
   if(this.dataset.armed){
     this.dataset.armed = "";
-    this.textContent = "Clear all";
-    saveCreations([]);
-    renderCreations();
-    msg("creationsMsg", "All creations removed from this device.", "ok");
+    var btn = this;
+    btn.disabled = true; btn.textContent = "Clearing\u2026";
+    clearAllCreations().then(function(){
+      renderCreations();
+      msg("creationsMsg",
+        "All media deleted from your account and this device.", "ok");
+    }).catch(function(){
+      msg("creationsMsg",
+        "Could not clear media. Nothing was removed. Try again.", "err");
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "Clear all";
+    });
   } else {
     this.dataset.armed = "1";
     this.textContent = "Tap again to clear all";
@@ -12806,6 +12974,15 @@ $("downloadReferralSqlBtn").addEventListener("click", function(){
   downloadBlob(new Blob([$("referralSqlView").textContent.trim()],
     {type:"text/plain"}), "vizluna-referral.sql");
   msg("referralSqlMsg", "Referral SQL file downloaded.", "ok");
+});
+$("copyMediaSqlBtn").addEventListener("click", function(){
+  copyText($("mediaSqlView").textContent.trim(), "mediaSqlMsg",
+    "Media SQL copied. Paste it in the Supabase SQL Editor and Run it once \u2014 then My media saves to the account database and clear deletes device + database together. Safe, no data is lost.");
+});
+$("downloadMediaSqlBtn").addEventListener("click", function(){
+  downloadBlob(new Blob([$("mediaSqlView").textContent.trim()],
+    {type:"text/plain"}), "vizluna-media.sql");
+  msg("mediaSqlMsg", "Media SQL file downloaded.", "ok");
 });
 $("copyAccountSqlBtn").addEventListener("click", function(){
   copyText($("accountSqlView").textContent.trim(), "accountSqlMsg",
@@ -13174,7 +13351,7 @@ else initSetup();
       <p>When you create an account, Vizluna stores your name, email address, your token balance and whether your account is active. If you sign in with Google, Vizluna receives your name and email from Google. Vizluna does not receive your Google password.</p>
       <h3>Photos, videos and chat</h3>
       <p>When you edit a photo, create a video or send a chat message, the photos, reference video frames, files and text you provide are sent to our AI provider so it can create your result or reply. Only upload photos and files you have the right to use.</p>
-      <p>Your result is shown in Vizluna so you can download or share it. Recent results are also listed under Creations on the same device only. Download anything you want to keep.</p>
+      <p>Your result is shown in Vizluna so you can download or share it. Recent results are also listed under My media in your account. Download anything you want to keep.</p>
       <h3>Payments</h3>
       <p>Plans are paid by UPI. When you submit a payment, Vizluna stores the plan, amount, tokens, your transaction ID and the payment status, so the admin can check the payment and add your tokens.</p>
       <h3>Deleting your data</h3>
@@ -13827,7 +14004,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
    </section>
    <section class="cx-acct-pane hidden" data-cxacct-pane="media">
     <div class="cx-media-head"><div><h2>My media</h2>
-     <p class="cx-media-lead">All images and videos you&rsquo;ve created with Vizluna. Saved on this device only.</p></div>
+     <p class="cx-media-lead">All images and videos you&rsquo;ve created with Vizluna. Saved to your account.</p></div>
      <p class="cx-media-count" id="cxMediaCount">0 media items</p></div>
     <form class="cx-media-filters" onsubmit="return false">
      <div class="cx-media-seg" id="cxMediaSeg" role="group" aria-label="Media type">
@@ -14022,7 +14199,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
       </div></details>
      <details class="cx-data-del"><summary>Delete all media</summary>
       <div class="cx-data-del-body">
-       <p>Removes all generated images and videos saved on this device. Your chats and account stay.</p>
+       <p>Removes all generated images and videos from your account and this device. Your chats and account stay.</p>
        <label class="cx-data-check"><input type="checkbox" id="cxDelMediaConfirm">Yes, delete permanently. This cannot be undone.</label>
        <button class="cx-data-rose" id="cxDelMediaBtn" type="button" disabled>Delete all media</button>
        <div class="msg" id="cxDelMediaMsg"></div>
@@ -14308,10 +14485,19 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
    document.getElementById("cxMediaDeleteSel").classList.toggle("hidden",!n);
  }
  function cxMDelete(ids){
-   saveCreations(cxMAll().filter(function(c){return ids.indexOf(cxMId(c))===-1;}));
-   cxMSel={};renderMedia();
-   if(window.renderCreations)try{renderCreations();}catch(e){}
-   cxMMsg(ids.length+" media item"+(ids.length===1?"":"s")+" deleted.");
+   Promise.resolve(window.deleteCreationsFromDb?
+     deleteCreationsFromDb(ids):null).then(function(){
+     if(window.creationsSyncSuppress!==undefined)creationsSyncSuppress++;
+     try{saveCreations(cxMAll().filter(function(c){
+       return ids.indexOf(cxMId(c))===-1;}));}
+     finally{if(window.creationsSyncSuppress!==undefined)creationsSyncSuppress--;}
+     cxMSel={};renderMedia();
+     if(window.renderCreations)try{renderCreations();}catch(e){}
+     cxMMsg(ids.length+" media item"+(ids.length===1?"":"s")+
+       " deleted from your account and this device.");
+   }).catch(function(){
+     cxMMsg("Could not delete. Nothing was removed. Try again.");
+   });
  }
  function cxMDetail(c){
    var dlg=document.getElementById("cxMediaDetail"),body=document.getElementById("cxMediaDetailBody");
@@ -14879,7 +15065,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
      st.messages+" message"+(st.messages===1?"":"s");
    document.getElementById("cxDataMedia").textContent=st.media.length;
    document.getElementById("cxDataMediaSize").textContent=
-     cxBytes(st.mediaBytes)+" on this device";
+     cxBytes(st.mediaBytes)+" saved media";
    document.getElementById("cxDataFiles").textContent=st.files;
    document.getElementById("cxDataFilesSize").textContent=cxBytes(st.fileBytes);
    document.getElementById("cxDataPrompts").textContent="0";
@@ -15008,14 +15194,15 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
      "? This cannot be undone."))return;
    cxDelBusy=true;
    btn.disabled=true;btn.textContent="Deleting\u2026";cxMsg(out,"Deleting chats\u2026");
-   Promise.resolve(window.deleteAllChatsFromDb?deleteAllChatsFromDb():null)
+   Promise.all([window.deleteAllChatsFromDb?deleteAllChatsFromDb():null,
+     alsoMedia&&window.deleteCreationsFromDb?deleteCreationsFromDb():null])
    .then(function(){
      state.chatsEpoch=(state.chatsEpoch||0)+1;
      state.chats=[];state.chat=[];state.activeChatId=null;state.chatAttachments=[];
      if(window.renderAttachChips)try{renderAttachChips();}catch(e){}
      try{localStorage.removeItem("pixoraPinned:"+
        (state.user?state.user.id:"anon"));}catch(e){}
-     if(alsoMedia&&window.saveCreations)saveCreations([]);
+     if(alsoMedia){creationsSyncSuppress++;try{saveCreations([]);}finally{creationsSyncSuppress--;}}
      document.getElementById("cxDelChatsConfirm").checked=false;
      document.getElementById("cxDelChatsMedia").checked=false;
      btn.textContent="Delete all chats";
@@ -15031,21 +15218,22 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
    var btn=this,out=document.getElementById("cxDelMediaMsg"),st=cxDataStats();
    if(!st.media.length){cxMsg(out,"No media to delete.","err");return;}
    if(!confirm("Permanently delete "+st.media.length+
-     " media item(s) on this device? This cannot be undone."))return;
+     " media item(s) from your account and this device? "+
+     "This cannot be undone."))return;
    cxDelBusy=true;
    btn.disabled=true;btn.textContent="Deleting\u2026";
-   if(window.saveCreations)saveCreations([]);
-   var left=window.loadCreations?loadCreations().length:0;
-   document.getElementById("cxDelMediaConfirm").checked=false;
-   btn.textContent="Delete all media";
-   if(left){
-     btn.disabled=false;
-     cxMsg(out,"Media could not be deleted on this device. Try again.","err");
-   }else{
-     cxMsg(out,"All media deleted from this device.","ok");
-   }
-   cxDelBusy=false;
-   cxDataRefreshViews();
+   Promise.resolve(window.clearAllCreations?clearAllCreations():null)
+   .then(function(){
+     document.getElementById("cxDelMediaConfirm").checked=false;
+     btn.textContent="Delete all media";
+     cxMsg(out,"All media deleted from your account and this device.","ok");
+   }).catch(function(){
+     btn.disabled=false;btn.textContent="Delete all media";
+     cxMsg(out,"Media could not be deleted. Nothing was removed. Try again.","err");
+   }).then(function(){
+     cxDelBusy=false;
+     cxDataRefreshViews();
+   });
  });
  document.getElementById("cxDelFilesBtn").addEventListener("click",function(){
    if(cxDelBusy)return;
