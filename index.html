@@ -6368,7 +6368,7 @@ const isSafeImageRef = (u, maxLen) => isDataImage(u, maxLen) ||
 const rateBuckets = new Map();
 function rateLimited(uid, action) {
   const limits = { edit: 12, video_create: 8, video_prompt: 12,
-    prompt: 12, chat: 30, test_cloudflare: 6 };
+    prompt: 12, chat: 60, test_cloudflare: 6 };
   const limit = limits[action];
   if (!limit) return false;
   const now = Date.now(), key = uid + ":" + action;
@@ -7699,7 +7699,7 @@ function initSetup(){
   var edge = $("edgeText").textContent.trim();
   $("edgeView").textContent = edge;
   $("copyEdgeBtn").addEventListener("click", function(){
-    copyText(edge, "sqlMsg", "Edge Function code copied. Create agnes-proxy in Supabase Edge Functions, paste it and Deploy.");
+    copyText(edge, "sqlMsg", "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This code is required for the chat queue (chat_dispatch) \u2014 run the Chat queue SQL first if chat shows Failed to fetch.");
   });
   $("toggleEdgeBtn").addEventListener("click", function(){
     $("edgeView").classList.toggle("hidden");
@@ -13230,7 +13230,7 @@ $("downloadProfileFixSqlBtn").addEventListener("click", function(){
 });
 $("copyEdgeBtn2").addEventListener("click", function(){
   copyText($("edgeText").textContent.trim(), "profileFixMsg",
-    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This latest code adds the Cloudflare Photo backup + provider switch and makes one video attempt per request so the website can retry a full video queue slowly (30 seconds apart, up to 10 minutes) without hitting the rate limit, and is also needed for Chat photo / files / ZIP uploads, Edit Safe retry and Delete account.");
+    "Edge Function code copied. In Supabase open Edge Functions \u2192 agnes-proxy, paste it all, keep Verify JWT OFF and Deploy. This code is required for the chat queue (chat_dispatch) \u2014 run the Chat queue SQL first if chat shows Failed to fetch. It also adds the Cloudflare Photo backup + provider switch and makes one video attempt per request so the website can retry a full video queue slowly (30 seconds apart, up to 10 minutes) without hitting the rate limit, and is also needed for Chat photo / files / ZIP uploads, Edit Safe retry and Delete account.");
 });
 document.querySelectorAll("[data-provider]").forEach(function(b){
   b.addEventListener("click", function(){
@@ -14039,11 +14039,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102az",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ba",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102az") return; sessionStorage.setItem("vizlunaSwReload","20270102az"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ba") return; sessionStorage.setItem("vizlunaSwReload","20270102ba"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21996,7 +21996,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102az vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-build-20270102az -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102ba vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-build-20270102ba -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
