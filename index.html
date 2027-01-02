@@ -8863,6 +8863,8 @@ function friendlyRpcError(e){
     return "Type a message first.";
   if(m.indexOf("no_reply") !== -1)
     return "No reply came back. Please send your message again.";
+  if(m.indexOf("video_server_offline") !== -1)
+    return "Video service is offline right now. No tokens were used. Please try again later.";
   if(m.indexOf("Failed to fetch") !== -1 || m.indexOf("NetworkError") !== -1)
     return "Connection failed. Check your internet and try again.";
   if(/did not finish|taking longer than usual/.test(m)) return m;
@@ -8872,7 +8874,7 @@ function friendlyGenError(e, isVideo){
   /* A failed photo edit returns its 10 tokens on the server. A failed
      video returns its 30 tokens once the failure is confirmed. */
   var text = friendlyRpcError(e);
-  if(!/returned|enough tokens|sign in|deactivated|add a|write what/i.test(text))
+  if(!/returned|enough tokens|sign in|deactivated|add a|write what|no tokens were used/i.test(text))
     text += isVideo
       ? " If tokens were taken, they are normally returned once the failure is confirmed."
       : " If tokens were taken, they are returned to your balance.";
@@ -9221,7 +9223,15 @@ window.fetch=function(u,o){
     return r;
   }).catch(function(e){ logReq("FAIL "+method+" "+path+" "+((e&&e.message)||"network error")); throw e; });
 };
-function kaggleSwap(){var f=new FormData();f.append("source",state.video.photo);f.append("target",state.video.refFile);f.append("consent","true");f.append("adult_confirmed","true");var base="https://pizza-calculate-addressed-limousines.trycloudflare.com";logReq("Video request");return fetch(base+"/face-swap-video-female-only",{method:"POST",body:f}).then(r=>r.json()).then(j=>{function poll(){return fetch(base+"/jobs/"+j.job_id).then(r=>r.json()).then(st=>{try{window._vp&&window._vp(st.progress,st.status)}catch(e){} if(st.status==="done")return fetch(base+"/jobs/"+j.job_id+"/result").then(r=>r.blob()).then(b=>({status:"completed",url:URL.createObjectURL(b)}));if(st.status==="error")throw new Error(st.error||"swap failed");return new Promise(res=>setTimeout(res,4000)).then(poll)})}return poll()})}
+var VIDEO_BACKEND="https://pizza-calculate-addressed-limousines.trycloudflare.com";
+function videoBackendHealth(){
+  var ctl=window.AbortController?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},12000):null;
+  return fetch(VIDEO_BACKEND+"/health",{method:"GET",cache:"no-store",signal:ctl?ctl.signal:undefined})
+    .then(function(r){if(timer)clearTimeout(timer);return r;})
+    .catch(function(e){if(timer)clearTimeout(timer);var x=new Error("video_server_offline");x.raw="Video backend unreachable: "+((e&&e.message)||"network error");throw x;});
+}
+function kaggleSwap(){var f=new FormData();f.append("source",state.video.photo);f.append("target",state.video.refFile);f.append("consent","true");f.append("adult_confirmed","true");var base=VIDEO_BACKEND;logReq("Video request");return fetch(base+"/face-swap-video-female-only",{method:"POST",body:f}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.job_id)throw new Error(j.error||j.detail||("video_server_"+r.status));return j;});}).then(j=>{function poll(){return fetch(base+"/jobs/"+encodeURIComponent(j.job_id)).then(function(r){return r.json().catch(function(){return {};}).then(function(st){if(!r.ok)throw new Error(st.error||st.detail||("video_server_"+r.status));return st;});}).then(st=>{try{window._vp&&window._vp(st.progress,st.status)}catch(e){} if(st.status==="done")return fetch(base+"/jobs/"+encodeURIComponent(j.job_id)+"/result").then(function(r){if(!r.ok)throw new Error("video_result_"+r.status);return r.blob();}).then(b=>({status:"completed",url:URL.createObjectURL(b)}));if(st.status==="error")throw new Error(st.error||"swap failed");return new Promise(res=>setTimeout(res,4000)).then(poll)})}return poll()})}
 function colabVideo(uri,prompt,seconds){return fetch(uri).then(r=>r.blob()).then(b=>{var f=new FormData();f.append("file",b,"photo.jpg");f.append("prompt",prompt);f.append("num_frames",Math.min(97,seconds*24+1));return fetch("https://unexpected-pac-investigator-pole.trycloudflare.com/i2v",{method:"POST",body:f})}).then(r=>{if(!r.ok)throw new Error("colab");return r.blob()}).then(b=>({status:"completed",url:URL.createObjectURL(b)}))}
 function fallbackVideoPrompt(){
   return "The person performs the same motion, pose changes, expressions, " +
@@ -9792,11 +9802,15 @@ function runVideo(){
       var chargeId = "vizluna-video-" + Date.now() + "-" +
         Math.random().toString(36).slice(2, 10);
       state.video.chargeId = chargeId;
-      return agnesProxy({action: "video_charge", charge_id: chargeId})
-        .then(function(){ return kaggleSwap(); }, function(e){
-          if(e && /bad_action/.test(e.message || "")) return kaggleSwap();
-          throw e;
-        });
+      /* Health first: a dead temporary tunnel must fail before any
+         token charge, with an honest offline message. */
+      return videoBackendHealth().then(function(){
+        return agnesProxy({action: "video_charge", charge_id: chargeId})
+          .then(function(){ return kaggleSwap(); }, function(e){
+            if(e && /bad_action/.test(e.message || "")) return kaggleSwap();
+            throw e;
+          });
+      });
     });
   }).then(function(created){
     if(created.url) return created;
