@@ -4759,7 +4759,7 @@ img,video,canvas,iframe{max-width:100%}
           <button class="more-item hidden" data-goto="admin" id="moreAdmin" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="more-label">Admin</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
           <button class="more-item" data-goto="settings" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.9-4 4-6 8-6s7.1 2 8 6"/></svg></span><span class="more-label">Profile</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
           <button class="more-item" data-goto="settings" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></span><span class="more-label">Settings</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
-          <button class="more-item" data-invite type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><span class="more-label">Invite friends</span><span class="invite-plus">+5 edits</span></button>
+          <button class="more-item" data-invite type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><span class="more-label">Invite friends</span><span class="invite-plus">+50 tokens</span></button>
           <button class="more-item" data-theme-toggle type="button"><span>Dark</span></button>
           <button class="more-item" id="moreInstallBtn" type="button"><span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><span class="more-label">Install app</span><span class="more-chev" aria-hidden="true">&rsaquo;</span></button>
           <p class="more-install-hint hidden" id="moreInstallHint">Open your browser menu and tap <b>Install app</b> or <b>Add to Home screen</b>. On iPhone: tap Share, then Add to Home Screen.</p>
@@ -13781,11 +13781,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102af",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ag",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102af") return; sessionStorage.setItem("vizlunaSwReload","20270102af"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ag") return; sessionStorage.setItem("vizlunaSwReload","20270102ag"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21000,6 +21000,11 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
  #cxChatHistoryBtn:active{transform:scale(.96)}
  #cxChatHistoryBtn svg{width:23px;height:23px;flex:0 0 23px}
  body.cx-tools-open #cxChatHistoryBtn{display:none!important}
+ body:has(#moreSheet:not(.hidden)) #cxChatHistoryBtn,
+ body:has(#cxAcctModal:not(.hidden)) #cxChatHistoryBtn,
+ body:has(#cxAdminModal:not(.hidden)) #cxChatHistoryBtn,
+ body:has(#cxEditUserModal:not(.hidden)) #cxChatHistoryBtn,
+ body:has(#cxToolModal:not(.hidden)) #cxChatHistoryBtn{display:none!important}
  #view-chat .gpt-col{padding-top:66px!important}
 }
 </style>
@@ -21012,7 +21017,12 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
  document.body.appendChild(b);
  function sync(){
   var app=document.getElementById('appView'),chat=document.getElementById('view-chat');
-  var on=innerWidth<=900&&app&&chat&&!app.classList.contains('hidden')&&!chat.classList.contains('hidden');
+  /* vizluna-history-icon-overlay-fix: More sheet / Profile / Admin /
+     tool modals open over the chat view; the fixed history icon
+     (z-index 4500) floated above them covering the avatar/title. */
+  var overlay=['moreSheet','cxAcctModal','cxAdminModal','cxEditUserModal','cxToolModal'].some(function(id){
+   var el=document.getElementById(id);return el&&!el.classList.contains('hidden');});
+  var on=innerWidth<=900&&app&&chat&&!app.classList.contains('hidden')&&!chat.classList.contains('hidden')&&!overlay;
   b.classList.toggle('show',!!on);
  }
  b.addEventListener('click',function(){
@@ -21032,7 +21042,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102af -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ag -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21090,7 +21100,7 @@ body.kb-open .cx-disclaimer{display:none!important}
  if(bar&&comp&&bar.parentNode!==comp)comp.insertBefore(bar,comp.firstChild);})();
 </script>
 
-<!-- vizluna-teal-mist-accents vizluna-build-20270102af -->
+<!-- vizluna-teal-mist-accents vizluna-build-20270102ag -->
 <style id="vizluna-teal-mist-accents">
 /* Teal Mist small accents only (2027-01-02): Rajesh liked the teal on
    small text like "All tools" / "Shuffle" in the sample. White theme,
@@ -21106,7 +21116,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 #chatComposer #chatSendBtn svg{color:#fff!important}
 </style>
 
-<!-- vizluna-disclaimer-compact vizluna-build-20270102af -->
+<!-- vizluna-disclaimer-compact vizluna-build-20270102ag -->
 <style id="vizluna-disclaimer-compact">
 /* Disclaimer space (2027-01-02 screenshot): on mobile the line wrapped to
    two rows with 8px top margin, eating ~48px between composer and bottom
@@ -21120,7 +21130,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 }
 </style>
 
-<!-- vizluna-chat-clean-meta vizluna-build-20270102af -->
+<!-- vizluna-chat-clean-meta vizluna-build-20270102ag -->
 <style id="vizluna-chat-clean-meta">
 /* Chat clean-up (2027-01-02 screenshots): no per-answer token/refund
    meta (removed in renderChat), and Download/Share/Edit/Resize were
@@ -21133,7 +21143,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 .gpt-imgprog .bar{margin:12px 0 2px!important}
 </style>
 
-<!-- vizluna-landing-logo-visible vizluna-build-20270102af -->
+<!-- vizluna-landing-logo-visible vizluna-build-20270102ag -->
 <style id="vizluna-landing-logo-visible">
 /* Login modal covered the landing header: card is 92dvh tall, centred,
    z-index 1200, so its top edge + backdrop shadow cut/dimmed the
