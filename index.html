@@ -13719,11 +13719,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102z",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102aa",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102z") return; sessionStorage.setItem("vizlunaSwReload","20270102z"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102aa") return; sessionStorage.setItem("vizlunaSwReload","20270102aa"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -20970,7 +20970,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-build-20270102z -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102aa -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -20982,9 +20982,19 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
   transition:none!important}
 .cx-context-bar .cx-ctx-fill{transition:width .25s!important}
 body.cx-context-open #chatScrollBtn{display:none!important}
-body.cx-context-open #cxChatHistoryBtn{display:none!important}
-body.cx-context-open .gpt-composer-wrap{background:var(--panel-solid,#fff)!important}
-.cx-context-bar{position:relative;z-index:5}
+/* Stable anchor (2027-01-02 screenshots): the panel used to sit IN FLOW
+   above the composer, so opening it grew the composer wrap, shrank the
+   chat scroll area and pushed the welcome/history content up. It is now
+   an overlay anchored to the composer itself (moved inside #chatComposer
+   by the script below): opening/closing moves nothing else on screen. */
+body.kb-open.cx-context-open #cxChatHistoryBtn{display:none!important}
+#chatComposer .cx-context-bar{position:absolute;left:0;right:0;
+  bottom:calc(100% + 16px);margin:0!important;z-index:60}
+#chatComposer .cx-ctx-card{box-shadow:0 18px 44px -12px rgba(0,0,0,.28)!important}
+/* The global *:hover{transform:none!important} killed the pills'
+   translateY(-50%) on tap/hover, dropping Context (and balance) 12px
+   down inside the composer - the visible "position change". Pin it. */
+#chatComposer .cx-pill-wrap{transform:translateY(-50%)!important}
 /* Reserve the x space so the pill does not jump wider/narrower on toggle */
 #cxContextX.hidden{display:block!important;visibility:hidden}
 body.kb-open .cx-disclaimer{display:none!important}
@@ -21010,5 +21020,12 @@ body.kb-open .cx-disclaimer{display:none!important}
  .cx-ctx-seg button{padding:4px 7px!important}
 }
 </style>
+<script>
+/* vizluna-context-stable-anchor: anchor the Context panel to the composer
+   so toggling it never shifts the page (see CSS note above). */
+(function(){var bar=document.getElementById('cxContextBar'),
+  comp=document.getElementById('chatComposer');
+ if(bar&&comp&&bar.parentNode!==comp)comp.insertBefore(bar,comp.firstChild);})();
+</script>
 </body>
 </html>
