@@ -7567,7 +7567,24 @@ function agnesProxy(body, retried){
   var queueable = body && state.user && state.token &&
     ["chat", "edit", "prompt", "video_create"].indexOf(body.action) !== -1;
   if(!queueable) return agnesProxyDirect(body, retried);
-  if(!body.client_id) body.client_id = chatQueueId();
+  /* Fresh queue id per attempt: busy retries reuse the same body
+     object, and a reused client_id would poll the old queue row. */
+  body.client_id = chatQueueId();
+  /* Video create goes queue-first: Rajesh's browser drops the direct
+     Edge POST for video_create (first frame arrived, then "Could not
+     reach the Vizluna server"), while REST + server-side dispatch
+     works. Queue-first also avoids double-charge if a direct response
+     is dropped after the server processed it. If the queue is not
+     set up, fall back to the direct call. */
+  if(body.action === "video_create"){
+    return chatViaQueue(body).catch(function(qe){
+      var qm = String((qe && qe.message) || "");
+      if((qe && qe.chatQueueUnavailable) ||
+         /chat_requests|schema cache|does not exist/i.test(qm))
+        return agnesProxyDirect(body, retried);
+      throw qe;
+    });
+  }
   /* Noon behavior first: direct Edge call, exactly as it worked.
      Only when the browser drops that POST fast ("Failed to fetch",
      seen at 83-287ms while REST worked) fall back to the REST queue,
@@ -14102,11 +14119,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102bk",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102bl",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bk") return; sessionStorage.setItem("vizlunaSwReload","20270102bk"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bl") return; sessionStorage.setItem("vizlunaSwReload","20270102bl"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -22060,7 +22077,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bk vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bk -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bl vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bl -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
