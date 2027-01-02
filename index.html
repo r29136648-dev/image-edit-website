@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ap",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102aq",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ap") return; sessionStorage.setItem("vizlunaSwReload","20270102ap"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102aq") return; sessionStorage.setItem("vizlunaSwReload","20270102aq"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21160,7 +21160,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ap vizluna-chat-light-fallback -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102aq vizluna-chat-light-fallback -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21501,17 +21501,22 @@ async function sendOne(sub, payloadText, vapid) {
   const body = await encryptPayload(sub, payloadText);
   const auth = await vapidHeader(sub.endpoint,
     vapid.publicKey, vapid.privateKey, vapid.subject);
-  const r = await fetch(sub.endpoint, {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  let r;
+  try {
+    r = await fetch(sub.endpoint, { signal: ctl.signal,
     method: "POST",
     headers: {
       "Authorization": auth,
       "Content-Encoding": "aes128gcm",
       "Content-Type": "application/octet-stream",
       "TTL": "86400",
-      "Urgency": "normal",
+      "Urgency": "high",
     },
-    body,
-  });
+      body,
+    });
+  } finally { clearTimeout(timer); }
   return r.status;
 }
 // PUSH_CRYPTO_END
@@ -21525,19 +21530,23 @@ function vapidFromEnv() {
   return { publicKey, privateKey, subject };
 }
 
-async function processNotification(admin, row, vapid) {
-  // Claim it first so cron + manual click cannot send it twice.
-  const { data: claimed } = await admin.from("push_notifications")
-    .update({ status: "sending" }).eq("id", row.id)
-    .eq("status", "scheduled").select("id");
+async function processNotification(admin, row, vapid, alreadyClaimed) {
+  // Claim + load subscriptions in parallel (one round trip, not two).
+  // Claim still guards cron + manual click from sending twice.
+  const claimP = alreadyClaimed ? Promise.resolve({ data: [{ id: row.id }] })
+    : admin.from("push_notifications")
+      .update({ status: "sending" }).eq("id", row.id)
+      .eq("status", "scheduled").select("id");
+  const subsP = admin.from("push_subscriptions")
+    .select("id,endpoint,p256dh,auth").limit(5000);
+  const [{ data: claimed }, subsRes] = await Promise.all([claimP, subsP]);
   if (!claimed || !claimed.length) return { skipped: true };
   const url = row.target_tool
     ? "./?tool=" + encodeURIComponent(row.target_tool)
     : "./?view=" + encodeURIComponent(row.target_view || "chat");
   const payload = JSON.stringify({
     title: row.title, body: row.body, url, tag: "vizluna-" + row.id });
-  const { data: subs, error: subsErr } = await admin.from("push_subscriptions")
-    .select("id,endpoint,p256dh,auth").limit(5000);
+  const { data: subs, error: subsErr } = subsRes;
   if (subsErr) {
     await admin.from("push_notifications").update({
       status: "failed", sent_at: new Date().toISOString(),
@@ -21563,16 +21572,18 @@ async function processNotification(admin, row, vapid) {
       }
     });
   }
+  const finish = [];
   if (dead.length) {
-    await admin.from("push_subscriptions").delete().in("id", dead);
+    finish.push(admin.from("push_subscriptions").delete().in("id", dead));
   }
-  await admin.from("push_notifications").update({
+  finish.push(admin.from("push_notifications").update({
     status: list.length && sent === 0 ? "failed" : "sent",
     sent_at: new Date().toISOString(),
     sent_count: sent, failed_count: failed,
     error: list.length === 0 ? "No subscribed devices yet"
       : codes.length ? "push service: " + codes.slice(0, 3).join(", ") : "",
-  }).eq("id", row.id);
+  }).eq("id", row.id));
+  await Promise.all(finish);
   return { sent, failed, devices: list.length,
     error: codes.length ? "push service: " + codes.slice(0, 3).join(", ") : "" };
 }
@@ -21597,11 +21608,8 @@ Deno.serve(async (req) => {
         .select("*").eq("status", "scheduled")
         .lte("send_at", new Date().toISOString())
         .order("send_at").limit(5);
-      const out = [];
-      for (const row of due || []) {
-        out.push({ id: row.id,
-          ...(await processNotification(admin, row, vapid)) });
-      }
+      const out = await Promise.all((due || []).map(async (row) => ({
+        id: row.id, ...(await processNotification(admin, row, vapid)) })));
       return json({ ok: true, processed: out });
     }
 
@@ -21609,7 +21617,14 @@ Deno.serve(async (req) => {
       const token = (req.headers.get("Authorization") || "")
         .replace(/^Bearer\s+/i, "").trim();
       if (!token) return json({ error: "login_required" }, 401);
-      const { data: userData } = await admin.auth.getUser(token);
+      // Auth check and row load in parallel; direct title/body sends
+      // skip the phone-side insert round trip entirely.
+      const rowP = body.id
+        ? admin.from("push_notifications").select("*")
+            .eq("id", String(body.id)).maybeSingle()
+        : Promise.resolve({ data: null });
+      const [{ data: userData }, { data: existing }] =
+        await Promise.all([admin.auth.getUser(token), rowP]);
       const uid = userData && userData.user && userData.user.id;
       if (!uid) return json({ error: "login_required" }, 401);
       const { data: profile } = await admin.from("profiles")
@@ -21617,14 +21632,30 @@ Deno.serve(async (req) => {
       if (!profile || profile.role !== "admin" || !profile.is_active) {
         return json({ error: "admin_only" }, 403);
       }
-      const { data: row } = await admin.from("push_notifications")
-        .select("*").eq("id", String(body.id || "")).maybeSingle();
-      if (!row) return json({ error: "not_found" }, 404);
-      if (row.status !== "scheduled") {
+      let row = existing, claimed = false;
+      if (!row) {
+        const title = String(body.title || "").trim().slice(0, 80);
+        const text = String(body.body || "").trim().slice(0, 180);
+        if (!title || !text) return json({ error: "not_found" }, 404);
+        const views = ["home","chat","edit","video","creations","plans","settings"];
+        const view = views.includes(body.target_view) ? body.target_view : "chat";
+        const { data: inserted, error: insErr } = await admin
+          .from("push_notifications").insert({
+            title, body: text, target_view: view,
+            target_tool: String(body.target_tool || "").replace(/[^a-z0-9-]/gi, ""),
+            send_at: new Date().toISOString(), status: "sending",
+            created_by: uid }).select("*").single();
+        if (insErr || !inserted) {
+          return json({ error: "insert_failed",
+            detail: insErr && insErr.message }, 500);
+        }
+        row = inserted; claimed = true;
+      }
+      if (!claimed && row.status !== "scheduled") {
         return json({ error: "already_" + row.status }, 409);
       }
-      const result = await processNotification(admin, row, vapid);
-      return json({ ok: true, ...result });
+      const result = await processNotification(admin, row, vapid, claimed);
+      return json({ ok: true, id: row.id, ...result });
     }
 
     return json({ error: "bad_action" }, 400);
@@ -21633,9 +21664,8 @@ Deno.serve(async (req) => {
       detail: String(e && e.message || e).slice(0, 200) }, 500);
   }
 });
-
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-build-20270102ap -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102aq -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -21989,21 +22019,37 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     msg("Copy failed. Select the text and copy it manually.","err");}
    ta.remove();}
  }
- function edgeCall(id){
-  return fetch(CONFIG.url.replace(/\/+$/,"")+"/functions/v1/push-send",{
-   method:"POST",
-   headers:{apikey:CONFIG.anon,
-    Authorization:"Bearer "+(state.token||CONFIG.anon),
+ function edgeUrl(){return CONFIG.url.replace(/\/+$/,"")+"/functions/v1/push-send";}
+ var edgeWarmAt=0;
+ function warmEdge(){
+  var now=Date.now();if(now-edgeWarmAt<60000)return;edgeWarmAt=now;
+  try{fetch(edgeUrl(),{method:"OPTIONS"}).catch(function(){});}catch(e){}
+ }
+ function edgeCall(payload){
+  var body=(typeof payload==="string")?{action:"send_now",id:payload}
+   :Object.assign({action:"send_now"},payload||{});
+  var ctl=("AbortController" in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},20000):null;
+  return fetch(edgeUrl(),{
+   method:"POST",signal:ctl?ctl.signal:undefined,
+   headers:{apikey:CONFIG.anon,Authorization:"Bearer "+(state.token||CONFIG.anon),
     "Content-Type":"application/json"},
-   body:JSON.stringify({action:"send_now",id:id})
+   body:JSON.stringify(body)
   }).then(function(r){return r.json().catch(function(){return{};})
    .then(function(d){
-    if(!r.ok)throw new Error(
+    if(timer)clearTimeout(timer);
+    if(!r.ok){var err=new Error(
      d.error==="vapid_not_configured"
       ? "Edge secrets are missing: set VAPID keys in push-send secrets."
       : d.error==="admin_only"?"Admin login is required."
       : "Send failed ("+(d.error||r.status)+"). Is the push-send Edge Function deployed?");
-    return d;});});
+     err.code=d.error||("http_"+r.status);throw err;}
+    return d;});}).catch(function(e){
+    if(timer)clearTimeout(timer);
+    if(e&&e.name==="AbortError"){
+     var t=new Error("Send timed out. Check the list below before retrying.");
+     t.code="timeout";throw t;}
+    throw e;});
  }
  function loadList(){
   var list=$("pushList");if(!list)return;
@@ -22083,6 +22129,32 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     msg("Schedule time must be in the future.","err");return;}
   }
   msg(sendNow?"Sending…":"Scheduling…","");
+  var sendBtn=$("pushSendNowBtn"),schedBtn=$("pushScheduleBtn");
+  function lock(on){
+   if(sendBtn){sendBtn.disabled=on;
+    sendBtn.textContent=on&&sendNow?"Sending…":"Send now";}
+   if(schedBtn)schedBtn.disabled=on;}
+  lock(true);
+  function doneMsg(d){
+   msg((d.sent||0)>0?"Sent to "+d.sent+" device(s)."
+    :(d.devices===0?"No device has enabled notifications yet. Open Vizluna on the phone and tap Allow."
+     :"Send failed for "+(d.failed||0)+" device(s)"+(d.error?": "+d.error:"")+". Check the list below."),
+    (d.sent||0)>0?"ok":"err");
+   loadList();loadCount();}
+  if(sendNow){
+   /* Direct edge send: no phone-side insert round trip first. Old
+      deployed edge (no direct support) falls back to insert+send. */
+   edgeCall({title:title.slice(0,80),body:body.slice(0,180),
+    target_view:view,target_tool:tool}).then(function(d){
+    lock(false);doneMsg(d);
+   }).catch(function(e){
+    if(e.code==="not_found"||e.code==="bad_action"){
+     insertThenSend();return;}
+    lock(false);msg(e.message,"err");loadList();});
+   return;
+  }
+  insertThenSend();
+  function insertThenSend(){
   sbFetch("/rest/v1/push_notifications",{method:"POST",
    prefer:"return=representation",
    body:{title:title.slice(0,80),body:body.slice(0,180),
@@ -22091,19 +22163,17 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   .then(function(rows){
    var row=rows&&rows[0];
    if(!sendNow){
+    lock(false);
     msg("Scheduled for "+sendAt.toLocaleString("en-IN")+".","ok");
     loadList();return null;
    }
-   return edgeCall(row.id).then(function(d){
-    msg((d.sent||0)>0?"Sent to "+d.sent+" device(s)."
-     :(d.devices===0?"No device has enabled notifications yet. Open Vizluna on the phone and tap Allow."
-      :"Send failed for "+(d.failed||0)+" device(s)"+(d.error?": "+d.error:"")+". Check the list below."),
-     (d.sent||0)>0?"ok":"err");
-    loadList();loadCount();});
+   return edgeCall(row.id).then(function(d){lock(false);doneMsg(d);});
   }).catch(function(e){
+   lock(false);
    msg(String(e.message||e).indexOf("push_notifications")!==-1
     ? "Push tables are not ready yet. Run the Push SQL below once."
     : e.message,"err");loadList();});
+  }
  }
  function randomSecret(){
   return b64u(crypto.getRandomValues(new Uint8Array(32)));
@@ -22222,8 +22292,9 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    document.querySelectorAll("[data-cxadmin-pane]").forEach(function(pn){
     pn.classList.toggle("hidden",
      pn.getAttribute("data-cxadmin-pane")!=="notifications");});
-   loadList();loadCount();refreshPill();
+   warmEdge();loadList();loadCount();refreshPill();
   });
+  $("pushTitle").addEventListener("focus",warmEdge);
   $("pushSendNowBtn").addEventListener("click",function(){createAndMaybeSend(true);});
   $("pushScheduleBtn").addEventListener("click",function(){createAndMaybeSend(false);});
   $("pushDeviceBtn").addEventListener("click",function(){toggleDevice();});
