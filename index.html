@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102aq",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ar",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102aq") return; sessionStorage.setItem("vizlunaSwReload","20270102aq"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ar") return; sessionStorage.setItem("vizlunaSwReload","20270102ar"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21160,7 +21160,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102aq vizluna-chat-light-fallback -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ar vizluna-chat-light-fallback -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21545,7 +21545,7 @@ async function processNotification(admin, row, vapid, alreadyClaimed) {
     ? "./?tool=" + encodeURIComponent(row.target_tool)
     : "./?view=" + encodeURIComponent(row.target_view || "chat");
   const payload = JSON.stringify({
-    title: row.title, body: row.body, url, tag: "vizluna-" + row.id });
+    title: row.title, body: row.body, url, tag: "vizluna-" + row.id + "-" + Date.now() });
   const { data: subs, error: subsErr } = subsRes;
   if (subsErr) {
     await admin.from("push_notifications").update({
@@ -21665,7 +21665,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102aq -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102ar -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -21721,7 +21721,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   (state.profile&&state.profile.id)||"";}catch(e){return "";}}
  function msg(text,kind){var el=$("pushMsg");
   if(el){el.textContent=text;el.className="msg "+(kind||"");
-   if(kind)setTimeout(function(){if(el.textContent===text){el.textContent="";el.className="msg";}},8000);}
+   }
   /* Enable result must be visible outside Admin too: before this the
      success/failure text went into the hidden Admin pane only, so a
      failed subscription save looked like nothing happened. */
@@ -21734,7 +21734,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    t.textContent=text;
    t.style.background=kind==="ok"?"#0f766e":"#b91c1c";t.style.color="#fff";
    t.style.display="block";
-   clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none";},6000);
+   clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none";},15000);
   }}
 
  /* ---------- device opt-in ---------- */
@@ -22142,8 +22142,12 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     (d.sent||0)>0?"ok":"err");
    loadList();loadCount();}
   if(sendNow){
-   /* Direct edge send: no phone-side insert round trip first. Old
-      deployed edge (no direct support) falls back to insert+send. */
+   /* Re-save this device subscription first: if it was dropped /
+      turned off / endpoint rotated, Send now would hit 0 devices
+      even though permission shows On. */
+   var ensure=(supported()&&Notification.permission==="granted"&&uid())
+    ?enableDevice():Promise.resolve(true);
+   ensure.then(function(){
    edgeCall({title:title.slice(0,80),body:body.slice(0,180),
     target_view:view,target_tool:tool}).then(function(d){
     lock(false);doneMsg(d);
@@ -22151,6 +22155,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     if(e.code==="not_found"||e.code==="bad_action"){
      insertThenSend();return;}
     lock(false);msg(e.message,"err");loadList();});
+   });
    return;
   }
   insertThenSend();
