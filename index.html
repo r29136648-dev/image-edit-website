@@ -6543,9 +6543,14 @@ Deno.serve(async (req) => {
     if (body.action === "chat") {
       const history = Array.isArray(body.messages) ? body.messages.slice(-20) : [];
       const messages = [{ role: "system",
-        content: "You are a helpful assistant. Answer clearly and concisely. " +
-          "The user may attach photos, text/code files and ZIP contents - " +
-          "read them carefully and answer about them." }];
+        content: "You are Vizluna Chat. Give the direct answer first in 1-2 short sentences; " +
+          "no filler openings. Unless the user or active tool explicitly asks for another length or format, " +
+          "keep normal answers concise (about 80-180 words; simple questions 1-3 lines). " +
+          "Use short paragraphs, clean Markdown headings only when useful, bold labels, at most 5 bullets/steps, " +
+          "Markdown tables for comparisons, and fenced code blocks with language names. " +
+          "Never produce a long wall of text, repeat the question, or add a generic conclusion. " +
+          "Match the user's language; Roman Telugu gets simple Roman Telugu. " +
+          "The user may attach photos, text/code files and ZIP contents - read them carefully and answer about them." }];
       for (const m of history) {
         if (!m || (m.role !== "user" && m.role !== "assistant")) continue;
         let text = String(m.content || "").slice(0, 60000).trim();
@@ -6587,7 +6592,7 @@ Deno.serve(async (req) => {
       res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-        body: JSON.stringify({ model: "agnes-3.0-flash", messages }),
+        body: JSON.stringify({ model: "agnes-3.0-flash", messages, temperature: 0.4, max_tokens: body.kind === "tool" ? 1400 : 800 }),
       });
       } catch (e) { await refundChat(); return json({ error: "agnes_unreachable" }, 502); }
       const data = await res.json().catch(() => null);
@@ -9834,43 +9839,173 @@ var ICON_SEND = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stro
 var ICON_STOP = "<svg viewBox='0 0 24 24' fill='currentColor'><rect x='7' y='7' width='10' height='10' rx='2'/></svg>";
 
 function mdToHtml(text){
-  var lines = String(text || "").split("\n"), out = [], i = 0;
+  var src = String(text || "").replace(/\r\n?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n").trim();
+  if(!src) return "";
+  var lines = src.split("\n"), out = [], i = 0;
+
   function inline(t){
+    var keep = [];
+    function hold(html){
+      keep.push(html);
+      return "\u0001" + (keep.length - 1) + "\u0002";
+    }
+    t = String(t || "");
+    /* Code first: no formatting or HTML is interpreted inside it. */
+    t = t.replace(/`([^`\n]+)`/g, function(_, code){
+      return hold("<code>" + esc(code) + "</code>");
+    });
+    /* Markdown links, limited to safe destinations. */
+    t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g,
+      function(_, label, url){
+        return hold("<a href='" + esc(url) +
+          "' target='_blank' rel='noopener noreferrer'>" + esc(label) + "</a>");
+      });
     t = esc(t);
-    t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
-    t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    /* Bare URLs. */
+    t = t.replace(/(^|[\s(])((?:https?:\/\/|www\.)[^\s<]+)/g,
+      function(_, before, url){
+        var trail = "";
+        while(/[.,;:!?]$/.test(url)){ trail = url.slice(-1) + trail; url = url.slice(0, -1); }
+        var href = url.indexOf("www.") === 0 ? "https://" + url : url;
+        return before + hold("<a href='" + esc(href) +
+          "' target='_blank' rel='noopener noreferrer'>" + esc(url) + "</a>") + trail;
+      });
+    t = t.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    t = t.replace(/__([^_\n]+)__/g, "<strong>$1</strong>");
+    t = t.replace(/~~([^~\n]+)~~/g, "<del>$1</del>");
     t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
-    return t;
+    t = t.replace(/(^|[^_\w])_([^_\n]+)_/g, "$1<em>$2</em>");
+    return t.replace(/\u0001(\d+)\u0002/g, function(_, n){
+      return keep[Number(n)] || "";
+    });
   }
+
+  function splitRow(line){
+    var cells = [], cur = "", escaped = false;
+    line = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+    for(var k = 0; k < line.length; k++){
+      var ch = line[k];
+      if(escaped){ cur += ch; escaped = false; }
+      else if(ch === "\\") escaped = true;
+      else if(ch === "|"){ cells.push(cur.trim()); cur = ""; }
+      else cur += ch;
+    }
+    if(escaped) cur += "\\";
+    cells.push(cur.trim());
+    return cells;
+  }
+  function isTableAt(n){
+    if(n + 1 >= lines.length || lines[n].indexOf("|") < 0) return false;
+    var head = splitRow(lines[n]), sep = splitRow(lines[n + 1]);
+    return head.length > 1 && sep.length === head.length &&
+      sep.every(function(c){ return /^:?-{3,}:?$/.test(c.replace(/\s/g, "")); });
+  }
+  function renderTable(){
+    var head = splitRow(lines[i]);
+    var aligns = splitRow(lines[i + 1]).map(function(c){
+      c = c.replace(/\s/g, "");
+      return c.charAt(0) === ":" && c.charAt(c.length - 1) === ":" ? "center"
+        : c.charAt(c.length - 1) === ":" ? "right" : "left";
+    });
+    i += 2;
+    var rows = [];
+    while(i < lines.length && lines[i].trim() && lines[i].indexOf("|") >= 0){
+      rows.push(splitRow(lines[i])); i++;
+    }
+    function cells(tag, vals){
+      return vals.map(function(v, n){
+        return "<" + tag + " style='text-align:" + (aligns[n] || "left") + "'>" +
+          inline(v) + "</" + tag + ">";
+      }).join("");
+    }
+    return "<div class='md-table-wrap'><table><thead><tr>" +
+      cells("th", head) + "</tr></thead><tbody>" +
+      rows.map(function(r){
+        while(r.length < head.length) r.push("");
+        return "<tr>" + cells("td", r.slice(0, head.length)) + "</tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+
+  function listMatch(line){
+    var m = line.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+    if(!m) return null;
+    return {indent: m[1].replace(/\t/g, "  ").length,
+      ordered: /\d/.test(m[2]), text: m[3]};
+  }
+  function renderList(firstIndent){
+    var first = listMatch(lines[i]);
+    var tag = first.ordered ? "ol" : "ul";
+    var start = first.ordered ? parseInt(lines[i].trim(), 10) : 1;
+    var items = [];
+    while(i < lines.length){
+      var m = listMatch(lines[i]);
+      if(!m || m.indent !== firstIndent || m.ordered !== first.ordered) break;
+      var itemText = m.text; i++;
+      var nested = "";
+      while(i < lines.length){
+        var next = listMatch(lines[i]);
+        if(next && next.indent > firstIndent){
+          nested += renderList(next.indent);
+        } else if(lines[i].trim() && /^\s{2,}\S/.test(lines[i]) && !next){
+          itemText += "<br>" + inline(lines[i].trim()); i++;
+        } else break;
+      }
+      var task = itemText.match(/^\[([ xX])\]\s+(.*)$/);
+      if(task){
+        items.push("<li class='md-task'><input type='checkbox' disabled" +
+          (task[1].toLowerCase() === "x" ? " checked" : "") + "> " +
+          inline(task[2]) + nested + "</li>");
+      } else {
+        items.push("<li>" + inline(itemText) + nested + "</li>");
+      }
+    }
+    return "<" + tag + (tag === "ol" && start > 1 ? " start='" + start + "'" : "") +
+      ">" + items.join("") + "</" + tag + ">";
+  }
+
+  function startsBlock(n){
+    var line = lines[n];
+    return /^\s*```/.test(line) || /^\s*#{1,6}\s+/.test(line) ||
+      /^\s*([-*_])(\s*\1){2,}\s*$/.test(line) || /^\s*>\s?/.test(line) ||
+      !!listMatch(line) || isTableAt(n);
+  }
+
   while(i < lines.length){
-    var line = lines[i];
-    if(line.trim().indexOf("```") === 0){
+    var line = lines[i], trimmed = line.trim();
+    if(!trimmed){ i++; continue; }
+
+    if(/^```/.test(trimmed)){
+      var lang = trimmed.slice(3).trim().split(/\s+/)[0].slice(0, 24);
       var code = []; i++;
-      while(i < lines.length && lines[i].trim().indexOf("```") !== 0){ code.push(lines[i]); i++; }
-      i++;
-      out.push("<pre><button class='codecopy' type='button'>Copy</button><code>" +
-        esc(code.join("\n")) + "</code></pre>");
-    } else if(/^\s*#{1,4}\s+/.test(line)){
-      out.push("<h3>" + inline(line.replace(/^\s*#{1,4}\s+/, "")) + "</h3>"); i++;
-    } else if(/^\s*[-*]\s+/.test(line)){
-      var items = [];
-      while(i < lines.length && /^\s*[-*]\s+/.test(lines[i])){
-        items.push("<li>" + inline(lines[i].replace(/^\s*[-*]\s+/, "")) + "</li>"); i++;
+      while(i < lines.length && lines[i].trim().indexOf("```") !== 0){
+        code.push(lines[i]); i++;
       }
-      out.push("<ul>" + items.join("") + "</ul>");
-    } else if(/^\s*\d+[.)]\s+/.test(line)){
-      var nums = [];
-      while(i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])){
-        nums.push("<li>" + inline(lines[i].replace(/^\s*\d+[.)]\s+/, "")) + "</li>"); i++;
+      if(i < lines.length) i++;
+      out.push("<div class='md-code'><div class='md-code-head'><span>" +
+        esc(lang || "code") + "</span><button class='codecopy' type='button'>Copy</button></div>" +
+        "<pre><code>" + esc(code.join("\n")) + "</code></pre></div>");
+    } else if(/^\s*#{1,6}\s+/.test(line)){
+      var level = Math.min(4, Math.max(2, line.match(/^\s*(#{1,6})/)[1].length + 1));
+      out.push("<h" + level + ">" +
+        inline(line.replace(/^\s*#{1,6}\s+/, "").replace(/\s+#+\s*$/, "")) +
+        "</h" + level + ">"); i++;
+    } else if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)){
+      out.push("<hr>"); i++;
+    } else if(isTableAt(i)){
+      out.push(renderTable());
+    } else if(/^\s*>\s?/.test(line)){
+      var quote = [];
+      while(i < lines.length && /^\s*>\s?/.test(lines[i])){
+        quote.push(lines[i].replace(/^\s*>\s?/, "")); i++;
       }
-      out.push("<ol>" + nums.join("") + "</ol>");
-    } else if(line.trim() === ""){
-      i++;
+      out.push("<blockquote>" + mdToHtml(quote.join("\n")) + "</blockquote>");
+    } else if(listMatch(line)){
+      out.push(renderList(listMatch(line).indent));
     } else {
-      var para = [line]; i++;
-      while(i < lines.length && lines[i].trim() !== "" &&
-            !/^\s*(#{1,4}\s+|[-*]\s+|\d+[.)]\s+|```)/.test(lines[i])){
-        para.push(lines[i]); i++;
+      var para = [trimmed]; i++;
+      while(i < lines.length && lines[i].trim() && !startsBlock(i)){
+        para.push(lines[i].trim()); i++;
       }
       out.push("<p>" + para.map(inline).join("<br>") + "</p>");
     }
@@ -10364,11 +10499,18 @@ function askAssistant(){
       content: cxToolIns + "\n\n" + cxToolLast.content, images: cxToolLast.images};
   }
   var cxSys = [];
-  if(cxCtx.thinking === "medium") cxSys.push("Think step by step briefly before answering, then give a clear, well-structured answer.");
-  if(cxCtx.thinking === "high") cxSys.push("Think very carefully and in depth before answering. Consider edge cases, then give a thorough, well-structured answer.");
+  cxSys.push("Answer style (follow unless the user or active tool explicitly asks for another length or format): " +
+    "Give the direct answer first in 1-2 short sentences. Do not start with filler such as 'Sure', 'Certainly' or 'Here is'. " +
+    "Keep normal answers concise: about 80-180 words, never a long wall of text. Use short paragraphs (maximum 2 sentences each). " +
+    "When details help, use clean Markdown: a short ## heading only when needed, bold labels, bullets or numbered steps (maximum 5 unless asked), " +
+    "a Markdown table for comparisons, and fenced code blocks with the language name for code. Do not repeat the question, do not over-explain, " +
+    "and do not add a generic conclusion or offer more help unless it is useful. Match the user's language; if they write Roman Telugu, reply in simple Roman Telugu. " +
+    "For a simple question, answer in 1-3 lines with no heading.");
+  if(cxCtx.thinking === "medium") cxSys.push("Reason carefully, but show only the useful result and brief steps; keep the final answer concise and structured.");
+  if(cxCtx.thinking === "high") cxSys.push("Reason very carefully and consider edge cases, but present only the final answer clearly; add detail only where it changes the decision.");
   try{var _as=JSON.parse(localStorage.getItem("pixoraAcctSettings")||"{}");
     cxSys.push(_as.visual===false?"Answer with text and tables only; do not use visual bars or tiles."
-      :"For comparisons and key figures, you may show simple visual bars or tiles using markdown.");}catch(e){}
+      :"For comparisons and key figures, prefer a clean Markdown table; do not use text bars or tiles.");}catch(e){}
   if(cxCtx.web) cxSys.push("The user enabled web search, but you cannot browse live in this chat. Answer from your knowledge, say clearly if the information may be outdated, and suggest checking a live source for the latest details.");
   if(cxCtx.maxAnswer && Number(cxCtx.maxAnswer) !== 15000) cxSys.push("Keep the answer within about " + Number(cxCtx.maxAnswer) + " tokens.");
   var _cost = cxToolIns ? AI_TOOL_TOKENS : CHAT_TOKENS;
@@ -12730,7 +12872,7 @@ html[data-theme="dark"] #cxAcctModal .cx-acct-grid input:focus,html[data-theme="
 #cxAcctModal .cx-acct-check input{width:16px!important;height:16px!important;min-height:0!important;margin-top:4px;flex:0 0 auto;accent-color:#00a884;padding:0!important}
 #cxAcctModal .cx-acct-check-t{display:block;font-size:14px;line-height:20px;font-weight:500;color:var(--ink)}
 #cxAcctModal .cx-acct-check-d{display:block;font-size:12px;line-height:16px;color:var(--muted)}
-#cxAcctModal .cx-acct-sub{margin:4px 0 0!important;font-size:14px!important;line-height:20px!important}
+#cxAcctModal .cx-acct-sub{margin:0!important;font-size:14px!important;line-height:20px!important}
 #cxAcctModal .cx-pw-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #cxAcctModal .cx-acct-delete{border-color:#fecdd3!important}
 html[data-theme="dark"] #cxAcctModal .cx-acct-delete{border-color:rgba(136,19,55,.5)!important}
@@ -12745,7 +12887,7 @@ html[data-theme="dark"] #cxAcctModal .cx-acct-delete h3{color:#fda4af!important}
 /* My media exact ChatX account gallery: head, filter card, toolbar, grid, detail dialog */
 #cxAcctModal .cx-media-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 #cxAcctModal .cx-media-head h2{margin:0!important}
-#cxAcctModal .cx-media-lead{margin:4px 0 0!important;max-width:672px;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-media-lead{margin:0!important;max-width:672px;font-size:14px!important;line-height:20px!important;color:var(--muted)}
 #cxAcctModal .cx-media-count{margin:0!important;font-size:14px!important;line-height:20px!important;color:var(--muted);white-space:nowrap}
 #cxAcctModal .cx-media-filters{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--cx-main)}
 #cxAcctModal .cx-media-seg{display:flex;flex-shrink:0;gap:4px;border-radius:12px;background:var(--cx-row);padding:4px}
@@ -12857,7 +12999,7 @@ html[data-theme="dark"] #cxAcctModal .cx-buy-status{background:rgba(245,158,11,.
 @media(min-width:1024px){#cxAcctModal .cx-bill-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #cxAcctModal .cx-bill-cards>div{border:1px solid var(--line);border-radius:16px;padding:16px}
 #cxAcctModal .cx-bill-kind{margin:0!important;font-size:12px!important;line-height:16px!important;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-#cxAcctModal .cx-bill-name{margin:4px 0 0!important;font-size:14px!important;line-height:20px!important;font-weight:500;color:var(--ink)!important}
+#cxAcctModal .cx-bill-name{margin:0!important;font-size:14px!important;line-height:20px!important;font-weight:500;color:var(--ink)!important}
 #cxAcctModal .cx-bill-cost{margin:8px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted);font-variant-numeric:tabular-nums}
 #cxAcctModal .cx-bill-faq{margin-top:56px}
 #cxAcctModal .cx-bill-faq-list{margin-top:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -12875,7 +13017,7 @@ html[data-theme="dark"] #cxAcctModal .cx-buy-status{background:rgba(245,158,11,.
 #cxAcctModal .cx-buy-card{padding:20px!important;margin-bottom:0!important}
 #cxAcctModal .cx-buy-eyebrow{margin:0!important;font-size:11px!important;line-height:16px!important;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#008f71}
 html[data-theme="dark"] #cxAcctModal .cx-buy-eyebrow{color:#00c896}
-#cxAcctModal .cx-buy-sub{margin:4px 0 0!important;font-size:14px!important;line-height:20px!important;color:var(--muted)}
+#cxAcctModal .cx-buy-sub{margin:0!important;font-size:14px!important;line-height:20px!important;color:var(--muted)}
 #cxAcctModal .cx-pack-grid{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #cxAcctModal .cx-tier-grid{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #cxAcctModal .cx-pack,#cxAcctModal .cx-tier{position:relative;display:flex;flex-direction:column;border:1px solid var(--line-strong);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease;background:transparent}
@@ -12957,7 +13099,7 @@ html[data-theme="dark"] #cxAcctModal .cx-inv-pill.void{color:#fda4af}
 #cxAcctModal .cx-data-tile dd.cx-data-sub{font-size:12px;line-height:16px;font-weight:400;color:var(--muted)}
 #cxAcctModal .cx-data-export{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
 #cxAcctModal .cx-data-export h3{margin:0!important}
-#cxAcctModal .cx-data-export p{margin:4px 0 0!important;max-width:640px}
+#cxAcctModal .cx-data-export p{margin:0!important;max-width:640px}
 #cxAcctModal .cx-data-del-title{margin:40px 0 0;font-size:18px;line-height:28px;font-weight:600;color:var(--ink)}
 #cxAcctModal .cx-data-del-list{margin-top:16px;display:grid;gap:16px}
 #cxAcctModal details.cx-data-del{border:1px solid var(--line);border-radius:16px;padding:20px;background:transparent}
@@ -12982,7 +13124,7 @@ html[data-theme="dark"] #cxAcctModal .cx-inv-pill.void{color:#fda4af}
 #cxAcctModal .cx-sup-form input[type="text"]:hover{border-color:#b9c2cb}
 #cxAcctModal .cx-sup-form input[type="text"]:focus{border-color:#00a884;box-shadow:0 0 0 1px #00a884}
 #cxAcctModal .cx-sup-form textarea{width:100%;box-sizing:border-box;min-height:0;resize:vertical}
-#cxAcctModal .cx-sup-note{margin:4px 0 0!important;font-size:12px!important;line-height:16px!important;color:var(--muted)}
+#cxAcctModal .cx-sup-note{margin:0!important;font-size:12px!important;line-height:16px!important;color:var(--muted)}
 #cxAcctModal .cx-sup-hint{border-radius:12px;background:#fffbeb;padding:16px;font-size:14px;line-height:20px;color:#78350f}
 #cxAcctModal .cx-sup-hint p{margin:0!important;font-size:14px!important;line-height:20px!important;color:#78350f!important}
 #cxAcctModal .cx-sup-hint p+p{margin-top:4px!important}
@@ -18636,7 +18778,7 @@ html[data-theme="dark"] #cxAdminModal #liveLogs .log-slow{color:#fcd34d}
 #cxEditUserModal .cx-acct-pane p{font-size:14px;line-height:21px;color:var(--muted)}
 #cxEditUserModal .cx-acct-card{border:1px solid var(--line);border-radius:16px;padding:24px;margin:24px 0 0;min-width:0}
 #cxEditUserModal .cx-acct-card h3{font-size:16px;line-height:24px;font-weight:600;margin:0}
-#cxEditUserModal .cx-acct-sub{margin:4px 0 0!important;font-size:14px!important;line-height:20px!important}
+#cxEditUserModal .cx-acct-sub{margin:0!important;font-size:14px!important;line-height:20px!important}
 #cxEditUserModal .cx-acct-form{margin-top:16px}
 #cxEditUserModal .cx-acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 #cxEditUserModal .cx-acct-grid label{display:block;font-size:14px;line-height:20px;font-weight:600;margin-bottom:6px}
@@ -19672,6 +19814,48 @@ html[data-theme="dark"] .gpt-msg.user .ub textarea{background:#171b1f!important;
 html[data-theme="light"] .gpt-msg.user .ub{color:#111417!important}
 html[data-theme="light"] .gpt-msg.user .ub *{color:#111417!important}
 html[data-theme="light"] .gpt-msg.user .ub a{color:#174ea6!important}
+</style>
+
+<!-- vizluna-chat-markdown: concise answers + ChatGPT-style rendering -->
+<style>
+.gpt-md{font-size:16px;line-height:1.68;overflow-wrap:anywhere}
+.gpt-md>*:first-child{margin-top:0!important}
+.gpt-md>*:last-child{margin-bottom:0!important}
+.gpt-md p{margin:0 0 12px}
+.gpt-md h2{font-size:20px;line-height:1.35;margin:22px 0 10px;font-weight:750;letter-spacing:-.015em}
+.gpt-md h3{font-size:17.5px;line-height:1.4;margin:19px 0 8px;font-weight:720}
+.gpt-md h4{font-size:16px;line-height:1.45;margin:16px 0 7px;font-weight:700}
+.gpt-md ul,.gpt-md ol{margin:6px 0 14px;padding-left:24px}
+.gpt-md li{margin:5px 0;padding-left:2px}
+.gpt-md li>ul,.gpt-md li>ol{margin:5px 0 7px}
+.gpt-md li::marker{color:var(--muted)}
+.gpt-md .md-task{list-style:none;margin-left:-22px;display:flex;align-items:center;gap:7px}
+.gpt-md .md-task input{width:16px!important;height:16px!important;min-width:16px;flex:0 0 16px;display:block;accent-color:#2563eb;margin:0!important;padding:0}
+.gpt-md strong{font-weight:720;color:inherit}
+.gpt-md a{color:#2563eb;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+html[data-theme="dark"] .gpt-md a{color:#8ab4ff}
+.gpt-md blockquote{margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid var(--line-strong,#cbd5e1);color:var(--muted)}
+.gpt-md blockquote p{margin-bottom:8px}
+.gpt-md hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.gpt-md code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}
+.gpt-md .md-table-wrap{overflow-x:auto;margin:14px 0 16px;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.gpt-md table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5;min-width:420px}
+.gpt-md th,.gpt-md td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.gpt-md th{background:var(--panel2,#f3f4f6);font-weight:720;white-space:nowrap}
+.gpt-md tbody tr:last-child td{border-bottom:0}
+.gpt-md tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--panel2,#f3f4f6) 45%,transparent)}
+.gpt-md .md-code{margin:14px 0 16px;border:1px solid rgba(255,255,255,.14);border-radius:13px;overflow:hidden;background:#202124;color:#e8eaed}
+.gpt-md .md-code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 10px 7px 14px;background:#2b2d30;color:#c9ced6;font-size:12.5px;font-weight:650;text-transform:lowercase}
+.gpt-md .md-code .codecopy{position:static;background:transparent;color:#e8eaed;border:0;border-radius:7px;padding:5px 8px;font-size:12.5px;font-weight:650;cursor:pointer}
+.gpt-md .md-code .codecopy:hover{background:rgba(255,255,255,.12)}
+.gpt-md .md-code pre{margin:0;padding:14px 16px;overflow-x:auto;background:#202124;color:#e8eaed;border:0;border-radius:0}
+.gpt-md .md-code pre code{white-space:pre;font-size:13.5px;line-height:1.62;background:transparent!important;color:#e8eaed!important;border:0!important;padding:0!important}
+@media(max-width:768px){
+  .gpt-md{font-size:15.5px;line-height:1.65}
+  .gpt-md h2{font-size:19px}.gpt-md h3{font-size:17px}
+  .gpt-md table{font-size:14px;min-width:380px}
+  .gpt-md th,.gpt-md td{padding:9px 10px}
+}
 </style>
 </body>
 </html>
