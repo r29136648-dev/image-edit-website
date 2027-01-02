@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102am",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102an",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102am") return; sessionStorage.setItem("vizlunaSwReload","20270102am"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102an") return; sessionStorage.setItem("vizlunaSwReload","20270102an"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21160,7 +21160,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102am vizluna-chat-light-fallback -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102an vizluna-chat-light-fallback -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21370,6 +21370,9 @@ drop policy if exists push_notifications_admin on public.push_notifications;
 create policy push_notifications_admin on public.push_notifications for all
   to authenticated using (public.is_admin()) with check (public.is_admin());
 grant select, insert, update, delete on public.push_notifications to authenticated;
+grant select, insert, update, delete on public.push_notifications to service_role;
+grant select, insert, update, delete on public.push_subscriptions to service_role;
+grant select, insert, update on public.push_config to service_role;
 
 -- Scheduled sending: every minute, ask the push-send Edge Function to
 -- send due notifications. The secret must match the PUSH_CRON_SECRET
@@ -21533,10 +21536,16 @@ async function processNotification(admin, row, vapid) {
     : "./?view=" + encodeURIComponent(row.target_view || "chat");
   const payload = JSON.stringify({
     title: row.title, body: row.body, url, tag: "vizluna-" + row.id });
-  const { data: subs } = await admin.from("push_subscriptions")
+  const { data: subs, error: subsErr } = await admin.from("push_subscriptions")
     .select("id,endpoint,p256dh,auth").limit(5000);
+  if (subsErr) {
+    await admin.from("push_notifications").update({
+      status: "failed", sent_at: new Date().toISOString(),
+      error: "subscriptions: " + subsErr.message }).eq("id", row.id);
+    return { sent: 0, failed: 0, devices: 0, error: subsErr.message };
+  }
   let sent = 0, failed = 0;
-  const dead = [];
+  const dead = [], codes = [];
   const list = subs || [];
   for (let i = 0; i < list.length; i += 20) {
     const batch = list.slice(i, i + 20);
@@ -21547,6 +21556,8 @@ async function processNotification(admin, row, vapid) {
         sent++;
       } else {
         failed++;
+        codes.push(res.status === "fulfilled" ? res.value
+          : String(res.reason && res.reason.message || res.reason).slice(0, 80));
         if (res.status === "fulfilled" &&
             (res.value === 404 || res.value === 410)) dead.push(batch[j].id);
       }
@@ -21559,9 +21570,11 @@ async function processNotification(admin, row, vapid) {
     status: list.length && sent === 0 ? "failed" : "sent",
     sent_at: new Date().toISOString(),
     sent_count: sent, failed_count: failed,
-    error: list.length === 0 ? "No subscribed devices yet" : "",
+    error: list.length === 0 ? "No subscribed devices yet"
+      : codes.length ? "push service: " + codes.slice(0, 3).join(", ") : "",
   }).eq("id", row.id);
-  return { sent, failed, devices: list.length };
+  return { sent, failed, devices: list.length,
+    error: codes.length ? "push service: " + codes.slice(0, 3).join(", ") : "" };
 }
 
 Deno.serve(async (req) => {
@@ -21622,7 +21635,7 @@ Deno.serve(async (req) => {
 });
 
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-build-20270102am -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-build-20270102an -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -21676,9 +21689,23 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   "PushManager" in window && "Notification" in window;}
  function uid(){try{return (state.user&&state.user.id)||
   (state.profile&&state.profile.id)||"";}catch(e){return "";}}
- function msg(text,kind){var el=$("pushMsg");if(!el)return;
-  el.textContent=text;el.className="msg "+(kind||"");
-  if(kind)setTimeout(function(){if(el.textContent===text){el.textContent="";el.className="msg";}},6000);}
+ function msg(text,kind){var el=$("pushMsg");
+  if(el){el.textContent=text;el.className="msg "+(kind||"");
+   if(kind)setTimeout(function(){if(el.textContent===text){el.textContent="";el.className="msg";}},8000);}
+  /* Enable result must be visible outside Admin too: before this the
+     success/failure text went into the hidden Admin pane only, so a
+     failed subscription save looked like nothing happened. */
+  if(kind==="ok"||kind==="err"){
+   var t=$("pushToast");
+   if(!t){t=document.createElement("div");t.id="pushToast";
+    t.setAttribute("role","status");
+    t.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4700;max-width:460px;margin:0 auto;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:600;box-sizing:border-box";
+    document.body.appendChild(t);}
+   t.textContent=text;
+   t.style.background=kind==="ok"?"#0f766e":"#b91c1c";t.style.color="#fff";
+   t.style.display="block";
+   clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none";},6000);
+  }}
 
  /* ---------- device opt-in ---------- */
  function refreshPill(){
@@ -21697,12 +21724,31 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  }
  function saveSubscription(sub){
   var j=sub.toJSON();
+  if(!j.endpoint||!j.keys||!j.keys.p256dh||!j.keys.auth)
+   return Promise.reject(new Error("Browser gave an incomplete push subscription. Turn notifications off and on again."));
   return sbFetch("/rest/v1/push_subscriptions?on_conflict=endpoint",{
-   method:"POST",prefer:"resolution=merge-duplicates,return=minimal",
+   method:"POST",prefer:"resolution=merge-duplicates,return=representation",
    body:{user_id:uid(),endpoint:j.endpoint,
-    p256dh:j.keys&&j.keys.p256dh||"",auth:j.keys&&j.keys.auth||"",
+    p256dh:j.keys.p256dh,auth:j.keys.auth,
     user_agent:navigator.userAgent.slice(0,300),
-    updated_at:new Date().toISOString()}});
+    updated_at:new Date().toISOString()}}).then(function(rows){
+    if(!rows||!rows.length)
+     throw new Error("Subscription was not saved. Please try Enable again.");
+    return rows[0];});
+ }
+ function keyMatches(sub,pub){
+  try{
+   var k=sub&&sub.options&&sub.options.applicationServerKey;
+   if(!k)return false;
+   var a=new Uint8Array(k),b=urlB64ToBytes(pub);
+   if(a.length!==b.length)return false;
+   for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+   return true;
+  }catch(e){return false;}
+ }
+ function subscribeFresh(reg,pub){
+  return reg.pushManager.subscribe({userVisibleOnly:true,
+   applicationServerKey:urlB64ToBytes(pub)});
  }
  function enableDevice(){
   if(!supported()){msg("This browser does not support push notifications. On iPhone, install Vizluna to the Home Screen first (iOS 16.4+).","err");return Promise.resolve(false);}
@@ -21714,12 +21760,24 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     if(!pub)throw new Error("Push setup is not finished yet: Admin must generate keys and run the Push SQL first.");
     return navigator.serviceWorker.ready.then(function(reg){
      return reg.pushManager.getSubscription().then(function(existing){
-      if(existing)return existing;
-      return reg.pushManager.subscribe({userVisibleOnly:true,
-       applicationServerKey:urlB64ToBytes(pub)});
+      /* Old subscription made with different VAPID keys can never
+         receive from the current keys: replace it instead of saving
+         the dead endpoint again. */
+      if(existing&&keyMatches(existing,pub))return existing;
+      if(existing)return existing.unsubscribe()
+       .then(function(){return subscribeFresh(reg,pub);});
+      return subscribeFresh(reg,pub);
+     }).then(function(sub){
+      return saveSubscription(sub).catch(function(e){
+       /* Endpoint row owned by another account on this device:
+          RLS blocks the upsert. Make a fresh endpoint and save that. */
+       return sub.unsubscribe().then(function(){
+        return subscribeFresh(reg,pub);})
+        .then(function(sub2){return saveSubscription(sub2);});
+      });
      });
     });
-   }).then(function(sub){return saveSubscription(sub);})
+   })
     .then(function(){refreshPill();
      try{localStorage.removeItem("vizlunaPushOff");}catch(e){}
      msg("Notifications on for this device.","ok");return true;});
@@ -21757,14 +21815,23 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   return enableDevice();
  }
  /* Keep the saved subscription fresh after login / key rotation. */
- var syncedFor="";
+ var syncedFor="",syncAt=0;
  function syncSubscription(){
   if(!supported()||Notification.permission!=="granted"||!uid())return;
-  if(syncedFor===uid())return; syncedFor=uid();
+  if(syncedFor===uid()&&Date.now()-syncAt<60000)return;
+  syncedFor=uid();syncAt=Date.now();
+  var off=false;try{off=!!localStorage.getItem("vizlunaPushOff");}catch(e){}
+  if(off)return;
   navigator.serviceWorker.ready.then(function(reg){
    return reg.pushManager.getSubscription();
-  }).then(function(sub){if(sub)return saveSubscription(sub);})
-  .catch(function(){});
+  }).then(function(sub){
+   /* Permission granted but no subscription (Allow tapped, then save
+      failed / browser dropped it): subscribe again, do not just wait. */
+   if(!sub)return enableDevice();
+   return vapidPublic().then(function(pub){
+    if(pub&&!keyMatches(sub,pub))return enableDevice();
+    return saveSubscription(sub);});
+  }).catch(function(){syncedFor="";});
  }
  setInterval(function(){refreshPill();syncSubscription();autoPrompt();},4000);
 
@@ -21784,7 +21851,8 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
       the user turned notifications off from More on this device. */
    autoShown=true;
    var off=false;try{off=!!localStorage.getItem("vizlunaPushOff");}catch(e){}
-   if(!off)enableDevice();return;}
+   if(!off)enableDevice().then(function(ok){if(!ok)autoShown=false;});
+   return;}
   if(Notification.permission!=="default")return;
   var snooze=0;
   try{snooze=+localStorage.getItem("vizlunaPushSnooze")||0;}catch(e){}
@@ -21925,7 +21993,10 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     b.addEventListener("click",function(){
      b.disabled=true;msg("Sending…","");
      edgeCall(b.getAttribute("data-push-send")).then(function(d){
-      msg("Sent to "+(d.sent||0)+" device(s).","ok");loadList();loadCount();
+      msg((d.sent||0)>0?"Sent to "+d.sent+" device(s)."
+       :(d.devices===0?"No subscribed devices yet."
+        :"Send failed for "+(d.failed||0)+" device(s)"+(d.error?": "+d.error:"")),
+       (d.sent||0)>0?"ok":"err");loadList();loadCount();
      }).catch(function(e){msg(e.message,"err");b.disabled=false;});
     });});
    list.querySelectorAll("[data-push-cancel]").forEach(function(b){
@@ -21955,7 +22026,9 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   var tool=($("pushTool").value||"").trim().replace(/[^a-z0-9-]/gi,"");
   var whenVal=$("pushWhen").value;
   if(!title||!body){msg("Title and message are required.","err");return;}
-  var sendAt=new Date();
+  /* +90s so the every-minute cron cannot claim a Send-now row before
+     the manual call; if the manual call fails, cron still sends it. */
+  var sendAt=new Date(Date.now()+90000);
   if(!sendNow){
    if(!whenVal){msg("Pick a date and time to schedule.","err");return;}
    sendAt=new Date(whenVal);
@@ -21975,8 +22048,10 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     loadList();return null;
    }
    return edgeCall(row.id).then(function(d){
-    msg("Sent to "+(d.sent||0)+" device(s)"+
-     (d.devices===0?". No device has enabled notifications yet.":""),"ok");
+    msg((d.sent||0)>0?"Sent to "+d.sent+" device(s)."
+     :(d.devices===0?"No device has enabled notifications yet. Open Vizluna on the phone and tap Allow."
+      :"Send failed for "+(d.failed||0)+" device(s)"+(d.error?": "+d.error:"")+". Check the list below."),
+     (d.sent||0)>0?"ok":"err");
     loadList();loadCount();});
   }).catch(function(e){
    msg(String(e.message||e).indexOf("push_notifications")!==-1
