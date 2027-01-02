@@ -7452,6 +7452,20 @@ function agnesProxy(body, retried){
   });
 }
 
+/* Warm the Edge Function when Chat/Photo/Video opens: a cold start
+   took ~10s in testing and the first chat could drop with
+   "Failed to fetch". OPTIONS only, no auth, no charge, throttled. */
+var _agnesWarmAt = 0;
+function warmAgnes(){
+  var now = Date.now();
+  if(now - _agnesWarmAt < 4 * 60 * 1000) return;
+  _agnesWarmAt = now;
+  try{
+    fetch(CONFIG.url.replace(/\/+$/,"") + "/functions/v1/agnes-proxy",
+      {method:"OPTIONS"}).catch(function(){});
+  }catch(e){}
+}
+
 /* ---------- Setup ---------- */
 function readSetupInputs(){
   var url = $("sbUrl").value.trim().replace(/\/+$/,"");
@@ -8762,6 +8776,7 @@ function receiptHtml(){
 
 /* ---------- Tabs ---------- */
 function switchView(name){
+  if(name === "chat" || name === "edit" || name === "video") warmAgnes();
   /* Admin is a profile-popup style modal, not a full page. */
   if(name === "admin"){
     if(isAdmin() && window.openCxAdmin){ window.openCxAdmin(); return; }
@@ -10928,7 +10943,7 @@ function renderChat(){
       "<button type='button' data-dislike='" + i + "' aria-label='Bad response' title='Bad response' class='" + (m.feedback==="down"?"on":"") + "'>👎</button>" +
       "</div></div>";
   }).join("") + (state.chatBusy && !state.chat.some(function(m){return m.streaming;})
-    ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span><span class='dot'></span><span class='dot'></span> Thinking…</div></div>" : "");
+    ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span><span class='dot'></span><span class='dot'></span> " + esc(state.chatRetryNote || "Thinking\u2026") + "</div></div>" : "");
   updateSendBtn();
   var sc = $("chatScroll");
   if(!window._chatUserScrolledUp) sc.scrollTop = sc.scrollHeight;
@@ -11428,7 +11443,36 @@ function askAssistant(){
     payload[payload.length - 1] = {role: cxLast.role,
       content: "[" + cxSys.join(" ") + "]\n\n" + cxLast.content, images: cxLast.images};
   }
-  agnesProxy({action: "chat", kind: cxToolIns ? "tool" : "chat", messages: payload}).then(function(data){
+  /* Auto-retry transient server/network drops (Edge cold start,
+     "Failed to fetch", Agnes unreachable/busy) up to 3 attempts
+     total, so one dropped connection does not fail the chat.
+     Non-transient errors (login, tokens, deactivated) never retry.
+     Server refunds chat charge when Agnes itself fails. */
+  state.chatRetryNote = "";
+  var _chatAttempt = 0, _chatStarted = Date.now();
+  function chatCall(){
+    _chatAttempt++;
+    return agnesProxy({action: "chat", kind: cxToolIns ? "tool" : "chat", messages: payload})
+    .catch(function(e){
+      var m = String((e && e.message) || e || "");
+      var retryable = /Failed to fetch|NetworkError|Load failed|request_timeout|agnes_unreachable|agnes_50[023]|server_50[234]|try_again|no_reply/.test(m);
+      if(gen !== state.chatGen || !retryable || _chatAttempt >= 3 ||
+         navigator.onLine === false) throw e;
+      if(m.indexOf("request_timeout") !== -1 &&
+         Date.now() - _chatStarted > 100000) throw e;
+      state.chatRetryNote = "Connection dropped \u2014 retrying automatically (" +
+        (_chatAttempt + 1) + "/3)\u2026";
+      renderChat();
+      return new Promise(function(res){
+        setTimeout(res, _chatAttempt === 1 ? 2000 : 5000);
+      }).then(function(){
+        if(gen !== state.chatGen) throw e;
+        return chatCall();
+      });
+    });
+  }
+  chatCall().then(function(data){
+    state.chatRetryNote = "";
     if(gen !== state.chatGen) return;
     var full = (data && data.text) || "";
     /* Safety net: Vizluna CAN generate images in chat. If the text model
@@ -11467,7 +11511,7 @@ function askAssistant(){
     renderChat();
   }, function(e){
     if(gen !== state.chatGen) return;
-    state.chatBusy = false;
+    state.chatBusy = false; state.chatRetryNote = "";
     state.chat.push({role: "assistant", content: friendlyRpcError(e), error: true});
     renderChat(); renderChatHistory();
     fetchProfile().then(function(p){ if(p){state.profile=p;renderHeader();} }).catch(function(){});
@@ -11506,7 +11550,7 @@ function sendChat(textOverride){
   askAssistant();
 }
 function stopChat(){
-  state.chatGen++; state.chatBusy = false;
+  state.chatGen++; state.chatBusy = false; state.chatRetryNote = "";
   if(window._chatStreamTimer) clearInterval(window._chatStreamTimer);
   if(window._chatImgTimer) clearInterval(window._chatImgTimer);
   var last = state.chat[state.chat.length - 1];
@@ -13781,11 +13825,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ah",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ai",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ah") return; sessionStorage.setItem("vizlunaSwReload","20270102ah"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ai") return; sessionStorage.setItem("vizlunaSwReload","20270102ai"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21042,7 +21086,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ah -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ai -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21100,7 +21144,7 @@ body.kb-open .cx-disclaimer{display:none!important}
  if(bar&&comp&&bar.parentNode!==comp)comp.insertBefore(bar,comp.firstChild);})();
 </script>
 
-<!-- vizluna-teal-mist-accents vizluna-build-20270102ah -->
+<!-- vizluna-teal-mist-accents vizluna-build-20270102ai -->
 <style id="vizluna-teal-mist-accents">
 /* Teal Mist small accents only (2027-01-02): Rajesh liked the teal on
    small text like "All tools" / "Shuffle" in the sample. White theme,
@@ -21116,7 +21160,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 #chatComposer #chatSendBtn svg{color:#fff!important}
 </style>
 
-<!-- vizluna-disclaimer-compact vizluna-build-20270102ah -->
+<!-- vizluna-disclaimer-compact vizluna-build-20270102ai -->
 <style id="vizluna-disclaimer-compact">
 /* Disclaimer space (2027-01-02 screenshot): on mobile the line wrapped to
    two rows with 8px top margin, eating ~48px between composer and bottom
@@ -21130,7 +21174,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 }
 </style>
 
-<!-- vizluna-chat-clean-meta vizluna-build-20270102ah -->
+<!-- vizluna-chat-clean-meta vizluna-build-20270102ai -->
 <style id="vizluna-chat-clean-meta">
 /* Chat clean-up (2027-01-02 screenshots): no per-answer token/refund
    meta (removed in renderChat), and Download/Share/Edit/Resize were
@@ -21143,7 +21187,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 .gpt-imgprog .bar{margin:12px 0 2px!important}
 </style>
 
-<!-- vizluna-landing-logo-visible vizluna-build-20270102ah -->
+<!-- vizluna-landing-logo-visible vizluna-build-20270102ai -->
 <style id="vizluna-landing-logo-visible">
 /* Login modal covered the landing header: card is 92dvh tall, centred,
    z-index 1200, so its top edge + backdrop shadow cut/dimmed the
@@ -21154,7 +21198,8 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 #authView.cx-auth-open .auth-card{top:calc(50% + 34px)!important;
  height:min(calc(100dvh - 84px),900px)!important;max-height:calc(100dvh - 84px)!important}
 </style>
-<!-- vizluna-3d-loading vizluna-build-20270102ah -->
+<!-- vizluna-3d-loading vizluna-build-20270102ai -->
+<!-- vizluna-chat-auto-retry vizluna-build-20270102ai -->
 <style id="vizluna-3d-loading">
 /* Small 3D loading cube under the image/video progress card, replacing
    the black streaming-cursor block Rajesh saw under "30% Creating...".
