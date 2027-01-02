@@ -6691,16 +6691,33 @@ Deno.serve(async (req) => {
         }).eq("id", uid);
         chargedUnits = 0;
       };
-      let res;
+      // Primary model with a hard 45s cap so the function always
+      // answers with JSON instead of hanging until the connection is
+      // dropped ("Failed to fetch" in the browser). On timeout /
+      // unreachable / 429 / 5xx, one fallback try on the lighter model.
+      const callAgnes = async (model, maxTokens) => {
+        const r = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+          body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: maxTokens }),
+          signal: AbortSignal.timeout(45000),
+        });
+        const d = await r.json().catch(() => null);
+        return { r, d };
+      };
+      let res, data;
       try {
-      res = await fetch("https://apihub.agnes-ai.com/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-        body: JSON.stringify({ model: "agnes-3.0-flash", messages, temperature: 0.4, max_tokens: body.kind === "tool" ? 1400 : 800 }),
-        signal: AbortSignal.timeout(60000),
-      });
-      } catch (e) { await refundChat(); return json({ error: "agnes_unreachable" }, 502); }
-      const data = await res.json().catch(() => null);
+        ({ r: res, d: data } = await callAgnes("agnes-3.0-flash",
+          body.kind === "tool" ? 1400 : 800));
+        if (!res.ok && (res.status === 429 || res.status >= 500))
+          ({ r: res, d: data } = await callAgnes("agnes-2.0-flash", 600));
+      } catch (e) {
+        try {
+          ({ r: res, d: data } = await callAgnes("agnes-2.0-flash", 600));
+        } catch (e2) {
+          await refundChat(); return json({ error: "agnes_unreachable" }, 502);
+        }
+      }
       if (!res.ok) { await refundChat(); return json({ error: "agnes_" + res.status,
         detail: safeDetail((data && (data.error && (data.error.message || data.error) ||
           data.message)) || "") }, 502); }
@@ -7408,6 +7425,12 @@ function sbFetch(path, opts){
 }
 function rpc(name, body){ return sbFetch("/rest/v1/rpc/" + name, {method:"POST", body: body || {}}); }
 function agnesProxy(body, retried){
+  /* Long session: access token may expire while the page stays open.
+     Refresh first so Edge auth never sees a stale token. */
+  if(!retried && state.refreshToken && tokenExpiringSoon()){
+    return refreshSession().then(function(){ return agnesProxy(body, true); },
+      function(){ return agnesProxy(body, true); });
+  }
   /* Timeout so a hanging Edge/Agnes call fails with an honest message
      instead of spinning until the browser gives up ("Failed to fetch",
      which wrongly blamed the user's internet). */
@@ -9473,7 +9496,7 @@ window.fetch=function(u,o){
       logReq(method+" "+path+" -> "+r.status+" "+(Date.now()-t)+"ms");
     }
     return r;
-  }).catch(function(e){ if(method!=="OPTIONS")logReq("FAIL "+method+" "+path+" "+((e&&e.message)||"network error")); throw e; });
+  }).catch(function(e){ if(method!=="OPTIONS")logReq("FAIL "+method+" "+path+" "+(Date.now()-t)+"ms "+((e&&e.message)||"network error")); throw e; });
 };
 var VIDEO_BACKEND="https://pizza-calculate-addressed-limousines.trycloudflare.com";
 function videoBackendHealth(){
@@ -11402,6 +11425,7 @@ function askAssistant(){
   var cxHist = cxCtx.useHistory ? state.chat.slice(0, -1) : [];
   if(cxCtx.remember === "off") cxHist = [];
   else if(Number(cxCtx.remember) > 0) cxHist = cxHist.slice(-Number(cxCtx.remember));
+  cxHist = cxHist.filter(function(m){ return m && !m.error && m.content; });
   var payload = cxHist.concat(state.chat.slice(-1)).map(function(m, i, arr){
     var out = {role: m.role, content: m.role === "assistant" ? stripVizlunaDiagram(m.content) : m.content};
     if(m.role === "user" && i === arr.length - 1){
@@ -11412,8 +11436,19 @@ function askAssistant(){
       out.content = m.content + "\n[Attached earlier: " +
         m.attachments.map(function(a){ return a.name; }).join(", ") + "]";
     }
+    if(i < arr.length - 1 && out.content && out.content.length > 3000)
+      out.content = out.content.slice(0, 3000) + "\u2026";
     return out;
   });
+  {
+    var _budget = 14000, _total = 0, _keep = [];
+    for(var _pi = payload.length - 1; _pi >= 0; _pi--){
+      var _len = (payload[_pi].content || "").length;
+      if(_pi < payload.length - 1 && _total + _len > _budget) continue;
+      _total += _len; _keep.unshift(payload[_pi]);
+    }
+    payload = _keep;
+  }
   var cxToolIns = window.cxToolInstruction ? window.cxToolInstruction() : "";
   if(window.cxOneShotInstruction){
     cxToolIns = window.cxOneShotInstruction + (cxToolIns ? "\n\n" + cxToolIns : "");
@@ -11471,15 +11506,30 @@ function askAssistant(){
      Non-transient errors (login, tokens, deactivated) never retry.
      Server refunds chat charge when Agnes itself fails. */
   state.chatRetryNote = "";
-  var _chatAttempt = 0, _chatStarted = Date.now();
+  var _chatAttempt = 0, _chatStarted = Date.now(), _chatLight = false;
   function chatCall(){
     _chatAttempt++;
-    return agnesProxy({action: "chat", kind: cxToolIns ? "tool" : "chat", messages: payload})
+    var _msgs = _chatLight
+      ? [{role: "user", content: "[Answer directly and briefly.]\n\n" +
+          String((_lastUser && _lastUser.content) || "").slice(0, 4000),
+          images: (_lastUser && _lastUser.images) ? _lastUser.images.slice(0, 4) : undefined}]
+      : payload;
+    return agnesProxy({action: "chat", kind: cxToolIns ? "tool" : "chat", messages: _msgs})
     .catch(function(e){
       var m = String((e && e.message) || e || "");
-      var retryable = /Failed to fetch|NetworkError|Load failed|request_timeout|agnes_unreachable|agnes_50[023]|server_50[234]|try_again|no_reply/.test(m);
-      if(gen !== state.chatGen || !retryable || _chatAttempt >= 3 ||
-         navigator.onLine === false) throw e;
+      var retryable = /Failed to fetch|NetworkError|Load failed|request_timeout|agnes_unreachable|agnes_429|agnes_50[023]|server_50[234]|try_again|no_reply|rate_limited/.test(m);
+      if(gen !== state.chatGen || !retryable || navigator.onLine === false) throw e;
+      if(_chatAttempt >= 3){
+        /* Last resort: one light request with only the latest message.
+           A long history can make the server hang until the connection
+           drops; a small payload usually answers. */
+        if(_chatLight || cxToolIns) throw e;
+        _chatLight = true; _chatAttempt = 2;
+        state.chatRetryNote = "Trying a lighter request\u2026";
+        renderChat();
+        return new Promise(function(res){ setTimeout(res, 3000); })
+          .then(function(){ if(gen !== state.chatGen) throw e; return chatCall(); });
+      }
       if(m.indexOf("request_timeout") !== -1 &&
          Date.now() - _chatStarted > 100000) throw e;
       state.chatRetryNote = "Connection dropped \u2014 retrying automatically (" +
@@ -13847,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ak",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102al",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ak") return; sessionStorage.setItem("vizlunaSwReload","20270102ak"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102al") return; sessionStorage.setItem("vizlunaSwReload","20270102al"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21110,7 +21160,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ak -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102al vizluna-chat-light-fallback -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
