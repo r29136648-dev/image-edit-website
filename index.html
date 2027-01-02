@@ -19657,5 +19657,21 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
   .row>.btn{min-width:0}
 }
 </style>
+
+<!-- vizluna-dark-contrast: user bubble + dark text contrast audit fix -->
+<style>
+/* Light bubble (#e8f0fe) was hardcoded with no dark override, so dark-mode
+   near-white text sat on a near-white bubble (contrast 1.05). */
+html[data-theme="dark"] .gpt-msg.user .ub{
+  background:#2b3038!important;color:#f2f4f6!important;border-color:rgba(255,255,255,.14)!important}
+html[data-theme="dark"] .gpt-msg.user .ub *{color:#f2f4f6!important}
+html[data-theme="dark"] .gpt-msg.user .ub a{color:#8ab4ff!important}
+html[data-theme="dark"] .gpt-msg.user .ub .ufile{background:rgba(255,255,255,.12)!important;color:#f2f4f6!important}
+html[data-theme="dark"] .gpt-msg.user .ub.editing textarea,
+html[data-theme="dark"] .gpt-msg.user .ub textarea{background:#171b1f!important;color:#f2f4f6!important;border-color:rgba(255,255,255,.22)!important}
+html[data-theme="light"] .gpt-msg.user .ub{color:#111417!important}
+html[data-theme="light"] .gpt-msg.user .ub *{color:#111417!important}
+html[data-theme="light"] .gpt-msg.user .ub a{color:#174ea6!important}
+</style>
 </body>
 </html>
