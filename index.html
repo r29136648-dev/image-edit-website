@@ -12,7 +12,7 @@ if(location.hostname==="image-edit-website.vercel.app"){
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#2563eb">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: wss: blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: wss: blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.supabase.co">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ar",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102as",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ar") return; sessionStorage.setItem("vizlunaSwReload","20270102ar"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102as") return; sessionStorage.setItem("vizlunaSwReload","20270102as"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21521,6 +21521,61 @@ async function sendOne(sub, payloadText, vapid) {
 }
 // PUSH_CRYPTO_END
 
+// Firebase Cloud Messaging (HTTP v1). Service account JSON goes in
+// the FIREBASE_SERVICE_ACCOUNT_JSON Edge secret (pending setup);
+// without it FCM rows fail honestly and Web Push rows still send.
+let fcmTokenCache = { token: "", exp: 0 };
+async function fcmAccessToken() {
+  if (fcmTokenCache.token && Date.now() < fcmTokenCache.exp) {
+    return fcmTokenCache.token;
+  }
+  const raw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "";
+  if (!raw) throw new Error("fcm_not_configured");
+  const sa = JSON.parse(raw);
+  const now = Math.floor(Date.now() / 1000);
+  const head = bytesToB64u(utf8(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+  const claims = bytesToB64u(utf8(JSON.stringify({
+    iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging",
+    aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 })));
+  const pem = String(sa.private_key || "").replace(/-----[^-]+-----/g, "").replace(/\s/g, "");
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key,
+    utf8(head + "." + claims));
+  const jwt = head + "." + claims + "." + bytesToB64u(sig);
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=" + jwt });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.access_token) throw new Error("fcm_auth_" + r.status);
+  fcmTokenCache = { token: d.access_token,
+    exp: Date.now() + ((d.expires_in || 3600) - 120) * 1000 };
+  return d.access_token;
+}
+async function sendFcm(sub, payloadText) {
+  const sa = JSON.parse(Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "{}");
+  if (!sa.project_id) throw new Error("fcm_not_configured");
+  const p = JSON.parse(payloadText);
+  const token = await fcmAccessToken();
+  const r = await fetch("https://fcm.googleapis.com/v1/projects/" +
+    sa.project_id + "/messages:send", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ message: {
+      token: sub.endpoint.slice(4),
+      notification: { title: p.title, body: p.body },
+      data: { url: p.url || "./?view=chat", tag: p.tag || "vizluna" },
+      webpush: { headers: { Urgency: "high" },
+        notification: { icon: "./icon-192.png", badge: "./icon-192.png",
+          tag: p.tag || "vizluna", renotify: true },
+        fcm_options: { link: "https://r29136648-dev.github.io/image-edit-website/" +
+          String(p.url || "?view=chat").replace(/^\.\//, "") } },
+      android: { priority: "high" },
+      apns: { headers: { "apns-priority": "10" } } } }) });
+  return r.status;
+}
+
 function vapidFromEnv() {
   const publicKey = Deno.env.get("VAPID_PUBLIC_KEY") || "";
   const privateKey = Deno.env.get("VAPID_PRIVATE_KEY") || "";
@@ -21559,7 +21614,8 @@ async function processNotification(admin, row, vapid, alreadyClaimed) {
   for (let i = 0; i < list.length; i += 20) {
     const batch = list.slice(i, i + 20);
     const results = await Promise.allSettled(
-      batch.map((s) => sendOne(s, payload, vapid)));
+      batch.map((s) => String(s.endpoint).startsWith("fcm:")
+          ? sendFcm(s, payload) : sendOne(s, payload, vapid)));
     results.forEach((res, j) => {
       if (res.status === "fulfilled" && res.value >= 200 && res.value < 300) {
         sent++;
@@ -21595,8 +21651,9 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const admin = createClient(Deno.env.get("SUPABASE_URL"),
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
-    const vapid = vapidFromEnv();
-    if (!vapid) return json({ error: "vapid_not_configured",
+    const vapid = vapidFromEnv() || { publicKey: "", privateKey: "", subject: "" };
+    if (!vapid.publicKey && !Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON"))
+      return json({ error: "vapid_not_configured",
       detail: "Set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY secrets" }, 500);
 
     if (body.action === "dispatch_due") {
@@ -21665,7 +21722,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102ar -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102as vizluna-fcm-web -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -21715,6 +21772,16 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  function urlB64ToBytes(s){s=String(s).replace(/-/g,"+").replace(/_/g,"/");
   while(s.length%4)s+="=";var bin=atob(s),out=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+ /* Firebase FCM web config (project vizluna, Spark/free). Fill these
+    from Firebase Console -> Project settings -> Web app, plus the
+    Web Push certificate key pair from Cloud Messaging settings.
+    Empty = existing Web Push path keeps working. Sending needs the
+    FIREBASE_SERVICE_ACCOUNT_JSON secret in push-send (pending). */
+ var FCM_CONFIG={apiKey:"",authDomain:"",projectId:"vizluna",
+  storageBucket:"",messagingSenderId:"",appId:""};
+ var FCM_VAPID_KEY="";
+ function fcmReady(){return !!(FCM_CONFIG.apiKey&&FCM_CONFIG.appId&&
+  FCM_CONFIG.messagingSenderId&&FCM_VAPID_KEY);}
  function supported(){return "serviceWorker" in navigator &&
   "PushManager" in window && "Notification" in window;}
  function uid(){try{return (state.user&&state.user.id)||
@@ -21795,6 +21862,33 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   return reg.pushManager.subscribe({userVisibleOnly:true,
    applicationServerKey:urlB64ToBytes(pub)});
  }
+ function enableFcm(){
+  return Promise.all([
+   import("https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js"),
+   import("https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging.js"),
+   navigator.serviceWorker.ready]).then(function(parts){
+   var appMod=parts[0],msgMod=parts[1],reg=parts[2];
+   var app=appMod.getApps().length?appMod.getApp()
+    :appMod.initializeApp(FCM_CONFIG);
+   var messaging=msgMod.getMessaging(app);
+   msgMod.onMessage(messaging,function(payload){
+    var n=(payload&&payload.notification)||{};
+    msg((n.title||"Vizluna")+(n.body?": "+n.body:""),"ok");});
+   return msgMod.getToken(messaging,{vapidKey:FCM_VAPID_KEY,
+    serviceWorkerRegistration:reg});
+  }).then(function(token){
+   if(!token)throw new Error("Firebase did not give a notification token. Try Allow again.");
+   return sbFetch("/rest/v1/push_subscriptions?on_conflict=endpoint",{
+    method:"POST",prefer:"resolution=merge-duplicates,return=representation",
+    body:{user_id:uid(),endpoint:"fcm:"+token,p256dh:"fcm",auth:"fcm",
+     user_agent:navigator.userAgent.slice(0,300),
+     updated_at:new Date().toISOString()}});
+  }).then(function(rows){
+   if(!rows||!rows.length)throw new Error("Notification token was not saved. Try Enable again.");
+   refreshPill();
+   try{localStorage.removeItem("vizlunaPushOff");}catch(e){}
+   msg("Notifications on for this device (Firebase).","ok");return true;});
+ }
  function enableDevice(){
   if(!supported()){msg(/Android/i.test(navigator.userAgent)
    ? "Notifications do not work inside the APK WebView. Open Vizluna in Chrome and tap Allow there (or Chrome menu -> Install app). Then Send now will reach this phone."
@@ -21803,6 +21897,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   return Notification.requestPermission().then(function(perm){
    refreshPill();
    if(perm!=="granted"){msg("Notifications are blocked. Allow them in browser site settings, then try again.","err");return false;}
+   if(fcmReady())return enableFcm();
    return vapidPublic().then(function(pub){
     if(!pub)throw new Error("Push setup is not finished yet: Admin must generate keys and run the Push SQL first.");
     var kerr=vapidKeyError(pub);if(kerr)throw new Error(kerr);
@@ -22103,6 +22198,11 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    var el=$("pushDeviceCount");
    if(el)el.textContent=(rows?rows.length:0)+" subscribed device(s)";
   }).catch(function(){});
+  var fel=$("pushFcmStatus");
+  if(fel){fel.textContent=fcmReady()
+   ?" Firebase: config ready (service account secret still needed to send)."
+   :" Firebase: web config pending - Web Push is active meanwhile.";
+   fel.style.fontWeight="700";}
   vapidPublic().then(function(pub){
    var el=$("pushKeyStatus");if(!el)return;
    if(!pub){el.textContent=" Push key: not generated yet.";return;}
@@ -22240,7 +22340,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    '<div class="card cx-acct-card" id="admin-notifications">'+
    '<p class="small">Free Web Push. Users enable it in <b>More → Notifications</b>. '+
    'Send now, or schedule — clicking the notification opens the chosen screen. '+
-   '<span id="pushDeviceCount"></span><span id="pushKeyStatus"></span></p>'+
+   '<span id="pushDeviceCount"></span><span id="pushKeyStatus"></span><span id="pushFcmStatus"></span></p>'+
    '<div class="push-grid">'+
    '<label class="f" for="pushTitle">Title</label>'+
    '<input id="pushTitle" maxlength="80" placeholder="New feature is live" autocomplete="off">'+
