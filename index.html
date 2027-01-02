@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102au",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102av",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102au") return; sessionStorage.setItem("vizlunaSwReload","20270102au"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102av") return; sessionStorage.setItem("vizlunaSwReload","20270102av"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21722,7 +21722,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102au vizluna-fcm-web vizluna-push-fetch-fix -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102av vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -22131,11 +22131,38 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  function edgeCall(payload){
   var body=(typeof payload==="string")?{action:"send_now",id:payload}
    :Object.assign({action:"send_now"},payload||{});
-  return edgeCallOnce(body).catch(function(e){
-   if(e&&e.code==="network"){
-    return new Promise(function(r){setTimeout(r,2000);})
-     .then(function(){return edgeCallOnce(body);});}
-   throw e;});
+  /* CORS is fine server-side; some browsers drop the Edge fetch
+     (cold start / extension / network reset). Retry 3x with a
+     warm-up ping and growing gaps before giving up. */
+  function attempt(n){
+   return edgeCallOnce(body).catch(function(e){
+    if(e&&e.code==="network"&&n<3){
+     edgeWarmAt=0;warmEdge();
+     return new Promise(function(r){setTimeout(r,n===1?3000:6000);})
+      .then(function(){return attempt(n+1);});}
+    throw e;});
+  }
+  return attempt(1);
+ }
+ /* Last resort: queue the row for the every-minute cron dispatch.
+    REST works even when the browser cannot reach the Edge Function,
+    so the notification still goes out within about a minute. */
+ function queueForCron(title,body,view,tool){
+  return sbFetch("/rest/v1/push_notifications?select=id,status,created_at"+
+   "&title=eq."+encodeURIComponent(title)+
+   "&order=created_at.desc&limit=5")
+  .catch(function(){return [];})
+  .then(function(rows){
+   var recent=(rows||[]).some(function(r){
+    return (r.status==="sending"||r.status==="sent")&&
+     Date.now()-new Date(r.created_at).getTime()<180000;});
+   if(recent)return "already";
+   return sbFetch("/rest/v1/push_notifications",{method:"POST",
+    prefer:"return=minimal",
+    body:{title:title,body:body,target_view:view,target_tool:tool,
+     send_at:new Date().toISOString(),status:"scheduled",
+     created_by:uid()}}).then(function(){return "queued";});
+  });
  }
  function edgeCallOnce(body){
   var ctl=("AbortController" in window)?new AbortController():null;
@@ -22195,7 +22222,16 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
        :(d.devices===0?"No subscribed devices yet."
         :"Send failed for "+(d.failed||0)+" device(s)"+(d.error?": "+d.error:"")),
        (d.sent||0)>0?"ok":"err");loadList();loadCount();
-     }).catch(function(e){msg(e.message,"err");b.disabled=false;});
+     }).catch(function(e){
+      if(e.code==="network"){
+       sbFetch("/rest/v1/push_notifications?id=eq."+
+        encodeURIComponent(b.getAttribute("data-push-send"))+
+        "&status=eq.scheduled",{method:"PATCH",prefer:"return=minimal",
+        body:{send_at:new Date().toISOString()}})
+       .then(function(){msg("Push server unreachable from this browser, so it is queued - it will send within about a minute.","ok");loadList();})
+       .catch(function(){msg(e.message,"err");b.disabled=false;});
+       return;}
+      msg(e.message,"err");b.disabled=false;});
     });});
    list.querySelectorAll("[data-push-cancel]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -22274,6 +22310,15 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    }).catch(function(e){
     if(e.code==="not_found"||e.code==="bad_action"){
      insertThenSend();return;}
+    if(e.code==="network"){
+     queueForCron(title.slice(0,80),body.slice(0,180),view,tool)
+     .then(function(how){lock(false);
+      msg(how==="already"
+       ?"Already sending - check the list below in a few seconds."
+       :"Push server unreachable from this browser, so it is queued - it will send within about a minute.",
+       "ok");loadList();loadCount();})
+     .catch(function(){lock(false);msg(e.message,"err");loadList();});
+     return;}
     lock(false);msg(e.message,"err");loadList();});
    });
    return;
