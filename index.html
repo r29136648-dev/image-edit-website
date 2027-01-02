@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ax",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ay",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ax") return; sessionStorage.setItem("vizlunaSwReload","20270102ax"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ay") return; sessionStorage.setItem("vizlunaSwReload","20270102ay"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21854,7 +21854,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102ax vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102ay vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -21918,8 +21918,8 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   "PushManager" in window && "Notification" in window;}
  function uid(){try{return (state.user&&state.user.id)||
   (state.profile&&state.profile.id)||"";}catch(e){return "";}}
- var quietMsg=false;
- function msg(text,kind){if(quietMsg&&(kind==="ok"||kind==="err"))return;var el=$("pushMsg");
+ var lastToastText="",lastToastAt=0;
+ function msg(text,kind,quiet){if(quiet&&(kind==="ok"||kind==="err"))return;var el=$("pushMsg");
   if(el){el.textContent=text;el.className="msg "+(kind||"");
    }
   /* Enable result must be visible outside Admin too: before this the
@@ -21931,10 +21931,15 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     t.setAttribute("role","status");
     t.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4700;max-width:460px;margin:0 auto;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:600;box-sizing:border-box";
     document.body.appendChild(t);}
+   /* Same toast again within 10s (auto-sync / foreground repeat):
+      do not re-show or extend it. */
+   if(text===lastToastText&&Date.now()-lastToastAt<10000&&
+      t.style.display==="block")return;
+   lastToastText=text;lastToastAt=Date.now();
    t.textContent=text;
    t.style.background=kind==="ok"?"#0f766e":"#b91c1c";t.style.color="#fff";
    t.style.display="block";
-   clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none";},15000);
+   clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none";},5000);
   }}
 
  /* ---------- device opt-in ---------- */
@@ -21995,7 +22000,8 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   return reg.pushManager.subscribe({userVisibleOnly:true,
    applicationServerKey:urlB64ToBytes(pub)});
  }
- function enableFcm(){
+ var fcmForegroundBound=false;
+ function enableFcm(quiet){
   return Promise.all([
    import("https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js"),
    import("https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging.js"),
@@ -22004,9 +22010,12 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    var app=appMod.getApps().length?appMod.getApp()
     :appMod.initializeApp(FCM_CONFIG);
    var messaging=msgMod.getMessaging(app);
-   msgMod.onMessage(messaging,function(payload){
-    var n=(payload&&payload.notification)||{};
-    msg((n.title||"Vizluna")+(n.body?": "+n.body:""),"ok");});
+   if(!fcmForegroundBound){fcmForegroundBound=true;
+    msgMod.onMessage(messaging,function(payload){
+     var n=(payload&&payload.notification)||{};
+     var d=(payload&&payload.data)||{};
+     msg((n.title||d.title||"Vizluna")+
+      ((n.body||d.body)?": "+(n.body||d.body):""),"ok");});}
    return msgMod.getToken(messaging,{vapidKey:FCM_VAPID_KEY,
     serviceWorkerRegistration:reg});
   }).then(function(token){
@@ -22020,31 +22029,40 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    if(!rows||!rows.length)throw new Error("Notification token was not saved. Try Enable again.");
    refreshPill();
    try{localStorage.removeItem("vizlunaPushOff");}catch(e){}
-   msg("Notifications on for this device (Firebase).","ok");return true;});
+   msg("Notifications on for this device (Firebase).","ok",
+    quiet&&!enableShowToast);return true;});
  }
+ /* Auto-sync/auto-prompt/Send-now all call enableDevice(true) while
+    the user may also tap Allow: coalesce concurrent calls and carry
+    quiet explicitly (a shared flag raced and leaked the success
+    toast on every open / notification). Explicit tap still shows
+    the toast exactly once. */
+ var enableInFlight=null,enableShowToast=false;
  function enableDevice(quiet){
-  if(quiet)quietMsg=true;
-  var done=function(v){quietMsg=false;return v;};
-  return enableDeviceInner().then(done,done);
+  if(!quiet)enableShowToast=true;
+  if(enableInFlight)return enableInFlight;
+  var done=function(v){enableInFlight=null;enableShowToast=false;return v;};
+  enableInFlight=enableDeviceInner(!!quiet).then(done,done);
+  return enableInFlight;
  }
- function enableDeviceInner(){
+ function enableDeviceInner(quiet){
   if(!supported()){msg(/Android/i.test(navigator.userAgent)
    ? "Notifications do not work inside the APK WebView. Open Vizluna in Chrome and tap Allow there (or Chrome menu -> Install app). Then Send now will reach this phone."
-   : "This browser does not support push notifications. On iPhone, install Vizluna to the Home Screen first (iOS 16.4+).","err");return Promise.resolve(false);}
-  if(!uid()){msg("Please log in first, then enable notifications.","err");return Promise.resolve(false);}
+   : "This browser does not support push notifications. On iPhone, install Vizluna to the Home Screen first (iOS 16.4+).","err",quiet);return Promise.resolve(false);}
+  if(!uid()){msg("Please log in first, then enable notifications.","err",quiet);return Promise.resolve(false);}
   return Notification.requestPermission().then(function(perm){
    refreshPill();
-   if(perm!=="granted"){msg("Notifications are blocked. Allow them in browser site settings, then try again.","err");return false;}
-   if(fcmReady())return enableFcm().catch(function(){return enableWebPush();});
-   return enableWebPush();
+   if(perm!=="granted"){msg("Notifications are blocked. Allow them in browser site settings, then try again.","err",quiet);return false;}
+   if(fcmReady())return enableFcm(quiet).catch(function(){return enableWebPush(quiet);});
+   return enableWebPush(quiet);
   }).catch(function(e){
    msg(String(e&&e.message||e).indexOf("push_config")!==-1||
        String(e&&e.message||e).indexOf("push_subscriptions")!==-1
      ? "Push setup is not finished yet: Admin must run the Push SQL first."
-     : (e&&e.message||"Could not enable notifications."),"err");
+     : (e&&e.message||"Could not enable notifications."),"err",quiet);
    return false;});
  }
- function enableWebPush(){
+ function enableWebPush(quiet){
    return vapidPublic().then(function(pub){
     if(!pub)throw new Error("Push setup is not finished yet: Admin must generate keys and run the Push SQL first.");
     var kerr=vapidKeyError(pub);if(kerr)throw new Error(kerr);
@@ -22070,7 +22088,8 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    })
     .then(function(){refreshPill();
      try{localStorage.removeItem("vizlunaPushOff");}catch(e){}
-     msg("Notifications on for this device.","ok");return true;});
+     msg("Notifications on for this device.","ok",
+      quiet&&!enableShowToast);return true;});
  }
  function disableDevice(){
   if(!supported())return Promise.resolve(false);
