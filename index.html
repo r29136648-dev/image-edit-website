@@ -11154,11 +11154,11 @@ window._vzAnimIdx = (typeof window._vzAnimIdx==="number") ? window._vzAnimIdx : 
 function vzNextAnim(){ window._vzAnimIdx=(window._vzAnimIdx+1)%VZ_SCENES.length; return window._vzAnimIdx; }
 function vzAnimHtml(idx){
   var i=((idx%VZ_SCENES.length)+VZ_SCENES.length)%VZ_SCENES.length;
-  return "<span class='vz-anim' data-vz-anim='"+i+"' data-vz-season='"+vzSeason()+"' aria-hidden='true'><span class='vz-rig'><span class='vz-ground'></span>"
+  return "<span class='vz-anim' data-vz-anim='"+i+"' data-vz-season='"+vzSeason()+"' aria-hidden='true'><span class='vz-travel'><span class='vz-rig'><span class='vz-ground'></span>"
     +"<svg class='vz-layer vz-back' viewBox='0 0 48 48'><ellipse cx='24' cy='43' rx='15' ry='4' fill='#bae6fd' opacity='.7'/></svg>"
     +"<svg class='vz-layer vz-mid' viewBox='0 0 48 48'>"+VZ_SCENES[i]+"</svg>"
     +"<svg class='vz-layer vz-front' viewBox='0 0 48 48'><circle cx='8' cy='8' r='2' fill='#bae6fd'/><circle cx='41' cy='18' r='1.7' fill='#e0f2fe'/><circle cx='36' cy='42' r='2' fill='#bae6fd'/></svg>"
-    +"<span class='vz-flake vz-f1'></span><span class='vz-flake vz-f2'></span><span class='vz-flake vz-f3'></span></span></span>";
+    +"<span class='vz-flake vz-f1'></span><span class='vz-flake vz-f2'></span><span class='vz-flake vz-f3'></span></span></span></span>";
 }
 
 function renderChat(){
@@ -14161,11 +14161,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270103a",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270103b",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270103a") return; sessionStorage.setItem("vizlunaSwReload","20270103a"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270103b") return; sessionStorage.setItem("vizlunaSwReload","20270103b"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21563,8 +21563,10 @@ html[data-theme="dark"] .vz-cube i{border-color:#2dd4bf;background:rgba(45,212,1
 @media(prefers-reduced-motion:reduce){.vz-cube{animation:none!important;transform:rotateX(-22deg) rotateY(35deg)}}
 /* Winter loading characters sample v2 live (Rajesh 2027-01-03): cube-size
    52px character only in cube space, 360deg 3D rotation, real motion. */
-.vz-anim{display:inline-block;width:52px;height:52px;margin:6px 0 2px 4px;perspective:190px;vertical-align:middle;flex:0 0 auto}
-.gpt-typing{flex-wrap:nowrap}.gpt-typing .vz-anim{margin:0}
+.vz-anim{display:block;position:relative;width:100%;height:52px;margin:6px 0 2px;overflow:hidden;flex:1 1 100%}
+.vz-travel{position:absolute;left:0;top:0;width:52px;height:52px;perspective:190px;animation:vztravel 4.5s linear infinite}
+@keyframes vztravel{0%{left:0;opacity:0}6%{opacity:1}92%{opacity:1}100%{left:calc(100% - 52px);opacity:0}}
+.gpt-typing{flex-wrap:wrap}.gpt-typing .vz-anim{margin:2px 0 0;order:2}
 .gpt-imgprog{margin-bottom:2px}
 .progress .vz-anim{margin:2px 0 6px 2px}
 .vz-rig{position:relative;display:block;width:52px;height:52px;transform-style:preserve-3d;animation:vz360 4s linear infinite}
@@ -22168,7 +22170,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270103a vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270103a -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270103b vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270103b -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
