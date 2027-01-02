@@ -19617,85 +19617,24 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
 })();
 </script>
 
-<!-- vizluna-bottomnav-premium: sliding pill + spring icon/label -->
+<!-- vizluna-bottomnav-simple: fast clean switch, no glow/tilt/spring -->
 <style>
-#mobileNav{--px-dir:0}
-#mobileNav #mobileNavIndicator{
-  top:5px!important;height:32px!important;width:min(56px,calc(20vw - 8px))!important;border-radius:999px!important;
-  background:
-    linear-gradient(90deg,var(--px-nav-accent),var(--px-nav-accent2)) top center/26px 3px no-repeat,
-    linear-gradient(135deg,var(--px-nav-soft),rgba(167,139,250,.14))!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px -6px var(--px-nav-accent);
-  transform:translate3d(0,0,0);will-change:transform,opacity;backface-visibility:hidden;
-  transition:opacity .25s ease;
+#mobileNav #mobileNavIndicator{display:none!important}
+#mobileNav button{font-weight:600!important;transition:color .15s ease!important}
+#mobileNav button::after{
+  transform:translateX(-50%)!important;opacity:0;
+  transition:opacity .15s ease!important;
 }
-#mobileNav.px-nav-ready #mobileNavIndicator{
-  transition:transform .46s cubic-bezier(.22,1,.36,1),opacity .25s ease;
-}
-#mobileNav button{font-weight:600!important;transition:color .3s ease}
-#mobileNav button::after{display:none!important}
-#mobileNav button svg{
-  opacity:.72;transform:translate3d(0,0,0) scale(.96);will-change:transform;
-  transition:transform .4s cubic-bezier(.34,1.35,.64,1),opacity .28s ease,filter .28s ease;
-}
-#mobileNav button span{
-  transform:translate3d(0,0,0) scale(1);transform-origin:50% 100%;
-  transition:transform .36s cubic-bezier(.22,1,.36,1),color .3s ease,opacity .28s ease;opacity:.8;
-}
-#mobileNav button.on svg{
-  opacity:1;transform:translate3d(0,-2.5px,0) scale(1.13)!important;
-  filter:drop-shadow(0 3px 6px var(--px-nav-soft));
-}
-#mobileNav.px-moving button.on svg{
-  transform:translate3d(0,-3.5px,0) scale(1.15) rotate(calc(var(--px-dir,0)*5deg))!important;
-}
-#mobileNav button.on span{opacity:1;transform:translate3d(0,.5px,0) scale(1.06)}
-#mobileNav button:active svg{transform:translate3d(0,0,0) scale(.9)!important;transition-duration:.12s}
-#mobileNav button.on:active svg{transform:translate3d(0,-2px,0) scale(1.02)!important;transition-duration:.12s}
-#mobileNav button:active span{transform:scale(.96);transition-duration:.12s}
+#mobileNav button.on::after{transform:translateX(-50%)!important;opacity:1}
+#mobileNav button svg{opacity:.72;transform:none!important;filter:none!important;transition:opacity .15s ease!important}
+#mobileNav button span{transform:none!important;transition:color .15s ease,opacity .15s ease!important;opacity:.8}
+#mobileNav button.on svg{opacity:1;transform:none!important}
+#mobileNav button.on span{opacity:1;transform:none!important}
+#mobileNav button:active{opacity:.75}
+#mobileNav button:active svg{transform:none!important}
 @media (prefers-reduced-motion:reduce){
-  #mobileNav #mobileNavIndicator,#mobileNav button,#mobileNav button svg,#mobileNav button span{transition:none!important}
-  #mobileNav button.on svg,#mobileNav.px-moving button.on svg{transform:translate3d(0,-2.5px,0) scale(1.13)!important}
+  #mobileNav button,#mobileNav button::after,#mobileNav button svg,#mobileNav button span{transition:none!important}
 }
 </style>
-<script>
-(function(){
-  var nav=document.getElementById("mobileNav");
-  var ind=document.getElementById("mobileNavIndicator");
-  if(!nav||!ind)return;
-  var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var lastIdx=-1,raf=0,moveTimer=0;
-  function place(){
-    raf=0;
-    var btns=[].slice.call(nav.querySelectorAll("button"));
-    var on=nav.querySelector("button.on");
-    if(!on){ind.style.opacity="0";return}
-    var nr=nav.getBoundingClientRect(),br=on.getBoundingClientRect();
-    if(!br.width){ind.style.opacity="0";return}
-    var w=Math.min(56,Math.max(44,br.width-10));
-    ind.style.width=w+"px";
-    var x=br.left-nr.left+(br.width-w)/2;
-    ind.style.transform="translate3d("+x+"px,0,0)";
-    ind.style.opacity="1";
-    var idx=btns.indexOf(on);
-    if(lastIdx>-1&&idx!==lastIdx&&!reduced){
-      nav.style.setProperty("--px-dir",idx>lastIdx?"1":"-1");
-      nav.classList.add("px-moving");
-      clearTimeout(moveTimer);
-      moveTimer=setTimeout(function(){nav.classList.remove("px-moving")},400);
-    }
-    lastIdx=idx;
-    if(!nav.classList.contains("px-nav-ready")){
-      requestAnimationFrame(function(){requestAnimationFrame(function(){nav.classList.add("px-nav-ready")})});
-    }
-  }
-  function queue(){if(!raf)raf=requestAnimationFrame(place)}
-  new MutationObserver(queue).observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
-  window.addEventListener("resize",queue);
-  window.addEventListener("orientationchange",function(){setTimeout(queue,120)});
-  window.pixoraNavIndicator=queue;
-  queue();setTimeout(queue,200);setTimeout(queue,700);
-})();
-</script>
 </body>
 </html>
