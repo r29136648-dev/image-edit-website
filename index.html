@@ -11143,7 +11143,7 @@ function renderChat(){
     var stopped = m.stopped ? "<div class='gpt-stopped'><span>Stopped</span><button type='button' data-resume='" + i + "'>Resume</button><button type='button' data-retry='" + i + "'>Retry</button></div>"
       : m.error ? "<div class='gpt-stopped'><button type='button' data-retry='" + i + "'>Retry</button></div>" : "";
     return "<div class='gpt-msg assistant'><div class='gpt-md'>" + chatAnswerHtml(m, prevUser) + "</div>" + genImg + "<div class='gpt-md'>" +
-      (m.streaming ? (m.imageProgress != null ? "<span class='vz-3dload' aria-hidden='true'><span class='vz-cube'><i></i><i></i><i></i><i></i><i></i><i></i></span></span>" : "<span class='gpt-stream-cursor'></span>") : "") + "</div>" + stopped + follow +
+      (m.streaming ? "<span class='vz-3dload' aria-hidden='true'><span class='vz-cube'><i></i><i></i><i></i><i></i><i></i><i></i></span></span>" : "") + "</div>" + stopped + follow +
       "<div class='gpt-actions'>" +
       "<button type='button' data-copy='" + i + "' aria-label='Copy' title='Copy'>" + ICON_COPY + "</button>" +
       "<button type='button' data-adownload='" + i + "' aria-label='Download' title='Download'>" + ICON_DOWNLOAD + "</button>" +
@@ -11155,7 +11155,7 @@ function renderChat(){
       "<button type='button' data-dislike='" + i + "' aria-label='Bad response' title='Bad response' class='" + (m.feedback==="down"?"on":"") + "'>👎</button>" +
       "</div></div>";
   }).join("") + (state.chatBusy && !state.chat.some(function(m){return m.streaming;})
-    ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span><span class='dot'></span><span class='dot'></span> " + esc(state.chatRetryNote || "Thinking\u2026") + "</div></div>" : "");
+    ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='vz-3dload' aria-hidden='true'><span class='vz-cube'><i></i><i></i><i></i><i></i><i></i><i></i></span></span> " + esc(state.chatRetryNote || "Thinking\u2026") + "</div></div>" : "");
   updateSendBtn();
   var sc = $("chatScroll");
   if(!window._chatUserScrolledUp) sc.scrollTop = sc.scrollHeight;
@@ -14064,11 +14064,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102bg",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102bh",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bg") return; sessionStorage.setItem("vizlunaSwReload","20270102bg"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bh") return; sessionStorage.setItem("vizlunaSwReload","20270102bh"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21442,9 +21442,10 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 <!-- vizluna-3d-loading vizluna-build-20270102ak -->
 <!-- vizluna-chat-auto-retry vizluna-build-20270102ak -->
 <style id="vizluna-3d-loading">
-/* Small 3D loading cube under the image/video progress card, replacing
-   the black streaming-cursor block Rajesh saw under "30% Creating...".
-   Text streaming keeps its cursor; only progress state gets the cube. */
+/* Teal 3D cube for every chat loading state: thinking, text streaming,
+   image/video progress. No black cursor/dots in chat (Rajesh 2027-01-02). */
+.gpt-typing .vz-3dload{margin:0;flex:0 0 auto}
+.gpt-stream-cursor{display:none!important}
 .vz-3dload{display:inline-block;width:34px;height:34px;margin:6px 0 2px 4px;perspective:220px;vertical-align:middle}
 .vz-cube{position:relative;display:block;width:22px;height:22px;margin:6px;transform-style:preserve-3d;animation:vzcube 1.8s linear infinite!important}
 .vz-cube i{position:absolute;inset:0;border:1.5px solid #0f766e;border-radius:4px;background:rgba(15,118,110,.14)}
@@ -22021,7 +22022,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bg vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bg -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bh vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bh -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
