@@ -6343,7 +6343,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 function json(body, status) {
@@ -6414,7 +6414,7 @@ function enhanceVideoPrompt(userPrompt, quality) {
     "person, no cartoon, CGI, plastic skin, blur or warped text.";
 }
 
-Deno.serve(async (req) => {
+async function handleRequest(req, override) {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   try {
@@ -6425,11 +6425,19 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL"),
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
     );
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
-    const { data: userData, error: userErr } = await admin.auth.getUser(token);
-    if (userErr || !userData.user) return json({ error: "login_required" }, 401);
-    const uid = userData.user.id;
-    const body = await req.json().catch(() => ({}));
+    // Queue dispatch (chat_requests) runs server-side with the row
+    // owner's uid; the browser never calls this function for chat, so
+    // a browser/extension dropping Edge POSTs cannot break chat.
+    let userData = null, uid = override && override.uid;
+    if (!uid) {
+      const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+      const got = await admin.auth.getUser(token);
+      userData = got.data;
+      if (got.error || !userData.user) return json({ error: "login_required" }, 401);
+      uid = userData.user.id;
+    }
+    const body = (override && override.body) ||
+      await req.json().catch(() => ({}));
     if (!body || typeof body !== "object" || Array.isArray(body))
       return json({ error: "bad_request" }, 400);
     if (rateLimited(uid, String(body.action || "")))
@@ -6451,12 +6459,12 @@ Deno.serve(async (req) => {
       // Profile row missing (or the lookup hiccuped): create it here
       // (service role). upsert + ignoreDuplicates is safe even when the
       // profile already exists, so it can never fail on a duplicate.
-      const meta = userData.user.user_metadata || {};
+      const meta = (userData && userData.user.user_metadata) || {};
       const { data: s0 } = await admin.from("settings")
         .select("free_edits_default").eq("id", 1).maybeSingle();
       await admin.from("profiles").upsert({
         id: uid,
-        email: userData.user.email || "",
+        email: (userData && userData.user.email) || "",
         name: meta.name || meta.full_name || "",
         free_edits: s0 && s0.free_edits_default != null ? s0.free_edits_default : 5,
         free_expires_at: new Date(Date.now() + 30*24*60*60*1000).toISOString(),
@@ -7076,6 +7084,66 @@ Deno.serve(async (req) => {
   } catch (e) {
     return json({ error: "server_error" }, 500);
   }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  let peek = null;
+  try { peek = await req.clone().json(); } catch (e) { peek = null; }
+  if (!peek || peek.action !== "chat_dispatch")
+    return handleRequest(req);
+  // Server-side chat queue dispatch. Only the DB trigger / cron may
+  // call this, with the same secret push-send already uses.
+  const secret = Deno.env.get("PUSH_CRON_SECRET") || "";
+  if (!secret || req.headers.get("x-cron-secret") !== secret)
+    return json({ error: "unauthorized" }, 401);
+  const admin = createClient(
+    Deno.env.get("SUPABASE_URL"),
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+  );
+  let processed = 0;
+  for (let n = 0; n < 3; n++) {
+    const { data: rows } = await admin.from("chat_requests")
+      .select("id,user_id,kind,payload,created_at")
+      .eq("status", "pending").order("created_at", { ascending: true })
+      .limit(1);
+    const row = rows && rows[0];
+    if (!row) break;
+    // Claim atomically so trigger + cron cannot process it twice.
+    const { data: claimed } = await admin.from("chat_requests")
+      .update({ status: "processing", updated_at: new Date().toISOString() })
+      .eq("id", row.id).eq("status", "pending").select("id");
+    if (!claimed || !claimed.length) continue;
+    processed++;
+    if (Date.now() - new Date(row.created_at).getTime() > 10 * 60 * 1000) {
+      await admin.from("chat_requests").update({
+        status: "error", error: "request_timeout",
+        updated_at: new Date().toISOString(),
+      }).eq("id", row.id);
+      continue;
+    }
+    const payload = (row.payload && typeof row.payload === "object")
+      ? row.payload : {};
+    let out = null, errCode = "";
+    try {
+      const resp = await handleRequest(req, {
+        uid: row.user_id,
+        body: { action: "chat", kind: row.kind === "tool" ? "tool" : "chat",
+          messages: Array.isArray(payload.messages) ? payload.messages : [] },
+      });
+      out = await resp.json().catch(() => null);
+      if (!resp.ok || !out || out.error)
+        errCode = String((out && out.error) || "server_error").slice(0, 80);
+    } catch (e) { errCode = "server_error"; }
+    await admin.from("chat_requests").update(errCode
+      ? { status: "error", error: errCode,
+          updated_at: new Date().toISOString() }
+      : { status: "done", result: out, error: "",
+          updated_at: new Date().toISOString() })
+      .eq("id", row.id);
+  }
+  return json({ ok: true, processed });
 });
 </script>
 
@@ -7424,7 +7492,77 @@ function sbFetch(path, opts){
   });
 }
 function rpc(name, body){ return sbFetch("/rest/v1/rpc/" + name, {method:"POST", body: body || {}}); }
+/* vizluna-chat-queue: chat goes through Supabase REST + a DB trigger
+   that calls agnes-proxy server-side (same pattern that fixed push).
+   Some browsers/extensions drop POSTs to /functions/v1/* with
+   "Failed to fetch" while REST works, which broke chat completely.
+   If the queue table is not set up yet, or dispatch never picks the
+   row up, fall back to the direct Edge call exactly as before. */
+function chatQueueId(){
+  return "cq-" + Date.now().toString(36) + "-" +
+    Math.random().toString(36).slice(2, 10);
+}
+function chatViaQueue(body){
+  var clientId = body.client_id || chatQueueId();
+  var started = Date.now(), pollErrs = 0;
+  function wait(){
+    return new Promise(function(r){ setTimeout(r, 900); }).then(poll);
+  }
+  function poll(){
+    return sbFetch("/rest/v1/chat_requests?select=status,result,error" +
+      "&client_id=eq." + encodeURIComponent(clientId) + "&limit=1")
+    .then(function(rows){
+      pollErrs = 0;
+      var row = rows && rows[0];
+      if(row && row.status === "done") return row.result || {text: ""};
+      if(row && row.status === "error")
+        throw new Error(row.error || "server_error");
+      var waited = Date.now() - started;
+      if(row && row.status === "pending" && waited > 25000){
+        /* Dispatch is not picking rows up (Chat queue SQL / latest
+           agnes-proxy not deployed yet). Cancel so it can never be
+           charged later, then use the direct call. */
+        return rpc("cancel_chat_request", {p_client_id: clientId})
+          .then(function(ok){
+            if(ok){ var e = new Error("chat_queue_unavailable");
+              e.chatQueueUnavailable = true; throw e; }
+            return wait();
+          }, function(){ return wait(); });
+      }
+      if(waited > 150000) throw new Error("request_timeout");
+      return wait();
+    }, function(e){
+      /* One dropped poll must not fail the chat; the row is safe. */
+      if(++pollErrs > 8 || Date.now() - started > 150000) throw e;
+      return wait();
+    });
+  }
+  return sbFetch("/rest/v1/chat_requests?on_conflict=client_id", {
+    method: "POST", prefer: "resolution=ignore-duplicates,return=minimal",
+    body: {client_id: clientId, user_id: state.user.id,
+      kind: body.kind === "tool" ? "tool" : "chat",
+      payload: {messages: body.messages || []}}
+  }).then(function(){ return poll(); });
+}
 function agnesProxy(body, retried){
+  if(body && body.action === "chat" && state.user && state.token){
+    if(!body.client_id) body.client_id = chatQueueId();
+    var run = function(){
+      return chatViaQueue(body).catch(function(e){
+        var m = String((e && e.message) || "");
+        if((e && e.chatQueueUnavailable) ||
+           /chat_requests|schema cache|does not exist/i.test(m))
+          return agnesProxyDirect(body, retried);
+        throw e;
+      });
+    };
+    if(!retried && state.refreshToken && tokenExpiringSoon())
+      return refreshSession().then(run, run);
+    return run();
+  }
+  return agnesProxyDirect(body, retried);
+}
+function agnesProxyDirect(body, retried){
   /* Long session: access token may expire while the page stays open.
      Refresh first so Edge auth never sees a stale token. */
   if(!retried && state.refreshToken && tokenExpiringSoon()){
@@ -9485,7 +9623,11 @@ window.fetch=function(u,o){
   var t=Date.now(),url=String(u&&u.url||u),method=(o&&o.method)||(u&&u.method)||"GET";
   var path=url.split("?")[0];
   try{ path=new URL(url,location.href).pathname; }catch(e){}
+  /* Warm-up OPTIONS and chat-queue polls are not user requests;
+     logging them only inflated the counts. */
+  var _skipLog=method==="OPTIONS"||path.indexOf("/rest/v1/chat_requests")!==-1;
   return _f.apply(this,arguments).then(function(r){
+    if(_skipLog)return r;
     if(r.status>=400){
       r.clone().text().then(function(x){
         var detail="";
@@ -9496,7 +9638,7 @@ window.fetch=function(u,o){
       logReq(method+" "+path+" -> "+r.status+" "+(Date.now()-t)+"ms");
     }
     return r;
-  }).catch(function(e){ if(method!=="OPTIONS")logReq("FAIL "+method+" "+path+" "+(Date.now()-t)+"ms "+((e&&e.message)||"network error")); throw e; });
+  }).catch(function(e){ if(!_skipLog)logReq("FAIL "+method+" "+path+" "+(Date.now()-t)+"ms "+((e&&e.message)||"network error")); throw e; });
 };
 var VIDEO_BACKEND="https://pizza-calculate-addressed-limousines.trycloudflare.com";
 function videoBackendHealth(){
@@ -11500,13 +11642,14 @@ function askAssistant(){
     payload[payload.length - 1] = {role: cxLast.role,
       content: "[" + cxSys.join(" ") + "]\n\n" + cxLast.content, images: cxLast.images};
   }
-  /* Auto-retry transient server/network drops (Edge cold start,
-     "Failed to fetch", Agnes unreachable/busy) up to 3 attempts
-     total, so one dropped connection does not fail the chat.
-     Non-transient errors (login, tokens, deactivated) never retry.
-     Server refunds chat charge when Agnes itself fails. */
+  /* Auto-retry only server-busy errors, once, then one light try.
+     Network "Failed to fetch" is NOT retried here: chat already went
+     through the REST queue (and direct fallback), so retrying only
+     spammed the log (x48) without helping. Server refunds the chat
+     charge when Agnes itself fails. */
   state.chatRetryNote = "";
-  var _chatAttempt = 0, _chatStarted = Date.now(), _chatLight = false;
+  var _chatAttempt = 0, _chatStarted = Date.now(), _chatLight = false,
+      _chatClientBase = chatQueueId();
   function chatCall(){
     _chatAttempt++;
     var _msgs = _chatLight
@@ -11514,29 +11657,28 @@ function askAssistant(){
           String((_lastUser && _lastUser.content) || "").slice(0, 4000),
           images: (_lastUser && _lastUser.images) ? _lastUser.images.slice(0, 4) : undefined}]
       : payload;
-    return agnesProxy({action: "chat", kind: cxToolIns ? "tool" : "chat", messages: _msgs})
+    return agnesProxy({action: "chat", kind: cxToolIns ? "tool" : "chat", messages: _msgs,
+        client_id: _chatClientBase + "-" + _chatAttempt})
     .catch(function(e){
       var m = String((e && e.message) || e || "");
-      var retryable = /Failed to fetch|NetworkError|Load failed|request_timeout|agnes_unreachable|agnes_429|agnes_50[023]|server_50[234]|try_again|no_reply|rate_limited/.test(m);
+      var retryable = /agnes_429|agnes_50[023]|server_50[234]|try_again|no_reply|rate_limited/.test(m);
       if(gen !== state.chatGen || !retryable || navigator.onLine === false) throw e;
-      if(_chatAttempt >= 3){
+      if(_chatAttempt >= 2){
         /* Last resort: one light request with only the latest message.
            A long history can make the server hang until the connection
            drops; a small payload usually answers. */
         if(_chatLight || cxToolIns) throw e;
-        _chatLight = true; _chatAttempt = 2;
+        _chatLight = true; _chatAttempt = 1;
         state.chatRetryNote = "Trying a lighter request\u2026";
         renderChat();
         return new Promise(function(res){ setTimeout(res, 3000); })
           .then(function(){ if(gen !== state.chatGen) throw e; return chatCall(); });
       }
-      if(m.indexOf("request_timeout") !== -1 &&
-         Date.now() - _chatStarted > 100000) throw e;
-      state.chatRetryNote = "Connection dropped \u2014 retrying automatically (" +
-        (_chatAttempt + 1) + "/3)\u2026";
+      if(Date.now() - _chatStarted > 100000) throw e;
+      state.chatRetryNote = "Server busy \u2014 retrying automatically\u2026";
       renderChat();
       return new Promise(function(res){
-        setTimeout(res, _chatAttempt === 1 ? 2000 : 5000);
+        setTimeout(res, 4000);
       }).then(function(){
         if(gen !== state.chatGen) throw e;
         return chatCall();
@@ -13897,11 +14039,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ay",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102az",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ay") return; sessionStorage.setItem("vizlunaSwReload","20270102ay"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102az") return; sessionStorage.setItem("vizlunaSwReload","20270102az"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21854,7 +21996,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102ay vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102az vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-build-20270102az -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -22622,7 +22764,8 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    '<button class="btn" id="copyPushEdgeBtn" type="button">Copy push-send Edge code</button>'+
    '<button class="btn hidden" id="copyPushSecretsBtn" type="button">Copy secrets</button></div>'+
    '<div class="push-row">'+
-   '<button class="btn" id="copyPushCronCheckBtn" type="button">Copy cron check SQL</button></div>'+
+   '<button class="btn" id="copyPushCronCheckBtn" type="button">Copy cron check SQL</button>'+
+   '<button class="btn" id="copyChatQueueSqlBtn" type="button">Copy Chat queue SQL</button></div>'+
    '<textarea id="pushSecretsView" class="hidden" readonly aria-label="Push secrets"></textarea>'+
    '<p class="small">Keep the private key secret — it is shown only here, once. '+
    'Scheduled sends need the SQL cron job + PUSH_CRON_SECRET secret to match. '+
@@ -22682,6 +22825,10 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     "select count(*) as subscribed_devices from public.push_subscriptions;"
    ].join("\n"),
    "Cron check SQL copied. Run it in Supabase SQL Editor: 401 in http responses means the cron secret in SQL does not match the PUSH_CRON_SECRET Edge secret.");
+  });
+  $("copyChatQueueSqlBtn").addEventListener("click",function(){
+   copyText2("-- Vizluna chat queue. Run once in the Supabase SQL Editor.\n-- Safe to run again. No data is lost.\n-- Why: some browsers/extensions drop POSTs to /functions/v1/* with\n-- \"Failed to fetch\" while REST works. Chat now inserts a row here via\n-- REST, a DB trigger calls agnes-proxy server-side, and the browser\n-- polls this row for the reply. No secrets are in this file: the\n-- trigger/cron read the existing push cron secret server-side.\ncreate extension if not exists pgcrypto;\ncreate extension if not exists pg_cron;\ncreate extension if not exists pg_net;\n\ncreate table if not exists public.chat_requests (\n  id uuid primary key default gen_random_uuid(),\n  client_id text not null unique\n    check (char_length(client_id) between 8 and 80),\n  user_id uuid not null,\n  kind text not null default 'chat' check (kind in ('chat','tool')),\n  payload jsonb not null default '{}'::jsonb\n    check (length(payload::text) < 12000000),\n  status text not null default 'pending'\n    check (status in ('pending','processing','done','error','cancelled')),\n  result jsonb,\n  error text not null default '',\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now()\n);\ncreate index if not exists chat_requests_pending_idx\n  on public.chat_requests(status, created_at);\ncreate index if not exists chat_requests_user_idx\n  on public.chat_requests(user_id, created_at desc);\n\nalter table public.chat_requests enable row level security;\ndrop policy if exists chat_requests_own_read on public.chat_requests;\ncreate policy chat_requests_own_read on public.chat_requests\n  for select to authenticated using (user_id = auth.uid());\ndrop policy if exists chat_requests_own_insert on public.chat_requests;\ncreate policy chat_requests_own_insert on public.chat_requests\n  for insert to authenticated with check (user_id = auth.uid());\ngrant select, insert on public.chat_requests to authenticated;\ngrant select, insert, update, delete on public.chat_requests to service_role;\n\n-- Cancel only my own still-pending row (used when dispatch is not\n-- set up yet, so the row can never be charged later).\ncreate or replace function public.cancel_chat_request(p_client_id text)\nreturns boolean language plpgsql security definer\nset search_path = public as $fn$\ndeclare n int;\nbegin\n  update public.chat_requests\n     set status = 'cancelled', updated_at = now()\n   where client_id = p_client_id\n     and user_id = auth.uid()\n     and status = 'pending';\n  get diagnostics n = row_count;\n  return n > 0;\nend $fn$;\nrevoke all on function public.cancel_chat_request(text) from public;\ngrant execute on function public.cancel_chat_request(text) to authenticated;\n\n-- Fire agnes-proxy chat_dispatch server-side. Secret/anon are read\n-- from the existing push cron job, never displayed.\ncreate or replace function public.chat_dispatch_fire()\nreturns void language plpgsql security definer\nset search_path = public, cron, net as $fn$\ndeclare cmd text; secret text; anon text;\nbegin\n  select command into cmd from cron.job\n   where jobname = 'vizluna-push-dispatch' limit 1;\n  secret := substring(cmd from $$x-cron-secret', '([^']+)$$);\n  anon := substring(cmd from $$'apikey', '([^']+)$$);\n  if secret is not null and anon is not null then\n    perform net.http_post(\n      url := 'https://shcfdmwwiukoqglmosyc.supabase.co/functions/v1/agnes-proxy',\n      headers := jsonb_build_object(\n        'Content-Type', 'application/json',\n        'apikey', anon,\n        'Authorization', 'Bearer ' || anon,\n        'x-cron-secret', secret),\n      body := '{\"action\":\"chat_dispatch\"}'::jsonb);\n  end if;\nexception when others then null;\nend $fn$;\n\ncreate or replace function public.chat_dispatch_now()\nreturns trigger language plpgsql security definer\nset search_path = public, cron, net as $fn$\nbegin\n  if new.status = 'pending' then\n    perform public.chat_dispatch_fire();\n  end if;\n  return new;\nexception when others then return new;\nend $fn$;\ndrop trigger if exists chat_dispatch_now_trg on public.chat_requests;\ncreate trigger chat_dispatch_now_trg\n  after insert on public.chat_requests\n  for each row execute function public.chat_dispatch_now();\n\n-- Backup: every minute, dispatch anything still pending (covers a\n-- missed trigger or a row queued before agnes-proxy was redeployed).\ndo $$ begin\n  perform cron.unschedule('vizluna-chat-dispatch');\nexception when others then null;\nend $$;\nselect cron.schedule(\n  'vizluna-chat-dispatch',\n  '* * * * *',\n  $cron$ select public.chat_dispatch_fire(); $cron$);",
+    "Chat queue SQL copied. Run it once in the Supabase SQL Editor, then redeploy agnes-proxy with the latest Edge code (Admin Settings). Chat then works even if this browser cannot reach Edge Functions directly.");
   });
   refreshPill();
  }
