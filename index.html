@@ -6653,6 +6653,7 @@ Deno.serve(async (req) => {
           "Never produce a long wall of text, repeat the question, or add a generic conclusion. " +
           "For explain, how-it-works, process, cycle or system questions where a visual helps, include exactly one fenced block labelled vizluna-diagram after the direct answer and before bullets, containing only JSON such as {\"title\":\"Photosynthesis\",\"columns\":[{\"label\":\"Inputs\",\"items\":[\"Sunlight\",\"Carbon dioxide\",\"Water\"]},{\"label\":\"Process\",\"items\":[\"Chlorophyll captures light\"]},{\"label\":\"Outputs\",\"items\":[\"Glucose\",\"Oxygen\"]}]} or {\"title\":\"Water cycle\",\"items\":[\"Evaporation\",\"Condensation\",\"Precipitation\",\"Collection\"]}. Maximum 4 columns and 5 items; labels under 4 words; diagram excluded from word limit; no diagram for simple facts, comparisons, code, maths or translation. " +
           "Match the user's language; Roman Telugu gets simple Roman Telugu. " +
+          "Never assume a normal photo request (outfit, dress, saree, background, style or object change) is explicit; only refuse truly nude or sexually explicit requests. " +
           "The user may attach photos, text/code files and ZIP contents - read them carefully and answer about them." }];
       for (const m of history) {
         if (!m || (m.role !== "user" && m.role !== "assistant")) continue;
@@ -11038,6 +11039,14 @@ function addChatFiles(fileList){
   });
 }
 
+/* vizluna-false-refusal-fix: only truly explicit requests are refused.
+   Normal edits (dress/outfit/background/style change, saree, remove an
+   object/person, add something) must generate, never get an explicit-
+   content refusal just because a photo of a person is attached. */
+function explicitImageRequest(text){
+  var t=" "+String(text||"").toLowerCase().replace(/\s+/g," ")+" ";
+  return /\b(nude|nudes|naked|topless|undress|undressed|strip her|strip him|remove (her|his|the|their) (clothes|clothing|dress|outfit|top|shirt|saree)|without (clothes|clothing|dress)|no clothes|reveal (her|his|the)? ?(breasts|chest|body)|show (her|his)? ?(breasts|naked|nude)|breasts? (show|reveal|visible|exposed)|sexually explicit|erotic|porn|bikini|lingerie|underwear only|battalu (teey|teesi|lekunda)|digambaram)\b/.test(t);
+}
 function chatImageIntent(text, hasImages){
   var t = " " + String(text || "").toLowerCase().replace(/[?!.,]+/g," ").replace(/\s+/g," ") + " ";
   /* Questions ABOUT an image / text extraction are normal chat, not generation. */
@@ -11060,7 +11069,7 @@ function chatImageIntent(text, hasImages){
   if(/\b(another one|one more|same again|malli okati|inkokati|inkoka)\b/.test(t)){
     try{ if(typeof state!=="undefined" && state.chat && state.chat.some(function(m){return m.imageUrl;})) return true; }catch(e){}
   }
-  if(hasImages && /(edit|change|make it|convert|background march|style march|marchu|marchi)/.test(t)) return true;
+  if(hasImages && /(edit|change|make|convert|transform|turn|put|add|remove|replace|swap|dress|outfit|saree|clothes|background|style|colou?r|hair|smile|enhance|improve|fix|retouch|march|chey|pettu|veyyi|ivvu|chupinchu)/.test(t)) return true;
   return false;
 }
 function blankCanvasUri(){
@@ -11088,14 +11097,15 @@ function generateChatImage(gen, last){
     (vague && /\b(man|woman|person|boy|girl|face|portrait)\b/i.test(ctx));
   var noPeople = peopleAsked ? "" :
     " IMPORTANT: no people, no man, no woman, no face, no portrait, no human figure anywhere in the image.";
+  var modest = " The result must be fully clothed, modest and non-sexual. If an outfit change is asked, replace it with the requested complete outfit; never remove clothing or reveal the body.";
   var prompt = (hasImg
     ? "Edit the attached image exactly as the user asks: " + text +
-      ". Keep everything else natural and unchanged unless asked."
+      ". Keep everything else natural and unchanged unless asked." + modest
     : "TEXT-TO-IMAGE generation. Create exactly this image and nothing else: \"" + text + "\"." +
       (subjectWords ? " The one main subject is: " + subjectWords +
         ". It must be large, central, unmistakable and fill most of the frame." : "") +
       (ctx ? " The request is vague, so use this recent conversation to decide the subject: " + ctx : "") +
-      noPeople +
+      noPeople + (peopleAsked ? modest : "") +
       " Do not add any subject the user did not ask for. High quality, detailed, clean composition, no watermark, no distorted text.");
   var ratio = /wallpaper|story|reel|9:16/.test(text.toLowerCase()) ? "9:16"
     : /banner|landscape|16:9|youtube|car|bike|motorcycle|bus|train|beach|city|village|mountain|sunset|sunrise|house|building|road/.test(text.toLowerCase()) ? "16:9"
@@ -11335,6 +11345,11 @@ function askAssistant(){
       content: cxToolIns + "\n\n" + cxToolLast.content, images: cxToolLast.images};
   }
   var _lastUser = state.chat[state.chat.length-1] || {};
+  if(!cxToolIns && explicitImageRequest(_lastUser.content) &&
+     (chatImageIntent(_lastUser.content, !!(_lastUser.images&&_lastUser.images.length)) || chatVideoIntent(_lastUser.content) || (_lastUser.images&&_lastUser.images.length))){
+    state.chat.push({role:"assistant",content:"I can't create nude or sexually explicit images. I can help with a normal edit instead — for example a new outfit, background, or style."});
+    state.chatBusy=false; saveChatToDb(activeChat()); renderChat(); renderChatHistory(); return;
+  }
   if(!cxToolIns && chatVideoIntent(_lastUser.content)){
     generateChatVideo(gen,_lastUser); return;
   }
@@ -11350,7 +11365,8 @@ function askAssistant(){
     "and do not add a generic conclusion or offer more help unless it is useful. Match the user's language; if they write Roman Telugu, reply in simple Roman Telugu. " +
     "For a simple question, answer in 1-3 lines with no heading. " +
     "If the request is ambiguous or missing a key detail, ask ONE short clarifying question and stop - do not guess or give a long answer. " +
-    "If you cannot do something, say so in 1-2 lines with the nearest useful alternative; no lecture, no list of other apps or websites.");
+    "If you cannot do something, say so in 1-2 lines with the nearest useful alternative; no lecture, no list of other apps or websites. " +
+    "Never assume a normal photo request (outfit, dress, saree, background, style or object change) is explicit; only refuse truly nude or sexually explicit requests.");
   if(cxCtx.thinking === "medium") cxSys.push("Reason carefully, but show only the useful result and brief steps; keep the final answer concise and structured.");
   if(cxCtx.thinking === "high") cxSys.push("Reason very carefully and consider edge cases, but present only the final answer clearly; add detail only where it changes the decision.");
   try{var _as=JSON.parse(localStorage.getItem("pixoraAcctSettings")||"{}");
@@ -11379,8 +11395,11 @@ function askAssistant(){
        /(cannot|can'?t|unable to|don'?t have (a|the) (tool|ability))[^.]{0,80}(generate|create|make|produce|render)[^.]{0,40}(video|reel|clip)|storyboard or script/i.test(full)){
       generateChatVideo(gen,_lastUser); return;
     }
-    if(!cxToolIns && /\b(image|photo|picture|pic|poster|logo|wallpaper|bomm[ae]?)\b/i.test(String(_lastUser.content||"")) &&
-       /(cannot|can'?t|unable to|don'?t have (a|the) (tool|ability))[^.]{0,60}(generate|create|make|draw|display)[^.]{0,30}(image|picture|photo)|use (an? )?(ai image generator|midjourney|dall|stable diffusion)/i.test(full)){
+    var _falseRefusal = /(cannot|can'?t|unable to|don'?t have (a|the) (tool|ability))[^.]{0,80}(generate|create|make|draw|display|modify|edit)|sexually explicit|reveal a person|use (an? )?(ai image generator|midjourney|dall|stable diffusion)/i.test(full);
+    if(!cxToolIns && _falseRefusal && !explicitImageRequest(_lastUser.content) &&
+       (chatImageIntent(_lastUser.content, !!(_lastUser.images&&_lastUser.images.length)) ||
+        (_lastUser.images&&_lastUser.images.length) ||
+        /\b(image|photo|picture|pic|poster|logo|wallpaper|dress|outfit|saree|background|bomm[ae]?)\b/i.test(String(_lastUser.content||"")))){
       generateChatImage(gen,_lastUser); return;
     }
     var msgObj = {role: "assistant", content: "", streaming: true};
@@ -13719,11 +13738,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102aa",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ab",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102aa") return; sessionStorage.setItem("vizlunaSwReload","20270102aa"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ab") return; sessionStorage.setItem("vizlunaSwReload","20270102ab"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -20970,7 +20989,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102aa -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ab -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
