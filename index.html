@@ -4649,7 +4649,7 @@ img,video,canvas,iframe{max-width:100%}
     var n=b.getAttribute("data-cxseg");if(n!=="chats"&&window.closeSideSearch)closeSideSearch();setSeg(n);
     var hist=document.getElementById("cxSideNav");
     if(n==="tools"){tools.classList.remove("hidden");if(hist)hist.classList.add("hidden");}
-    else{tools.classList.add("hidden");if(hist)hist.classList.toggle("hidden",n!=="chats");if(window.switchView)switchView(n==="media"?"creations":"chat");}
+    else{tools.classList.add("hidden");if(hist)hist.classList.toggle("hidden",n!=="chats");if(window.closeChatMenu)closeChatMenu();if(n==="media")document.body.classList.remove("cx-tools-open");if(window.switchView)switchView(n==="media"?"creations":"chat");}
   });});
   var nc=document.getElementById("cxNewChat");
   if(nc)nc.addEventListener("click",function(){if(window.closeSideSearch)closeSideSearch();setSeg("chats");tools.classList.add("hidden");var h=document.getElementById("cxSideNav");if(h)h.classList.remove("hidden");
@@ -4684,7 +4684,7 @@ img,video,canvas,iframe{max-width:100%}
     if(sin){sin.value="";applySideSearch();sin.focus();}});
   var logo=document.getElementById("cxSideLogo");
   if(logo)logo.addEventListener("click",function(e){e.preventDefault();
-    setSeg("chats");tools.classList.add("hidden");
+    setSeg("chats");tools.classList.add("hidden");document.body.classList.remove("cx-tools-open");if(window.closeChatMenu)closeChatMenu();
     var h=document.getElementById("cxSideNav");if(h)h.classList.remove("hidden");});
 
   var sideChats=document.getElementById("cxSideChats");
@@ -9236,6 +9236,7 @@ function vAdminDetail(e){
 function isBusyVideoError(e){
   var m = String((e && e.message) || "").toLowerCase();
   return /(agnes_|server_)(429|500|502|503)/.test(m) ||
+    m.indexOf("rate_limited") !== -1 ||
     m.indexOf("video_queue_full") !== -1 ||
     m.indexOf("queue") !== -1 ||
     m.indexOf("busy") !== -1 ||
@@ -10583,6 +10584,10 @@ function newChat(){
   renderChat(); renderChatHistory();
   if(window.innerWidth > 768) $("chatInput").focus();
   closeSidebarOnMobile();
+  /* vizluna-newchat-drawer-fix: mobile drawer must close so the new
+     chat is actually visible (was staying open over the chat) */
+  document.body.classList.remove("cx-tools-open");
+  if(window.closeChatMenu) closeChatMenu();
 }
 
 /* History "..." menu: Rename / Pin / Share / As text / As PDF / Delete */
@@ -11151,6 +11156,32 @@ function generateChatVideo(gen, last){
       box.querySelector(".bar i").style.width=Math.round(msgObj.imageProgress)+"%";}
   },400);
   function setStage(st){ msgObj.imageStage=st; renderChat(); }
+  /* vizluna-chat-video-busy-retry: the free Agnes queue is often full
+     (503 video_queue_full / 429) and chat used to fail on the first
+     busy reply with "service is busy". Retry busy replies every 30s
+     for up to 10 minutes like the Video tab. Each busy rejection is
+     refunded on the server, so retries never double-charge. */
+  function busyRetry(fn, label){
+    var attempt=0, deadline=Date.now()+10*60*1000;
+    function tryOnce(){
+      attempt++;
+      if(attempt>1) setStage(label+" queue is full. Retrying automatically… attempt "+attempt);
+      return fn().catch(function(e){
+        if(gen!==state.chatGen) throw e;
+        if(!isBusyVideoError(e)) throw e;
+        var remaining=deadline-Date.now();
+        if(remaining<=0) throw new Error("video_queue_timeout");
+        var waitMs=Math.min(window.VIZLUNA_BUSY_RETRY_MS||30000, remaining);
+        setStage(label+" queue is full. Retrying automatically in "+
+          Math.ceil(waitMs/1000)+"s (attempt "+(attempt+1)+")… keep this page open");
+        return new Promise(function(res){setTimeout(res,waitMs);}).then(function(){
+          if(gen!==state.chatGen) throw new Error("video_stopped");
+          return tryOnce();
+        });
+      });
+    }
+    return tryOnce();
+  }
   var framePromise;
   if(hasImg) framePromise=Promise.resolve(last.images[0]);
   else if(prevImg) framePromise=Promise.resolve(prevImg);
@@ -11159,13 +11190,16 @@ function generateChatVideo(gen, last){
       "The main subject must be large, central and unmistakable, vertical composition, festive clean look, " +
       "no watermark, no distorted text. High quality, detailed.";
     var payload={action:"edit",prompt:prompt,ratio:ratio,quality:"high",chat_image:true,text_to_image:true,images:[],images_small:[]};
-    framePromise=agnesProxy(payload).catch(function(e){
-      if(!/invalid_image|no_image|image/i.test(String((e&&e.message)||e))) throw e;
-      var b=blankCanvasUri();
-      return agnesProxy({action:"edit",ratio:ratio,quality:"high",chat_image:true,text_to_image:true,
-        images:[b],images_small:[b],
-        prompt:"IGNORE THE INPUT IMAGE COMPLETELY. It is a blank white canvas with NO person, NO face and NO identity to preserve. " + prompt + " Completely replace the blank canvas. No white borders."});
-    }).then(function(data){
+    framePromise=busyRetry(function(){
+      return agnesProxy(payload).catch(function(e){
+        if(isBusyVideoError(e)) throw e;
+        if(!/invalid_image|no_image|image/i.test(String((e&&e.message)||e))) throw e;
+        var b=blankCanvasUri();
+        return agnesProxy({action:"edit",ratio:ratio,quality:"high",chat_image:true,text_to_image:true,
+          images:[b],images_small:[b],
+          prompt:"IGNORE THE INPUT IMAGE COMPLETELY. It is a blank white canvas with NO person, NO face and NO identity to preserve. " + prompt + " Completely replace the blank canvas. No white borders."});
+      });
+    },"First frame").then(function(data){
       var url=safeMediaUrl(data&&data.url,"photo");
       if(!url) throw new Error("server_error");
       msgObj.imageUrl=url; addCreation("photo",url);
@@ -11178,7 +11212,9 @@ function generateChatVideo(gen, last){
     var vprompt="Animate this image into a smooth, beautiful video for this request: \"" + text + "\". " +
       "Natural gentle motion, camera slowly moves, festive light and particles where suitable, " +
       "keep the same subject and composition, no morphing, no distorted text, photorealistic, high quality.";
-    return agnesProxy({action:"video_create",prompt:vprompt,image:frame,seconds:5,aspect_ratio:ratio,quality:"high"});
+    return busyRetry(function(){
+      return agnesProxy({action:"video_create",prompt:vprompt,image:frame,seconds:5,aspect_ratio:ratio,quality:"high"});
+    },"Video");
   }).then(function(created){
     if(!created || gen!==state.chatGen) return null;
     var polls=0, started=Date.now();
@@ -11215,7 +11251,9 @@ function generateChatVideo(gen, last){
     if(gen!==state.chatGen) return;
     clearInterval(window._chatImgTimer);
     var m=String((e&&e.message)||"");
-    msgObj.content = /video_failed/.test(m)
+    msgObj.content = /video_queue_timeout/.test(m)
+      ? "The video queue stayed full for 10 minutes, so this video was not created. No video tokens were used. Please try again later."
+      : /video_failed/.test(m)
       ? "The video could not be created." + (/_refunded/.test(m) ? " Your 30 video tokens were returned." : "") + " Please try again, or open the Video tool below."
       : /video_timeout/.test(m)
       ? "The video is taking longer than usual and may still finish. Please check My Media in a few minutes."
@@ -20090,10 +20128,10 @@ document.addEventListener("click",function(ev){
 document.addEventListener("click",function(ev){
  var t=ev.target;
  if(t.closest&&t.closest("#cxWelcomeAllTools,[data-welcome-all-tools]")){document.body.classList.add("cx-tools-open");return;}
- if(t.closest&&t.closest("#cxSideHideMobile,#cxSideHide")){document.body.classList.remove("cx-tools-open");return;}
+ if(t.closest&&t.closest("#cxSideHideMobile,#cxSideHide")){document.body.classList.remove("cx-tools-open");if(window.closeChatMenu)closeChatMenu();return;}
  if(t.closest&&t.closest("#cxTools .cx-tool")){setTimeout(function(){document.body.classList.remove("cx-tools-open");},60);}
 },true);
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape")document.body.classList.remove("cx-tools-open");});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){document.body.classList.remove("cx-tools-open");if(window.closeChatMenu)closeChatMenu();}});
 </script><style id="pixora-mobile-layout-kb">
 @media(max-width:768px){
  #appView{display:block!important}
@@ -20824,6 +20862,21 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 @media(max-width:560px){.gpt-md .viz-diagram{padding:8px;border-radius:14px;margin:14px 0}}
 </style>
 
+<!-- vizluna-newchat-drawer-fix -->
+<style>
+/* Chat options menu must sit above the full-screen mobile drawer (5000) */
+.cx-hmenu{z-index:5200!important}
+@media(max-width:900px){
+ /* Generic mobile `nav{display:flex;flex-wrap:wrap}` spread the clear
+    button and chat list apart with a huge gap; keep them stacked. */
+ .app-side .cx-side-nav{display:block!important}
+ /* ... options button: visible + tappable on touch (was hover-only) */
+ .cx-hitem{min-height:44px!important;padding:11px 52px 11px 12px!important;box-sizing:border-box!important}
+ .cx-hitem button{opacity:.65!important;width:40px!important;height:40px!important;right:4px!important}
+ .cx-hitem button[aria-expanded="true"]{opacity:1!important}
+}
+</style>
+
 <!-- vizluna-mobile-chat-history-icon -->
 <style>
 #cxChatHistoryBtn{display:none}
@@ -20858,7 +20911,9 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
   document.body.classList.add('cx-tools-open');
  });
  document.addEventListener('click',function(e){
-  if(e.target.closest&&e.target.closest('#cxSideChats .cx-hitem'))
+  /* vizluna-newchat-drawer-fix: the ... options button must NOT close
+     the drawer, else its menu floats over the chat behind */
+  if(e.target.closest&&e.target.closest('#cxSideChats .cx-hitem')&&!e.target.closest('[data-sidemenu]'))
    setTimeout(function(){document.body.classList.remove('cx-tools-open')},60);
  },true);
  new MutationObserver(sync).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
