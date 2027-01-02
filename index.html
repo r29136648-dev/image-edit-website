@@ -6587,6 +6587,7 @@ Deno.serve(async (req) => {
           "Use short paragraphs, clean Markdown headings only when useful, bold labels, at most 5 bullets/steps, " +
           "Markdown tables for comparisons, and fenced code blocks with language names. " +
           "Never produce a long wall of text, repeat the question, or add a generic conclusion. " +
+          "For explain, how-it-works, process, cycle or system questions where a visual helps, include exactly one fenced block labelled vizluna-diagram after the direct answer and before bullets, containing only JSON such as {\"title\":\"Photosynthesis\",\"columns\":[{\"label\":\"Inputs\",\"items\":[\"Sunlight\",\"Carbon dioxide\",\"Water\"]},{\"label\":\"Process\",\"items\":[\"Chlorophyll captures light\"]},{\"label\":\"Outputs\",\"items\":[\"Glucose\",\"Oxygen\"]}]} or {\"title\":\"Water cycle\",\"items\":[\"Evaporation\",\"Condensation\",\"Precipitation\",\"Collection\"]}. Maximum 4 columns and 5 items; labels under 4 words; diagram excluded from word limit; no diagram for simple facts, comparisons, code, maths or translation. " +
           "Match the user's language; Roman Telugu gets simple Roman Telugu. " +
           "The user may attach photos, text/code files and ZIP contents - read them carefully and answer about them." }];
       for (const m of history) {
@@ -9882,6 +9883,223 @@ var ICON_DOWNLOAD = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' 
 var ICON_SEND = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5M5 12l7-7 7 7'/></svg>";
 var ICON_STOP = "<svg viewBox='0 0 24 24' fill='currentColor'><rect x='7' y='7' width='10' height='10' rx='2'/></svg>";
 
+/* Inline visual diagrams for explain/process answers. The model may return
+   a small JSON spec in a vizluna-diagram fence; we validate + escape it and
+   generate the SVG ourselves (model HTML/SVG is never injected). */
+function stripVizlunaDiagram(text){
+  return String(text || "").replace(/```vizluna-diagram[\s\S]*?(?:```|$)/gi, "")
+    .replace(/\n{3,}/g, "\n\n").trim();
+}
+function diagramCleanText(v, max){
+  var t = String(v == null ? "" : v)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[*_`#>|]/g, "")
+    .replace(/\s+/g, " ").trim();
+  max = max || 72;
+  return t.length > max ? t.slice(0, max - 1).trim() + "…" : t;
+}
+function diagramWrapText(v, maxChars, maxLines){
+  var words = diagramCleanText(v, 140).split(" ").filter(Boolean), lines = [], cur = "";
+  words.forEach(function(w){
+    if(!cur) cur = w;
+    else if((cur + " " + w).length <= maxChars) cur += " " + w;
+    else { lines.push(cur); cur = w; }
+  });
+  if(cur) lines.push(cur);
+  if(lines.length > maxLines){
+    lines = lines.slice(0, maxLines);
+    lines[maxLines - 1] = lines[maxLines - 1].replace(/…?$/, "…");
+  }
+  return lines.length ? lines : [""];
+}
+function diagramSvgText(lines, x, y, cls, lineHeight, anchor){
+  return "<text class='" + cls + "' x='" + x + "' y='" + y +
+    "' text-anchor='" + (anchor || "middle") + "'>" +
+    lines.map(function(line, n){
+      return "<tspan x='" + x + "' dy='" + (n ? lineHeight : 0) + "'>" +
+        esc(line) + "</tspan>";
+    }).join("") + "</text>";
+}
+function diagramItems(raw){
+  if(!Array.isArray(raw)) return [];
+  return raw.slice(0, 5).map(function(item){
+    if(item && typeof item === "object")
+      return {label: diagramCleanText(item.label || item.title || item.text, 64),
+        detail: diagramCleanText(item.detail || item.note || "", 72)};
+    return {label: diagramCleanText(item, 64), detail: ""};
+  }).filter(function(item){ return item.label; });
+}
+function renderVizlunaDiagram(raw){
+  var spec;
+  try { spec = JSON.parse(String(raw || "").trim()); } catch(e){ return ""; }
+  if(!spec || typeof spec !== "object") return "";
+  var title = diagramCleanText(spec.title || "Diagram", 64) || "Diagram";
+  var note = diagramCleanText(spec.note || "", 110);
+  var columns = Array.isArray(spec.columns) ? spec.columns.slice(0, 4).map(function(col){
+    if(!col || typeof col !== "object") return null;
+    return {label: diagramCleanText(col.label || col.title || "", 36),
+      items: diagramItems(col.items || col.nodes)};
+  }).filter(function(col){ return col && col.items.length; }) : [];
+  var steps = diagramItems(spec.items || spec.steps || spec.nodes);
+  var W = 760, parts = [], summary = title;
+
+  if(columns.length >= 2){
+    var margin = 24, gap = 46, n = columns.length;
+    var colW = (W - margin * 2 - gap * (n - 1)) / n;
+    var maxItems = Math.max.apply(null, columns.map(function(c){ return c.items.length; }));
+    var boxH = 64, boxGap = 12, top = 92;
+    var boxesH = maxItems * boxH + (maxItems - 1) * boxGap;
+    var H = top + boxesH + (note ? 58 : 28);
+    parts.push(diagramSvgText(diagramWrapText(title, 44, 1), W / 2, 38, "viz-d-title", 24));
+    columns.forEach(function(col, ci){
+      var x = margin + ci * (colW + gap), cx = x + colW / 2;
+      summary += ". " + (col.label || ("Stage " + (ci + 1))) + ": " +
+        col.items.map(function(it){ return it.label; }).join(", ");
+      if(col.label){
+        parts.push("<rect class='viz-d-pill c" + ci + "' x='" + (cx - Math.min(92, colW / 2)) +
+          "' y='54' width='" + Math.min(184, colW) + "' height='28' rx='14'/>");
+        parts.push(diagramSvgText(diagramWrapText(col.label, 22, 1), cx, 73, "viz-d-col", 16));
+      }
+      col.items.forEach(function(item, ii){
+        var y = top + ii * (boxH + boxGap);
+        parts.push("<rect class='viz-d-box c" + ci + "' x='" + x + "' y='" + y +
+          "' width='" + colW + "' height='" + boxH + "' rx='16'/>");
+        var maxChars = n >= 4 ? 15 : n === 3 ? 20 : 28;
+        var lines = diagramWrapText(item.label, maxChars, item.detail ? 1 : 2);
+        var ty = y + (item.detail ? 27 : (lines.length > 1 ? 27 : 38));
+        parts.push(diagramSvgText(lines, cx, ty, "viz-d-label", 19));
+        if(item.detail)
+          parts.push(diagramSvgText(diagramWrapText(item.detail, maxChars + 4, 1),
+            cx, y + 49, "viz-d-detail", 15));
+      });
+      if(ci < n - 1){
+        var ax = x + colW + 7, ay = top + boxesH / 2;
+        parts.push("<path class='viz-d-arrow' d='M" + ax + " " + ay + " H" + (ax + gap - 16) + "'/>" +
+          "<path class='viz-d-arrowhead' d='M" + (ax + gap - 18) + " " + (ay - 7) +
+          " L" + (ax + gap - 7) + " " + ay + " L" + (ax + gap - 18) + " " + (ay + 7) + " Z'/>");
+      }
+    });
+    if(note) parts.push(diagramSvgText(diagramWrapText(note, 76, 2), W / 2, H - 24, "viz-d-note", 18));
+    return "<figure class='viz-diagram' role='img' aria-label='" + esc(summary) + "'>" +
+      "<svg viewBox='0 0 " + W + " " + H + "' preserveAspectRatio='xMidYMid meet' aria-hidden='true'>" +
+      parts.join("") + "</svg></figure>";
+  }
+
+  if(steps.length >= 2){
+    var sTop = 76, sH = 64, sGap = 32;
+    var sTotal = steps.length * sH + (steps.length - 1) * sGap;
+    var sHeight = sTop + sTotal + (note ? 58 : 28);
+    parts.push(diagramSvgText(diagramWrapText(title, 44, 1), W / 2, 38, "viz-d-title", 24));
+    steps.forEach(function(step, si){
+      var y = sTop + si * (sH + sGap);
+      summary += ". Step " + (si + 1) + ": " + step.label;
+      parts.push("<rect class='viz-d-box c" + (si % 4) + "' x='70' y='" + y +
+        "' width='620' height='" + sH + "' rx='16'/>");
+      parts.push("<circle class='viz-d-num c" + (si % 4) + "' cx='108' cy='" + (y + 32) + "' r='19'/>");
+      parts.push(diagramSvgText([String(si + 1)], 108, y + 39, "viz-d-numtext", 18));
+      var lines = diagramWrapText(step.label, 54, step.detail ? 1 : 2);
+      parts.push(diagramSvgText(lines, 145, y + (step.detail ? 28 : (lines.length > 1 ? 27 : 39)),
+        "viz-d-label viz-d-left", 19, "start"));
+      if(step.detail)
+        parts.push(diagramSvgText(diagramWrapText(step.detail, 62, 1), 145, y + 50,
+          "viz-d-detail viz-d-left", 15, "start"));
+      if(si < steps.length - 1){
+        var ay2 = y + sH + 5;
+        parts.push("<path class='viz-d-arrow' d='M380 " + ay2 + " V" + (ay2 + sGap - 14) + "'/>" +
+          "<path class='viz-d-arrowhead' d='M373 " + (ay2 + sGap - 16) +
+          " L380 " + (ay2 + sGap - 5) + " L387 " + (ay2 + sGap - 16) + " Z'/>");
+      }
+    });
+    if(note) parts.push(diagramSvgText(diagramWrapText(note, 76, 2), W / 2, sHeight - 24, "viz-d-note", 18));
+    return "<figure class='viz-diagram' role='img' aria-label='" + esc(summary) + "'>" +
+      "<svg viewBox='0 0 " + W + " " + sHeight + "' preserveAspectRatio='xMidYMid meet' aria-hidden='true'>" +
+      parts.join("") + "</svg></figure>";
+  }
+  return "";
+}
+function diagramVisualEnabled(){
+  try {
+    var s = JSON.parse(localStorage.getItem("pixoraAcctSettings") || "{}");
+    return s.visual !== false;
+  } catch(e){ return true; }
+}
+function diagramIntent(prompt, content){
+  var p = String(prompt || "").toLowerCase(), c = String(content || "").toLowerCase();
+  if(/\b(translate|translation|grammar|rewrite|paraphrase|code|program|calculate|solve|price|compare|comparison|vs\.?|versus)\b/.test(p))
+    return false;
+  return /\b(explain|describe|how does|how do|how is|how are|process|cycle|mechanism|system|works|working|flow|diagram|visual|steps|stages|photosynthesis|respiration|digestion|evaporation|condensation|circuit|ecosystem|life cycle|water cycle|carbon cycle|food chain)\b/.test(p) ||
+    /\b(photosynthesis|water cycle|carbon cycle|life cycle|food chain|process|cycle|mechanism)\b/.test(c);
+}
+function diagramTitleFrom(prompt, content){
+  var heading = String(content || "").match(/^#{1,3}\s+(.+)$/m);
+  if(heading) return diagramCleanText(heading[1], 56);
+  var t = String(prompt || "")
+    .replace(/^(please\s+)?(explain|describe|tell me about|what is|what are|how does|how do|how is|how are)\s+/i, "")
+    .replace(/\b(work|works|working|process|in simple words|simply|briefly|step by step|with an example)\b/gi, "")
+    .replace(/[?.!]+$/g, "").replace(/\s+/g, " ").trim();
+  if(!t) return "Process";
+  return diagramCleanText(t.charAt(0).toUpperCase() + t.slice(1), 56);
+}
+function deriveVizlunaDiagram(content, prompt){
+  if(!diagramVisualEnabled() || !diagramIntent(prompt, content)) return "";
+  var text = stripVizlunaDiagram(content), low = (String(prompt || "") + " " + text).toLowerCase();
+  if(/photosynthesis/.test(low)){
+    return JSON.stringify({title: "Photosynthesis",
+      columns: [
+        {label: "Inputs", items: ["Sunlight", "Carbon dioxide", "Water"]},
+        {label: "Process", items: ["Chlorophyll captures light", "Plant makes food"]},
+        {label: "Outputs", items: ["Glucose", "Oxygen"]}],
+      note: "Light energy becomes chemical energy."});
+  }
+  if(/water cycle/.test(low)){
+    return JSON.stringify({title: "Water cycle",
+      items: ["Evaporation", "Condensation", "Precipitation", "Collection"],
+      note: "Water keeps moving between Earth and the atmosphere."});
+  }
+  var items = [];
+  text.split("\n").forEach(function(line){
+    var m = line.match(/^\s*(?:[-*+]|\d+[.)])\s+(.+)$/);
+    if(!m || items.length >= 5) return;
+    var raw = diagramCleanText(m[1], 110);
+    var split = raw.match(/^([^:]{2,34}):\s*(.+)$/);
+    if(split) items.push({label: split[1], detail: split[2]});
+    else if(raw.length <= 72) items.push(raw);
+    else {
+      var first = raw.split(/[.!?]\s/)[0];
+      if(first.length <= 72) items.push(first);
+    }
+  });
+  items = items.filter(function(item, idx, arr){
+    var label = typeof item === "string" ? item : item.label;
+    return label && arr.findIndex(function(x){
+      return (typeof x === "string" ? x : x.label).toLowerCase() === label.toLowerCase();
+    }) === idx;
+  });
+  if(items.length < 3) return "";
+  return JSON.stringify({title: diagramTitleFrom(prompt, text), items: items.slice(0, 5)});
+}
+function chatAnswerHtml(m, prevUser){
+  var content = String((m && m.content) || "");
+  if(m && m.streaming){
+    var open = content.search(/```vizluna-diagram/i);
+    if(open >= 0 && content.indexOf("```", open + 3) < 0)
+      content = content.slice(0, open).trim();
+    return mdToHtml(content);
+  }
+  if(!/```vizluna-diagram/i.test(content)){
+    var derived = deriveVizlunaDiagram(content, prevUser && prevUser.content);
+    if(derived){
+      var block = "```vizluna-diagram\n" + derived + "\n```";
+      var chunks = content.split(/\n{2,}/);
+      if(chunks.length > 1){
+        var at = /^#{1,3}\s/.test(chunks[0]) && chunks.length > 2 ? 2 : 1;
+        chunks.splice(at, 0, block);
+        content = chunks.join("\n\n");
+      } else content += "\n\n" + block;
+    }
+  }
+  return mdToHtml(content);
+}
 function mdToHtml(text){
   var src = String(text || "").replace(/\r\n?/g, "\n")
     .replace(/\n{3,}/g, "\n\n").trim();
@@ -10026,9 +10244,14 @@ function mdToHtml(text){
         code.push(lines[i]); i++;
       }
       if(i < lines.length) i++;
-      out.push("<div class='md-code'><div class='md-code-head'><span>" +
-        esc(lang || "code") + "</span><button class='codecopy' type='button'>Copy</button></div>" +
-        "<pre><code>" + esc(code.join("\n")) + "</code></pre></div>");
+      if(lang.toLowerCase() === "vizluna-diagram"){
+        var diagramHtml = renderVizlunaDiagram(code.join("\n"));
+        if(diagramHtml) out.push(diagramHtml);
+      } else {
+        out.push("<div class='md-code'><div class='md-code-head'><span>" +
+          esc(lang || "code") + "</span><button class='codecopy' type='button'>Copy</button></div>" +
+          "<pre><code>" + esc(code.join("\n")) + "</code></pre></div>");
+      }
     } else if(/^\s*#{1,6}\s+/.test(line)){
       var level = Math.min(4, Math.max(2, line.match(/^\s*(#{1,6})/)[1].length + 1));
       out.push("<h" + level + ">" +
@@ -10365,7 +10588,9 @@ function renderChat(){
         "<button type='button' data-udel='" + i + "' aria-label='Delete' title='Delete'>" + ICON_TRASH + "</button>" +
         "</div></div>";
     }
-    var tok = Math.max(1, Math.ceil(String(m.content || "").length / 4));
+    var tok = Math.max(1, Math.ceil(stripVizlunaDiagram(m.content || "").length / 4));
+    var prevUser = null;
+    for(var pi = i - 1; pi >= 0; pi--){ if(state.chat[pi].role === "user"){ prevUser = state.chat[pi]; break; } }
     var follow = (i === lastAssistant && !state.chatBusy && m.content && !m.stopped) ?
       "<div class='gpt-follow'>" +
       ["Explain simply with an example","Explain briefly","Give step-by-step"].map(function(q){
@@ -10377,7 +10602,7 @@ function renderChat(){
       "<button type='button' data-imgresize='" + i + "'>Resize</button></div></div>" :
       (m.imageProgress != null && m.streaming ? "<div class='gpt-imgprog' data-imgprog='" + i + "' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(m.imageProgress) + "'><span class='pct'>" + Math.round(m.imageProgress) + "%</span> <span class='stage'>" + esc(m.imageStage || "Creating your image…") + "</span><div class='bar'><i style='width:" + Math.round(m.imageProgress) + "%'></i></div><span class='stage'>10 tokens · refunded if it fails</span></div>" : "");
     var stopped = m.stopped ? "<div class='gpt-stopped'><span>Stopped</span><button type='button' data-resume='" + i + "'>Resume</button><button type='button' data-retry='" + i + "'>Retry</button></div>" : "";
-    return "<div class='gpt-msg assistant'><div class='gpt-md'>" + mdToHtml(m.content) + "</div>" + genImg + "<div class='gpt-md'>" +
+    return "<div class='gpt-msg assistant'><div class='gpt-md'>" + chatAnswerHtml(m, prevUser) + "</div>" + genImg + "<div class='gpt-md'>" +
       (m.streaming ? "<span class='gpt-stream-cursor'></span>" : "") + "</div>" + stopped + follow +
       "<div class='gpt-actions'>" +
       "<button type='button' data-copy='" + i + "' aria-label='Copy' title='Copy'>" + ICON_COPY + "</button>" +
@@ -10671,7 +10896,7 @@ function askAssistant(){
   if(cxCtx.remember === "off") cxHist = [];
   else if(Number(cxCtx.remember) > 0) cxHist = cxHist.slice(-Number(cxCtx.remember));
   var payload = cxHist.concat(state.chat.slice(-1)).map(function(m, i, arr){
-    var out = {role: m.role, content: m.content};
+    var out = {role: m.role, content: m.role === "assistant" ? stripVizlunaDiagram(m.content) : m.content};
     if(m.role === "user" && i === arr.length - 1){
       if(m.images && m.images.length) out.images = m.images.slice(0, 4);
       if(m.filesText)
@@ -10709,8 +10934,8 @@ function askAssistant(){
   if(cxCtx.thinking === "medium") cxSys.push("Reason carefully, but show only the useful result and brief steps; keep the final answer concise and structured.");
   if(cxCtx.thinking === "high") cxSys.push("Reason very carefully and consider edge cases, but present only the final answer clearly; add detail only where it changes the decision.");
   try{var _as=JSON.parse(localStorage.getItem("pixoraAcctSettings")||"{}");
-    cxSys.push(_as.visual===false?"Answer with text and tables only; do not use visual bars or tiles."
-      :"For comparisons and key figures, prefer a clean Markdown table; do not use text bars or tiles.");}catch(e){}
+    cxSys.push(_as.visual===false?"Answer with text and tables only; do not use diagrams, visual bars or tiles."
+      :"For comparisons and key figures, prefer a clean Markdown table. For explain, how-it-works, process, cycle or system questions where a visual helps, include exactly one fenced block labelled vizluna-diagram after the direct answer and before bullets. Inside it put only JSON, for example {\"title\":\"Photosynthesis\",\"columns\":[{\"label\":\"Inputs\",\"items\":[\"Sunlight\",\"Carbon dioxide\",\"Water\"]},{\"label\":\"Process\",\"items\":[\"Chlorophyll captures light\"]},{\"label\":\"Outputs\",\"items\":[\"Glucose\",\"Oxygen\"]}],\"note\":\"Light energy becomes chemical energy.\"} For a sequential process use {\"title\":\"Water cycle\",\"items\":[\"Evaporation\",\"Condensation\",\"Precipitation\",\"Collection\"]}. Maximum 4 columns and 5 items per column; keep labels under 4 words. The diagram does not count toward the word limit. Do not use a diagram for simple facts, comparisons, code, maths, translation, or when the user asks for text only. Never mention JSON or diagram code.");}catch(e){}
   if(cxCtx.web) cxSys.push("The user enabled web search, but you cannot browse live in this chat. Answer from your knowledge, say clearly if the information may be outdated, and suggest checking a live source for the latest details.");
   if(cxCtx.maxAnswer && Number(cxCtx.maxAnswer) !== 15000) cxSys.push("Keep the answer within about " + Number(cxCtx.maxAnswer) + " tokens.");
   var _cost = cxToolIns ? AI_TOOL_TOKENS : CHAT_TOKENS;
@@ -11901,7 +12126,7 @@ $("chatLog").addEventListener("click", function(e){
   var copyBtn = t.closest ? t.closest("[data-copy]") : null;
   if(copyBtn){
     var m = state.chat[Number(copyBtn.getAttribute("data-copy"))];
-    if(m && navigator.clipboard) navigator.clipboard.writeText(m.content);
+    if(m && navigator.clipboard) navigator.clipboard.writeText(stripVizlunaDiagram(m.content));
     copyBtn.innerHTML = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='m4 12.5 5 5L20 6.5'/></svg>";
     setTimeout(renderChat, 1500);
     return;
@@ -11986,7 +12211,7 @@ $("chatLog").addEventListener("click", function(e){
     var dm = state.chat[Number(aDl.getAttribute("data-adownload"))];
     if(dm && dm.imageUrl){ window.open(dm.imageUrl, "_blank", "noopener"); return; }
     if(dm){
-      var blob = new Blob([dm.content], {type:"text/plain;charset=utf-8"});
+      var blob = new Blob([stripVizlunaDiagram(dm.content)], {type:"text/plain;charset=utf-8"});
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = "vizluna-response.txt";
       document.body.appendChild(a); a.click(); a.remove();
@@ -12004,7 +12229,7 @@ $("chatLog").addEventListener("click", function(e){
       document.querySelectorAll(".gpt-actions button.speaking").forEach(function(b){ b.classList.remove("speaking"); });
       return;
     }
-    var clean = String(am.content).replace(/```[\s\S]*?```/g, " code block ")
+    var clean = stripVizlunaDiagram(am.content).replace(/```[\s\S]*?```/g, " code block ")
       .replace(/[#>*_`~|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 2000);
     var au = new SpeechSynthesisUtterance(clean);
     au.lang = document.documentElement.lang || "en";
@@ -15170,7 +15395,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
   window.cxAutoRead = function(text){
     if(!cfg.autoRead && !liveOn) return;
     if(!window.speechSynthesis || !text) return;
-    var clean = String(text).replace(/```[\s\S]*?```/g, " code block ")
+    var clean = stripVizlunaDiagram(text).replace(/```[\s\S]*?```/g, " code block ")
       .replace(/[#>*_`~|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 1200);
     if(!clean) return;
     speechSynthesis.cancel();
@@ -20154,6 +20379,36 @@ html[data-theme="dark"] .gpt-md a{color:#8ab4ff}
 @media(max-width:340px){
   .ref-link-row .btn{flex:1 1 100%!important}
 }
+</style>
+<!-- vizluna-chat-diagram: inline SVG diagrams in explain/process answers -->
+<style>
+.gpt-md .viz-diagram{margin:16px 0 18px;padding:14px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--panel2,#f3f4f6) 72%,transparent),transparent);overflow:hidden}
+.gpt-md .viz-diagram svg{display:block;width:100%;height:auto;max-height:560px}
+.viz-d-title{font-size:25px;font-weight:800;fill:var(--ink)}
+.viz-d-col{font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;fill:#334155}
+.viz-d-label{font-size:19px;font-weight:720;fill:#172033}
+.viz-d-detail{font-size:14.5px;font-weight:550;fill:#526078}
+.viz-d-note{font-size:16px;font-weight:600;fill:var(--muted)}
+.viz-d-box{stroke-width:1.6}
+.viz-d-box.c0{fill:#e0f2fe;stroke:#38bdf8}.viz-d-box.c1{fill:#dcfce7;stroke:#22c55e}
+.viz-d-box.c2{fill:#fef3c7;stroke:#f59e0b}.viz-d-box.c3{fill:#ede9fe;stroke:#8b5cf6}
+.viz-d-pill.c0{fill:#bae6fd}.viz-d-pill.c1{fill:#bbf7d0}.viz-d-pill.c2{fill:#fde68a}.viz-d-pill.c3{fill:#ddd6fe}
+.viz-d-arrow{fill:none;stroke:#64748b;stroke-width:3;stroke-linecap:round}
+.viz-d-arrowhead{fill:#64748b}
+.viz-d-num.c0{fill:#0284c7}.viz-d-num.c1{fill:#16a34a}.viz-d-num.c2{fill:#d97706}.viz-d-num.c3{fill:#7c3aed}
+.viz-d-numtext{font-size:18px;font-weight:800;fill:#fff}
+html[data-theme="dark"] .gpt-md .viz-diagram{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018))}
+html[data-theme="dark"] .viz-d-col{fill:#cbd5e1}
+html[data-theme="dark"] .viz-d-label{fill:#f1f5f9}
+html[data-theme="dark"] .viz-d-detail{fill:#b6c2d2}
+html[data-theme="dark"] .viz-d-box.c0{fill:#0c2d42;stroke:#0ea5e9}
+html[data-theme="dark"] .viz-d-box.c1{fill:#123524;stroke:#22c55e}
+html[data-theme="dark"] .viz-d-box.c2{fill:#3d2c0b;stroke:#f59e0b}
+html[data-theme="dark"] .viz-d-box.c3{fill:#2e2154;stroke:#8b5cf6}
+html[data-theme="dark"] .viz-d-pill.c0{fill:#075985}html[data-theme="dark"] .viz-d-pill.c1{fill:#166534}
+html[data-theme="dark"] .viz-d-pill.c2{fill:#92400e}html[data-theme="dark"] .viz-d-pill.c3{fill:#5b21b6}
+html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz-d-arrowhead{fill:#94a3b8}
+@media(max-width:560px){.gpt-md .viz-diagram{padding:8px;border-radius:14px;margin:14px 0}}
 </style>
 </body>
 </html>
