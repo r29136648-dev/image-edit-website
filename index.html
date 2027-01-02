@@ -10916,7 +10916,7 @@ function renderChat(){
     var stopped = m.stopped ? "<div class='gpt-stopped'><span>Stopped</span><button type='button' data-resume='" + i + "'>Resume</button><button type='button' data-retry='" + i + "'>Retry</button></div>"
       : m.error ? "<div class='gpt-stopped'><button type='button' data-retry='" + i + "'>Retry</button></div>" : "";
     return "<div class='gpt-msg assistant'><div class='gpt-md'>" + chatAnswerHtml(m, prevUser) + "</div>" + genImg + "<div class='gpt-md'>" +
-      (m.streaming ? "<span class='gpt-stream-cursor'></span>" : "") + "</div>" + stopped + follow +
+      (m.streaming ? (m.imageProgress != null ? "<span class='vz-3dload' aria-hidden='true'><span class='vz-cube'><i></i><i></i><i></i><i></i><i></i><i></i></span></span>" : "<span class='gpt-stream-cursor'></span>") : "") + "</div>" + stopped + follow +
       "<div class='gpt-actions'>" +
       "<button type='button' data-copy='" + i + "' aria-label='Copy' title='Copy'>" + ICON_COPY + "</button>" +
       "<button type='button' data-adownload='" + i + "' aria-label='Download' title='Download'>" + ICON_DOWNLOAD + "</button>" +
@@ -13781,11 +13781,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ag",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ah",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ag") return; sessionStorage.setItem("vizlunaSwReload","20270102ag"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ah") return; sessionStorage.setItem("vizlunaSwReload","20270102ah"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21042,7 +21042,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ag -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ah -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21100,7 +21100,7 @@ body.kb-open .cx-disclaimer{display:none!important}
  if(bar&&comp&&bar.parentNode!==comp)comp.insertBefore(bar,comp.firstChild);})();
 </script>
 
-<!-- vizluna-teal-mist-accents vizluna-build-20270102ag -->
+<!-- vizluna-teal-mist-accents vizluna-build-20270102ah -->
 <style id="vizluna-teal-mist-accents">
 /* Teal Mist small accents only (2027-01-02): Rajesh liked the teal on
    small text like "All tools" / "Shuffle" in the sample. White theme,
@@ -21116,7 +21116,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 #chatComposer #chatSendBtn svg{color:#fff!important}
 </style>
 
-<!-- vizluna-disclaimer-compact vizluna-build-20270102ag -->
+<!-- vizluna-disclaimer-compact vizluna-build-20270102ah -->
 <style id="vizluna-disclaimer-compact">
 /* Disclaimer space (2027-01-02 screenshot): on mobile the line wrapped to
    two rows with 8px top margin, eating ~48px between composer and bottom
@@ -21130,7 +21130,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 }
 </style>
 
-<!-- vizluna-chat-clean-meta vizluna-build-20270102ag -->
+<!-- vizluna-chat-clean-meta vizluna-build-20270102ah -->
 <style id="vizluna-chat-clean-meta">
 /* Chat clean-up (2027-01-02 screenshots): no per-answer token/refund
    meta (removed in renderChat), and Download/Share/Edit/Resize were
@@ -21143,7 +21143,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 .gpt-imgprog .bar{margin:12px 0 2px!important}
 </style>
 
-<!-- vizluna-landing-logo-visible vizluna-build-20270102ag -->
+<!-- vizluna-landing-logo-visible vizluna-build-20270102ah -->
 <style id="vizluna-landing-logo-visible">
 /* Login modal covered the landing header: card is 92dvh tall, centred,
    z-index 1200, so its top edge + backdrop shadow cut/dimmed the
@@ -21153,6 +21153,30 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 /* Sit the card below the 68px header so it does not clip its title. */
 #authView.cx-auth-open .auth-card{top:calc(50% + 34px)!important;
  height:min(calc(100dvh - 84px),900px)!important;max-height:calc(100dvh - 84px)!important}
+</style>
+<!-- vizluna-3d-loading vizluna-build-20270102ah -->
+<style id="vizluna-3d-loading">
+/* Small 3D loading cube under the image/video progress card, replacing
+   the black streaming-cursor block Rajesh saw under "30% Creating...".
+   Text streaming keeps its cursor; only progress state gets the cube. */
+.vz-3dload{display:inline-block;width:34px;height:34px;margin:6px 0 2px 4px;perspective:220px;vertical-align:middle}
+.vz-cube{position:relative;display:block;width:22px;height:22px;margin:6px;transform-style:preserve-3d;animation:vzcube 1.8s linear infinite!important}
+.vz-cube i{position:absolute;inset:0;border:1.5px solid #0f766e;border-radius:4px;background:rgba(15,118,110,.14)}
+.vz-cube i:nth-child(1){transform:translateZ(11px)}
+.vz-cube i:nth-child(2){transform:rotateY(180deg) translateZ(11px)}
+.vz-cube i:nth-child(3){transform:rotateY(90deg) translateZ(11px)}
+.vz-cube i:nth-child(4){transform:rotateY(-90deg) translateZ(11px)}
+.vz-cube i:nth-child(5){transform:rotateX(90deg) translateZ(11px)}
+.vz-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(11px)}
+.vz-cube i:nth-child(1){background:rgba(15,118,110,.30)}
+.vz-cube i:nth-child(3){background:rgba(15,118,110,.10)}
+.vz-cube i:nth-child(5){background:rgba(15,118,110,.45)}
+html[data-theme="dark"] .vz-cube i:nth-child(1){background:rgba(45,212,191,.34)}
+html[data-theme="dark"] .vz-cube i:nth-child(3){background:rgba(45,212,191,.12)}
+html[data-theme="dark"] .vz-cube i:nth-child(5){background:rgba(45,212,191,.50)}
+html[data-theme="dark"] .vz-cube i{border-color:#2dd4bf;background:rgba(45,212,191,.16)}
+@keyframes vzcube{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.vz-cube{animation:none!important;transform:rotateX(-22deg) rotateY(35deg)}}
 </style>
 </body>
 </html>
