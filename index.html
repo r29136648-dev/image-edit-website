@@ -14161,11 +14161,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270103c",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270103d",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270103c") return; sessionStorage.setItem("vizlunaSwReload","20270103c"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270103d") return; sessionStorage.setItem("vizlunaSwReload","20270103d"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21563,9 +21563,9 @@ html[data-theme="dark"] .vz-cube i{border-color:#2dd4bf;background:rgba(45,212,1
 @media(prefers-reduced-motion:reduce){.vz-cube{animation:none!important;transform:rotateX(-22deg) rotateY(35deg)}}
 /* Winter loading characters sample v2 live (Rajesh 2027-01-03): cube-size
    52px character only in cube space, left-to-right travel, real motion, no spinning. */
-.vz-anim{display:block;position:relative;width:100%;height:52px;margin:6px 0 2px;overflow:hidden;flex:1 1 100%}
-.vz-travel{position:absolute;left:0;top:0;width:52px;height:52px;perspective:190px;animation:vztravel 4.5s linear infinite}
-@keyframes vztravel{0%{left:0;opacity:0}6%{opacity:1}92%{opacity:1}100%{left:calc(100% - 52px);opacity:0}}
+.vz-anim{display:block;position:relative;width:100%;height:52px;margin:6px 0 2px;overflow:hidden;flex:1 1 100%;container-type:inline-size}
+.vz-travel{position:absolute;left:0;top:0;width:52px;height:52px;perspective:190px;will-change:transform;animation:vztravel 3.6s linear infinite}
+@keyframes vztravel{0%{transform:translateX(0);opacity:1}88%{opacity:1}96%{transform:translateX(calc(100cqw - 52px));opacity:1}100%{transform:translateX(calc(100cqw - 52px));opacity:0}}
 .gpt-typing{flex-wrap:wrap}.gpt-typing .vz-anim{margin:2px 0 0;order:2}
 .gpt-imgprog{margin-bottom:2px}
 .progress .vz-anim{margin:2px 0 6px 2px}
@@ -21585,7 +21585,7 @@ html[data-theme="dark"] .vz-ground{background:radial-gradient(ellipse at center,
 .vz-anim .vz-legL,.vz-anim .vz-armR{transform-origin:top center;transform-box:fill-box;animation:vzswing .38s ease-in-out infinite alternate}
 .vz-anim .vz-legR,.vz-anim .vz-armL{transform-origin:top center;transform-box:fill-box;animation:vzswing .38s ease-in-out infinite alternate-reverse}
 @keyframes vzswing{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
-.vz-anim .vz-trainmove{animation:vztrainmove 2.6s linear infinite}
+.vz-anim .vz-trainmove{animation:none}
 @keyframes vztrainmove{0%{transform:translateX(-34px)}100%{transform:translateX(34px)}}
 .vz-anim .vz-wheel{transform-origin:center;transform-box:fill-box;animation:vzwheel .55s linear infinite}
 @keyframes vzwheel{to{transform:rotate(360deg)}}
@@ -22169,7 +22169,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270103c vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270103c -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270103d vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270103d -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
