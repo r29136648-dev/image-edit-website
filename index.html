@@ -9473,7 +9473,7 @@ window.fetch=function(u,o){
       logReq(method+" "+path+" -> "+r.status+" "+(Date.now()-t)+"ms");
     }
     return r;
-  }).catch(function(e){ logReq("FAIL "+method+" "+path+" "+((e&&e.message)||"network error")); throw e; });
+  }).catch(function(e){ if(method!=="OPTIONS")logReq("FAIL "+method+" "+path+" "+((e&&e.message)||"network error")); throw e; });
 };
 var VIDEO_BACKEND="https://pizza-calculate-addressed-limousines.trycloudflare.com";
 function videoBackendHealth(){
@@ -10574,8 +10574,17 @@ function chatDbMessages(c){
     return out;
   });
 }
+var _chatSaveHash = {};
 function saveChatToDb(c, strict){
   if(!c || !state.user || !state.token || !c.messages.length) return Promise.resolve();
+  /* vizluna-polling-dedupe: skip identical re-saves (render/refresh
+     paths re-save the same chat; that was repeated POST /chats) */
+  var _msgs = chatDbMessages(c);
+  var _raw = String(c.title||"") + JSON.stringify(_msgs), _h = 5381;
+  for(var _i=0;_i<_raw.length;_i++) _h = ((_h<<5)+_h+_raw.charCodeAt(_i))|0;
+  var _hash = c.id + "|" + _raw.length + "|" + _h;
+  if(!strict && _chatSaveHash[c.id] === _hash) return Promise.resolve();
+  _chatSaveHash[c.id] = _hash;
   var req = sbFetch("/rest/v1/chats?on_conflict=user_id,id", {method: "POST",
     prefer: "resolution=merge-duplicates,return=minimal",
     body: {id: c.id, user_id: state.user.id,
@@ -10595,11 +10604,18 @@ function deleteAllChatsFromDb(){
     {method: "DELETE", prefer: "return=minimal"});
 }
 window.deleteAllChatsFromDb = deleteAllChatsFromDb;
-function loadChatsFromDb(retried){
-  if(!state.user || !state.token) return;
+var _chatsLoadPromise = null, _chatsLoadAt = 0, _chatsBackfilled = {};
+function loadChatsFromDb(force, retried){
+  if(!state.user || !state.token) return Promise.resolve();
+  /* vizluna-polling-dedupe: one in-flight load, min 45s between
+     loads unless forced (was GET /chats x172 from polling+focus+
+     forced button-click refresh bypassing TTL) */
+  if(_chatsLoadPromise) return _chatsLoadPromise;
+  if(!force && Date.now() - _chatsLoadAt < 45000) return Promise.resolve();
+  _chatsLoadAt = Date.now();
   var uid = state.user.id;
   var chatsEpoch = state.chatsEpoch || 0;
-  sbFetch("/rest/v1/chats?select=id,title,messages,updated_at&user_id=eq." +
+  _chatsLoadPromise = sbFetch("/rest/v1/chats?select=id,title,messages,updated_at&user_id=eq." +
     uid + "&order=updated_at.desc&limit=100")
   .then(function(rows){
     if(!state.user || state.user.id !== uid) return;
@@ -10621,14 +10637,20 @@ function loadChatsFromDb(retried){
       return c.messages.length && !seen[c.id];
     });
     state.chats = localOnly.concat(dbChats);
-    localOnly.forEach(function(c){ saveChatToDb(c); });
+    /* Backfill each local-only chat once per session, not per load */
+    localOnly.forEach(function(c){
+      if(_chatsBackfilled[c.id]) return;
+      _chatsBackfilled[c.id] = true; saveChatToDb(c);
+    });
     var act = activeChat();
     if(act) state.chat = act.messages;
     renderChatHistory();
     if(window.syncSideChats) window.syncSideChats();
   }).catch(function(){
-    if(!retried) setTimeout(function(){ loadChatsFromDb(true); }, 1500);
-  });
+    if(!retried) setTimeout(function(){ loadChatsFromDb(true, true); }, 1500);
+  }).then(function(){ _chatsLoadPromise = null; },
+          function(){ _chatsLoadPromise = null; });
+  return _chatsLoadPromise;
 }
 function newChat(){
   if(window.cxEndTool) window.cxEndTool(true, true);
@@ -11589,7 +11611,7 @@ function hideMenus(){
 
 /* ---------- Plans & payments (user) ---------- */
 function loadPlans(){
-  sbFetch("/rest/v1/plans?select=*&is_active=eq.true&order=price_inr.asc").then(function(plans){
+  return sbFetch("/rest/v1/plans?select=*&is_active=eq.true&order=price_inr.asc").then(function(plans){
     state.plans = plans || [];
     renderPlanInfo();
     $("plansGrid").innerHTML = state.plans.length ? state.plans.map(function(p, i){
@@ -11646,7 +11668,7 @@ function statusTag(s){
   return "<span class='tag warn'>Pending</span>";
 }
 function loadMyPayments(){
-  sbFetch("/rest/v1/payments?select=*&user_id=eq." + state.user.id + "&order=created_at.desc")
+  return sbFetch("/rest/v1/payments?select=*&user_id=eq." + state.user.id + "&order=created_at.desc")
   .then(function(rows){
     state.myPayments = rows || [];
     renderPlanInfo();
@@ -13825,11 +13847,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ai",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102aj",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ai") return; sessionStorage.setItem("vizlunaSwReload","20270102ai"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102aj") return; sessionStorage.setItem("vizlunaSwReload","20270102aj"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -20332,7 +20354,7 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){document.
 <style id="pixora-tool-icons">#cxTools .cx-tool .cx-tool-ic{display:inline-flex!important;width:20px!important;height:20px!important;flex:0 0 20px!important}#cxTools .cx-tool svg{width:20px!important;height:20px!important;flex:0 0 20px!important;color:var(--muted)}#cxTools .cx-tool:hover svg,#cxTools .cx-tool.on svg{color:var(--cx-accent,#009e7a)}@media(max-width:639px){#cxTools .cx-tool .cx-tool-ic{display:inline-flex!important;width:20px!important;height:20px!important;flex:0 0 20px!important}#cxTools .cx-tool svg{width:21px!important;height:21px!important;flex-basis:21px!important}}</style>
 <script id="pixora-auto-refresh">
 (function(){
- var TTL={profile:15000,plans:30000,payments:15000,support:30000,admin:15000,chats:30000,settings:30000};
+ var TTL={profile:15000,plans:30000,payments:15000,support:30000,admin:15000,chats:120000,settings:30000};
  var last={},busy={},counts={};
  function logged(){try{return !!(window.state&&state.user&&state.token)}catch(e){return false}}
  function run(key,fn,force){
@@ -20349,8 +20371,8 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){document.
    return fetchProfile().then(function(p){if(p){state.profile=p;renderHeader();
      if(window.cxAcctPaint)cxAcctPaint();}}).catch(function(){});
  },force)}
- function plans(force){return run("plans",function(){loadPlans()},force)}
- function payments(force){return run("payments",function(){loadMyPayments()},force)}
+ function plans(force){return run("plans",function(){return loadPlans()},force)}
+ function payments(force){return run("payments",function(){return loadMyPayments()},force)}
  function support(force){return run("support",function(){
    if(window.checkSupportReplies)checkSupportReplies();
    if(window.loadAdminSupport&&typeof isAdmin==="function"&&isAdmin())loadAdminSupport();
@@ -20358,7 +20380,7 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){document.
  function admin(force){return run("admin",function(){
    if(typeof isAdmin==="function"&&isAdmin())return loadAdmin(!!force);
  },force)}
- function chats(force){return run("chats",function(){loadChatsFromDb()},force)}
+ function chats(force){return run("chats",function(){return loadChatsFromDb(force)},force)}
  function settings(force){return run("settings",function(){
    if(window.loadAuthSettings)loadAuthSettings();
  },force)}
@@ -20370,11 +20392,13 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){document.
    else if(name==="settings"){payments(force);support(force)}
    else if(name==="edit"||name==="video"||name==="home"){plans(force)}
  }
- function visibleRefresh(force){
+ function visibleRefresh(force,poll){
    if(document.hidden||!logged())return;
    profile(force);support(force);
    var v=document.querySelector("[data-view].on,[data-mview].on");
-   if(v)forView(v.getAttribute("data-view")||v.getAttribute("data-mview"),force);
+   /* vizluna-polling-dedupe: 60s poll must not re-GET chats/plans/
+      payments; those load on view entry (TTL-guarded) */
+   if(v&&!poll)forView(v.getAttribute("data-view")||v.getAttribute("data-mview"),force);
    var adm=document.getElementById("cxAdminModal");
    if(adm&&!adm.classList.contains("hidden"))admin(force);
    var acct=document.getElementById("cxAcctModal");
@@ -20398,16 +20422,16 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){document.
    var b=e.target.closest&&e.target.closest("button");
    if(b&&/save|submit|approve|reject|delete|update|send|buy|generate|create|edit|activate|deactivate|reply|close/i.test(b.textContent||"")){
      clearTimeout(window._pxRefT);
-     window._pxRefT=setTimeout(function(){visibleRefresh(true)},1800);
+     window._pxRefT=setTimeout(function(){visibleRefresh(false)},1800);
    }
  },true);
  /* Focus / visibility return */
  document.addEventListener("visibilitychange",function(){
    if(!document.hidden)visibleRefresh(false);});
  window.addEventListener("focus",function(){visibleRefresh(false)});
- window.addEventListener("online",function(){visibleRefresh(true)});
+ window.addEventListener("online",function(){visibleRefresh(false)});
  /* Polling: 60s, visible tab only, TTL dedupe prevents spam */
- setInterval(function(){visibleRefresh(false)},60000);
+ setInterval(function(){visibleRefresh(false,true)},60000);
  window.pixoraRefresh={profile:profile,plans:plans,payments:payments,
    support:support,admin:admin,chats:chats,all:function(f){visibleRefresh(!!f)},
    counts:counts,last:last};
@@ -20467,7 +20491,7 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){document.
     el.setAttribute("aria-hidden","true");
     document.documentElement.style.overflow=prevOverflow;
     if(note)note.textContent="";
-    if(window.pixoraRefresh&&window.pixoraRefresh.all)window.pixoraRefresh.all(true);
+    if(window.pixoraRefresh&&window.pixoraRefresh.all)window.pixoraRefresh.all(false);
   }
   function sync(){ if(navigator.onLine===false)show(); else hide(); }
   btn.addEventListener("click",function(){
@@ -21086,7 +21110,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ai -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102aj -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21144,7 +21168,7 @@ body.kb-open .cx-disclaimer{display:none!important}
  if(bar&&comp&&bar.parentNode!==comp)comp.insertBefore(bar,comp.firstChild);})();
 </script>
 
-<!-- vizluna-teal-mist-accents vizluna-build-20270102ai -->
+<!-- vizluna-teal-mist-accents vizluna-build-20270102aj -->
 <style id="vizluna-teal-mist-accents">
 /* Teal Mist small accents only (2027-01-02): Rajesh liked the teal on
    small text like "All tools" / "Shuffle" in the sample. White theme,
@@ -21160,7 +21184,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 #chatComposer #chatSendBtn svg{color:#fff!important}
 </style>
 
-<!-- vizluna-disclaimer-compact vizluna-build-20270102ai -->
+<!-- vizluna-disclaimer-compact vizluna-build-20270102aj -->
 <style id="vizluna-disclaimer-compact">
 /* Disclaimer space (2027-01-02 screenshot): on mobile the line wrapped to
    two rows with 8px top margin, eating ~48px between composer and bottom
@@ -21174,7 +21198,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 }
 </style>
 
-<!-- vizluna-chat-clean-meta vizluna-build-20270102ai -->
+<!-- vizluna-chat-clean-meta vizluna-build-20270102aj -->
 <style id="vizluna-chat-clean-meta">
 /* Chat clean-up (2027-01-02 screenshots): no per-answer token/refund
    meta (removed in renderChat), and Download/Share/Edit/Resize were
@@ -21187,7 +21211,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 .gpt-imgprog .bar{margin:12px 0 2px!important}
 </style>
 
-<!-- vizluna-landing-logo-visible vizluna-build-20270102ai -->
+<!-- vizluna-landing-logo-visible vizluna-build-20270102aj -->
 <style id="vizluna-landing-logo-visible">
 /* Login modal covered the landing header: card is 92dvh tall, centred,
    z-index 1200, so its top edge + backdrop shadow cut/dimmed the
@@ -21198,8 +21222,8 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 #authView.cx-auth-open .auth-card{top:calc(50% + 34px)!important;
  height:min(calc(100dvh - 84px),900px)!important;max-height:calc(100dvh - 84px)!important}
 </style>
-<!-- vizluna-3d-loading vizluna-build-20270102ai -->
-<!-- vizluna-chat-auto-retry vizluna-build-20270102ai -->
+<!-- vizluna-3d-loading vizluna-build-20270102aj -->
+<!-- vizluna-chat-auto-retry vizluna-build-20270102aj -->
 <style id="vizluna-3d-loading">
 /* Small 3D loading cube under the image/video progress card, replacing
    the black streaming-cursor block Rajesh saw under "30% Creating...".
