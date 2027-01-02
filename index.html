@@ -20037,5 +20037,20 @@ html[data-theme="dark"] .gpt-md a{color:#8ab4ff}
   .gpt-md th,.gpt-md td{padding:9px 10px}
 }
 </style>
+
+<!-- referral-buttons-fit: referral link Copy / Share on WhatsApp fit + wrap on mobile -->
+<style>
+.ref-link-row{max-width:100%;box-sizing:border-box}
+.ref-link-row input,.ref-link-row .btn{box-sizing:border-box;min-width:0;max-width:100%}
+.ref-link-row .btn{white-space:normal;text-align:center;justify-content:center;line-height:1.25}
+@media(max-width:640px){
+  .ref-link-row{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  .ref-link-row input{flex:1 1 100%!important;width:100%}
+  .ref-link-row .btn{flex:1 1 0!important;width:auto;padding:12px 10px!important;font-size:15px}
+}
+@media(max-width:340px){
+  .ref-link-row .btn{flex:1 1 100%!important}
+}
+</style>
 </body>
 </html>
