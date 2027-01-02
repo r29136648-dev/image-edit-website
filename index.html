@@ -19636,5 +19636,26 @@ window.pixoraOfflineGuard={guard:guard,restoreOnline:restoreOnline,restoreShell:
   #mobileNav button,#mobileNav button::after,#mobileNav button svg,#mobileNav button span{transition:none!important}
 }
 </style>
+
+<!-- vizluna-option-rows-fit: Landscape + all mobile option rows fit inside buttons -->
+<style>
+@media(max-width:768px),(display-mode:standalone) and (max-width:1024px){
+  .v-chips{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+  .v-chips[aria-label="Size"]{grid-template-columns:minmax(0,.72fr) minmax(0,1.02fr) minmax(0,1.38fr) minmax(0,.88fr)}
+  .v-chip{min-width:0!important;width:100%;padding:12px 2px!important;
+    font-size:clamp(12px,3.55vw,15px)!important;letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:clip}
+  .quality-seg{display:flex!important;width:100%;min-width:0}
+  .quality-btn{flex:1 1 0!important;min-width:0!important;padding-inline:6px!important;
+    font-size:clamp(13px,3.8vw,15px)!important;white-space:nowrap;overflow:hidden}
+  .mode-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .mode-row .tab,.template-btn,.prompt-chip{min-width:0!important;max-width:100%}
+  .template-gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .template-btn b,.template-btn span{overflow-wrap:anywhere}
+  .chip-row{max-width:100%}
+  .prompt-chip{white-space:normal;overflow-wrap:anywhere}
+  .row>.btn{min-width:0}
+}
+</style>
 </body>
 </html>
