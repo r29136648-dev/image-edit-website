@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102al",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102am",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102al") return; sessionStorage.setItem("vizlunaSwReload","20270102al"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102am") return; sessionStorage.setItem("vizlunaSwReload","20270102am"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21160,7 +21160,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102al vizluna-chat-light-fallback -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102am vizluna-chat-light-fallback -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21622,7 +21622,7 @@ Deno.serve(async (req) => {
 });
 
 </script>
-<!-- vizluna-push-notifications vizluna-build-20270102ak -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-build-20270102am -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -21640,6 +21640,22 @@ Deno.serve(async (req) => {
 .more-item .push-pill{margin-left:auto;background:rgba(15,118,110,.12);color:#0f766e;
  border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
 html[data-theme="dark"] .more-item .push-pill{color:#2dd4bf;background:rgba(45,212,191,.14)}
+#pushAutoPrompt{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));
+ z-index:4600;max-width:460px;margin:0 auto;background:var(--card,#fff);color:var(--text,#111);
+ border:1px solid var(--line,#ddd);border-radius:16px;padding:14px;box-sizing:border-box;
+ display:flex;gap:12px;align-items:flex-start}
+#pushAutoPrompt .pap-ic{flex:0 0 40px;width:40px;height:40px;border-radius:12px;
+ background:rgba(15,118,110,.12);color:#0f766e;display:flex;align-items:center;justify-content:center}
+#pushAutoPrompt .pap-ic svg{width:22px;height:22px}
+#pushAutoPrompt b{display:block;font-size:15px}
+#pushAutoPrompt p{margin:3px 0 10px;font-size:13px;color:var(--muted,#666);line-height:1.45}
+#pushAutoPrompt .pap-row{display:flex;gap:8px}
+#pushAutoPrompt button{min-height:40px;border-radius:999px;padding:0 16px;font:inherit;
+ font-size:14px;font-weight:700;cursor:pointer;border:1px solid var(--line,#ddd);
+ background:transparent;color:inherit}
+#pushAutoPrompt #pushAutoAllow{background:#0f766e;border-color:#0f766e;color:#fff}
+html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45,212,191,.14)}
+@media(min-width:760px){#pushAutoPrompt{bottom:20px;left:auto;right:20px;margin:0}}
 </style>
 <script>
 /* Push notifications (2027-01-02): free Web Push. Users opt in from
@@ -21705,6 +21721,7 @@ html[data-theme="dark"] .more-item .push-pill{color:#2dd4bf;background:rgba(45,2
     });
    }).then(function(sub){return saveSubscription(sub);})
     .then(function(){refreshPill();
+     try{localStorage.removeItem("vizlunaPushOff");}catch(e){}
      msg("Notifications on for this device.","ok");return true;});
   }).catch(function(e){
    msg(String(e&&e.message||e).indexOf("push_config")!==-1||
@@ -21726,6 +21743,7 @@ html[data-theme="dark"] .more-item .push-pill{color:#2dd4bf;background:rgba(45,2
      .catch(function(){});
    });
   }).then(function(){refreshPill();
+   try{localStorage.setItem("vizlunaPushOff","1");}catch(e){}
    msg("Notifications off on this device.","ok");return true;})
   .catch(function(){refreshPill();return false;});
  }
@@ -21748,7 +21766,50 @@ html[data-theme="dark"] .more-item .push-pill{color:#2dd4bf;background:rgba(45,2
   }).then(function(sub){if(sub)return saveSubscription(sub);})
   .catch(function(){});
  }
- setInterval(function(){refreshPill();syncSubscription();},4000);
+ setInterval(function(){refreshPill();syncSubscription();autoPrompt();},4000);
+
+ /* Automatic permission ask after login (2027-01-02): show our own
+    prompt as soon as the app opens logged in; tapping Allow triggers
+    the browser permission and subscribes this device. Browsers ignore
+    or auto-block native prompts without a tap, so the tap is needed.
+    "Not now" snoozes for 3 days; denied/granted never re-asks. */
+ var autoShown=false;
+ function autoPrompt(){
+  if(autoShown||$("pushAutoPrompt"))return;
+  if(!supported()||!uid())return;
+  var app=$("appView");
+  if(!app||app.classList.contains("hidden"))return;
+  if(Notification.permission==="granted"){
+   /* Allowed already: make sure this device is subscribed, unless
+      the user turned notifications off from More on this device. */
+   autoShown=true;
+   var off=false;try{off=!!localStorage.getItem("vizlunaPushOff");}catch(e){}
+   if(!off)enableDevice();return;}
+  if(Notification.permission!=="default")return;
+  var snooze=0;
+  try{snooze=+localStorage.getItem("vizlunaPushSnooze")||0;}catch(e){}
+  if(Date.now()-snooze<3*24*3600*1000)return;
+  autoShown=true;
+  var box=document.createElement("div");
+  box.id="pushAutoPrompt";box.setAttribute("role","dialog");
+  box.setAttribute("aria-label","Turn on notifications");
+  box.innerHTML='<span class="pap-ic"><svg viewBox="0 0 24 24" fill="none" '+
+   'stroke="currentColor" stroke-width="2" stroke-linecap="round" '+
+   'stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/>'+
+   '<path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span>'+
+   '<div><b>Turn on notifications</b>'+
+   '<p>Get Vizluna updates on this device. Tap Allow, then allow '+
+   'notifications in the browser prompt.</p>'+
+   '<div class="pap-row"><button type="button" id="pushAutoAllow">Allow</button>'+
+   '<button type="button" id="pushAutoLater">Not now</button></div></div>';
+  document.body.appendChild(box);
+  $("pushAutoAllow").addEventListener("click",function(){
+   box.remove();enableDevice();});
+  $("pushAutoLater").addEventListener("click",function(){
+   try{localStorage.setItem("vizlunaPushSnooze",String(Date.now()));}catch(e){}
+   box.remove();});
+ }
+ setTimeout(autoPrompt,1500);
 
  /* More sheet row */
  function addMoreRow(){
@@ -22021,6 +22082,8 @@ html[data-theme="dark"] .more-item .push-pill{color:#2dd4bf;background:rgba(45,2
    '<div class="push-row">'+
    '<button class="btn" id="copyPushEdgeBtn" type="button">Copy push-send Edge code</button>'+
    '<button class="btn hidden" id="copyPushSecretsBtn" type="button">Copy secrets</button></div>'+
+   '<div class="push-row">'+
+   '<button class="btn" id="copyPushCronCheckBtn" type="button">Copy cron check SQL</button></div>'+
    '<textarea id="pushSecretsView" class="hidden" readonly aria-label="Push secrets"></textarea>'+
    '<p class="small">Keep the private key secret — it is shown only here, once. '+
    'Scheduled sends need the SQL cron job + PUSH_CRON_SECRET secret to match. '+
@@ -22057,6 +22120,21 @@ html[data-theme="dark"] .more-item .push-pill{color:#2dd4bf;background:rgba(45,2
   $("copyPushSecretsBtn").addEventListener("click",function(){
    copyText2($("pushSecretsView").value,
     "Secrets copied. Add them in Supabase Edge Functions → push-send → Secrets.");
+  });
+  $("copyPushCronCheckBtn").addEventListener("click",function(){
+   copyText2([
+    "select jobname,schedule,active,",
+    " command like '%__PUSH_CRON_SECRET__%' as placeholder_left",
+    " from cron.job where jobname='vizluna-push-dispatch';",
+    "select status,return_message,start_time from cron.job_run_details",
+    " order by start_time desc limit 5;",
+    "select status_code,error_msg,created from net._http_response",
+    " order by created desc limit 5;",
+    "select title,status,send_at,sent_count,failed_count,error",
+    " from public.push_notifications order by created_at desc limit 5;",
+    "select count(*) as subscribed_devices from public.push_subscriptions;"
+   ].join("\n"),
+   "Cron check SQL copied. Run it in Supabase SQL Editor: 401 in http responses means the cron secret in SQL does not match the PUSH_CRON_SECRET Edge secret.");
   });
   refreshPill();
  }
