@@ -11067,6 +11067,9 @@ function relatedSuggestions(m, prevUser){
       return ["Try a different background","Make it more realistic","Make a video from this image"];
     return ["Make another version","Change the background","Make a video from this image"];
   }
+  if(/\b(image|photo|picture|poster|bike|motorcycle|bicycle)\b/.test(q.toLowerCase()) &&
+     /(not|instead|change|another|image|photo|picture|poster)/.test(q.toLowerCase()))
+    return ["Make another version","Change the background","Make a video from this image"];
   if(/birthday|brithday/.test(t)) return ["Write birthday wishes","Make a birthday poster image","Birthday gift ideas"];
   if(/\b(code|function|error|bug|javascript|python|java|sql|api|program)\b/.test(t))
     return ["Explain this code simply","Add error handling","Give a full working example"];
@@ -11336,6 +11339,13 @@ function chatImageIntent(text, hasImages){
   if(/\b(generate|create|render|make)\b/.test(t) &&
      !/\b(essay|poem|story|code|text|letter|email|summary|list|table|resume|song|script|plan|names?|ideas?|caption|hashtags?)\b/.test(t) &&
      /\b(scene|sunset|sunrise|landscape|portrait|character|anime|cartoon|realistic|3d|art|design)\b/.test(t)) return true;
+  /* Correction after a generated image: "Bike not a bycycle",
+     "not X, instead Y", "change subject", "I meant..." must
+     REGENERATE with corrected subject, never text refusal. */
+  if(typeof state!=="undefined" && state.chat &&
+     state.chat.some(function(m){return m.imageUrl;}) &&
+     /(\bnot\b|instead|rather than|change (the )?(subject|it|this)|make it|i meant|wrong|correction|correct|replace|swap|kadu|kaadu|marchi|vere)/.test(t) &&
+     t.trim().split(" ").length <= 12) return true;
   /* Follow-ups after a generated image: "another one", "malli okati". */
   if(/\b(another one|one more|same again|malli okati|inkokati|inkoka)\b/.test(t)){
     try{ if(typeof state!=="undefined" && state.chat && state.chat.some(function(m){return m.imageUrl;})) return true; }catch(e){}
@@ -11378,6 +11388,19 @@ function generateChatImage(gen, last){
       (ctx ? " The request is vague, so use this recent conversation to decide the subject: " + ctx : "") +
       noPeople + (peopleAsked ? modest : "") +
       " Do not add any subject the user did not ask for. High quality, detailed, clean composition, no watermark, no distorted text.");
+  /* "Bike not a bycycle": corrected subject wins, rejected subject banned.
+     In Indian usage "bike" = motorcycle, never bicycle unless asked. */
+  var _corr = text.match(/^\s*(.+?)\s+not\s+(?:a\s+|an\s+|the\s+)?(.+?)\s*$/i);
+  if(_corr && !hasImg){
+    var _want=_corr[1].trim(), _reject=_corr[2].trim();
+    if(/^bike$/i.test(_want)) _want="motorcycle (motorbike)";
+    prompt = "TEXT-TO-IMAGE generation. Create exactly this image and nothing else: \"" + _want + "\"." +
+      " The one main subject is: " + _want + ". It must be large, central, unmistakable and fill most of the frame." +
+      " IMPORTANT: absolutely do NOT show " + _reject + " anywhere in the image." + noPeople +
+      " Do not add any subject the user did not ask for. High quality, detailed, clean composition, no watermark, no distorted text.";
+  } else if(/\bbike\b/i.test(text) && !/bicycle|bycycle|cycle/i.test(text) && !hasImg){
+    prompt += " IMPORTANT: bike means a motorcycle (motorbike) with an engine, absolutely not a bicycle.";
+  }
   var ratio = /wallpaper|story|reel|9:16/.test(text.toLowerCase()) ? "9:16"
     : /banner|landscape|16:9|youtube|car|bike|motorcycle|bus|train|beach|city|village|mountain|sunset|sunrise|house|building|road/.test(text.toLowerCase()) ? "16:9"
     : /poster|portrait/.test(text.toLowerCase()) ? "3:4" : "1:1";
@@ -11444,6 +11467,11 @@ function chatVideoIntent(text){
   if(noun && verb) return true;
   if(noun && t.trim().split(" ").length <= 6) return true;
   if(/\b(animate|animating)\b/.test(t) && /\b(photo|image|picture|this)\b/.test(t)) return true;
+  if(typeof state!=="undefined" && state.chat &&
+     state.chat.some(function(m){return m.videoUrl;}) &&
+     !state.chat.some(function(m){return m.imageUrl;}) &&
+     /(\bnot\b|instead|rather than|change|make it|i meant|wrong|kadu|marchi)/.test(t) &&
+     t.trim().split(" ").length <= 12) return true;
   return false;
 }
 function generateChatVideo(gen, last){
@@ -11648,7 +11676,8 @@ function askAssistant(){
     "For a simple question, answer in 1-3 lines with no heading. " +
     "If the request is ambiguous or missing a key detail, ask ONE short clarifying question and stop - do not guess or give a long answer. " +
     "If you cannot do something, say so in 1-2 lines with the nearest useful alternative; no lecture, no list of other apps or websites. " +
-    "Never assume a normal photo request (outfit, dress, saree, background, style or object change) is explicit; only refuse truly nude or sexually explicit requests.");
+    "Never assume a normal photo request (outfit, dress, saree, background, style or object change) is explicit; only refuse truly nude or sexually explicit requests. " +
+    "Vizluna chat CAN generate and edit images and videos. Never claim you cannot generate, create, replace or modify images or visuals, and never send the user to search elsewhere for an image. A correction after an image (for example 'bike not bicycle') means regenerate with the corrected subject.");
   if(cxCtx.thinking === "medium") cxSys.push("Reason carefully, but show only the useful result and brief steps; keep the final answer concise and structured.");
   if(cxCtx.thinking === "high") cxSys.push("Reason very carefully and consider edge cases, but present only the final answer clearly; add detail only where it changes the decision.");
   try{var _as=JSON.parse(localStorage.getItem("pixoraAcctSettings")||"{}");
@@ -11725,6 +11754,7 @@ function askAssistant(){
     if(!cxToolIns && _falseRefusal && !explicitImageRequest(_lastUser.content) &&
        (chatImageIntent(_lastUser.content, !!(_lastUser.images&&_lastUser.images.length)) ||
         (_lastUser.images&&_lastUser.images.length) ||
+        state.chat.some(function(m){return m.imageUrl;}) ||
         /\b(image|photo|picture|pic|poster|logo|wallpaper|dress|outfit|saree|background|bomm[ae]?)\b/i.test(String(_lastUser.content||"")))){
       generateChatImage(gen,_lastUser); return;
     }
@@ -14064,11 +14094,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102bh",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102bi",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bh") return; sessionStorage.setItem("vizlunaSwReload","20270102bh"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bi") return; sessionStorage.setItem("vizlunaSwReload","20270102bi"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -22022,7 +22052,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bh vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bh -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bi vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bi -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
