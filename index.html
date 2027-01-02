@@ -13738,11 +13738,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ac",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ad",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ac") return; sessionStorage.setItem("vizlunaSwReload","20270102ac"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ad") return; sessionStorage.setItem("vizlunaSwReload","20270102ad"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -20989,7 +20989,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ac -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ad -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21047,7 +21047,7 @@ body.kb-open .cx-disclaimer{display:none!important}
  if(bar&&comp&&bar.parentNode!==comp)comp.insertBefore(bar,comp.firstChild);})();
 </script>
 
-<!-- vizluna-teal-mist-accents vizluna-build-20270102ac -->
+<!-- vizluna-teal-mist-accents vizluna-build-20270102ad -->
 <style id="vizluna-teal-mist-accents">
 /* Teal Mist small accents only (2027-01-02): Rajesh liked the teal on
    small text like "All tools" / "Shuffle" in the sample. White theme,
@@ -21061,6 +21061,20 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 #mobileNav{--px-nav-accent:var(--vz-teal)!important;--px-nav-soft:var(--vz-teal-soft)!important}
 #chatComposer #chatSendBtn{background:#0f766e!important;color:#fff!important;box-shadow:none!important}
 #chatComposer #chatSendBtn svg{color:#fff!important}
+</style>
+
+<!-- vizluna-disclaimer-compact vizluna-build-20270102ad -->
+<style id="vizluna-disclaimer-compact">
+/* Disclaimer space (2027-01-02 screenshot): on mobile the line wrapped to
+   two rows with 8px top margin, eating ~48px between composer and bottom
+   nav. Compact it: smaller text, tighter line-height/margin, one line. */
+@media(max-width:900px){
+ .cx-disclaimer,.gpt-disclaimer{font-size:11px!important;line-height:1.3!important;
+  margin:4px auto 0!important;padding:0 8px!important}
+}
+@media(max-width:380px){
+ .cx-disclaimer,.gpt-disclaimer{font-size:10.5px!important}
+}
 </style>
 </body>
 </html>
