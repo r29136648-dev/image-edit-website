@@ -13738,11 +13738,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ab",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ac",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ab") return; sessionStorage.setItem("vizlunaSwReload","20270102ab"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ac") return; sessionStorage.setItem("vizlunaSwReload","20270102ac"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -20989,7 +20989,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ab -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ac -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21046,5 +21046,21 @@ body.kb-open .cx-disclaimer{display:none!important}
   comp=document.getElementById('chatComposer');
  if(bar&&comp&&bar.parentNode!==comp)comp.insertBefore(bar,comp.firstChild);})();
 </script>
+
+<!-- vizluna-teal-mist-accents vizluna-build-20270102ac -->
+<style id="vizluna-teal-mist-accents">
+/* Teal Mist small accents only (2027-01-02): Rajesh liked the teal on
+   small text like "All tools" / "Shuffle" in the sample. White theme,
+   layout and font unchanged; flat colour, no glow/gradient/shadow. */
+html[data-theme="light"]{--vz-teal:#0f766e;--vz-teal-hover:#115e59;--vz-teal-soft:rgba(15,118,110,.10)}
+html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft:rgba(45,212,191,.14)}
+.cx-welcome-link{color:var(--vz-teal)!important;font-weight:550!important}
+.cx-welcome-link:hover{color:var(--vz-teal-hover)!important}
+.cx-welcome-link svg{color:currentColor}
+.gpt-md a{color:var(--vz-teal)!important}
+#mobileNav{--px-nav-accent:var(--vz-teal)!important;--px-nav-soft:var(--vz-teal-soft)!important}
+#chatComposer #chatSendBtn{background:#0f766e!important;color:#fff!important;box-shadow:none!important}
+#chatComposer #chatSendBtn svg{color:#fff!important}
+</style>
 </body>
 </html>
