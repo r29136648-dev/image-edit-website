@@ -5455,7 +5455,7 @@ img,video,canvas,iframe{max-width:100%}
 
       <div id="admin-logs" class="card hidden">
         <p class="small">Request method, path, status and time only. Response bodies, tokens, keys, emails and chat content are never logged. Repeated requests with the same method, path and status are combined into one line.</p>
-        <div id="logsSetupNote" class="logs-setup hidden" role="note">Setup SQL inka run cheyyaledu: <b>admin_settings_status</b> function ledu, anduke aa check ee session lo malli try cheyyamu. Admin → Settings → Setup SQL lo unna setup SQL ni Supabase SQL Editor lo okkasari Run cheyie, tarvata page refresh cheyie.</div>
+        <div id="logsSetupNote" class="logs-setup hidden" role="note">Setup SQL has not been run yet: the <b>admin_settings_status</b> function is missing, so this check will not be retried in this session. Run the setup SQL from Admin → Settings → Setup SQL once in the Supabase SQL Editor, then refresh the page.</div>
         <div class="logs-summary" aria-label="Log summary">
           <div class="stat"><div class="n" id="logsOk">0</div><div class="l">Success</div></div>
           <div class="stat"><div class="n" id="logsErr">0</div><div class="l">Errors</div></div>
@@ -9133,8 +9133,8 @@ function renderLogs(){
   window._logFiltered=rows.slice();
   if(!rows.length){
     e.innerHTML='<span class="log-empty">'+(_logs.length?
-      "No logs match your search/filter. Search clear chesi malli chudu.":
-      "No logs yet. Admin actions/requests jarigaka ikkada kanipisthayi.")+"</span>";
+      "No logs match your search/filter. Clear the search and try again.":
+      "No logs yet. Admin actions and requests will appear here.")+"</span>";
   }else{
     e.innerHTML=rows.map(function(x){
       var p=_logParse(x),cls=(p.fail||p.status>=400)?"log-err":(p.duration>1000?"log-slow":"log-ok");
@@ -9172,21 +9172,21 @@ function logReq(m){
   if(lv)lv.addEventListener("change",renderLogs);
   if(pz)pz.addEventListener("click",function(){
     window._logsPaused=!window._logsPaused;renderLogs();
-    _logFeedback(window._logsPaused?"Live logs paused. Kotha requests record avvavu.":
+    _logFeedback(window._logsPaused?"Live logs paused. New requests will not be recorded.":
       "Live logs resumed.","ok");
   });
   if(cp)cp.addEventListener("click",function(){
     var rows=window._logFiltered||[];
-    if(!rows.length){_logFeedback("Copy cheyyadaniki filtered logs levu.","err");return;}
+    if(!rows.length){_logFeedback("No filtered logs to copy.","err");return;}
     var done=function(){_logFeedback(rows.length+" filtered log lines copied.","ok");};
     if(navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(rows.join("\n")).then(done).catch(function(){
-        _logFeedback("Copy avvaledu. Download use cheyie.","err");});
-    else _logFeedback("Copy avvaledu. Download use cheyie.","err");
+        _logFeedback("Copy failed. Please use Download.","err");});
+    else _logFeedback("Copy failed. Please use Download.","err");
   });
   if(dl)dl.addEventListener("click",function(){
     var rows=window._logFiltered||[];
-    if(!rows.length){_logFeedback("Download cheyyadaniki filtered logs levu.","err");return;}
+    if(!rows.length){_logFeedback("No filtered logs to download.","err");return;}
     var blob=new Blob([rows.join("\n")+"\n"],{type:"text/plain;charset=utf-8"});
     var a=document.createElement("a"),url=URL.createObjectURL(blob);
     a.href=url;a.download="vizluna-logs-"+new Date().toISOString().slice(0,10)+".txt";
@@ -9195,8 +9195,8 @@ function logReq(m){
     _logFeedback(rows.length+" filtered log lines downloaded.","ok");
   });
   if(cl)cl.addEventListener("click",function(){
-    if(!_logs.length){_logFeedback("Clear cheyyadaniki logs levu.","err");return;}
-    if(!confirm("Anni logs clear cheyyala?"))return;
+    if(!_logs.length){_logFeedback("No logs to clear.","err");return;}
+    if(!confirm("Clear all logs?"))return;
     window._logs=[];window._logFiltered=[];
     try{localStorage.removeItem("pixoraLogs");}catch(e){}
     renderLogs();_logFeedback("Logs cleared.","ok");
@@ -10368,14 +10368,14 @@ function renderChat(){
     var tok = Math.max(1, Math.ceil(String(m.content || "").length / 4));
     var follow = (i === lastAssistant && !state.chatBusy && m.content && !m.stopped) ?
       "<div class='gpt-follow'>" +
-      ["Explain simply with an example","Short ga cheppu","Give step-by-step"].map(function(q){
+      ["Explain simply with an example","Explain briefly","Give step-by-step"].map(function(q){
         return "<button type='button' data-follow='" + esc(q) + "'>" + esc(q) + "</button>"; }).join("") + "</div>" : "";
     var genImg = m.imageUrl ? "<div class='gpt-genimg" + (m.imgSize ? " sz-" + m.imgSize : "") + "'><button type='button' class='imgopen' data-imgview='" + i + "' aria-label='View image full screen'><img src='" + esc(m.imageUrl) + "' alt='Generated image' loading='lazy' decoding='async'></button>" +
       "<div class='gpt-img-actions'><a class='dl' href='" + esc(m.imageUrl) + "' download='vizluna-image.png' target='_blank' rel='noopener'>Download</a>" +
       "<button type='button' data-imgshare='" + i + "'>Share</button>" +
       "<button type='button' data-imgedit='" + i + "'>Edit</button>" +
       "<button type='button' data-imgresize='" + i + "'>Resize</button></div></div>" :
-      (m.imageProgress != null && m.streaming ? "<div class='gpt-imgprog' data-imgprog='" + i + "' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(m.imageProgress) + "'><span class='pct'>" + Math.round(m.imageProgress) + "%</span> <span class='stage'>" + esc(m.imageStage || "Creating your image…") + "</span><div class='bar'><i style='width:" + Math.round(m.imageProgress) + "%'></i></div><span class='stage'>10 tokens · fail ayithe refund</span></div>" : "");
+      (m.imageProgress != null && m.streaming ? "<div class='gpt-imgprog' data-imgprog='" + i + "' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(m.imageProgress) + "'><span class='pct'>" + Math.round(m.imageProgress) + "%</span> <span class='stage'>" + esc(m.imageStage || "Creating your image…") + "</span><div class='bar'><i style='width:" + Math.round(m.imageProgress) + "%'></i></div><span class='stage'>10 tokens · refunded if it fails</span></div>" : "");
     var stopped = m.stopped ? "<div class='gpt-stopped'><span>Stopped</span><button type='button' data-resume='" + i + "'>Resume</button><button type='button' data-retry='" + i + "'>Retry</button></div>" : "";
     return "<div class='gpt-msg assistant'><div class='gpt-md'>" + mdToHtml(m.content) + "</div>" + genImg + "<div class='gpt-md'>" +
       (m.streaming ? "<span class='gpt-stream-cursor'></span>" : "") + "</div>" + stopped + follow +
@@ -10609,7 +10609,7 @@ function generateChatImage(gen, last){
     : /banner|landscape|16:9|youtube|car|bike|motorcycle|bus|train|beach|city|village|mountain|sunset|sunrise|house|building|road/.test(text.toLowerCase()) ? "16:9"
     : /poster|portrait/.test(text.toLowerCase()) ? "3:4" : "1:1";
   if(vague && !ctx && !hasImg){
-    state.chat.push({role:"assistant",content:"Em image kavali macha? Subject cheppu — example: \u201ccar image\u201d, \u201cChirala beach poster\u201d."});
+    state.chat.push({role:"assistant",content:"What image would you like? Please give a subject — for example: \u201ccar image\u201d or \u201cChirala beach poster\u201d."});
     state.chatBusy=false; saveChatToDb(activeChat()); renderChat(); renderChatHistory(); return;
   }
   var msgObj={role:"assistant",content:"Creating your image…",streaming:true,imageProgress:2,imageStage:"Starting…"};
@@ -10656,7 +10656,7 @@ function generateChatImage(gen, last){
   }).catch(function(e){
     if(gen!==state.chatGen) return;
     clearInterval(window._chatImgTimer);
-    msgObj.content="Image create avvaledu macha. " + friendlyGenError(e);
+    msgObj.content="The image could not be created. " + friendlyGenError(e);
     delete msgObj.streaming; delete msgObj.imageProgress; state.chatBusy=false;
     saveChatToDb(activeChat()); renderChat(); renderChatHistory();
     fetchProfile().then(function(p){if(p){state.profile=p;renderHeader();}}).catch(function(){});
@@ -11879,7 +11879,7 @@ $("chatLog").addEventListener("click", function(e){
       state.chatAttachments=[{id:attachId(),kind:"image",name:"vizluna-image.png",size:0,uri:edm.imageUrl,images:[edm.imageUrl]}];
       renderAttachChips();
       var ci=$("chatInput"); ci.value="Edit this image: "; autoGrowChat(); ci.focus();
-      chatToast("Em change kavalo type chesi send cheyie");
+      chatToast("Type the change you want, then send");
     } return; }
   var resizeB = t.closest ? t.closest("[data-imgresize]") : null;
   if(resizeB){ var rzm=state.chat[Number(resizeB.getAttribute("data-imgresize"))];
