@@ -86,9 +86,21 @@ async function handleRequest(req, override) {
       Deno.env.get("SUPABASE_URL"),
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
     );
-    // Queue dispatch (chat_requests) runs server-side with the row
-    // owner's uid; the browser never calls this function for chat, so
-    // a browser/extension dropping Edge POSTs cannot break chat.
+    const body = (override && override.body) ||
+      await req.json().catch(() => ({}));
+    if (!body || typeof body !== "object" || Array.isArray(body))
+      return json({ error: "bad_request" }, 400);
+    if (body.action === "chat_dispatch" && !override) {
+      const secret = Deno.env.get("PUSH_CRON_SECRET") || "";
+      if (!secret || req.headers.get("x-cron-secret") !== secret)
+        return json({ error: "unauthorized" }, 401);
+      const work = processChatQueue(req, admin);
+      if (typeof EdgeRuntime !== "undefined" && EdgeRuntime.waitUntil) {
+        EdgeRuntime.waitUntil(work);
+        return json({ ok: true, queued: true });
+      }
+      return json({ ok: true, processed: await work });
+    }
     let userData = null, uid = override && override.uid;
     if (!uid) {
       const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
@@ -97,10 +109,6 @@ async function handleRequest(req, override) {
       if (got.error || !userData.user) return json({ error: "login_required" }, 401);
       uid = userData.user.id;
     }
-    const body = (override && override.body) ||
-      await req.json().catch(() => ({}));
-    if (!body || typeof body !== "object" || Array.isArray(body))
-      return json({ error: "bad_request" }, 400);
     if (rateLimited(uid, String(body.action || "")))
       return json({ error: "rate_limited" }, 429);
     const isChat = body.action === "chat";
@@ -747,34 +755,20 @@ async function handleRequest(req, override) {
   }
 }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  let peek = null;
-  try { peek = await req.clone().json(); } catch (e) { peek = null; }
-  if (!peek || peek.action !== "chat_dispatch")
-    return handleRequest(req);
-  // Server-side chat queue dispatch. Only the DB trigger / cron may
-  // call this, with the same secret push-send already uses.
-  const secret = Deno.env.get("PUSH_CRON_SECRET") || "";
-  if (!secret || req.headers.get("x-cron-secret") !== secret)
-    return json({ error: "unauthorized" }, 401);
-  const admin = createClient(
-    Deno.env.get("SUPABASE_URL"),
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
-  );
+async function processChatQueue(req, admin) {
   let processed = 0;
   for (let n = 0; n < 3; n++) {
+    const stale = new Date(Date.now() - 180000).toISOString();
     const { data: rows } = await admin.from("chat_requests")
-      .select("id,user_id,kind,payload,created_at")
-      .eq("status", "pending").order("created_at", { ascending: true })
-      .limit(1);
+      .select("id,user_id,kind,payload,created_at,status,updated_at")
+      .or("status.eq.pending,and(status.eq.processing,updated_at.lt." + stale + ")")
+      .order("created_at", { ascending: true }).limit(1);
     const row = rows && rows[0];
     if (!row) break;
-    // Claim atomically so trigger + cron cannot process it twice.
     const { data: claimed } = await admin.from("chat_requests")
       .update({ status: "processing", updated_at: new Date().toISOString() })
-      .eq("id", row.id).eq("status", "pending").select("id");
+      .eq("id", row.id).eq("status", row.status)
+      .eq("updated_at", row.updated_at).select("id");
     if (!claimed || !claimed.length) continue;
     processed++;
     if (Date.now() - new Date(row.created_at).getTime() > 10 * 60 * 1000) {
@@ -804,5 +798,6 @@ Deno.serve(async (req) => {
           updated_at: new Date().toISOString() })
       .eq("id", row.id);
   }
-  return json({ ok: true, processed });
-});
+  return processed;
+}
+Deno.serve((req) => handleRequest(req));

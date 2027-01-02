@@ -6425,9 +6425,21 @@ async function handleRequest(req, override) {
       Deno.env.get("SUPABASE_URL"),
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
     );
-    // Queue dispatch (chat_requests) runs server-side with the row
-    // owner's uid; the browser never calls this function for chat, so
-    // a browser/extension dropping Edge POSTs cannot break chat.
+    const body = (override && override.body) ||
+      await req.json().catch(() => ({}));
+    if (!body || typeof body !== "object" || Array.isArray(body))
+      return json({ error: "bad_request" }, 400);
+    if (body.action === "chat_dispatch" && !override) {
+      const secret = Deno.env.get("PUSH_CRON_SECRET") || "";
+      if (!secret || req.headers.get("x-cron-secret") !== secret)
+        return json({ error: "unauthorized" }, 401);
+      const work = processChatQueue(req, admin);
+      if (typeof EdgeRuntime !== "undefined" && EdgeRuntime.waitUntil) {
+        EdgeRuntime.waitUntil(work);
+        return json({ ok: true, queued: true });
+      }
+      return json({ ok: true, processed: await work });
+    }
     let userData = null, uid = override && override.uid;
     if (!uid) {
       const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
@@ -6436,10 +6448,6 @@ async function handleRequest(req, override) {
       if (got.error || !userData.user) return json({ error: "login_required" }, 401);
       uid = userData.user.id;
     }
-    const body = (override && override.body) ||
-      await req.json().catch(() => ({}));
-    if (!body || typeof body !== "object" || Array.isArray(body))
-      return json({ error: "bad_request" }, 400);
     if (rateLimited(uid, String(body.action || "")))
       return json({ error: "rate_limited" }, 429);
     const isChat = body.action === "chat";
@@ -7086,34 +7094,20 @@ async function handleRequest(req, override) {
   }
 }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  let peek = null;
-  try { peek = await req.clone().json(); } catch (e) { peek = null; }
-  if (!peek || peek.action !== "chat_dispatch")
-    return handleRequest(req);
-  // Server-side chat queue dispatch. Only the DB trigger / cron may
-  // call this, with the same secret push-send already uses.
-  const secret = Deno.env.get("PUSH_CRON_SECRET") || "";
-  if (!secret || req.headers.get("x-cron-secret") !== secret)
-    return json({ error: "unauthorized" }, 401);
-  const admin = createClient(
-    Deno.env.get("SUPABASE_URL"),
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
-  );
+async function processChatQueue(req, admin) {
   let processed = 0;
   for (let n = 0; n < 3; n++) {
+    const stale = new Date(Date.now() - 180000).toISOString();
     const { data: rows } = await admin.from("chat_requests")
-      .select("id,user_id,kind,payload,created_at")
-      .eq("status", "pending").order("created_at", { ascending: true })
-      .limit(1);
+      .select("id,user_id,kind,payload,created_at,status,updated_at")
+      .or("status.eq.pending,and(status.eq.processing,updated_at.lt." + stale + ")")
+      .order("created_at", { ascending: true }).limit(1);
     const row = rows && rows[0];
     if (!row) break;
-    // Claim atomically so trigger + cron cannot process it twice.
     const { data: claimed } = await admin.from("chat_requests")
       .update({ status: "processing", updated_at: new Date().toISOString() })
-      .eq("id", row.id).eq("status", "pending").select("id");
+      .eq("id", row.id).eq("status", row.status)
+      .eq("updated_at", row.updated_at).select("id");
     if (!claimed || !claimed.length) continue;
     processed++;
     if (Date.now() - new Date(row.created_at).getTime() > 10 * 60 * 1000) {
@@ -7143,8 +7137,10 @@ Deno.serve(async (req) => {
           updated_at: new Date().toISOString() })
       .eq("id", row.id);
   }
-  return json({ ok: true, processed });
-});
+  return processed;
+}
+Deno.serve((req) => handleRequest(req));
+
 </script>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -7518,7 +7514,7 @@ function chatViaQueue(body){
       if(row && row.status === "error")
         throw new Error(row.error || "server_error");
       var waited = Date.now() - started;
-      if(row && row.status === "pending" && waited > 25000){
+      if(row && row.status === "pending" && waited > 90000){
         /* Dispatch is not picking rows up (Chat queue SQL / latest
            agnes-proxy not deployed yet). Cancel so it can never be
            charged later, then use the direct call. */
@@ -14039,11 +14035,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ba",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102bb",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ba") return; sessionStorage.setItem("vizlunaSwReload","20270102ba"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bb") return; sessionStorage.setItem("vizlunaSwReload","20270102bb"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21996,7 +21992,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102ba vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-build-20270102ba -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bb vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bb -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -22827,7 +22823,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    "Cron check SQL copied. Run it in Supabase SQL Editor: 401 in http responses means the cron secret in SQL does not match the PUSH_CRON_SECRET Edge secret.");
   });
   $("copyChatQueueSqlBtn").addEventListener("click",function(){
-   copyText2("-- Vizluna chat queue. Run once in the Supabase SQL Editor.\n-- Safe to run again. No data is lost.\n-- Why: some browsers/extensions drop POSTs to /functions/v1/* with\n-- \"Failed to fetch\" while REST works. Chat now inserts a row here via\n-- REST, a DB trigger calls agnes-proxy server-side, and the browser\n-- polls this row for the reply. No secrets are in this file: the\n-- trigger/cron read the existing push cron secret server-side.\ncreate extension if not exists pgcrypto;\ncreate extension if not exists pg_cron;\ncreate extension if not exists pg_net;\n\ncreate table if not exists public.chat_requests (\n  id uuid primary key default gen_random_uuid(),\n  client_id text not null unique\n    check (char_length(client_id) between 8 and 80),\n  user_id uuid not null,\n  kind text not null default 'chat' check (kind in ('chat','tool')),\n  payload jsonb not null default '{}'::jsonb\n    check (length(payload::text) < 12000000),\n  status text not null default 'pending'\n    check (status in ('pending','processing','done','error','cancelled')),\n  result jsonb,\n  error text not null default '',\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now()\n);\ncreate index if not exists chat_requests_pending_idx\n  on public.chat_requests(status, created_at);\ncreate index if not exists chat_requests_user_idx\n  on public.chat_requests(user_id, created_at desc);\n\nalter table public.chat_requests enable row level security;\ndrop policy if exists chat_requests_own_read on public.chat_requests;\ncreate policy chat_requests_own_read on public.chat_requests\n  for select to authenticated using (user_id = auth.uid());\ndrop policy if exists chat_requests_own_insert on public.chat_requests;\ncreate policy chat_requests_own_insert on public.chat_requests\n  for insert to authenticated with check (user_id = auth.uid());\ngrant select, insert on public.chat_requests to authenticated;\ngrant select, insert, update, delete on public.chat_requests to service_role;\n\n-- Cancel only my own still-pending row (used when dispatch is not\n-- set up yet, so the row can never be charged later).\ncreate or replace function public.cancel_chat_request(p_client_id text)\nreturns boolean language plpgsql security definer\nset search_path = public as $fn$\ndeclare n int;\nbegin\n  update public.chat_requests\n     set status = 'cancelled', updated_at = now()\n   where client_id = p_client_id\n     and user_id = auth.uid()\n     and status = 'pending';\n  get diagnostics n = row_count;\n  return n > 0;\nend $fn$;\nrevoke all on function public.cancel_chat_request(text) from public;\ngrant execute on function public.cancel_chat_request(text) to authenticated;\n\n-- Fire agnes-proxy chat_dispatch server-side. Secret/anon are read\n-- from the existing push cron job, never displayed.\ncreate or replace function public.chat_dispatch_fire()\nreturns void language plpgsql security definer\nset search_path = public, cron, net as $fn$\ndeclare cmd text; secret text; anon text;\nbegin\n  select command into cmd from cron.job\n   where jobname = 'vizluna-push-dispatch' limit 1;\n  secret := substring(cmd from $$x-cron-secret', '([^']+)$$);\n  anon := substring(cmd from $$'apikey', '([^']+)$$);\n  if secret is not null and anon is not null then\n    perform net.http_post(\n      url := 'https://shcfdmwwiukoqglmosyc.supabase.co/functions/v1/agnes-proxy',\n      headers := jsonb_build_object(\n        'Content-Type', 'application/json',\n        'apikey', anon,\n        'Authorization', 'Bearer ' || anon,\n        'x-cron-secret', secret),\n      body := '{\"action\":\"chat_dispatch\"}'::jsonb);\n  end if;\nexception when others then null;\nend $fn$;\n\ncreate or replace function public.chat_dispatch_now()\nreturns trigger language plpgsql security definer\nset search_path = public, cron, net as $fn$\nbegin\n  if new.status = 'pending' then\n    perform public.chat_dispatch_fire();\n  end if;\n  return new;\nexception when others then return new;\nend $fn$;\ndrop trigger if exists chat_dispatch_now_trg on public.chat_requests;\ncreate trigger chat_dispatch_now_trg\n  after insert on public.chat_requests\n  for each row execute function public.chat_dispatch_now();\n\n-- Backup: every minute, dispatch anything still pending (covers a\n-- missed trigger or a row queued before agnes-proxy was redeployed).\ndo $$ begin\n  perform cron.unschedule('vizluna-chat-dispatch');\nexception when others then null;\nend $$;\nselect cron.schedule(\n  'vizluna-chat-dispatch',\n  '* * * * *',\n  $cron$ select public.chat_dispatch_fire(); $cron$);",
+   copyText2("-- Vizluna chat queue. Run once in the Supabase SQL Editor.\n-- Safe to run again. No data is lost.\n-- Why: some browsers/extensions drop POSTs to /functions/v1/* with\n-- \"Failed to fetch\" while REST works. Chat now inserts a row here via\n-- REST, a DB trigger calls agnes-proxy server-side, and the browser\n-- polls this row for the reply. No secrets are in this file: the\n-- trigger/cron read the existing push cron secret server-side.\ncreate extension if not exists pgcrypto;\ncreate extension if not exists pg_cron;\ncreate extension if not exists pg_net;\n\ncreate table if not exists public.chat_requests (\n  id uuid primary key default gen_random_uuid(),\n  client_id text not null unique\n    check (char_length(client_id) between 8 and 80),\n  user_id uuid not null,\n  kind text not null default 'chat' check (kind in ('chat','tool')),\n  payload jsonb not null default '{}'::jsonb\n    check (length(payload::text) < 12000000),\n  status text not null default 'pending'\n    check (status in ('pending','processing','done','error','cancelled')),\n  result jsonb,\n  error text not null default '',\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now()\n);\ncreate index if not exists chat_requests_pending_idx\n  on public.chat_requests(status, created_at);\ncreate index if not exists chat_requests_user_idx\n  on public.chat_requests(user_id, created_at desc);\n\nalter table public.chat_requests enable row level security;\ndrop policy if exists chat_requests_own_read on public.chat_requests;\ncreate policy chat_requests_own_read on public.chat_requests\n  for select to authenticated using (user_id = auth.uid());\ndrop policy if exists chat_requests_own_insert on public.chat_requests;\ncreate policy chat_requests_own_insert on public.chat_requests\n  for insert to authenticated with check (user_id = auth.uid());\ngrant select, insert on public.chat_requests to authenticated;\ngrant select, insert, update, delete on public.chat_requests to service_role;\n\n-- Cancel only my own still-pending row (used when dispatch is not\n-- set up yet, so the row can never be charged later).\ncreate or replace function public.cancel_chat_request(p_client_id text)\nreturns boolean language plpgsql security definer\nset search_path = public as $fn$\ndeclare n int;\nbegin\n  update public.chat_requests\n     set status = 'cancelled', updated_at = now()\n   where client_id = p_client_id\n     and user_id = auth.uid()\n     and status = 'pending';\n  get diagnostics n = row_count;\n  return n > 0;\nend $fn$;\nrevoke all on function public.cancel_chat_request(text) from public;\ngrant execute on function public.cancel_chat_request(text) to authenticated;\n\n-- Fire agnes-proxy chat_dispatch server-side. Secret/anon are read\n-- from the existing push cron job, never displayed.\ncreate or replace function public.chat_dispatch_fire()\nreturns void language plpgsql security definer\nset search_path = public, cron, net as $fn$\ndeclare cmd text; secret text; anon text;\nbegin\n  select command into cmd from cron.job\n   where jobname = 'vizluna-push-dispatch' limit 1;\n  secret := substring(cmd from $$x-cron-secret', '([^']+)$$);\n  anon := substring(cmd from $$'apikey', '([^']+)$$);\n  if secret is not null and anon is not null then\n    perform net.http_post(\n      url := 'https://shcfdmwwiukoqglmosyc.supabase.co/functions/v1/agnes-proxy',\n      headers := jsonb_build_object(\n        'Content-Type', 'application/json',\n        'apikey', anon,\n        'Authorization', 'Bearer ' || anon,\n        'x-cron-secret', secret),\n      body := '{\"action\":\"chat_dispatch\"}'::jsonb,\n        timeout_milliseconds := 120000);\n  end if;\nexception when others then null;\nend $fn$;\n\ncreate or replace function public.chat_dispatch_now()\nreturns trigger language plpgsql security definer\nset search_path = public, cron, net as $fn$\nbegin\n  if new.status = 'pending' then\n    perform public.chat_dispatch_fire();\n  end if;\n  return new;\nexception when others then return new;\nend $fn$;\ndrop trigger if exists chat_dispatch_now_trg on public.chat_requests;\ncreate trigger chat_dispatch_now_trg\n  after insert on public.chat_requests\n  for each row execute function public.chat_dispatch_now();\n\n-- Backup: every minute, dispatch anything still pending (covers a\n-- missed trigger or a row queued before agnes-proxy was redeployed).\ndo $$ begin\n  perform cron.unschedule('vizluna-chat-dispatch');\nexception when others then null;\nend $$;\nselect cron.schedule(\n  'vizluna-chat-dispatch',\n  '* * * * *',\n  $cron$ select public.chat_dispatch_fire(); $cron$);",
     "Chat queue SQL copied. Run it once in the Supabase SQL Editor, then redeploy agnes-proxy with the latest Edge code (Admin Settings). Chat then works even if this browser cannot reach Edge Functions directly.");
   });
   refreshPill();
