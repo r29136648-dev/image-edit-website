@@ -14146,11 +14146,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102bm",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102bn",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bm") return; sessionStorage.setItem("vizlunaSwReload","20270102bm"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bn") return; sessionStorage.setItem("vizlunaSwReload","20270102bn"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21548,11 +21548,11 @@ html[data-theme="dark"] .vz-cube i{border-color:#2dd4bf;background:rgba(45,212,1
 @media(prefers-reduced-motion:reduce){.vz-cube{animation:none!important;transform:rotateX(-22deg) rotateY(35deg)}}
 /* Seasonal loading animations (Rajesh 2027-01-02): 10 winter scenes,
    one different per request. Inline SVG/CSS only, no glow. */
-.vz-anim{display:block;width:150px;max-width:60vw;margin:8px auto 2px}
+.vz-anim{display:block;width:100%;max-width:560px;margin:8px 0 4px}
 .vz-anim svg{width:100%;height:auto;display:block}
-.gpt-typing .vz-anim{width:120px;margin:0;flex:0 0 auto}
-.gpt-imgprog .vz-anim{width:170px}
-.progress .vz-anim{width:170px}
+.gpt-typing{flex-wrap:wrap}.gpt-typing .vz-anim{width:100%;max-width:560px;margin:0;flex:1 1 100%}
+.gpt-imgprog .vz-anim{width:100%;max-width:none}
+.progress .vz-anim{width:100%;max-width:none}
 .vz-anim .sky{fill:#e0f2fe}.vz-anim .gnd{fill:#f8fafc}
 html[data-theme="dark"] .vz-anim .sky{fill:#12303f}
 html[data-theme="dark"] .vz-anim .gnd{fill:#1e3a4a}
@@ -22150,7 +22150,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bm vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bm -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bn vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bn -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
