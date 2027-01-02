@@ -10825,6 +10825,52 @@ function openChatImageViewer(url){
   document.addEventListener("keydown",onKey);
   document.body.appendChild(v);
 }
+
+/* vizluna-related-suggestions: follow-up chips must match THIS search,
+   not the same three generic chips after every answer. */
+function relatedSuggestions(m, prevUser){
+  var q = String((prevUser && prevUser.content) || "").trim();
+  var a = String(m.content || "");
+  var t = (q + " " + a.slice(0, 400)).toLowerCase();
+  if(m.videoUrl) return ["Make another version of this video","Change the video style","Make a poster image from this video"];
+  if(m.imageUrl){
+    if(/dress|saree|outfit|shirt|cloth|wear/.test(t))
+      return ["Try a different outfit","Change the background","Make a video from this image"];
+    if(/background|beach|place|scene/.test(t))
+      return ["Try a different background","Make it more realistic","Make a video from this image"];
+    return ["Make another version","Change the background","Make a video from this image"];
+  }
+  if(/birthday|brithday/.test(t)) return ["Write birthday wishes","Make a birthday poster image","Birthday gift ideas"];
+  if(/\b(code|function|error|bug|javascript|python|java|sql|api|program)\b/.test(t))
+    return ["Explain this code simply","Add error handling","Give a full working example"];
+  if(/photosynthesis|water cycle|science|explain|what is|why|meaning|definition/.test(t)){
+    var tp = q.replace(/[?.!]+$/,"").replace(/^(please\s+)?(explain|what is|what are|why is|why do|tell me about)\s+/i,"").trim();
+    if(tp && tp.split(/\s+/).length <= 5 && tp.length >= 3){
+      var TL = tp.charAt(0).toLowerCase() + tp.slice(1);
+      return ["Give a real-life example of " + TL, "Key points about " + TL, "Quiz me on " + TL];
+    }
+    return ["Give a real-life example","What are the key points?","Quiz me on this topic"];
+  }
+  if(/recipe|cook|biryani|curry|food|ingredients|paneer|prawn|chicken/.test(t))
+    return ["Give the ingredients list","Make it spicy","Give a healthy version"];
+  if(/travel|trip|visit|tour|hotel|train|flight|beach|temple/.test(t))
+    return ["Best places to visit there","How to reach there","Best time to visit"];
+  if(/price|cost|buy|plan|offer|cheap|budget/.test(t))
+    return ["Which option is best value?","Show cheaper options","Compare the plans"];
+  if(/compare|difference|vs\.?|better/.test(t))
+    return ["Which one is better?","Give pros and cons","Give a simple summary"];
+  if(/how (to|do|can)|steps|process|make|create|build/.test(t))
+    return ["Common mistakes to avoid","What tools do I need?","Give a simple checklist"];
+  /* Fallback: pull the topic words out of the user's own question. */
+  var topic = q.replace(/[?.!]+$/,"")
+    .replace(/^(please\s+)?(tell me about|explain|what is|what are|why is|why do|how does|how do|how to|give me|show me|can you|could you)\s+/i,"")
+    .trim();
+  if(topic && topic.split(/\s+/).length <= 6 && topic.length >= 3){
+    var T = topic.charAt(0).toLowerCase() + topic.slice(1);
+    return ["Tell me more about " + T, "Give an example of " + T, "Key points about " + T];
+  }
+  return ["Give a real-life example","What are the key points?","Explain in simple words"];
+}
 function renderChat(){
   if(window.cxSyncToolBanner) window.cxSyncToolBanner();
   var empty = !state.chat.length && !state.chatBusy;
@@ -10853,12 +10899,11 @@ function renderChat(){
         "<button type='button' data-udel='" + i + "' aria-label='Delete' title='Delete'>" + ICON_TRASH + "</button>" +
         "</div></div>";
     }
-    var tok = Math.max(1, Math.ceil(stripVizlunaDiagram(m.content || "").length / 4));
     var prevUser = null;
     for(var pi = i - 1; pi >= 0; pi--){ if(state.chat[pi].role === "user"){ prevUser = state.chat[pi]; break; } }
     var follow = (i === lastAssistant && !state.chatBusy && m.content && !m.stopped && !m.error) ?
       "<div class='gpt-follow'>" +
-      ["Explain simply with an example","Explain briefly","Give step-by-step"].map(function(q){
+      relatedSuggestions(m, prevUser).map(function(q){
         return "<button type='button' data-follow='" + esc(q) + "'>" + esc(q) + "</button>"; }).join("") + "</div>" : "";
     var genVid = m.videoUrl ? "<div class='gpt-genimg'><video src='" + esc(m.videoUrl) + "' controls playsinline preload='metadata'></video>" +
       "<div class='gpt-img-actions'><a class='dl' href='" + esc(m.videoUrl) + "' download='vizluna-video.mp4' target='_blank' rel='noopener'>Download video</a></div></div>" : "";
@@ -10867,7 +10912,7 @@ function renderChat(){
       "<button type='button' data-imgshare='" + i + "'>Share</button>" +
       "<button type='button' data-imgedit='" + i + "'>Edit</button>" +
       "<button type='button' data-imgresize='" + i + "'>Resize</button></div></div>" :
-      (m.imageProgress != null && m.streaming ? "<div class='gpt-imgprog' data-imgprog='" + i + "' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(m.imageProgress) + "'><span class='pct'>" + Math.round(m.imageProgress) + "%</span> <span class='stage'>" + esc(m.imageStage || "Creating your image…") + "</span><div class='bar'><i style='width:" + Math.round(m.imageProgress) + "%'></i></div><span class='stage'>" + esc(m.progressNote || "10 tokens · refunded if it fails") + "</span></div>" : ""));
+      (m.imageProgress != null && m.streaming ? "<div class='gpt-imgprog' data-imgprog='" + i + "' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(m.imageProgress) + "'><span class='pct'>" + Math.round(m.imageProgress) + "%</span> <span class='stage'>" + esc(m.imageStage || "Creating your image…") + "</span><div class='bar'><i style='width:" + Math.round(m.imageProgress) + "%'></i></div></div>" : ""));
     var stopped = m.stopped ? "<div class='gpt-stopped'><span>Stopped</span><button type='button' data-resume='" + i + "'>Resume</button><button type='button' data-retry='" + i + "'>Retry</button></div>"
       : m.error ? "<div class='gpt-stopped'><button type='button' data-retry='" + i + "'>Retry</button></div>" : "";
     return "<div class='gpt-msg assistant'><div class='gpt-md'>" + chatAnswerHtml(m, prevUser) + "</div>" + genImg + "<div class='gpt-md'>" +
@@ -10881,7 +10926,6 @@ function renderChat(){
       "<button type='button' data-adel='" + i + "' aria-label='Delete' title='Delete'>" + ICON_TRASH + "</button>" +
       "<button type='button' data-like='" + i + "' aria-label='Good response' title='Good response' class='" + (m.feedback==="up"?"on":"") + "'>👍</button>" +
       "<button type='button' data-dislike='" + i + "' aria-label='Bad response' title='Bad response' class='" + (m.feedback==="down"?"on":"") + "'>👎</button>" +
-      "<span class='gpt-meta'>Vizluna Chat \u00b7 " + (m.videoUrl ? (m.videoTokens || 30) : m.imageUrl ? 10 : tok) + " tokens</span>" +
       "</div></div>";
   }).join("") + (state.chatBusy && !state.chat.some(function(m){return m.streaming;})
     ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span><span class='dot'></span><span class='dot'></span> Thinking…</div></div>" : "");
@@ -11191,7 +11235,6 @@ function generateChatVideo(gen, last){
     : /landscape|youtube|16:9/.test(text.toLowerCase()) ? "16:9" : "9:16";
   var msgObj={role:"assistant",content:"Creating your video…",streaming:true,imageProgress:2,
     imageStage: needFrame ? "Creating the first frame…" : "Starting your video…",
-    progressNote: totalTokens + " tokens" + (needFrame ? " (10 first frame + 30 video)" : "") + " · refunded if it fails",
     videoTokens: totalTokens};
   state.chat.push(msgObj); renderChat(); renderChatHistory();
   var _t0=Date.now();
@@ -11302,9 +11345,9 @@ function generateChatVideo(gen, last){
     clearInterval(window._chatImgTimer);
     var m=String((e&&e.message)||"");
     msgObj.content = /video_queue_timeout/.test(m)
-      ? "The video queue stayed full for 10 minutes, so this video was not created. No video tokens were used. Please try again later."
+      ? "The video queue stayed full for 10 minutes, so this video was not created. Please try again later."
       : /video_failed/.test(m)
-      ? "The video could not be created." + (/_refunded/.test(m) ? " Your 30 video tokens were returned." : "") + " Please try again, or open the Video tool below."
+      ? "The video could not be created. Please try again, or open the Video tool below."
       : /video_timeout/.test(m)
       ? "The video is taking longer than usual and may still finish. Please check My Media in a few minutes."
       : "The video could not be created. " + friendlyGenError(e,true) + " You can also try the Video tool from the bottom Video tab.";
@@ -13738,11 +13781,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ad",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ae",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ad") return; sessionStorage.setItem("vizlunaSwReload","20270102ad"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ae") return; sessionStorage.setItem("vizlunaSwReload","20270102ae"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -20989,7 +21032,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ad -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ae -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21047,7 +21090,7 @@ body.kb-open .cx-disclaimer{display:none!important}
  if(bar&&comp&&bar.parentNode!==comp)comp.insertBefore(bar,comp.firstChild);})();
 </script>
 
-<!-- vizluna-teal-mist-accents vizluna-build-20270102ad -->
+<!-- vizluna-teal-mist-accents vizluna-build-20270102ae -->
 <style id="vizluna-teal-mist-accents">
 /* Teal Mist small accents only (2027-01-02): Rajesh liked the teal on
    small text like "All tools" / "Shuffle" in the sample. White theme,
@@ -21063,7 +21106,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 #chatComposer #chatSendBtn svg{color:#fff!important}
 </style>
 
-<!-- vizluna-disclaimer-compact vizluna-build-20270102ad -->
+<!-- vizluna-disclaimer-compact vizluna-build-20270102ae -->
 <style id="vizluna-disclaimer-compact">
 /* Disclaimer space (2027-01-02 screenshot): on mobile the line wrapped to
    two rows with 8px top margin, eating ~48px between composer and bottom
@@ -21075,6 +21118,19 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 @media(max-width:380px){
  .cx-disclaimer,.gpt-disclaimer{font-size:10.5px!important}
 }
+</style>
+
+<!-- vizluna-chat-clean-meta vizluna-build-20270102ae -->
+<style id="vizluna-chat-clean-meta">
+/* Chat clean-up (2027-01-02 screenshots): no per-answer token/refund
+   meta (removed in renderChat), and Download/Share/Edit/Resize were
+   oversized pills. Compact them; suggestion chips match. */
+.gpt-img-actions{gap:6px!important;margin-top:8px!important}
+.gpt-img-actions button,.gpt-img-actions a{min-height:34px!important;height:34px!important;
+ padding:0 13px!important;font-size:13px!important;font-weight:600!important}
+.gpt-follow{gap:6px!important;margin:10px 0 2px!important}
+.gpt-follow button{min-height:34px!important;padding:6px 12px!important;font-size:13px!important}
+.gpt-imgprog .bar{margin:12px 0 2px!important}
 </style>
 </body>
 </html>
