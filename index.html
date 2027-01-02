@@ -4132,6 +4132,17 @@ img,video,canvas,iframe{max-width:100%}
  .cx-welcome-boxes{gap:10px!important}
 }
 </style>
+<style id="chatux-style">
+.gpt-stream-cursor{display:inline-block;width:8px;height:18px;margin-left:3px;vertical-align:-3px;border-radius:2px;background:currentColor;animation:cxblink .8s steps(1) infinite}
+@keyframes cxblink{50%{opacity:0}}
+.gpt-follow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.gpt-follow button{border:1px solid var(--line);background:var(--panel-solid,var(--panel));color:var(--ink);border-radius:999px;padding:9px 14px;font-size:13.5px;cursor:pointer;min-height:40px}
+.gpt-follow button:hover{border-color:var(--blue,#2563eb);color:var(--blue,#2563eb)}
+.gpt-actions button.on{color:var(--blue,#2563eb);background:var(--hover)}
+#chatScrollBtn{position:absolute;right:16px;bottom:190px;z-index:30;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel-solid,var(--panel));color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.18);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:18px}
+#chatScrollBtn.show{display:flex}
+@media(max-width:768px){#chatScrollBtn{bottom:215px}}
+</style>
 </head>
 <body>
 <div id="vizlunaLoading" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;color:#0f172a;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
@@ -5202,7 +5213,8 @@ img,video,canvas,iframe{max-width:100%}
                   </div>
                 </div>
               </div>
-              <div class="gpt-composer cx-composer" id="chatComposer">
+              <button type="button" id="chatScrollBtn" aria-label="Scroll to bottom">↓</button>
+<div class="gpt-composer cx-composer" id="chatComposer">
                 <span class="cx-pill-wrap cx-pill-right"><button type="button" class="cx-balance-pill" id="cxBalancePill" title="Balance" aria-label="Balance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/></svg><span id="cxBalanceText">Your balance: &mdash; tokens</span></button></span>
                 <span class="cx-pill-wrap cx-pill-left"><button type="button" class="cx-context-pill" id="cxContextBtn" aria-pressed="false" aria-expanded="false" title="History: how much of the conversation is sent along">Context<svg class="cx-ctx-x hidden" id="cxContextX" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
                 <div class="cx-model-row">
@@ -10304,7 +10316,12 @@ function renderChat(){
         "</div></div>";
     }
     var tok = Math.max(1, Math.ceil(String(m.content || "").length / 4));
-    return "<div class='gpt-msg assistant'><div class='gpt-md'>" + mdToHtml(m.content) + "</div>" +
+    var follow = (i === lastAssistant && !state.chatBusy && m.content) ?
+      "<div class='gpt-follow'>" +
+      ["Explain simply with an example","Short ga cheppu","Give step-by-step"].map(function(q){
+        return "<button type='button' data-follow='" + esc(q) + "'>" + esc(q) + "</button>"; }).join("") + "</div>" : "";
+    return "<div class='gpt-msg assistant'><div class='gpt-md'>" + mdToHtml(m.content) +
+      (m.streaming ? "<span class='gpt-stream-cursor'></span>" : "") + "</div>" + follow +
       "<div class='gpt-actions'>" +
       "<button type='button' data-copy='" + i + "' aria-label='Copy' title='Copy'>" + ICON_COPY + "</button>" +
       "<button type='button' data-adownload='" + i + "' aria-label='Download' title='Download'>" + ICON_DOWNLOAD + "</button>" +
@@ -10312,13 +10329,16 @@ function renderChat(){
       "<button type='button' data-regen='" + i + "' aria-label='Regenerate response' title='Regenerate'" +
         (state.chatBusy ? " disabled" : "") + ">" + ICON_REGEN + "</button>" +
       "<button type='button' data-adel='" + i + "' aria-label='Delete' title='Delete'>" + ICON_TRASH + "</button>" +
+      "<button type='button' data-like='" + i + "' aria-label='Good response' title='Good response' class='" + (m.feedback==="up"?"on":"") + "'>👍</button>" +
+      "<button type='button' data-dislike='" + i + "' aria-label='Bad response' title='Bad response' class='" + (m.feedback==="down"?"on":"") + "'>👎</button>" +
       "<span class='gpt-meta'>Vizluna Chat \u00b7 " + tok + " tokens</span>" +
       "</div></div>";
   }).join("") + (state.chatBusy
     ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span><span class='dot'></span><span class='dot'></span> Thinking…</div></div>" : "");
   updateSendBtn();
   var sc = $("chatScroll");
-  sc.scrollTop = sc.scrollHeight;
+  if(!window._chatUserScrolledUp) sc.scrollTop = sc.scrollHeight;
+  var sb = $("chatScrollBtn"); if(sb) sb.classList.toggle("show", !!window._chatUserScrolledUp);
 }
 function autoGrowChat(){
   var ta = $("chatInput");
@@ -10526,13 +10546,27 @@ function askAssistant(){
   }
   agnesProxy({action: "chat", kind: cxToolIns ? "tool" : "chat", messages: payload}).then(function(data){
     if(gen !== state.chatGen) return;
-    state.chatBusy = false;
-    state.chat.push({role: "assistant", content: (data && data.text) || ""});
-    saveChatToDb(activeChat());
+    var full = (data && data.text) || "";
+    var msgObj = {role: "assistant", content: "", streaming: true};
+    state.chat.push(msgObj);
     fetchProfile().then(function(p){ if(p){state.profile=p;renderHeader();} }).catch(function(){});
-    renderChat(); renderChatHistory();
-    if(window.cxAutoRead) window.cxAutoRead((data && data.text) || "");
-    if(window.innerWidth > 768) $("chatInput").focus();
+    var words = full.split(/(\s+)/), wi = 0;
+    var stepMs = words.length > 400 ? 10 : 34, per = words.length > 400 ? 8 : 2;
+    window._chatStreamTimer = setInterval(function(){
+      if(gen !== state.chatGen){ clearInterval(window._chatStreamTimer); return; }
+      wi = Math.min(words.length, wi + per);
+      msgObj.content = words.slice(0, wi).join("");
+      if(wi >= words.length){
+        clearInterval(window._chatStreamTimer);
+        msgObj.content = full; delete msgObj.streaming;
+        state.chatBusy = false;
+        saveChatToDb(activeChat());
+        renderChat(); renderChatHistory();
+        if(window.cxAutoRead) window.cxAutoRead(full);
+        if(window.innerWidth > 768) $("chatInput").focus();
+      } else renderChat();
+    }, stepMs);
+    renderChat();
   }, function(e){
     if(gen !== state.chatGen) return;
     state.chatBusy = false;
@@ -10567,6 +10601,9 @@ function sendChat(textOverride){
 }
 function stopChat(){
   state.chatGen++; state.chatBusy = false;
+  if(window._chatStreamTimer) clearInterval(window._chatStreamTimer);
+  var last = state.chat[state.chat.length - 1];
+  if(last && last.streaming){ delete last.streaming; if(!last.content) state.chat.pop(); else saveChatToDb(activeChat()); }
   renderChat();
 }
 function regenerateChat(){
@@ -11604,12 +11641,32 @@ document.querySelectorAll("[data-invite]").forEach(function(b){
     }, 60);
   });
 });
+$("chatScroll").addEventListener("scroll", function(){
+  var sc = $("chatScroll");
+  window._chatUserScrolledUp = sc.scrollHeight - sc.scrollTop - sc.clientHeight > 240;
+  var sb = $("chatScrollBtn"); if(sb) sb.classList.toggle("show", !!window._chatUserScrolledUp);
+});
+document.addEventListener("click", function(e){
+  if(e.target && e.target.id === "chatScrollBtn"){
+    window._chatUserScrolledUp = false;
+    var sc = $("chatScroll"); sc.scrollTo({top: sc.scrollHeight, behavior: "smooth"});
+    e.target.classList.remove("show");
+  }
+});
 $("chatSuggest").addEventListener("click", function(e){
   var b = e.target.closest ? e.target.closest("[data-suggest]") : null;
   if(b) sendChat(b.getAttribute("data-suggest"));
 });
 $("chatLog").addEventListener("click", function(e){
   var t = e.target;
+  var fol = t.closest ? t.closest("[data-follow]") : null;
+  if(fol){ if(!state.chatBusy) sendChat(fol.getAttribute("data-follow")); return; }
+  var likeB = t.closest ? t.closest("[data-like],[data-dislike]") : null;
+  if(likeB){
+    var lm = state.chat[Number(likeB.getAttribute("data-like") || likeB.getAttribute("data-dislike"))];
+    if(lm){ lm.feedback = likeB.hasAttribute("data-like") ? "up" : "down"; renderChat(); chatToast("Thanks for feedback"); }
+    return;
+  }
   var codeBtn = t.closest ? t.closest(".codecopy") : null;
   if(codeBtn){
     var code = codeBtn.parentNode.querySelector("code");
