@@ -7119,17 +7119,30 @@ async function processChatQueue(req, admin) {
     }
     const payload = (row.payload && typeof row.payload === "object")
       ? row.payload : {};
+    /* Chat image generation also rides this queue: the browser POST to
+       /functions/v1/* drops with "Failed to fetch" on some networks,
+       while REST works. Only chat_image edits may queue this way. */
+    const qBody = (payload.queue_action === "edit" && payload.body &&
+        payload.body.action === "edit" && payload.body.chat_image === true)
+      ? payload.body
+      : { action: "chat", kind: row.kind === "tool" ? "tool" : "chat",
+          messages: Array.isArray(payload.messages) ? payload.messages : [] };
     let out = null, errCode = "";
+    /* Heartbeat so a long image generation is never reclaimed as
+       stale (which would generate and charge twice). */
+    const heartbeat = setInterval(() => {
+      admin.from("chat_requests")
+        .update({ updated_at: new Date().toISOString() })
+        .eq("id", row.id).eq("status", "processing")
+        .then(() => {}, () => {});
+    }, 60000);
     try {
-      const resp = await handleRequest(req, {
-        uid: row.user_id,
-        body: { action: "chat", kind: row.kind === "tool" ? "tool" : "chat",
-          messages: Array.isArray(payload.messages) ? payload.messages : [] },
-      });
+      const resp = await handleRequest(req, { uid: row.user_id, body: qBody });
       out = await resp.json().catch(() => null);
       if (!resp.ok || !out || out.error)
         errCode = String((out && out.error) || "server_error").slice(0, 80);
     } catch (e) { errCode = "server_error"; }
+    clearInterval(heartbeat);
     await admin.from("chat_requests").update(errCode
       ? { status: "error", error: errCode,
           updated_at: new Date().toISOString() }
@@ -7501,6 +7514,8 @@ function chatQueueId(){
 function chatViaQueue(body){
   var clientId = body.client_id || chatQueueId();
   var started = Date.now(), pollErrs = 0;
+  var isImage = body.action === "edit";
+  var maxWait = isImage ? 300000 : 150000;
   function wait(){
     return new Promise(function(r){ setTimeout(r, 900); }).then(poll);
   }
@@ -7525,11 +7540,11 @@ function chatViaQueue(body){
             return wait();
           }, function(){ return wait(); });
       }
-      if(waited > 150000) throw new Error("request_timeout");
+      if(waited > maxWait) throw new Error("request_timeout");
       return wait();
     }, function(e){
       /* One dropped poll must not fail the chat; the row is safe. */
-      if(++pollErrs > 8 || Date.now() - started > 150000) throw e;
+      if(++pollErrs > 8 || Date.now() - started > maxWait) throw e;
       return wait();
     });
   }
@@ -7537,11 +7552,21 @@ function chatViaQueue(body){
     method: "POST", prefer: "resolution=ignore-duplicates,return=minimal",
     body: {client_id: clientId, user_id: state.user.id,
       kind: body.kind === "tool" ? "tool" : "chat",
-      payload: {messages: body.messages || []}}
+      payload: queuePayload(body)}
   }).then(function(){ return poll(); });
 }
+function queuePayload(body){
+  if(body.action !== "edit") return {messages: body.messages || []};
+  /* Drop the duplicate images_small copy so the queue row stays small;
+     the Edge Function falls back to images. */
+  var qb = {};
+  for(var k in body) if(k !== "images_small") qb[k] = body[k];
+  return {queue_action: "edit", body: qb};
+}
 function agnesProxy(body, retried){
-  if(body && body.action === "chat" && state.user && state.token){
+  if(body && (body.action === "chat" ||
+      (body.action === "edit" && body.chat_image)) &&
+      state.user && state.token){
     if(!body.client_id) body.client_id = chatQueueId();
     var run = function(){
       return chatViaQueue(body).catch(function(e){
@@ -14035,11 +14060,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102be",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102bf",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102be") return; sessionStorage.setItem("vizlunaSwReload","20270102be"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bf") return; sessionStorage.setItem("vizlunaSwReload","20270102bf"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21992,7 +22017,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102be vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102be -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bf vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bf -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}

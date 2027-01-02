@@ -780,17 +780,30 @@ async function processChatQueue(req, admin) {
     }
     const payload = (row.payload && typeof row.payload === "object")
       ? row.payload : {};
+    /* Chat image generation also rides this queue: the browser POST to
+       /functions/v1/* drops with "Failed to fetch" on some networks,
+       while REST works. Only chat_image edits may queue this way. */
+    const qBody = (payload.queue_action === "edit" && payload.body &&
+        payload.body.action === "edit" && payload.body.chat_image === true)
+      ? payload.body
+      : { action: "chat", kind: row.kind === "tool" ? "tool" : "chat",
+          messages: Array.isArray(payload.messages) ? payload.messages : [] };
     let out = null, errCode = "";
+    /* Heartbeat so a long image generation is never reclaimed as
+       stale (which would generate and charge twice). */
+    const heartbeat = setInterval(() => {
+      admin.from("chat_requests")
+        .update({ updated_at: new Date().toISOString() })
+        .eq("id", row.id).eq("status", "processing")
+        .then(() => {}, () => {});
+    }, 60000);
     try {
-      const resp = await handleRequest(req, {
-        uid: row.user_id,
-        body: { action: "chat", kind: row.kind === "tool" ? "tool" : "chat",
-          messages: Array.isArray(payload.messages) ? payload.messages : [] },
-      });
+      const resp = await handleRequest(req, { uid: row.user_id, body: qBody });
       out = await resp.json().catch(() => null);
       if (!resp.ok || !out || out.error)
         errCode = String((out && out.error) || "server_error").slice(0, 80);
     } catch (e) { errCode = "server_error"; }
+    clearInterval(heartbeat);
     await admin.from("chat_requests").update(errCode
       ? { status: "error", error: errCode,
           updated_at: new Date().toISOString() }
