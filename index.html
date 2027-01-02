@@ -4954,11 +4954,11 @@ img,video,canvas,iframe{max-width:100%}
 
         <div class="panel panel-result">
           <div class="panel-head"><span class="step-chip">3</span><h2>Result</h2><span class="head-note">Download</span></div>
-                    <div class="progress" id="progressBox"><div id="progressAnim"></div>
+                    <div class="progress" id="progressBox">
             <div class="prow"><b id="progressLabel">Uploading…</b><span class="pct" id="progressPct">0%</span></div>
             <div class="bar"><i id="progressBar"></i></div>
             <div class="progress-meta"><span id="progressElapsed">0s</span><span>Percent is an estimate</span></div>
-            <ol class="progress-stages" id="progressStages" aria-label="Photo progress"><li class="on">Uploading</li><li>Creating</li><li>Finishing</li></ol>
+            <ol class="progress-stages" id="progressStages" aria-label="Photo progress"><li class="on">Uploading</li><li>Creating</li><li>Finishing</li></ol><div id="progressAnim"></div>
           </div>
           <div class="result-empty" id="resultEmpty">
             <span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg></span>
@@ -5052,11 +5052,11 @@ img,video,canvas,iframe{max-width:100%}
           <button class="btn primary big" id="videoBtn" type="button">Generate video · 30 tokens</button>
           <p class="credit-note" data-credit-note>Uses 30 tokens. If the video fails, your tokens are normally returned once the failure is confirmed.</p>
 
-          <div class="progress" id="vProgressBox"><div id="vProgressAnim"></div>
+          <div class="progress" id="vProgressBox">
             <div class="prow"><b id="vProgressLabel">Uploading…</b><span class="pct" id="vProgressPct">0%</span></div>
             <div class="bar"><i id="vProgressBar"></i></div>
             <div class="progress-meta"><span id="vProgressElapsed">0s</span><span>Percent is an estimate</span></div>
-            <ol class="progress-stages" id="vProgressStages" aria-label="Video progress"><li class="on">Uploading</li><li>Queue</li><li>Creating</li><li>Finishing</li></ol>
+            <ol class="progress-stages" id="vProgressStages" aria-label="Video progress"><li class="on">Uploading</li><li>Queue</li><li>Creating</li><li>Finishing</li></ol><div id="vProgressAnim"></div>
           </div>
           <div class="msg" id="videoMsg"></div>
           <div class="admin-detail hidden" id="vAdminDetail"></div>
@@ -11122,28 +11122,43 @@ function relatedSuggestions(m, prevUser){
   return ["Give a real-life example","What are the key points?","Explain in simple words"];
 }
 
-/* Seasonal loading scenes: month-based season, 10 winter scenes now.
-   Each request gets the next scene (no immediate repeat). */
+/* Winter loading characters (Rajesh approved sample v2, 2027-01-03):
+   cube-size 52px character only, 10 concepts, next different per request,
+   full 360deg 3D rotation + real per-concept motion. */
 function vzSeason(){var m=new Date().getMonth();return (m===11||m<=1)?"winter":(m<=4)?"summer":(m<=8)?"monsoon":"winter";}
-var VZ_KID=function(x,c){return "<g transform='translate("+x+",38)'><circle cx='0' cy='-12' r='5' class='skin'/><path d='M-5 -14a5 5 0 0 1 10 0z' class='"+c+"'/><rect x='-4' y='-8' width='8' height='11' rx='3' class='"+c+"'/><path d='M-3 3l-4 8M3 3l5 7M-4 -5l-6 4M4 -5l6-3' class='line'/></g>";};
+var VZ_KID=function(coat,hat,scarf,x){
+ return "<g transform='translate("+(x||0)+" 0)'>"
+ +"<path class='vz-legL' d='M20 33l-4 10' stroke='#1e3a5f' stroke-width='4' stroke-linecap='round'/>"
+ +"<path class='vz-legR' d='M28 33l4 10' stroke='#1e3a5f' stroke-width='4' stroke-linecap='round'/>"
+ +"<path class='vz-armL' d='M17 23l-7 6' stroke='"+coat+"' stroke-width='4.5' stroke-linecap='round'/>"
+ +"<path class='vz-armR' d='M31 23l7-5' stroke='"+coat+"' stroke-width='4.5' stroke-linecap='round'/>"
+ +"<rect x='17' y='19' width='14' height='15' rx='5' fill='"+coat+"'/>"
+ +"<rect x='16' y='18' width='16' height='4' rx='2' fill='"+scarf+"'/>"
+ +"<circle cx='24' cy='13' r='7' fill='#f2c49b'/>"
+ +"<path d='M16 12a8 8 0 0 1 16 0z' fill='"+hat+"'/><circle cx='24' cy='4' r='3' fill='#fff'/></g>";
+};
+var VZ_WHEEL=function(cx,cy){return "<g class='vz-wheel'><circle cx='"+cx+"' cy='"+cy+"' r='3.2' fill='#1f2937'/><path d='M"+(cx-3)+" "+cy+"h6M"+cx+" "+(cy-3)+"v6' stroke='#e2e8f0' stroke-width='1.2'/></g>";};
 var VZ_SCENES=[
- /*0 kids running in snow*/ "<g class='run'><g class='bob'>"+VZ_KID(38,"red")+"</g><g class='bob2'>"+VZ_KID(62,"blue")+"</g></g><circle cx='24' cy='52' r='3' class='wht'/><circle cx='92' cy='54' r='2.4' class='wht'/>",
- /*1 snowman building*/ "<g class='bob'><circle cx='52' cy='50' r='11' class='wht'/><circle cx='52' cy='34' r='8' class='wht'/><circle cx='52' cy='22' r='5.5' class='wht'/><circle cx='50' cy='21' r='1' class='dark'/><circle cx='54' cy='21' r='1' class='dark'/><path d='M52 23l7 2-7 1z' class='org'/><rect x='46' y='13' width='12' height='3' rx='1.5' class='dark'/><rect x='48.5' y='6' width='7' height='8' rx='1.5' class='dark'/></g>"+VZ_KID(82,"teal"),
- /*2 pine snowfall*/ "<g class='sway'><path d='M30 58L42 26l12 32z' class='pine'/><path d='M34 44L42 20l8 24z' class='pine'/><rect x='40' y='56' width='4' height='7' class='wood'/></g><g class='sway'><path d='M66 58L80 20l14 38z' class='pine'/><path d='M71 42L80 14l9 28z' class='pine'/><rect x='78' y='56' width='4' height='7' class='wood'/></g><circle cx='80' cy='12' r='2.6' class='org'/>",
- /*3 ice skating*/ "<ellipse cx='60' cy='58' rx='44' ry='6' fill='#bae6fd'/><g class='glide'><g class='bob'>"+VZ_KID(60,"blue")+"</g><path d='M52 52h16' class='line'/></g><path d='M22 62q18-4 36 0M62 64q18-4 36 0' stroke='#7dd3fc' stroke-width='2' fill='none'/>",
- /*4 sledding*/ "<path d='M0 62Q42 30 78 48T120 58V72H0z' class='wht'/><g transform='translate(58,42)'><g class='sled'>"+VZ_KID(0,"red")+"<path d='M-14 12h28M-10 12l-3 4M10 12l3 4' class='line'/></g></g>",
- /*5 penguin*/ "<g class='waddle'><ellipse cx='60' cy='42' rx='13' ry='19' class='dark'/><ellipse cx='60' cy='47' rx='8' ry='13' class='wht'/><circle cx='55' cy='32' r='1.8' class='wht'/><circle cx='65' cy='32' r='1.8' class='wht'/><path d='M57 36h6l-3 4z' class='org'/><path d='M48 40q-8 6-4 14M72 40q8 6 4 14' class='dark'/><path d='M50 62h9M62 62h9' stroke='#f59e0b' stroke-width='3' stroke-linecap='round'/></g><circle cx='30' cy='56' r='4' class='wht'/><circle cx='92' cy='58' r='3' class='wht'/>",
- /*6 snowball*/ VZ_KID(28,"teal")+VZ_KID(94,"red")+"<circle cx='38' cy='34' r='4' class='wht arc'/><circle cx='82' cy='34' r='4' class='wht arc2' transform='scale(-1,1) translate(-164,0)'/><circle cx='60' cy='58' r='5' class='wht'/>",
- /*7 winter train*/ "<path d='M0 62h120' stroke='#94a3b8' stroke-width='3'/><g class='train'><rect x='34' y='38' width='34' height='18' rx='3' class='teal'/><rect x='70' y='42' width='22' height='14' rx='3' class='blue'/><rect x='40' y='43' width='8' height='7' class='wht'/><rect x='52' y='43' width='8' height='7' class='wht'/><rect x='76' y='46' width='7' height='6' class='wht'/><rect x='38' y='30' width='6' height='9' class='dark'/><circle cx='44' cy='59' r='4' class='dark'/><circle cx='60' cy='59' r='4' class='dark'/><circle cx='82' cy='59' r='4' class='dark'/><circle cx='41' cy='26' r='4' class='wht smoke'/><circle cx='41' cy='26' r='3' class='wht smoke smoke2'/></g>",
- /*8 cozy cabin*/ "<rect x='38' y='36' width='46' height='26' rx='2' class='wood'/><path d='M32 38L61 18l29 20z' class='wht'/><rect x='72' y='22' width='7' height='12' fill='#78716c'/><circle cx='75' cy='18' r='4' class='wht smoke'/><circle cx='75' cy='18' r='3' class='wht smoke smoke2'/><rect x='46' y='44' width='11' height='10' class='org flick'/><rect x='64' y='44' width='10' height='18' fill='#78350f'/><path d='M20 62L28 40l8 22z' class='pine'/><path d='M88 62l7-18 7 18z' class='pine'/>",
- /*9 snow globe*/ "<g class='shake'><circle cx='60' cy='34' r='25' fill='#e0f2fe' stroke='#0f766e' stroke-width='2'/><path d='M44 52L54 30l10 22z' class='pine'/><circle cx='72' cy='46' r='6' class='wht'/><circle cx='72' cy='37' r='4' class='wht'/><circle cx='50' cy='24' r='1.8' class='wht flake'/><circle cx='64' cy='20' r='1.6' class='wht flake f2'/><circle cx='76' cy='28' r='1.8' class='wht flake f3'/><path d='M42 60h36l-4 8H46z' class='teal'/></g>"
+ /*0 kids playing*/ "<circle class='vz-arcball' cx='38' cy='12' r='5' fill='#fff' stroke='#bae6fd'/><g class='vz-bob'>"+VZ_KID("#dc2626","#2563eb","#f59e0b",-11)+"</g><g class='vz-bob2'>"+VZ_KID("#0f766e","#dc2626","#ffffff",11)+"</g>",
+ /*1 train engine+bogies+track*/ "<path d='M1 44h46M4 40v8M13 40v8M22 40v8M31 40v8M40 40v8' stroke='#64748b' stroke-width='2.4' stroke-linecap='round'/><g class='vz-trainmove'><rect x='-2' y='24' width='17' height='15' rx='3' fill='#0f766e'/><rect x='2' y='17' width='9' height='9' rx='2' fill='#134e4a'/><rect x='4' y='19' width='5' height='5' fill='#bae6fd'/><rect x='-4' y='20' width='4' height='8' fill='#1f2937'/><circle class='vz-smoke' cx='-2' cy='15' r='3' fill='#e2e8f0'/><circle class='vz-smoke vz-smoke2' cx='-2' cy='15' r='2.4' fill='#e2e8f0'/><rect x='17' y='27' width='14' height='12' rx='3' fill='#2563eb'/><rect x='20' y='30' width='4' height='4' fill='#bae6fd'/><rect x='26' y='30' width='4' height='4' fill='#bae6fd'/><rect x='33' y='27' width='14' height='12' rx='3' fill='#dc2626'/><rect x='36' y='30' width='4' height='4' fill='#bae6fd'/><rect x='42' y='30' width='4' height='4' fill='#bae6fd'/>"+VZ_WHEEL(3,41)+VZ_WHEEL(11,41)+VZ_WHEEL(21,41)+VZ_WHEEL(28,41)+VZ_WHEEL(37,41)+VZ_WHEEL(44,41)+"</g>",
+ /*2 penguin waddle*/ "<g class='vz-waddle'><ellipse cx='24' cy='25' rx='13' ry='17' fill='#1f2937'/><ellipse cx='24' cy='29' rx='8' ry='12' fill='#fff'/><circle cx='19' cy='16' r='2' fill='#fff'/><circle cx='29' cy='16' r='2' fill='#fff'/><path d='M21 20h6l-3 4z' fill='#f59e0b'/><path class='vz-armL' d='M11 26l-6 5' stroke='#1f2937' stroke-width='5' stroke-linecap='round'/><path class='vz-armR' d='M37 26l6 5' stroke='#1f2937' stroke-width='5' stroke-linecap='round'/><path d='M15 10a10 6 0 0 1 18 0z' fill='#dc2626'/></g><path d='M15 44h7M27 44h7' stroke='#f59e0b' stroke-width='3.5' stroke-linecap='round'/>",
+ /*3 snowman*/ "<g class='vz-bob'><circle cx='24' cy='35' r='11' fill='#fff' stroke='#bae6fd'/><circle cx='24' cy='18' r='8' fill='#fff' stroke='#bae6fd'/><circle cx='21' cy='16' r='1.4' fill='#111827'/><circle cx='27' cy='16' r='1.4' fill='#111827'/><path d='M24 18l7 2-7 2z' fill='#f97316'/><rect x='16' y='4' width='16' height='4' rx='2' fill='#111827'/><rect x='19' y='0' width='10' height='7' fill='#111827'/><rect x='17' y='24' width='14' height='4' rx='2' fill='#dc2626'/><path class='vz-armL' d='M14 30l-8-6' stroke='#92400e' stroke-width='3' stroke-linecap='round'/><path class='vz-armR' d='M34 30l8-7' stroke='#92400e' stroke-width='3' stroke-linecap='round'/></g>",
+ /*4 sled slide*/ "<g class='vz-sledmove'><g class='vz-bob'>"+VZ_KID("#2563eb","#f59e0b","#dc2626",-2)+"</g><path d='M6 43h36l-5 4H12z' fill='#dc2626'/><path d='M10 47h30' stroke='#92400e' stroke-width='3' stroke-linecap='round'/></g>",
+ /*5 skating spin*/ "<g class='vz-skate'><g class='vz-bob'>"+VZ_KID("#7c3aed","#ffffff","#f59e0b",0)+"</g></g><path d='M6 46h36' stroke='#7dd3fc' stroke-width='3' stroke-linecap='round'/><path d='M13 43h9M27 43h9' stroke='#94a3b8' stroke-width='2.5' stroke-linecap='round'/>",
+ /*6 deer gallop*/ "<g class='vz-gallop'><ellipse cx='24' cy='29' rx='14' ry='9' fill='#b45309'/><circle cx='37' cy='17' r='7' fill='#d97706'/><circle cx='39' cy='16' r='1.5' fill='#111827'/><circle cx='43' cy='20' r='2' fill='#dc2626'/><path d='M34 11l-4-8M37 10l2-9M30 5l-5-2M39 4l5-3' stroke='#92400e' stroke-width='2.5' stroke-linecap='round'/><path class='vz-legL' d='M15 36l-4 9' stroke='#92400e' stroke-width='3.5' stroke-linecap='round'/><path class='vz-legR' d='M23 37v9' stroke='#92400e' stroke-width='3.5' stroke-linecap='round'/><path class='vz-legR' d='M32 36l5 9' stroke='#92400e' stroke-width='3.5' stroke-linecap='round'/><rect x='28' y='22' width='9' height='4' rx='2' fill='#dc2626' transform='rotate(24 32 24)'/></g>",
+ /*7 cabin smoke+flicker*/ "<rect x='11' y='22' width='26' height='20' rx='2' fill='#92400e'/><path d='M7 23L24 9l17 14z' fill='#fff' stroke='#bae6fd'/><rect x='20' y='30' width='8' height='12' fill='#451a03'/><rect class='vz-flick' x='14' y='27' width='6' height='6' fill='#fde68a'/><rect class='vz-flick' x='29' y='27' width='6' height='6' fill='#fde68a'/><rect x='31' y='10' width='5' height='9' fill='#78716c'/><circle class='vz-smoke' cx='34' cy='7' r='3' fill='#e2e8f0'/><circle class='vz-smoke vz-smoke2' cx='34' cy='7' r='2.4' fill='#e2e8f0'/>",
+ /*8 snowball throw*/ "<g class='vz-bob'>"+VZ_KID("#f59e0b","#0f766e","#2563eb",-7)+"</g><circle class='vz-throw' cx='30' cy='16' r='5' fill='#fff' stroke='#bae6fd'/><circle cx='40' cy='38' r='8' fill='#fff' stroke='#bae6fd'/>",
+ /*9 snow angel arms sweep*/ "<ellipse cx='24' cy='40' rx='18' ry='7' fill='#e0f2fe'/><path class='vz-angelL' d='M9 35a13 9 0 0 1 13-7' fill='none' stroke='#bae6fd' stroke-width='4' stroke-linecap='round'/><path class='vz-angelR' d='M39 35a13 9 0 0 0-13-7' fill='none' stroke='#bae6fd' stroke-width='4' stroke-linecap='round'/><g class='vz-bob'>"+VZ_KID("#ec4899","#ffffff","#7dd3fc",0)+"</g>"
 ];
 window._vzAnimIdx = (typeof window._vzAnimIdx==="number") ? window._vzAnimIdx : Math.floor(Math.random()*VZ_SCENES.length);
 function vzNextAnim(){ window._vzAnimIdx=(window._vzAnimIdx+1)%VZ_SCENES.length; return window._vzAnimIdx; }
 function vzAnimHtml(idx){
   var i=((idx%VZ_SCENES.length)+VZ_SCENES.length)%VZ_SCENES.length;
-  var flakes="<circle cx='18' cy='8' r='2' class='flake'/><circle cx='48' cy='4' r='1.7' class='flake f2'/><circle cx='82' cy='9' r='2' class='flake f3'/><circle cx='104' cy='5' r='1.6' class='flake f4'/>";
-  return "<span class='vz-anim' data-vz-anim='"+i+"' data-vz-season='"+vzSeason()+"' aria-hidden='true'><svg viewBox='0 0 120 72' role='img'><rect width='120' height='72' rx='10' class='sky'/><ellipse cx='60' cy='70' rx='68' ry='14' class='gnd'/>"+VZ_SCENES[i]+flakes+"</svg></span>";
+  return "<span class='vz-anim' data-vz-anim='"+i+"' data-vz-season='"+vzSeason()+"' aria-hidden='true'><span class='vz-rig'><span class='vz-ground'></span>"
+    +"<svg class='vz-layer vz-back' viewBox='0 0 48 48'><ellipse cx='24' cy='43' rx='15' ry='4' fill='#bae6fd' opacity='.7'/></svg>"
+    +"<svg class='vz-layer vz-mid' viewBox='0 0 48 48'>"+VZ_SCENES[i]+"</svg>"
+    +"<svg class='vz-layer vz-front' viewBox='0 0 48 48'><circle cx='8' cy='8' r='2' fill='#bae6fd'/><circle cx='41' cy='18' r='1.7' fill='#e0f2fe'/><circle cx='36' cy='42' r='2' fill='#bae6fd'/></svg>"
+    +"<span class='vz-flake vz-f1'></span><span class='vz-flake vz-f2'></span><span class='vz-flake vz-f3'></span></span></span>";
 }
 
 function renderChat(){
@@ -11188,7 +11203,7 @@ function renderChat(){
       "<button type='button' data-imgshare='" + i + "'>Share</button>" +
       "<button type='button' data-imgedit='" + i + "'>Edit</button>" +
       "<button type='button' data-imgresize='" + i + "'>Resize</button></div></div>" :
-      (m.imageProgress != null && m.streaming ? "<div class='gpt-imgprog' data-imgprog='" + i + "' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(m.imageProgress) + "'>" + vzAnimHtml(m.anim==null?(m.anim=vzNextAnim()):m.anim) + "<span class='pct'>" + Math.round(m.imageProgress) + "%</span> <span class='stage'>" + esc(m.imageStage || "Creating your image…") + "</span><div class='bar'><i style='width:" + Math.round(m.imageProgress) + "%'></i></div></div>" : ""));
+      (m.imageProgress != null && m.streaming ? "<div class='gpt-imgprog' data-imgprog='" + i + "' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(m.imageProgress) + "'><span class='pct'>" + Math.round(m.imageProgress) + "%</span> <span class='stage'>" + esc(m.imageStage || "Creating your image…") + "</span><div class='bar'><i style='width:" + Math.round(m.imageProgress) + "%'></i></div></div>" + vzAnimHtml(m.anim==null?(m.anim=vzNextAnim()):m.anim) : ""));
     var stopped = m.stopped ? "<div class='gpt-stopped'><span>Stopped</span><button type='button' data-resume='" + i + "'>Resume</button><button type='button' data-retry='" + i + "'>Retry</button></div>"
       : m.error ? "<div class='gpt-stopped'><button type='button' data-retry='" + i + "'>Retry</button></div>" : "";
     return "<div class='gpt-msg assistant'><div class='gpt-md'>" + chatAnswerHtml(m, prevUser) + "</div>" + genImg + "<div class='gpt-md'>" +
@@ -14146,11 +14161,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102bn",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270103a",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bn") return; sessionStorage.setItem("vizlunaSwReload","20270102bn"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270103a") return; sessionStorage.setItem("vizlunaSwReload","20270103a"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21546,51 +21561,54 @@ html[data-theme="dark"] .vz-cube i:nth-child(5){background:rgba(45,212,191,.50)}
 html[data-theme="dark"] .vz-cube i{border-color:#2dd4bf;background:rgba(45,212,191,.16)}
 @keyframes vzcube{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.vz-cube{animation:none!important;transform:rotateX(-22deg) rotateY(35deg)}}
-/* Seasonal loading animations (Rajesh 2027-01-02): 10 winter scenes,
-   one different per request. Inline SVG/CSS only, no glow. */
-.vz-anim{display:block;width:100%;max-width:560px;margin:8px 0 4px}
-.vz-anim svg{width:100%;height:auto;display:block}
-.gpt-typing{flex-wrap:wrap}.gpt-typing .vz-anim{width:100%;max-width:560px;margin:0;flex:1 1 100%}
-.gpt-imgprog .vz-anim{width:100%;max-width:none}
-.progress .vz-anim{width:100%;max-width:none}
-.vz-anim .sky{fill:#e0f2fe}.vz-anim .gnd{fill:#f8fafc}
-html[data-theme="dark"] .vz-anim .sky{fill:#12303f}
-html[data-theme="dark"] .vz-anim .gnd{fill:#1e3a4a}
-.vz-anim .teal{fill:#0f766e}.vz-anim .blue{fill:#2563eb}.vz-anim .red{fill:#dc2626}
-.vz-anim .org{fill:#f59e0b}.vz-anim .wht{fill:#fff}.vz-anim .dark{fill:#1f2937}
-.vz-anim .skin{fill:#f2c49b}.vz-anim .pine{fill:#15803d}.vz-anim .wood{fill:#92400e}
-.vz-anim .line{stroke:#0f766e;stroke-width:2.4;stroke-linecap:round;fill:none}
-.vz-anim .flake{fill:#fff;opacity:.95;animation:vzfall 2.2s linear infinite}
-.vz-anim .f2{animation-delay:.7s}.vz-anim .f3{animation-delay:1.3s}.vz-anim .f4{animation-delay:1.7s}
-@keyframes vzfall{0%{transform:translateY(-6px)}100%{transform:translateY(46px)}}
-.vz-anim .bob{animation:vzbob .55s ease-in-out infinite alternate}
-.vz-anim .bob2{animation:vzbob .55s .28s ease-in-out infinite alternate}
-@keyframes vzbob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-.vz-anim .run{animation:vzrun 2.6s ease-in-out infinite}
-@keyframes vzrun{0%,100%{transform:translateX(-14px)}50%{transform:translateX(20px)}}
-.vz-anim .sway{transform-origin:bottom center;transform-box:fill-box;animation:vzsway 2.4s ease-in-out infinite alternate}
-@keyframes vzsway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-.vz-anim .glide{animation:vzglide 2.8s ease-in-out infinite}
-@keyframes vzglide{0%,100%{transform:translateX(-26px)}50%{transform:translateX(26px)}}
-.vz-anim .sled{animation:vzsled 2.4s ease-in infinite}
-@keyframes vzsled{0%{transform:translate(-34px,-16px) rotate(14deg);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translate(36px,8px) rotate(4deg);opacity:0}}
-.vz-anim .waddle{transform-origin:bottom center;transform-box:fill-box;animation:vzwad .7s ease-in-out infinite alternate}
-@keyframes vzwad{from{transform:rotate(-7deg) translateX(-3px)}to{transform:rotate(7deg) translateX(3px)}}
-.vz-anim .arc{animation:vzarc 1.6s ease-in-out infinite}
-.vz-anim .arc2{animation:vzarc 1.6s .8s ease-in-out infinite}
-@keyframes vzarc{0%{transform:translate(0,0);opacity:0}25%{opacity:1}50%{transform:translate(26px,-22px)}100%{transform:translate(52px,2px);opacity:0}}
-.vz-anim .train{animation:vztrain 3.4s linear infinite}
-@keyframes vztrain{0%{transform:translateX(-58px)}100%{transform:translateX(62px)}}
-.vz-anim .smoke{animation:vzsmoke 1.8s ease-out infinite;opacity:.7}
-.vz-anim .smoke2{animation-delay:.9s}
-@keyframes vzsmoke{0%{transform:translateY(0) scale(.7);opacity:.8}100%{transform:translateY(-18px) scale(1.3);opacity:0}}
-.vz-anim .flick{animation:vzflick .5s ease-in-out infinite alternate}
-@keyframes vzflick{from{opacity:.65}to{opacity:1}}
-.vz-anim .shake{transform-origin:bottom center;transform-box:fill-box;animation:vzshake 2.2s ease-in-out infinite}
-@keyframes vzshake{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
-.vz-anim .spin{transform-origin:center;transform-box:fill-box;animation:vzspin 3s linear infinite}
-@keyframes vzspin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.vz-anim *{animation:none!important}}
+/* Winter loading characters sample v2 live (Rajesh 2027-01-03): cube-size
+   52px character only in cube space, 360deg 3D rotation, real motion. */
+.vz-anim{display:inline-block;width:52px;height:52px;margin:6px 0 2px 4px;perspective:190px;vertical-align:middle;flex:0 0 auto}
+.gpt-typing{flex-wrap:nowrap}.gpt-typing .vz-anim{margin:0}
+.gpt-imgprog{margin-bottom:2px}
+.progress .vz-anim{margin:2px 0 6px 2px}
+.vz-rig{position:relative;display:block;width:52px;height:52px;transform-style:preserve-3d;animation:vz360 4s linear infinite}
+@keyframes vz360{from{transform:rotateX(-12deg) rotateY(0)}to{transform:rotateX(-12deg) rotateY(360deg)}}
+.vz-layer{position:absolute;inset:2px;width:48px;height:48px;transform-style:preserve-3d;overflow:visible}
+.vz-back{transform:translateZ(-13px) scale(.92);opacity:.55}
+.vz-mid{transform:translateZ(0)}
+.vz-front{transform:translateZ(14px)}
+.vz-ground{position:absolute;left:7px;right:7px;bottom:1px;height:14px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(15,118,110,.34),rgba(15,118,110,0) 68%);transform:rotateX(72deg) translateZ(-6px)}
+html[data-theme="dark"] .vz-ground{background:radial-gradient(ellipse at center,rgba(45,212,191,.40),rgba(45,212,191,0) 68%)}
+.vz-flake{position:absolute;width:4px;height:4px;border-radius:50%;background:#7dd3fc;animation:vzfall 1.9s linear infinite}
+.vz-f1{left:5px;top:-2px}.vz-f2{left:24px;top:-5px;animation-delay:.6s}.vz-f3{right:5px;top:-3px;animation-delay:1.15s}
+@keyframes vzfall{to{transform:translateY(50px) translateX(4px);opacity:0}}
+.vz-anim .vz-bob{animation:vzbob .45s ease-in-out infinite alternate}
+.vz-anim .vz-bob2{animation:vzbob .45s .22s ease-in-out infinite alternate}
+@keyframes vzbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.vz-anim .vz-legL,.vz-anim .vz-armR{transform-origin:top center;transform-box:fill-box;animation:vzswing .38s ease-in-out infinite alternate}
+.vz-anim .vz-legR,.vz-anim .vz-armL{transform-origin:top center;transform-box:fill-box;animation:vzswing .38s ease-in-out infinite alternate-reverse}
+@keyframes vzswing{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.vz-anim .vz-trainmove{animation:vztrainmove 2.6s linear infinite}
+@keyframes vztrainmove{0%{transform:translateX(-34px)}100%{transform:translateX(34px)}}
+.vz-anim .vz-wheel{transform-origin:center;transform-box:fill-box;animation:vzwheel .55s linear infinite}
+@keyframes vzwheel{to{transform:rotate(360deg)}}
+.vz-anim .vz-smoke{animation:vzsmoke 1.5s ease-out infinite;opacity:.75}
+.vz-anim .vz-smoke2{animation-delay:.75s}
+@keyframes vzsmoke{0%{transform:translateY(0) scale(.7);opacity:.85}100%{transform:translateY(-13px) scale(1.35);opacity:0}}
+.vz-anim .vz-waddle{transform-origin:bottom center;transform-box:fill-box;animation:vzwad .5s ease-in-out infinite alternate}
+@keyframes vzwad{from{transform:rotate(-8deg) translateX(-2px)}to{transform:rotate(8deg) translateX(2px)}}
+.vz-anim .vz-sledmove{animation:vzsledmove 2.2s ease-in infinite}
+@keyframes vzsledmove{0%{transform:translate(-16px,-7px) rotate(10deg);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translate(17px,3px) rotate(3deg);opacity:0}}
+.vz-anim .vz-skate{transform-origin:center;transform-box:fill-box;animation:vzskate 2.4s ease-in-out infinite}
+@keyframes vzskate{0%{transform:translateX(-9px) rotateY(0)}50%{transform:translateX(9px) rotateY(180deg)}100%{transform:translateX(-9px) rotateY(360deg)}}
+.vz-anim .vz-gallop{animation:vzgallop .5s ease-in-out infinite alternate}
+@keyframes vzgallop{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
+.vz-anim .vz-flick{animation:vzflick .5s ease-in-out infinite alternate}
+@keyframes vzflick{from{opacity:.55}to{opacity:1}}
+.vz-anim .vz-throw{animation:vzthrow 1.5s ease-in-out infinite}
+@keyframes vzthrow{0%{transform:translate(0,0);opacity:0}20%{opacity:1}55%{transform:translate(11px,-10px);opacity:1}100%{transform:translate(17px,9px);opacity:0}}
+.vz-anim .vz-arcball{animation:vzarcball 1.4s ease-in-out infinite alternate}
+@keyframes vzarcball{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.vz-anim .vz-angelL{transform-origin:right center;transform-box:fill-box;animation:vzangel .7s ease-in-out infinite alternate}
+.vz-anim .vz-angelR{transform-origin:left center;transform-box:fill-box;animation:vzangel .7s ease-in-out infinite alternate-reverse}
+@keyframes vzangel{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@media(prefers-reduced-motion:reduce){.vz-anim *{animation:none!important}.vz-rig{transform:rotateX(-12deg) rotateY(30deg)}}
 
 </style>
 <pre class="sql hidden" id="pushSqlView">-- Vizluna push notifications (free Web Push). Run once in the
@@ -22150,7 +22168,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bn vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bn -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270103a vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270103a -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
