@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102at",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102au",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102at") return; sessionStorage.setItem("vizlunaSwReload","20270102at"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102au") return; sessionStorage.setItem("vizlunaSwReload","20270102au"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21722,7 +21722,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102at vizluna-fcm-web -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102au vizluna-fcm-web vizluna-push-fetch-fix -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -21786,7 +21786,8 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   "PushManager" in window && "Notification" in window;}
  function uid(){try{return (state.user&&state.user.id)||
   (state.profile&&state.profile.id)||"";}catch(e){return "";}}
- function msg(text,kind){var el=$("pushMsg");
+ var quietMsg=false;
+ function msg(text,kind){if(quietMsg&&(kind==="ok"||kind==="err"))return;var el=$("pushMsg");
   if(el){el.textContent=text;el.className="msg "+(kind||"");
    }
   /* Enable result must be visible outside Admin too: before this the
@@ -21889,7 +21890,12 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    try{localStorage.removeItem("vizlunaPushOff");}catch(e){}
    msg("Notifications on for this device (Firebase).","ok");return true;});
  }
- function enableDevice(){
+ function enableDevice(quiet){
+  if(quiet)quietMsg=true;
+  var done=function(v){quietMsg=false;return v;};
+  return enableDeviceInner().then(done,done);
+ }
+ function enableDeviceInner(){
   if(!supported()){msg(/Android/i.test(navigator.userAgent)
    ? "Notifications do not work inside the APK WebView. Open Vizluna in Chrome and tap Allow there (or Chrome menu -> Install app). Then Send now will reach this phone."
    : "This browser does not support push notifications. On iPhone, install Vizluna to the Home Screen first (iOS 16.4+).","err");return Promise.resolve(false);}
@@ -21897,7 +21903,16 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   return Notification.requestPermission().then(function(perm){
    refreshPill();
    if(perm!=="granted"){msg("Notifications are blocked. Allow them in browser site settings, then try again.","err");return false;}
-   if(fcmReady())return enableFcm();
+   if(fcmReady())return enableFcm().catch(function(){return enableWebPush();});
+   return enableWebPush();
+  }).catch(function(e){
+   msg(String(e&&e.message||e).indexOf("push_config")!==-1||
+       String(e&&e.message||e).indexOf("push_subscriptions")!==-1
+     ? "Push setup is not finished yet: Admin must run the Push SQL first."
+     : (e&&e.message||"Could not enable notifications."),"err");
+   return false;});
+ }
+ function enableWebPush(){
    return vapidPublic().then(function(pub){
     if(!pub)throw new Error("Push setup is not finished yet: Admin must generate keys and run the Push SQL first.");
     var kerr=vapidKeyError(pub);if(kerr)throw new Error(kerr);
@@ -21924,12 +21939,6 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     .then(function(){refreshPill();
      try{localStorage.removeItem("vizlunaPushOff");}catch(e){}
      msg("Notifications on for this device.","ok");return true;});
-  }).catch(function(e){
-   msg(String(e&&e.message||e).indexOf("push_config")!==-1||
-       String(e&&e.message||e).indexOf("push_subscriptions")!==-1
-     ? "Push setup is not finished yet: Admin must run the Push SQL first."
-     : (e&&e.message||"Could not enable notifications."),"err");
-   return false;});
  }
  function disableDevice(){
   if(!supported())return Promise.resolve(false);
@@ -21961,19 +21970,18 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  var syncedFor="",syncAt=0;
  function syncSubscription(){
   if(!supported()||Notification.permission!=="granted"||!uid())return;
-  if(syncedFor===uid()&&Date.now()-syncAt<60000)return;
+  if(syncedFor===uid()&&Date.now()-syncAt<600000)return;
   syncedFor=uid();syncAt=Date.now();
   var off=false;try{off=!!localStorage.getItem("vizlunaPushOff");}catch(e){}
   if(off)return;
+  if(fcmReady()){enableDevice(true);return;}
   navigator.serviceWorker.ready.then(function(reg){
    return reg.pushManager.getSubscription();
   }).then(function(sub){
-   /* Permission granted but no subscription (Allow tapped, then save
-      failed / browser dropped it): subscribe again, do not just wait. */
-   if(!sub)return enableDevice();
+   if(!sub)return enableDevice(true);
    return vapidPublic().then(function(pub){
     if(pub&&vapidKeyError(pub))return null;
-    if(pub&&!keyMatches(sub,pub))return enableDevice();
+    if(pub&&!keyMatches(sub,pub))return enableDevice(true);
     return saveSubscription(sub);});
   }).catch(function(){syncedFor="";});
  }
@@ -22015,7 +22023,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
       the user turned notifications off from More on this device. */
    autoShown=true;
    var off=false;try{off=!!localStorage.getItem("vizlunaPushOff");}catch(e){}
-   if(!off)enableDevice().then(function(ok){if(!ok)autoShown=false;});
+   if(!off)enableDevice(true).then(function(ok){if(!ok)autoShown=false;});
    return;}
   if(Notification.permission!=="default")return;
   var snooze=0;
@@ -22123,6 +22131,13 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  function edgeCall(payload){
   var body=(typeof payload==="string")?{action:"send_now",id:payload}
    :Object.assign({action:"send_now"},payload||{});
+  return edgeCallOnce(body).catch(function(e){
+   if(e&&e.code==="network"){
+    return new Promise(function(r){setTimeout(r,2000);})
+     .then(function(){return edgeCallOnce(body);});}
+   throw e;});
+ }
+ function edgeCallOnce(body){
   var ctl=("AbortController" in window)?new AbortController():null;
   var timer=ctl?setTimeout(function(){ctl.abort();},20000):null;
   return fetch(edgeUrl(),{
@@ -22141,6 +22156,9 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
      err.code=d.error||("http_"+r.status);throw err;}
     return d;});}).catch(function(e){
     if(timer)clearTimeout(timer);
+    if(e&&/Failed to fetch|NetworkError|Load failed/i.test(e.message||"")){
+     var n=new Error("Could not reach the push server. Check your internet and tap Send now again.");
+     n.code="network";throw n;}
     if(e&&e.name==="AbortError"){
      var t=new Error("Send timed out. Check the list below before retrying.");
      t.code="timeout";throw t;}
@@ -22200,7 +22218,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
   }).catch(function(){});
   var fel=$("pushFcmStatus");
   if(fel){fel.textContent=fcmReady()
-   ?" Firebase: config ready (service account secret still needed to send)."
+   ?" Firebase: ready."
    :" Firebase: web config pending - Web Push is active meanwhile.";
    fel.style.fontWeight="700";}
   vapidPublic().then(function(pub){
@@ -22246,7 +22264,9 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
       turned off / endpoint rotated, Send now would hit 0 devices
       even though permission shows On. */
    var ensure=(supported()&&Notification.permission==="granted"&&uid())
-    ?enableDevice():Promise.resolve(true);
+    ?Promise.race([enableDevice(true).catch(function(){return false;}),
+      new Promise(function(r){setTimeout(function(){r(false);},4000);})])
+    :Promise.resolve(true);
    ensure.then(function(){
    edgeCall({title:title.slice(0,80),body:body.slice(0,180),
     target_view:view,target_tool:tool}).then(function(d){

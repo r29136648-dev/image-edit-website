@@ -1,4 +1,4 @@
-const CACHE='vizluna-v20270102aq';
+const CACHE='vizluna-v20270102au';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./manifest.json','./icon-192.png','./icon-512.png'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -12,7 +12,12 @@ self.addEventListener('fetch',e=>{
 
 self.addEventListener('push',e=>{
   let d={title:'Vizluna',body:'Tap to open Vizluna',url:'./?view=chat'};
-  try{ if(e.data) d=Object.assign(d,e.data.json()); }
+  try{ if(e.data){const j=e.data.json();
+    /* FCM web payload is nested {notification,data}; Web Push is flat. */
+    const n=j.notification||{},dd=j.data||{};
+    d=Object.assign(d,j,{title:n.title||j.title||d.title,
+      body:n.body||j.body||d.body,url:dd.url||j.url||d.url,
+      tag:dd.tag||j.tag||d.tag});} }
   catch(err){ try{ d.body=e.data.text()||d.body; }catch(_){} }
   e.waitUntil(self.registration.showNotification(d.title||'Vizluna',{
     body:d.body||'',icon:'./icon-192.png',badge:'./icon-192.png',
