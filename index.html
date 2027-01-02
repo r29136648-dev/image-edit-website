@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102av",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102aw",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102av") return; sessionStorage.setItem("vizlunaSwReload","20270102av"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102aw") return; sessionStorage.setItem("vizlunaSwReload","20270102aw"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21396,21 +21396,18 @@ select cron.schedule(
   $cron$);
 </pre>
 <script type="text/plain" id="pushEdgeText">
-// push-send - Supabase Edge Function (Vizluna free Web Push)
-// Deploy: Edge Functions -> Deploy a new function -> Via Editor,
-// name "push-send", Verify JWT OFF (auth is checked inside).
-// Secrets (Edge Functions -> push-send -> Secrets):
-//   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT,
-//   PUSH_CRON_SECRET
-// Generate all four in Vizluna Admin -> Notifications. The private
-// key lives only here, never in the browser or database.
-import { createClient } from "jsr:@supabase/supabase-js@2";
-
+// push-send - Supabase Edge Function (Vizluna push, 2s fast path)
+// Deploy: Edge Functions -> push-send -> Code, Verify JWT OFF.
+// Secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT,
+// PUSH_CRON_SECRET, FIREBASE_SERVICE_ACCOUNT_JSON.
+// No supabase-js import on purpose: that jsr import made cold
+// starts take seconds. Plain REST fetch keeps the isolate light.
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-cron-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
 };
 function json(body, status) {
   return new Response(JSON.stringify(body), {
@@ -21418,6 +21415,28 @@ function json(body, status) {
     headers: { ...cors, "Content-Type": "application/json",
       "Cache-Control": "no-store" },
   });
+}
+const SB = (Deno.env.get("SUPABASE_URL") || "").replace(/\/+$/, "");
+const SVC = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+async function rest(path, opts) {
+  opts = opts || {};
+  const r = await fetch(SB + path, {
+    method: opts.method || "GET",
+    headers: { apikey: SVC, Authorization: "Bearer " + SVC,
+      "Content-Type": "application/json",
+      ...(opts.prefer ? { Prefer: opts.prefer } : {}) },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const d = await r.json().catch(() => null);
+  return { ok: r.ok, status: r.status, data: d };
+}
+function waitUntil(p) {
+  try {
+    if (typeof EdgeRuntime !== "undefined" && EdgeRuntime.waitUntil) {
+      EdgeRuntime.waitUntil(p); return;
+    }
+  } catch (_) { /* fall through */ }
+  p.catch(() => {});
 }
 
 // PUSH_CRYPTO_START
@@ -21502,7 +21521,7 @@ async function sendOne(sub, payloadText, vapid) {
   const auth = await vapidHeader(sub.endpoint,
     vapid.publicKey, vapid.privateKey, vapid.subject);
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 8000);
+  const timer = setTimeout(() => ctl.abort(), 6000);
   let r;
   try {
     r = await fetch(sub.endpoint, { signal: ctl.signal,
@@ -21511,7 +21530,7 @@ async function sendOne(sub, payloadText, vapid) {
       "Authorization": auth,
       "Content-Encoding": "aes128gcm",
       "Content-Type": "application/octet-stream",
-      "TTL": "86400",
+      "TTL": "3600",
       "Urgency": "high",
     },
       body,
@@ -21521,59 +21540,79 @@ async function sendOne(sub, payloadText, vapid) {
 }
 // PUSH_CRYPTO_END
 
-// Firebase Cloud Messaging (HTTP v1). Service account JSON goes in
-// the FIREBASE_SERVICE_ACCOUNT_JSON Edge secret (pending setup);
-// without it FCM rows fail honestly and Web Push rows still send.
-let fcmTokenCache = { token: "", exp: 0 };
-async function fcmAccessToken() {
-  if (fcmTokenCache.token && Date.now() < fcmTokenCache.exp) {
-    return fcmTokenCache.token;
-  }
+// Firebase Cloud Messaging (HTTP v1), service account in the
+// FIREBASE_SERVICE_ACCOUNT_JSON secret. Parsed once per isolate;
+// OAuth token cached ~1h and primed by the ping warm-up.
+let saCache = null;
+function serviceAccount() {
+  if (saCache) return saCache;
   const raw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "";
-  if (!raw) throw new Error("fcm_not_configured");
-  const sa = JSON.parse(raw);
-  const now = Math.floor(Date.now() / 1000);
-  const head = bytesToB64u(utf8(JSON.stringify({ alg: "RS256", typ: "JWT" })));
-  const claims = bytesToB64u(utf8(JSON.stringify({
-    iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging",
-    aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 })));
-  const pem = String(sa.private_key || "").replace(/-----[^-]+-----/g, "").replace(/\s/g, "");
-  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey("pkcs8", der,
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key,
-    utf8(head + "." + claims));
-  const jwt = head + "." + claims + "." + bytesToB64u(sig);
-  const r = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=" + jwt });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.access_token) throw new Error("fcm_auth_" + r.status);
-  fcmTokenCache = { token: d.access_token,
-    exp: Date.now() + ((d.expires_in || 3600) - 120) * 1000 };
-  return d.access_token;
+  if (!raw) return null;
+  try { saCache = JSON.parse(raw); } catch (_) { return null; }
+  return saCache;
+}
+let fcmTokenCache = { token: "", exp: 0 };
+let fcmTokenP = null;
+function fcmAccessToken() {
+  if (fcmTokenCache.token && Date.now() < fcmTokenCache.exp) {
+    return Promise.resolve(fcmTokenCache.token);
+  }
+  if (fcmTokenP) return fcmTokenP;
+  fcmTokenP = (async () => {
+    const sa = serviceAccount();
+    if (!sa) throw new Error("fcm_not_configured");
+    const now = Math.floor(Date.now() / 1000);
+    const head = bytesToB64u(utf8(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+    const claims = bytesToB64u(utf8(JSON.stringify({
+      iss: sa.client_email,
+      scope: "https://www.googleapis.com/auth/firebase.messaging",
+      aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 })));
+    const pem = String(sa.private_key || "")
+      .replace(/-----[^-]+-----/g, "").replace(/\s/g, "");
+    const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey("pkcs8", der,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key,
+      utf8(head + "." + claims));
+    const jwt = head + "." + claims + "." + bytesToB64u(sig);
+    const r = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=" + jwt });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.access_token) throw new Error("fcm_auth_" + r.status);
+    fcmTokenCache = { token: d.access_token,
+      exp: Date.now() + ((d.expires_in || 3600) - 300) * 1000 };
+    return d.access_token;
+  })().finally(() => { fcmTokenP = null; });
+  return fcmTokenP;
 }
 async function sendFcm(sub, payloadText) {
-  const sa = JSON.parse(Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "{}");
-  if (!sa.project_id) throw new Error("fcm_not_configured");
+  const sa = serviceAccount();
+  if (!sa || !sa.project_id) throw new Error("fcm_not_configured");
   const p = JSON.parse(payloadText);
   const token = await fcmAccessToken();
-  const r = await fetch("https://fcm.googleapis.com/v1/projects/" +
-    sa.project_id + "/messages:send", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify({ message: {
-      token: sub.endpoint.slice(4),
-      notification: { title: p.title, body: p.body },
-      data: { url: p.url || "./?view=chat", tag: p.tag || "vizluna" },
-      webpush: { headers: { Urgency: "high" },
-        notification: { icon: "./icon-192.png", badge: "./icon-192.png",
-          tag: p.tag || "vizluna", renotify: true },
-        fcm_options: { link: "https://r29136648-dev.github.io/image-edit-website/" +
-          String(p.url || "?view=chat").replace(/^\.\//, "") } },
-      android: { priority: "high" },
-      apns: { headers: { "apns-priority": "10" } } } }) });
-  return r.status;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch("https://fcm.googleapis.com/v1/projects/" +
+      sa.project_id + "/messages:send", {
+      method: "POST", signal: ctl.signal,
+      headers: { Authorization: "Bearer " + token,
+        "Content-Type": "application/json" },
+      body: JSON.stringify({ message: {
+        token: sub.endpoint.slice(4),
+        notification: { title: p.title, body: p.body },
+        data: { url: p.url || "./?view=chat", tag: p.tag || "vizluna" },
+        webpush: { headers: { Urgency: "high", TTL: "3600" },
+          notification: { icon: "./icon-192.png", badge: "./icon-192.png",
+            tag: p.tag || "vizluna", renotify: true },
+          fcm_options: { link: "https://r29136648-dev.github.io/image-edit-website/" +
+            String(p.url || "?view=chat").replace(/^\.\//, "") } },
+        android: { priority: "high", ttl: "3600s" },
+        apns: { headers: { "apns-priority": "10", "apns-expiration": "0" } } } }) });
+    return r.status;
+  } finally { clearTimeout(timer); }
 }
 
 function vapidFromEnv() {
@@ -21585,34 +21624,37 @@ function vapidFromEnv() {
   return { publicKey, privateKey, subject };
 }
 
-async function processNotification(admin, row, vapid, alreadyClaimed) {
-  // Claim + load subscriptions in parallel (one round trip, not two).
-  // Claim still guards cron + manual click from sending twice.
-  const claimP = alreadyClaimed ? Promise.resolve({ data: [{ id: row.id }] })
-    : admin.from("push_notifications")
-      .update({ status: "sending" }).eq("id", row.id)
-      .eq("status", "scheduled").select("id");
-  const subsP = admin.from("push_subscriptions")
-    .select("id,endpoint,p256dh,auth").limit(5000);
-  const [{ data: claimed }, subsRes] = await Promise.all([claimP, subsP]);
-  if (!claimed || !claimed.length) return { skipped: true };
+async function loadSubs() {
+  const r = await rest(
+    "/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth&limit=5000");
+  if (!r.ok) throw new Error("subscriptions: " + r.status);
+  return r.data || [];
+}
+
+async function processNotification(row, vapid, subsP) {
   const url = row.target_tool
     ? "./?tool=" + encodeURIComponent(row.target_tool)
     : "./?view=" + encodeURIComponent(row.target_view || "chat");
   const payload = JSON.stringify({
-    title: row.title, body: row.body, url, tag: "vizluna-" + row.id + "-" + Date.now() });
-  const { data: subs, error: subsErr } = subsRes;
-  if (subsErr) {
-    await admin.from("push_notifications").update({
-      status: "failed", sent_at: new Date().toISOString(),
-      error: "subscriptions: " + subsErr.message }).eq("id", row.id);
-    return { sent: 0, failed: 0, devices: 0, error: subsErr.message };
+    title: row.title, body: row.body, url,
+    tag: "vizluna-" + row.id + "-" + Date.now() });
+  let list;
+  try { list = await subsP; } catch (e) {
+    waitUntil(rest("/rest/v1/push_notifications?id=eq." + row.id, {
+      method: "PATCH", prefer: "return=minimal",
+      body: { status: "failed", sent_at: new Date().toISOString(),
+        error: String(e && e.message || e).slice(0, 200) } }));
+    return { sent: 0, failed: 0, devices: 0,
+      error: String(e && e.message || e) };
+  }
+  // Prime the FCM OAuth token in parallel with Web Push sends.
+  if (list.some((s) => String(s.endpoint).startsWith("fcm:"))) {
+    fcmAccessToken().catch(() => {});
   }
   let sent = 0, failed = 0;
   const dead = [], codes = [];
-  const list = subs || [];
-  for (let i = 0; i < list.length; i += 20) {
-    const batch = list.slice(i, i + 20);
+  for (let i = 0; i < list.length; i += 100) {
+    const batch = list.slice(i, i + 100);
     const results = await Promise.allSettled(
       batch.map((s) => String(s.endpoint).startsWith("fcm:")
           ? sendFcm(s, payload) : sendOne(s, payload, vapid)));
@@ -21628,20 +21670,30 @@ async function processNotification(admin, row, vapid, alreadyClaimed) {
       }
     });
   }
-  const finish = [];
-  if (dead.length) {
-    finish.push(admin.from("push_subscriptions").delete().in("id", dead));
-  }
-  finish.push(admin.from("push_notifications").update({
-    status: list.length && sent === 0 ? "failed" : "sent",
-    sent_at: new Date().toISOString(),
-    sent_count: sent, failed_count: failed,
-    error: list.length === 0 ? "No subscribed devices yet"
-      : codes.length ? "push service: " + codes.slice(0, 3).join(", ") : "",
-  }).eq("id", row.id));
-  await Promise.all(finish);
-  return { sent, failed, devices: list.length,
-    error: codes.length ? "push service: " + codes.slice(0, 3).join(", ") : "" };
+  const error = list.length === 0 ? "No subscribed devices yet"
+    : codes.length ? "push service: " + codes.slice(0, 3).join(", ") : "";
+  // Bookkeeping after the response: the phone already has it.
+  waitUntil((async () => {
+    const jobs = [rest("/rest/v1/push_notifications?id=eq." + row.id, {
+      method: "PATCH", prefer: "return=minimal",
+      body: { status: list.length && sent === 0 ? "failed" : "sent",
+        sent_at: new Date().toISOString(),
+        sent_count: sent, failed_count: failed, error } })];
+    if (dead.length) {
+      jobs.push(rest("/rest/v1/push_subscriptions?id=in.(" +
+        dead.join(",") + ")", { method: "DELETE", prefer: "return=minimal" }));
+    }
+    await Promise.allSettled(jobs);
+  })());
+  return { sent, failed, devices: list.length, error };
+}
+
+function jwtSub(token) {
+  try {
+    const part = String(token).split(".")[1];
+    const claims = JSON.parse(new TextDecoder().decode(b64uToBytes(part)));
+    return claims.sub || "";
+  } catch (_) { return ""; }
 }
 
 Deno.serve(async (req) => {
@@ -21649,24 +21701,40 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
     const body = await req.json().catch(() => ({}));
-    const admin = createClient(Deno.env.get("SUPABASE_URL"),
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
-    const vapid = vapidFromEnv() || { publicKey: "", privateKey: "", subject: "" };
-    if (!vapid.publicKey && !Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON"))
-      return json({ error: "vapid_not_configured",
-      detail: "Set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY secrets" }, 500);
+    const vapid = vapidFromEnv() ||
+      { publicKey: "", privateKey: "", subject: "" };
+    if (!vapid.publicKey && !serviceAccount())
+      return json({ error: "vapid_not_configured" }, 500);
+
+    // Warm-up: keeps the isolate + FCM OAuth token hot so Send now
+    // does not pay cold start. No data, no auth needed.
+    if (body.action === "ping") {
+      if (serviceAccount()) await fcmAccessToken().catch(() => {});
+      return json({ ok: true, warm: true });
+    }
 
     if (body.action === "dispatch_due") {
       const secret = Deno.env.get("PUSH_CRON_SECRET") || "";
       if (!secret || req.headers.get("x-cron-secret") !== secret) {
         return json({ error: "bad_cron_secret" }, 401);
       }
-      const { data: due } = await admin.from("push_notifications")
-        .select("*").eq("status", "scheduled")
-        .lte("send_at", new Date().toISOString())
-        .order("send_at").limit(5);
-      const out = await Promise.all((due || []).map(async (row) => ({
-        id: row.id, ...(await processNotification(admin, row, vapid)) })));
+      const due = await rest("/rest/v1/push_notifications?select=*" +
+        "&status=eq.scheduled&send_at=lte." +
+        encodeURIComponent(new Date().toISOString()) +
+        "&order=send_at.asc&limit=5");
+      const rows = due.ok && Array.isArray(due.data) ? due.data : [];
+      // Claim each row; only the claimer sends (cron vs manual race).
+      const out = await Promise.all(rows.map(async (row) => {
+        const claim = await rest("/rest/v1/push_notifications?id=eq." +
+          row.id + "&status=eq.scheduled", {
+          method: "PATCH", prefer: "return=representation",
+          body: { status: "sending" } });
+        if (!claim.ok || !claim.data || !claim.data.length) {
+          return { id: row.id, skipped: true };
+        }
+        return { id: row.id,
+          ...(await processNotification(row, vapid, loadSubs())) };
+      }));
       return json({ ok: true, processed: out });
     }
 
@@ -21674,45 +21742,74 @@ Deno.serve(async (req) => {
       const token = (req.headers.get("Authorization") || "")
         .replace(/^Bearer\s+/i, "").trim();
       if (!token) return json({ error: "login_required" }, 401);
-      // Auth check and row load in parallel; direct title/body sends
-      // skip the phone-side insert round trip entirely.
-      const rowP = body.id
-        ? admin.from("push_notifications").select("*")
-            .eq("id", String(body.id)).maybeSingle()
-        : Promise.resolve({ data: null });
-      const [{ data: userData }, { data: existing }] =
-        await Promise.all([admin.auth.getUser(token), rowP]);
-      const uid = userData && userData.user && userData.user.id;
-      if (!uid) return json({ error: "login_required" }, 401);
-      const { data: profile } = await admin.from("profiles")
-        .select("role,is_active").eq("id", uid).maybeSingle();
+      const t0 = Date.now();
+      // Everything independent starts at once: verify user, profile
+      // (uid decoded from the JWT, verified against getUser below),
+      // subscriptions and the FCM token.
+      const sub = jwtSub(token);
+      const userP = fetch(SB + "/auth/v1/user", {
+        headers: { apikey: SVC, Authorization: "Bearer " + token } })
+        .then((r) => r.json().catch(() => null)).catch(() => null);
+      const profileP = sub
+        ? rest("/rest/v1/profiles?id=eq." + encodeURIComponent(sub) +
+            "&select=role,is_active")
+        : Promise.resolve({ ok: false, data: null });
+      const subsP = loadSubs();
+      subsP.catch(() => {}); // handled in processNotification
+      if (serviceAccount()) fcmAccessToken().catch(() => {});
+      const [userData, profileRes] = await Promise.all([userP, profileP]);
+      const uid = userData && userData.id;
+      if (!uid || uid !== sub) return json({ error: "login_required" }, 401);
+      const profile = profileRes.ok && profileRes.data && profileRes.data[0];
       if (!profile || profile.role !== "admin" || !profile.is_active) {
         return json({ error: "admin_only" }, 403);
       }
-      let row = existing, claimed = false;
-      if (!row) {
+      let row = null;
+      if (body.id) {
+        const claim = await rest("/rest/v1/push_notifications?id=eq." +
+          encodeURIComponent(String(body.id)) + "&status=eq.scheduled", {
+          method: "PATCH", prefer: "return=representation",
+          body: { status: "sending" } });
+        if (!claim.ok || !claim.data || !claim.data.length) {
+          const cur = await rest("/rest/v1/push_notifications?id=eq." +
+            encodeURIComponent(String(body.id)) + "&select=status,sent_count");
+          const r0 = cur.ok && cur.data && cur.data[0];
+          return json({ error: "already_" + (r0 ? r0.status : "missing") }, 409);
+        }
+        row = claim.data[0];
+      } else {
         const title = String(body.title || "").trim().slice(0, 80);
         const text = String(body.body || "").trim().slice(0, 180);
         if (!title || !text) return json({ error: "not_found" }, 404);
         const views = ["home","chat","edit","video","creations","plans","settings"];
         const view = views.includes(body.target_view) ? body.target_view : "chat";
-        const { data: inserted, error: insErr } = await admin
-          .from("push_notifications").insert({
+        // client_id = idempotency key: a fast retry after a dropped
+        // response reuses the same row instead of sending twice.
+        const cid = /^[0-9a-f-]{36}$/i.test(String(body.client_id || ""))
+          ? String(body.client_id) : null;
+        const ins = await rest("/rest/v1/push_notifications", {
+          method: "POST", prefer: "return=representation",
+          body: { ...(cid ? { id: cid } : {}),
             title, body: text, target_view: view,
             target_tool: String(body.target_tool || "").replace(/[^a-z0-9-]/gi, ""),
             send_at: new Date().toISOString(), status: "sending",
-            created_by: uid }).select("*").single();
-        if (insErr || !inserted) {
+            created_by: uid } });
+        if (!ins.ok || !ins.data || !ins.data.length) {
+          if (cid && ins.status === 409) {
+            const cur = await rest("/rest/v1/push_notifications?id=eq." +
+              cid + "&select=id,status,sent_count,failed_count");
+            const r0 = cur.ok && cur.data && cur.data[0];
+            if (r0) return json({ ok: true, id: r0.id, already: true,
+              sent: r0.sent_count || 0, failed: r0.failed_count || 0,
+              devices: (r0.sent_count || 0) + (r0.failed_count || 0) });
+          }
           return json({ error: "insert_failed",
-            detail: insErr && insErr.message }, 500);
+            detail: ins.data && ins.data.message }, 500);
         }
-        row = inserted; claimed = true;
+        row = ins.data[0];
       }
-      if (!claimed && row.status !== "scheduled") {
-        return json({ error: "already_" + row.status }, 409);
-      }
-      const result = await processNotification(admin, row, vapid, claimed);
-      return json({ ok: true, id: row.id, ...result });
+      const result = await processNotification(row, vapid, subsP);
+      return json({ ok: true, id: row.id, ms: Date.now() - t0, ...result });
     }
 
     return json({ error: "bad_action" }, 400);
@@ -21722,7 +21819,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102av vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102aw vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -22125,20 +22222,21 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  function edgeUrl(){return CONFIG.url.replace(/\/+$/,"")+"/functions/v1/push-send";}
  var edgeWarmAt=0;
  function warmEdge(){
-  var now=Date.now();if(now-edgeWarmAt<60000)return;edgeWarmAt=now;
-  try{fetch(edgeUrl(),{method:"OPTIONS"}).catch(function(){});}catch(e){}
+  var now=Date.now();if(now-edgeWarmAt<25000)return;edgeWarmAt=now;
+  try{fetch(edgeUrl(),{method:"POST",keepalive:true,
+   headers:{apikey:CONFIG.anon,"Content-Type":"application/json"},
+   body:'{"action":"ping"}'}).catch(function(){});}catch(e){}
  }
  function edgeCall(payload){
   var body=(typeof payload==="string")?{action:"send_now",id:payload}
    :Object.assign({action:"send_now"},payload||{});
-  /* CORS is fine server-side; some browsers drop the Edge fetch
-     (cold start / extension / network reset). Retry 3x with a
-     warm-up ping and growing gaps before giving up. */
+  /* Fast retry: 0.4s/0.9s gaps. Safe because direct sends carry
+     an idempotency client_id - a retry never sends twice. */
   function attempt(n){
    return edgeCallOnce(body).catch(function(e){
     if(e&&e.code==="network"&&n<3){
      edgeWarmAt=0;warmEdge();
-     return new Promise(function(r){setTimeout(r,n===1?3000:6000);})
+     return new Promise(function(r){setTimeout(r,n===1?400:900);})
       .then(function(){return attempt(n+1);});}
     throw e;});
   }
@@ -22166,9 +22264,9 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  }
  function edgeCallOnce(body){
   var ctl=("AbortController" in window)?new AbortController():null;
-  var timer=ctl?setTimeout(function(){ctl.abort();},20000):null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},10000):null;
   return fetch(edgeUrl(),{
-   method:"POST",signal:ctl?ctl.signal:undefined,
+   method:"POST",keepalive:true,signal:ctl?ctl.signal:undefined,
    headers:{apikey:CONFIG.anon,Authorization:"Bearer "+(state.token||CONFIG.anon),
     "Content-Type":"application/json"},
    body:JSON.stringify(body)
@@ -22299,13 +22397,14 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    /* Re-save this device subscription first: if it was dropped /
       turned off / endpoint rotated, Send now would hit 0 devices
       even though permission shows On. */
-   var ensure=(supported()&&Notification.permission==="granted"&&uid())
-    ?Promise.race([enableDevice(true).catch(function(){return false;}),
-      new Promise(function(r){setTimeout(function(){r(false);},4000);})])
-    :Promise.resolve(true);
-   ensure.then(function(){
+   /* Do not block the send on re-saving this device (that alone
+      cost up to 4s). It runs in the background; devices already
+      subscribed get the notification immediately. */
+   if(supported()&&Notification.permission==="granted"&&uid())
+    enableDevice(true).catch(function(){});
+   var cid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"";
    edgeCall({title:title.slice(0,80),body:body.slice(0,180),
-    target_view:view,target_tool:tool}).then(function(d){
+    target_view:view,target_tool:tool,client_id:cid}).then(function(d){
     lock(false);doneMsg(d);
    }).catch(function(e){
     if(e.code==="not_found"||e.code==="bad_action"){
@@ -22320,7 +22419,6 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
      .catch(function(){lock(false);msg(e.message,"err");loadList();});
      return;}
     lock(false);msg(e.message,"err");loadList();});
-   });
    return;
   }
   insertThenSend();
@@ -22465,6 +22563,13 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    warmEdge();loadList();loadCount();refreshPill();
   });
   $("pushTitle").addEventListener("focus",warmEdge);
+  $("pushBody").addEventListener("focus",warmEdge);
+  $("pushTitle").addEventListener("input",warmEdge);
+  $("pushBody").addEventListener("input",warmEdge);
+  /* Keep the Edge isolate + FCM token hot while Admin is open. */
+  setInterval(function(){var pn=$("admin-notifications");
+   if(pn&&!pn.classList.contains("hidden")&&
+      document.visibilityState==="visible")warmEdge();},30000);
   $("pushSendNowBtn").addEventListener("click",function(){createAndMaybeSend(true);});
   $("pushScheduleBtn").addEventListener("click",function(){createAndMaybeSend(false);});
   $("pushDeviceBtn").addEventListener("click",function(){toggleDevice();});
