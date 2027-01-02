@@ -10498,13 +10498,28 @@ function addChatFiles(fileList){
 }
 
 function chatImageIntent(text, hasImages){
-  var t = " " + String(text || "").toLowerCase().replace(/\s+/g," ") + " ";
-  if(/image to text|ocr|extract text|read (the|this) (image|photo)|explain (the|this) (image|photo)|what is in (the|this)|describe (the|this) (image|photo)|image prompt/.test(t)) return false;
-  var noun = /(image|photo|picture|pic|drawing|painting|poster|logo|wallpaper|illustration|artwork|banner|thumbnail|bomm[ae]?|photo\s*chey)/.test(t);
-  var verb = /(create|generate|make|draw|design|edit|change|show|give|send|want|need|kavali|kaavali|cheyie|cheyyi|chey|ivvu|pampu|chupinchu|ready)/.test(t);
+  var t = " " + String(text || "").toLowerCase().replace(/[?!.,]+/g," ").replace(/\s+/g," ") + " ";
+  /* Questions ABOUT an image / text extraction are normal chat, not generation. */
+  if(/image to text|ocr|extract text|read (the|this) (image|photo)|explain (the|this) (image|photo)|what is in (the|this)|describe (the|this) (image|photo)|image prompt|how (to|do|can|does)|what is (an?|the) (image|photo|picture)|why (is|are|do)|image generation (is|means)|no image|don'?t (create|generate|make|send)|text only/.test(t)) return false;
+  var noun = /\b(image|images|photo|photos|picture|pictures|pic|pics|drawing|painting|poster|logo|wallpaper|illustration|artwork|banner|thumbnail|bomm[ae]?|fot[oa])\b/.test(t);
+  /* Any request wording counts: "i am asking car image", "can you…",
+     "please…", "oka car photo pettu", "bomma veyyi", etc. */
+  var verb = /\b(create|creating|generate|generating|make|making|draw|drawing|paint|design|edit|change|show|give|send|want|wanted|need|asking|ask|asked|request|requesting|requested|please|can you|could you|will you|get|bring|fetch|produce|render|prepare|ready|kavali|kaavali|cheyie|cheyyi|chey|cheyyu|ivvu|ivvandi|pampu|pampinchu|chupinchu|chupettu|pettu|petti|veyyi|vey|vesi|unda|teey|teesuko|create chey|generate chey)\b/.test(t);
   if(noun && verb) return true;
-  if(/^\s*(draw|paint|illustrate)\b/.test(t)) return true;
-  if(hasImages && /(edit|change|make it|convert|background march|style march)/.test(t)) return true;
+  /* Bare noun phrases: "car image", "image of a car", "a photo of Chirala". */
+  if(noun && t.trim().split(" ").length <= 6) return true;
+  if(/\b(image|photo|picture|pic|poster|wallpaper) of\b/.test(t)) return true;
+  /* Noun-less art requests: "draw a car", "generate a sunset scene".
+     Text outputs (essay/code/poem…) stay normal chat. */
+  if(/^\s*(draw|paint|illustrate|sketch)\b/.test(t)) return true;
+  if(/\b(generate|create|render|make)\b/.test(t) &&
+     !/\b(essay|poem|story|code|text|letter|email|summary|list|table|resume|song|script|plan|names?|ideas?|caption|hashtags?)\b/.test(t) &&
+     /\b(scene|sunset|sunrise|landscape|portrait|character|anime|cartoon|realistic|3d|art|design)\b/.test(t)) return true;
+  /* Follow-ups after a generated image: "another one", "malli okati". */
+  if(/\b(another one|one more|same again|malli okati|inkokati|inkoka)\b/.test(t)){
+    try{ if(typeof state!=="undefined" && state.chat && state.chat.some(function(m){return m.imageUrl;})) return true; }catch(e){}
+  }
+  if(hasImages && /(edit|change|make it|convert|background march|style march|marchu|marchi)/.test(t)) return true;
   return false;
 }
 function blankCanvasUri(){
@@ -10619,6 +10634,13 @@ function askAssistant(){
   agnesProxy({action: "chat", kind: cxToolIns ? "tool" : "chat", messages: payload}).then(function(data){
     if(gen !== state.chatGen) return;
     var full = (data && data.text) || "";
+    /* Safety net: Vizluna CAN generate images in chat. If the text model
+       still refuses an image request, generate the image instead of
+       showing the refusal. */
+    if(!cxToolIns && /\b(image|photo|picture|pic|poster|logo|wallpaper|bomm[ae]?)\b/i.test(String(_lastUser.content||"")) &&
+       /(cannot|can'?t|unable to|don'?t have (a|the) (tool|ability))[^.]{0,60}(generate|create|make|draw|display)[^.]{0,30}(image|picture|photo)|use (an? )?(ai image generator|midjourney|dall|stable diffusion)/i.test(full)){
+      generateChatImage(gen,_lastUser); return;
+    }
     var msgObj = {role: "assistant", content: "", streaming: true};
     state.chat.push(msgObj);
     fetchProfile().then(function(p){ if(p){state.profile=p;renderHeader();} }).catch(function(){});
@@ -12865,11 +12887,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102b",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102k",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102b") return; sessionStorage.setItem("vizlunaSwReload","20270102b"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102k") return; sessionStorage.setItem("vizlunaSwReload","20270102k"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
