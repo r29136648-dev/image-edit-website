@@ -14161,11 +14161,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270103d",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270103e",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270103d") return; sessionStorage.setItem("vizlunaSwReload","20270103d"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270103e") return; sessionStorage.setItem("vizlunaSwReload","20270103e"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21564,8 +21564,8 @@ html[data-theme="dark"] .vz-cube i{border-color:#2dd4bf;background:rgba(45,212,1
 /* Winter loading characters sample v2 live (Rajesh 2027-01-03): cube-size
    52px character only in cube space, left-to-right travel, real motion, no spinning. */
 .vz-anim{display:block;position:relative;width:100%;height:52px;margin:6px 0 2px;overflow:hidden;flex:1 1 100%;container-type:inline-size}
-.vz-travel{position:absolute;left:0;top:0;width:52px;height:52px;perspective:190px;will-change:transform;animation:vztravel 3.6s linear infinite}
-@keyframes vztravel{0%{transform:translateX(0);opacity:1}88%{opacity:1}96%{transform:translateX(calc(100cqw - 52px));opacity:1}100%{transform:translateX(calc(100cqw - 52px));opacity:0}}
+.vz-anim .vz-travel{position:absolute!important;left:0;top:0;width:52px;height:52px;perspective:190px;will-change:left;animation:vztravel 3.6s linear infinite!important}
+@keyframes vztravel{0%{left:0;opacity:1}88%{opacity:1}96%{left:calc(100% - 52px);opacity:1}100%{left:calc(100% - 52px);opacity:0}}
 .gpt-typing{flex-wrap:wrap}.gpt-typing .vz-anim{margin:2px 0 0;order:2}
 .gpt-imgprog{margin-bottom:2px}
 .progress .vz-anim{margin:2px 0 6px 2px}
@@ -21576,40 +21576,40 @@ html[data-theme="dark"] .vz-cube i{border-color:#2dd4bf;background:rgba(45,212,1
 .vz-front{transform:translateZ(14px)}
 .vz-ground{position:absolute;left:7px;right:7px;bottom:1px;height:14px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(15,118,110,.34),rgba(15,118,110,0) 68%);transform:rotateX(72deg) translateZ(-6px)}
 html[data-theme="dark"] .vz-ground{background:radial-gradient(ellipse at center,rgba(45,212,191,.40),rgba(45,212,191,0) 68%)}
-.vz-flake{position:absolute;width:4px;height:4px;border-radius:50%;background:#7dd3fc;animation:vzfall 1.9s linear infinite}
+.vz-flake{position:absolute;width:4px;height:4px;border-radius:50%;background:#7dd3fc;animation:vzfall 1.9s linear infinite!important}
 .vz-f1{left:5px;top:-2px}.vz-f2{left:24px;top:-5px;animation-delay:.6s}.vz-f3{right:5px;top:-3px;animation-delay:1.15s}
 @keyframes vzfall{to{transform:translateY(50px) translateX(4px);opacity:0}}
-.vz-anim .vz-bob{animation:vzbob .45s ease-in-out infinite alternate}
-.vz-anim .vz-bob2{animation:vzbob .45s .22s ease-in-out infinite alternate}
+.vz-anim .vz-bob{animation:vzbob .45s ease-in-out infinite alternate!important}
+.vz-anim .vz-bob2{animation:vzbob .45s .22s ease-in-out infinite alternate!important}
 @keyframes vzbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-.vz-anim .vz-legL,.vz-anim .vz-armR{transform-origin:top center;transform-box:fill-box;animation:vzswing .38s ease-in-out infinite alternate}
-.vz-anim .vz-legR,.vz-anim .vz-armL{transform-origin:top center;transform-box:fill-box;animation:vzswing .38s ease-in-out infinite alternate-reverse}
+.vz-anim .vz-legL,.vz-anim .vz-armR{transform-origin:top center;transform-box:fill-box;animation:vzswing .38s ease-in-out infinite alternate!important}
+.vz-anim .vz-legR,.vz-anim .vz-armL{transform-origin:top center;transform-box:fill-box;animation:vzswing .38s ease-in-out infinite alternate-reverse!important}
 @keyframes vzswing{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
-.vz-anim .vz-trainmove{animation:none}
+.vz-anim .vz-trainmove{animation:none!important}
 @keyframes vztrainmove{0%{transform:translateX(-34px)}100%{transform:translateX(34px)}}
-.vz-anim .vz-wheel{transform-origin:center;transform-box:fill-box;animation:vzwheel .55s linear infinite}
+.vz-anim .vz-wheel{transform-origin:center;transform-box:fill-box;animation:vzwheel .55s linear infinite!important}
 @keyframes vzwheel{to{transform:rotate(360deg)}}
-.vz-anim .vz-smoke{animation:vzsmoke 1.5s ease-out infinite;opacity:.75}
+.vz-anim .vz-smoke{animation:vzsmoke 1.5s ease-out infinite!important;opacity:.75}
 .vz-anim .vz-smoke2{animation-delay:.75s}
 @keyframes vzsmoke{0%{transform:translateY(0) scale(.7);opacity:.85}100%{transform:translateY(-13px) scale(1.35);opacity:0}}
-.vz-anim .vz-waddle{transform-origin:bottom center;transform-box:fill-box;animation:vzwad .5s ease-in-out infinite alternate}
+.vz-anim .vz-waddle{transform-origin:bottom center;transform-box:fill-box;animation:vzwad .5s ease-in-out infinite alternate!important}
 @keyframes vzwad{from{transform:rotate(-8deg) translateX(-2px)}to{transform:rotate(8deg) translateX(2px)}}
-.vz-anim .vz-sledmove{animation:vzsledmove 2.2s ease-in infinite}
+.vz-anim .vz-sledmove{animation:vzsledmove 2.2s ease-in infinite!important}
 @keyframes vzsledmove{0%{transform:translate(-16px,-7px) rotate(10deg);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translate(17px,3px) rotate(3deg);opacity:0}}
-.vz-anim .vz-skate{transform-origin:center;transform-box:fill-box;animation:vzskate 2.4s ease-in-out infinite}
+.vz-anim .vz-skate{transform-origin:center;transform-box:fill-box;animation:vzskate 2.4s ease-in-out infinite!important}
 @keyframes vzskate{0%{transform:translateX(-9px)}50%{transform:translateX(9px)}100%{transform:translateX(-9px)}}
-.vz-anim .vz-gallop{animation:vzgallop .5s ease-in-out infinite alternate}
+.vz-anim .vz-gallop{animation:vzgallop .5s ease-in-out infinite alternate!important}
 @keyframes vzgallop{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
-.vz-anim .vz-flick{animation:vzflick .5s ease-in-out infinite alternate}
+.vz-anim .vz-flick{animation:vzflick .5s ease-in-out infinite alternate!important}
 @keyframes vzflick{from{opacity:.55}to{opacity:1}}
-.vz-anim .vz-throw{animation:vzthrow 1.5s ease-in-out infinite}
+.vz-anim .vz-throw{animation:vzthrow 1.5s ease-in-out infinite!important}
 @keyframes vzthrow{0%{transform:translate(0,0);opacity:0}20%{opacity:1}55%{transform:translate(11px,-10px);opacity:1}100%{transform:translate(17px,9px);opacity:0}}
-.vz-anim .vz-arcball{animation:vzarcball 1.4s ease-in-out infinite alternate}
+.vz-anim .vz-arcball{animation:vzarcball 1.4s ease-in-out infinite alternate!important}
 @keyframes vzarcball{from{transform:translateY(0)}to{transform:translateY(-6px)}}
-.vz-anim .vz-angelL{transform-origin:right center;transform-box:fill-box;animation:vzangel .7s ease-in-out infinite alternate}
-.vz-anim .vz-angelR{transform-origin:left center;transform-box:fill-box;animation:vzangel .7s ease-in-out infinite alternate-reverse}
+.vz-anim .vz-angelL{transform-origin:right center;transform-box:fill-box;animation:vzangel .7s ease-in-out infinite alternate!important}
+.vz-anim .vz-angelR{transform-origin:left center;transform-box:fill-box;animation:vzangel .7s ease-in-out infinite alternate-reverse!important}
 @keyframes vzangel{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
-@media(prefers-reduced-motion:reduce){.vz-anim *{animation:none!important}.vz-rig{transform:none}}
+@media(prefers-reduced-motion:reduce){.vz-anim *,.vz-anim .vz-travel{animation:none!important}.vz-rig{transform:none}}
 
 </style>
 <pre class="sql hidden" id="pushSqlView">-- Vizluna push notifications (free Web Push). Run once in the
@@ -22169,7 +22169,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270103d vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270103d -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270103e vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270103e -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
