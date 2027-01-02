@@ -6657,7 +6657,11 @@ Deno.serve(async (req) => {
           smallImages.some((u) => !isDataImage(u, 1200000)))
         return json({ error: "invalid_image" }, 400);
       const quality = body.quality === "standard" ? "standard" : "high";
-      const editPrompt = editImages.length ? enhancePhotoPrompt(rawPrompt, quality)
+      // Text-to-image (chat) must NOT get the photo identity lock:
+      // with a blank-canvas input it invents a person portrait and
+      // ignores the requested subject (e.g. a car).
+      const editPrompt = (editImages.length && body.text_to_image !== true)
+        ? enhancePhotoPrompt(rawPrompt, quality)
         : rawPrompt + " High quality, detailed, clean composition, no watermark, no distorted text.";
       const ratio = ["1:1", "4:3", "3:4", "16:9", "9:16"].includes(body.ratio)
         ? body.ratio : "1:1";
@@ -10534,26 +10538,50 @@ function generateChatImage(gen, last){
     msg("chatMsg","Image generation needs 10 tokens. You have " + balance(state.profile) + " tokens. Buy a monthly plan to continue.","err");
     return;
   }
-  var ctx = state.chat.slice(-6,-1).map(function(m){return m.role+": "+String(m.content||"").slice(0,300);}).join("\n");
   var hasImg = !!(last.images && last.images.length);
+  /* Exact subject wins. Conversation context is used ONLY for vague
+     requests ("image kavali") - never when the user named a subject,
+     otherwise old chat topics (e.g. a man) pollute the picture. */
+  var subjectWords = text.toLowerCase()
+    .replace(/\b(create|creating|generate|generating|make|making|draw|drawing|paint|design|edit|change|show|give|send|want|wanted|need|asking|ask|asked|request|requesting|requested|please|can|could|will|you|get|bring|fetch|produce|render|prepare|ready|kavali|kaavali|cheyie|cheyyi|chey|cheyyu|ivvu|ivvandi|pampu|pampinchu|chupinchu|chupettu|pettu|petti|veyyi|vey|vesi|unda|teey|teesuko|image|images|photo|photos|picture|pictures|pic|pics|poster|logo|wallpaper|illustration|artwork|banner|thumbnail|bomma|bomme|a|an|the|of|me|for|i|am|is|oka|okati|naku|naaku)\b/g," ")
+    .replace(/\s+/g," ").trim();
+  var vague = !subjectWords;
+  var ctx = vague ? state.chat.slice(-6,-1).map(function(m){return m.role+": "+String(m.content||"").slice(0,300);}).join("\n") : "";
+  var peopleAsked = /\b(man|woman|person|people|boy|girl|face|portrait|human|male|female|guy|lady|kid|child|baby|abbayi|ammayi|manishi|pillalu)\b/i.test(text) ||
+    (vague && /\b(man|woman|person|boy|girl|face|portrait)\b/i.test(ctx));
+  var noPeople = peopleAsked ? "" :
+    " IMPORTANT: no people, no man, no woman, no face, no portrait, no human figure anywhere in the image.";
   var prompt = (hasImg
-    ? "Edit the attached image as the user asks. Keep everything else natural and unchanged unless asked. User request: " + text
-    : "Create a brand-new, high-quality image from this request. Do not mention any blank canvas or input image; the final picture must fully show the requested subject. User request: " + text +
-      (ctx ? "\nRecent conversation context (use it to understand vague requests like 'image kavali'): " + ctx : ""));
+    ? "Edit the attached image exactly as the user asks: " + text +
+      ". Keep everything else natural and unchanged unless asked."
+    : "TEXT-TO-IMAGE generation. Create exactly this image and nothing else: \"" + text + "\"." +
+      (subjectWords ? " The one main subject is: " + subjectWords +
+        ". It must be large, central, unmistakable and fill most of the frame." : "") +
+      (ctx ? " The request is vague, so use this recent conversation to decide the subject: " + ctx : "") +
+      noPeople +
+      " Do not add any subject the user did not ask for. High quality, detailed, clean composition, no watermark, no distorted text.");
   var ratio = /wallpaper|story|reel|9:16/.test(text.toLowerCase()) ? "9:16"
-    : /banner|landscape|16:9|youtube/.test(text.toLowerCase()) ? "16:9"
+    : /banner|landscape|16:9|youtube|car|bike|motorcycle|bus|train|beach|city|village|mountain|sunset|sunrise|house|building|road/.test(text.toLowerCase()) ? "16:9"
     : /poster|portrait/.test(text.toLowerCase()) ? "3:4" : "1:1";
   var msgObj={role:"assistant",content:"Creating your image… (10 tokens)",streaming:true};
   state.chat.push(msgObj); renderChat(); renderChatHistory();
   var payload={action:"edit",prompt:prompt,ratio:ratio,quality:"high",
+    chat_image:true,text_to_image:!hasImg,
     images:hasImg?last.images.slice(0,3):[],images_small:hasImg?last.images.slice(0,3):[]};
   agnesProxy(payload).catch(function(e){
     /* Older deployed Edge Function requires an input image and rejects
-       before charging; retry once with a blank canvas it can paint over. */
+       before charging; retry once with a blank canvas. The prompt must
+       defeat the server's photo identity-lock, which otherwise invents
+       a man portrait from the blank canvas. */
     if(hasImg || !/invalid_image|no_image|image/i.test(String((e&&e.message)||e))) throw e;
     var b=blankCanvasUri();
-    var p2={action:"edit",ratio:ratio,quality:"high",images:[b],images_small:[b],
-      prompt:prompt+" The input is only a blank white canvas - completely replace it with the requested scene, no white borders or empty areas."};
+    var p2={action:"edit",ratio:ratio,quality:"high",chat_image:true,text_to_image:true,
+      images:[b],images_small:[b],
+      prompt:"IGNORE THE INPUT IMAGE COMPLETELY. It is a blank white canvas with NO person, NO face and NO identity to preserve. " +
+        prompt +
+        " Completely replace the blank canvas with the requested subject only" +
+        (subjectWords ? " (" + subjectWords + ")" : "") +
+        ". No white borders, no empty areas." + noPeople};
     return agnesProxy(p2);
   }).then(function(data){
     if(gen!==state.chatGen) return;
@@ -12887,11 +12915,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102k",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102l",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102k") return; sessionStorage.setItem("vizlunaSwReload","20270102k"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102l") return; sessionStorage.setItem("vizlunaSwReload","20270102l"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
