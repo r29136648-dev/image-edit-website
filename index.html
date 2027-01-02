@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102an",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ap",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102an") return; sessionStorage.setItem("vizlunaSwReload","20270102an"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ap") return; sessionStorage.setItem("vizlunaSwReload","20270102ap"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21160,7 +21160,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102an vizluna-chat-light-fallback -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ap vizluna-chat-light-fallback -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21635,7 +21635,7 @@ Deno.serve(async (req) => {
 });
 
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-build-20270102an -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-build-20270102ap -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -21710,7 +21710,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  /* ---------- device opt-in ---------- */
  function refreshPill(){
   var pill=$("pushPill"),btn=$("pushDeviceBtn");
-  var label=!supported()?"Not supported":
+  var label=!supported()?"Use Chrome":
    Notification.permission==="granted"?"On":
    Notification.permission==="denied"?"Blocked":"Off";
   if(pill)pill.textContent=label;
@@ -21720,7 +21720,22 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  }
  function vapidPublic(){
   return sbFetch("/rest/v1/push_config?select=vapid_public_key&id=eq.1")
-   .then(function(rows){return rows&&rows[0]&&rows[0].vapid_public_key||"";});
+   .then(function(rows){
+    return String(rows&&rows[0]&&rows[0].vapid_public_key||"").trim();});
+ }
+ /* Chrome throws "Invalid applicationServerKey" unless the key is a
+    65-byte uncompressed P-256 point (0x04 || X || Y), base64url.
+    A truncated / wrong-format key saved in push_config breaks every
+    subscribe, so validate before calling subscribe and say exactly
+    what Admin must redo instead of showing Chrome's raw error. */
+ function vapidKeyError(pub){
+  var bytes;
+  try{bytes=urlB64ToBytes(pub);}catch(e){
+   return "VAPID public key in the database is not valid base64. Admin: Generate VAPID keys again and update the push-send Edge secrets with the new pair.";}
+  if(bytes.length!==65||bytes[0]!==4)
+   return "VAPID public key in the database is invalid ("+bytes.length+
+    " bytes, needs 65). Admin: Generate VAPID keys again and update the push-send Edge secrets with the new pair, then tap Allow again.";
+  return "";
  }
  function saveSubscription(sub){
   var j=sub.toJSON();
@@ -21751,13 +21766,16 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    applicationServerKey:urlB64ToBytes(pub)});
  }
  function enableDevice(){
-  if(!supported()){msg("This browser does not support push notifications. On iPhone, install Vizluna to the Home Screen first (iOS 16.4+).","err");return Promise.resolve(false);}
+  if(!supported()){msg(/Android/i.test(navigator.userAgent)
+   ? "Notifications do not work inside the APK WebView. Open Vizluna in Chrome and tap Allow there (or Chrome menu -> Install app). Then Send now will reach this phone."
+   : "This browser does not support push notifications. On iPhone, install Vizluna to the Home Screen first (iOS 16.4+).","err");return Promise.resolve(false);}
   if(!uid()){msg("Please log in first, then enable notifications.","err");return Promise.resolve(false);}
   return Notification.requestPermission().then(function(perm){
    refreshPill();
    if(perm!=="granted"){msg("Notifications are blocked. Allow them in browser site settings, then try again.","err");return false;}
    return vapidPublic().then(function(pub){
     if(!pub)throw new Error("Push setup is not finished yet: Admin must generate keys and run the Push SQL first.");
+    var kerr=vapidKeyError(pub);if(kerr)throw new Error(kerr);
     return navigator.serviceWorker.ready.then(function(reg){
      return reg.pushManager.getSubscription().then(function(existing){
       /* Old subscription made with different VAPID keys can never
@@ -21829,6 +21847,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
       failed / browser dropped it): subscribe again, do not just wait. */
    if(!sub)return enableDevice();
    return vapidPublic().then(function(pub){
+    if(pub&&vapidKeyError(pub))return null;
     if(pub&&!keyMatches(sub,pub))return enableDevice();
     return saveSubscription(sub);});
   }).catch(function(){syncedFor="";});
@@ -21843,7 +21862,27 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  var autoShown=false;
  function autoPrompt(){
   if(autoShown||$("pushAutoPrompt"))return;
-  if(!supported()||!uid())return;
+  if(!uid())return;
+  if(!supported()){
+   var app0=$("appView");
+   if(!app0||app0.classList.contains("hidden"))return;
+   var sn0=0;try{sn0=+localStorage.getItem("vizlunaPushSnooze")||0;}catch(e){}
+   if(Date.now()-sn0<3*24*3600*1000)return;
+   autoShown=true;
+   var box0=document.createElement("div");
+   box0.id="pushAutoPrompt";box0.setAttribute("role","dialog");
+   box0.innerHTML='<div><b>Notifications need Chrome</b>'+
+    '<p>Push does not work inside the APK WebView, so no device is subscribed (Sent 0). Open Vizluna in Chrome, tap Allow, then notifications will come to this phone.</p>'+
+    '<div class="pap-row"><button type="button" id="pushOpenChrome">Open in Chrome</button>'+
+    '<button type="button" id="pushAutoLater">Not now</button></div></div>';
+   document.body.appendChild(box0);
+   $("pushOpenChrome").addEventListener("click",function(){
+    location.href="intent://r29136648-dev.github.io/image-edit-website/#Intent;scheme=https;package=com.android.chrome;end";});
+   $("pushAutoLater").addEventListener("click",function(){
+    try{localStorage.setItem("vizlunaPushSnooze",String(Date.now()));}catch(e){}
+    box0.remove();});
+   return;
+  }
   var app=$("appView");
   if(!app||app.classList.contains("hidden"))return;
   if(Notification.permission==="granted"){
@@ -22018,6 +22057,14 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    var el=$("pushDeviceCount");
    if(el)el.textContent=(rows?rows.length:0)+" subscribed device(s)";
   }).catch(function(){});
+  vapidPublic().then(function(pub){
+   var el=$("pushKeyStatus");if(!el)return;
+   if(!pub){el.textContent=" Push key: not generated yet.";return;}
+   var kerr=vapidKeyError(pub);
+   el.textContent=kerr?" Push key: INVALID - generate keys again and update Edge secrets."
+    :" Push key: OK (65 bytes).";
+   el.style.color=kerr?"#b91c1c":"#0f766e";el.style.fontWeight="700";
+  }).catch(function(){});
  }
  function createAndMaybeSend(sendNow){
   var title=($("pushTitle").value||"").trim();
@@ -22118,7 +22165,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    '<div class="card cx-acct-card" id="admin-notifications">'+
    '<p class="small">Free Web Push. Users enable it in <b>More → Notifications</b>. '+
    'Send now, or schedule — clicking the notification opens the chosen screen. '+
-   '<span id="pushDeviceCount"></span></p>'+
+   '<span id="pushDeviceCount"></span><span id="pushKeyStatus"></span></p>'+
    '<div class="push-grid">'+
    '<label class="f" for="pushTitle">Title</label>'+
    '<input id="pushTitle" maxlength="80" placeholder="New feature is live" autocomplete="off">'+
