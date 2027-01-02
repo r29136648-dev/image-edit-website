@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* Old Vercel domain serves a stale build; send users to the live site. */
+if(location.hostname==="image-edit-website.vercel.app"){
+  location.replace("https://r29136648-dev.github.io/image-edit-website/"+
+    location.search+location.hash);
+}</script>
 <meta name="google-site-verification" content="uRjcTc3DKzL3NHue9YFBenBB3FZtvHrnfZD3BZ9AQmI">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -3633,6 +3638,13 @@ body.cx-side-collapsed .app-side .side-who{display:none!important}
 .cx-hmenu button:hover,.cx-hmenu button:focus{background:var(--hover)}
 .cx-hmenu button svg{width:19px;height:19px;flex:0 0 19px}
 .cx-hmenu button.danger{color:#e11d48}
+/* vizluna-clear-all-chats */
+.cx-clear-all{position:sticky!important;top:0!important;z-index:3!important;display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;flex:0 0 auto!important;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0 0 6px!important;padding:10px 12px!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--cx-side,var(--panel-solid,#fff))!important;color:#e11d48!important;font:500 14px inherit!important;text-align:left!important;cursor:pointer!important;box-sizing:border-box!important}
+.cx-clear-all:hover,.cx-clear-all:focus{background:var(--hover)!important}
+.cx-clear-all svg{width:18px!important;height:18px!important;flex:0 0 18px!important}
+.cx-clear-all .n{margin-left:auto!important;color:var(--muted)!important;font-weight:400!important}
+.cx-clear-all.hidden{display:none!important}
+.cx-clear-all[disabled]{opacity:.55!important;cursor:wait!important}
 .cx-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:3100;padding:10px 18px;border-radius:999px;
  background:#111;color:#fff;font:500 14px inherit;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .pinmark{display:inline-flex;vertical-align:-2px;margin-right:6px;color:#00a884}
@@ -4598,7 +4610,7 @@ img,video,canvas,iframe{max-width:100%}
       
       </div>
       <nav class="cx-tools hidden" id="cxTools" data-tool-list aria-label="Tools"><div class="cx-tools-search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cxToolsSearch" type="search" placeholder="Search tools" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search tools" aria-controls="cxTools"><button class="cx-tools-clear hidden" id="cxToolsClear" type="button" aria-label="Clear tool search" title="Clear search">&times;</button></div><p class="cx-tools-count hidden" id="cxToolsCount" aria-live="polite"></p><button class="cx-tool" type="button" data-goto="edit" data-cxtool="photo edit image generator"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="cx-tool-label"><span>Photo edit</span></span></button><button class="cx-tool" type="button" data-goto="video" data-cxtool="video edit generator face swap"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></svg></span><span class="cx-tool-label"><span>Video edit</span></span></button><button class="cx-tool" type="button" data-goto="chat" data-cxtool="chat ai"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><span class="cx-tool-label"><span>AI Chat</span></span></button><button class="cx-tool" type="button" data-goto="creations" data-cxtool="media creations photos videos"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></svg></span><span class="cx-tool-label"><span>My media</span></span></button><button class="cx-tool" type="button" data-tool="translate"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></span><span class="cx-tool-label"><span>AI translator</span></span></button><button class="cx-tool" type="button" data-tool="grammar"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 15-5.5 5.5L12 18"/><path d="m4 16 6-12 5.115 10.23"/><path d="M6 12h8"/></svg></span><span class="cx-tool-label"><span>Grammar Check</span></span></button><button class="cx-tool" type="button" data-tool="paraphrase"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg></span><span class="cx-tool-label"><span>Paraphrase text</span></span></button><button class="cx-tool" type="button" data-tool="summarize"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5h11"/><path d="M10 12h11"/><path d="M10 19h11"/><path d="m3 10 3-3-3-3"/><path d="m3 20 3-3-3-3"/></svg></span><span class="cx-tool-label"><span>AI summarizer</span></span></button><button class="cx-tool" type="button" data-tool="promptgen"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cx-tool-label"><span>Prompt generator</span></span></button><button class="cx-tool" type="button" data-tool="hashtags"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg></span><span class="cx-tool-label"><span>Hashtag Generator</span></span></button><button class="cx-tool" type="button" data-tool="qr"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg></span><span class="cx-tool-label"><span>QR Code Generator</span></span></button><button class="cx-tool" type="button" data-tool="meme"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/></svg></span><span class="cx-tool-label"><span>Meme Generator</span></span></button><button class="cx-tool" type="button" data-goto="edit" data-photo-prompt="Remove the background completely and keep only the main subject on a clean transparent-looking plain white background"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/></svg></span><span class="cx-tool-label"><span>Background remover</span></span></button><button class="cx-tool" type="button" data-goto="edit" data-photo-prompt="Keep the person exactly the same and change only the background to: "><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M5 20c1.5-3 4-4.5 7-4.5S17.5 17 19 20"/></svg></span><span class="cx-tool-label"><span>Change Background</span></span></button><button class="cx-tool" type="button" data-tool="password"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="cx-tool-label"><span>Password generator</span></span></button><button class="cx-tool" type="button" data-tool="wordcount"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h9M5 18h6"/><circle cx="18" cy="17" r="3.5"/><path d="M18 15.5V17l1 .8"/></svg></span><span class="cx-tool-label"><span>Word Counter</span></span></button><button class="cx-tool" type="button" data-tool="tokencount"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg></span><span class="cx-tool-label"><span>Token Counter</span></span></button><button class="cx-tool" type="button" data-tool="tts"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span><span class="cx-tool-label"><span>Text to speech</span></span></button><button class="cx-tool" type="button" data-tool="img-convert"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span><span class="cx-tool-label"><span>Image converter</span></span></button><button class="cx-tool" type="button" data-tool="img-compress"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg></span><span class="cx-tool-label"><span>Image compressor</span></span></button><button class="cx-tool" type="button" data-tool="img-resize"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M14 15H9v-5"/><path d="M16 3h5v5"/><path d="M21 3 9 15"/></svg></span><span class="cx-tool-label"><span>Image resizer</span></span></button><button class="cx-tool" type="button" data-tool="img-crop"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></span><span class="cx-tool-label"><span>Crop image</span></span></button><button class="cx-tool" type="button" data-tool="img-mirror"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 20v2"/><path d="M12 14v2"/><path d="M12 8v2"/><path d="M12 2v2"/></svg></span><span class="cx-tool-label"><span>Mirror image</span></span></button><button class="cx-tool" type="button" data-tool="img-rotate"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></span><span class="cx-tool-label"><span>Rotate image</span></span></button><button class="cx-tool" type="button" data-tool="img-invert"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></svg></span><span class="cx-tool-label"><span>Color inverter</span></span></button><button class="cx-tool" type="button" data-goto="edit" data-photo-prompt=""><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg></span><span class="cx-tool-label"><span>AI photo editor</span></span></button><button class="cx-tool" type="button" data-goto="edit" data-photo-prompt="Turn this photo into a clean cartoon style illustration, keeping the same person, pose and outfit"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M8 15c1 1.6 2.4 2.4 4 2.4S15 16.6 16 15"/></svg></span><span class="cx-tool-label"><span>Turn Photo into Cartoon</span></span></button><button class="cx-tool" type="button" data-goto="edit" data-photo-prompt="Turn this photo into a detailed pencil sketch, keeping the same person, pose and outfit"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z"/><path d="m14.5 6.5 3 3"/></svg></span><span class="cx-tool-label"><span>Photo to Sketch</span></span></button><button class="cx-tool" type="button" data-goto="edit" data-photo-prompt="Colorize this black and white photo with natural realistic colors, keeping everything else the same"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="cx-tool-label"><span>Colorize photo</span></span></button><button class="cx-tool" type="button" data-goto="edit" data-photo-prompt="Change only the hairstyle to: "><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg></span><span class="cx-tool-label"><span>Try On Hairstyles</span></span></button><button class="cx-tool" type="button" data-goto="edit" data-photo-prompt="Enhance this photo: sharper details, better light and colors, keep the same person and scene"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg></span><span class="cx-tool-label"><span>Image enhancer</span></span></button><button class="cx-tool" type="button" data-tool="describe"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/></svg></span><span class="cx-tool-label"><span>AI Image Describer</span></span></button><button class="cx-tool" type="button" data-tool="imgprompt"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/><path d="M18 3v3M16.5 4.5h3"/></svg></span><span class="cx-tool-label"><span>Image to Prompt Generator</span></span></button><button class="cx-tool" type="button" data-tool="ocr"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8h8"/><path d="M7 12h10"/><path d="M7 16h6"/></svg></span><span class="cx-tool-label"><span>Image to Text Converter</span></span></button><button class="cx-tool" type="button" data-tool="caption"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h6M7 18h10"/></svg></span><span class="cx-tool-label"><span>Caption Generator</span></span></button><button class="cx-tool" type="button" data-tool="persona"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="cx-tool-label"><span>AI Persona Generator</span></span></button><button class="cx-tool" type="button" data-tool="empathy"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg></span><span class="cx-tool-label"><span>Empathy Map Generator</span></span></button><button class="cx-tool" type="button" data-tool="presentation"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v3M8 21l4-2 4 2M8 12l3-3 2.5 2L17 8"/></svg></span><span class="cx-tool-label"><span>AI Presentation Generator</span></span></button><button class="cx-tool" type="button" data-tool="svgggen"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="cx-tool-label"><span>SVG Generator</span></span></button><button class="cx-tool" type="button" data-tool="aidetector"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8M8.5 11h5M11 8.5v5"/></svg></span><span class="cx-tool-label"><span>AI Detector</span></span></button><button class="cx-tool" type="button" data-tool="passport"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-1.8 2.4-2.7 4-2.7s3 .9 4 2.7"/></svg></span><span class="cx-tool-label"><span>Passport Photo Maker</span></span></button><button class="cx-tool" type="button" data-tool="gif-maker"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg></span><span class="cx-tool-label"><span>GIF Maker</span></span></button><button class="cx-tool" type="button" data-tool="gif-compress"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4M9 20H5a1 1 0 0 1-1-1v-4M15 20h4a1 1 0 0 0 1-1v-4"/><path d="m10 10 4 4M14 10l-4 4"/></svg></span><span class="cx-tool-label"><span>GIF Compressor</span></span></button><button class="cx-tool" type="button" data-tool="gif-resize"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span><span class="cx-tool-label"><span>GIF Resizer</span></span></button><button class="cx-tool" type="button" data-tool="gif-crop"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg></span><span class="cx-tool-label"><span>Crop GIF</span></span></button><button class="cx-tool" type="button" data-tool="gif-cut"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 19M8.5 16.5 20 5"/></svg></span><span class="cx-tool-label"><span>Cut GIF</span></span></button><button class="cx-tool" type="button" data-tool="gif-speed"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M2 20h20"/></svg></span><span class="cx-tool-label"><span>GIF Speed Changer</span></span></button><button class="cx-tool" type="button" data-tool="gif-reverse"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 5 11l4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-3"/></svg></span><span class="cx-tool-label"><span>Reverse GIF</span></span></button><button class="cx-tool" type="button" data-tool="gif-text"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span><span class="cx-tool-label"><span>Add Text to GIF</span></span></button><button class="cx-tool" type="button" data-tool="gif-mp4"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="cx-tool-label"><span>GIF to MP4</span></span></button><button class="cx-tool" type="button" data-tool="gif-png"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg></span><span class="cx-tool-label"><span>GIF to PNG</span></span></button><button class="cx-tool" type="button" data-tool="video-gif"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/><path d="M7 10l3 2-3 2v-4Z"/></svg></span><span class="cx-tool-label"><span>Video to GIF</span></span></button><button class="cx-tool" type="button" data-tool="pdf-merge"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2"/><path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/></svg></span><span class="cx-tool-label"><span>Merge PDF</span></span></button><button class="cx-tool" type="button" data-tool="pdf-split"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="3 3"/><path d="M8 8 5 12l3 4M16 8l3 4-3 4"/></svg></span><span class="cx-tool-label"><span>Split PDF</span></span></button><button class="cx-tool" type="button" data-tool="pdf-rotate"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg></span><span class="cx-tool-label"><span>Rotate PDF</span></span></button><button class="cx-tool" type="button" data-tool="pdf-delete"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M10 12l5 5M15 12l-5 5"/></svg></span><span class="cx-tool-label"><span>Delete PDF Pages</span></span></button><button class="cx-tool" type="button" data-tool="pdf-extract"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M12 17V9M9 12l3-3 3 3"/></svg></span><span class="cx-tool-label"><span>Extract PDF Pages</span></span></button><button class="cx-tool" type="button" data-tool="pdf-reorder"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 5v3M2.5 6.5 4 5l1.5 1.5M4 19v-3M2.5 17.5 4 19l1.5-1.5"/></svg></span><span class="cx-tool-label"><span>Reorder PDF Pages</span></span></button><button class="cx-tool" type="button" data-tool="pdf-pagenum"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M10 17h4M12 13v4"/></svg></span><span class="cx-tool-label"><span>Add Page Numbers</span></span></button><button class="cx-tool" type="button" data-tool="pdf-watermark"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11Z"/></svg></span><span class="cx-tool-label"><span>Add PDF Watermark</span></span></button><button class="cx-tool" type="button" data-tool="pdf-img2pdf"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="12" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.2"/><path d="m5 14 3.5-3 2.5 2 2-1.5 2 2"/><path d="M15 20h6M18 17v6"/></svg></span><span class="cx-tool-label"><span>JPG / PNG to PDF</span></span></button><button class="cx-tool" type="button" data-tool="pdf-pdf2img"><span class="cx-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v8"/><path d="M15 3v4h4"/><rect x="3" y="13" width="14" height="8" rx="2"/><circle cx="7" cy="16.5" r="1"/><path d="m5 20 3-2.5 2 1.5 2.5-2 2.5 2.5"/></svg></span><span class="cx-tool-label"><span>PDF to JPG / PNG</span></span></button><div class="cx-tools-empty hidden" id="cxToolsEmpty"><p>No tools found for &ldquo;<span id="cxToolsEmptyQ"></span>&rdquo;</p><button type="button" id="cxToolsEmptyClear">Clear search</button></div></nav>
-      <nav class="cx-side-nav" id="cxSideNav" data-chat-list aria-label="History"><div id="cxSideChats"></div></nav>
+      <nav class="cx-side-nav" id="cxSideNav" data-chat-list aria-label="History"><button class="cx-clear-all hidden" id="cxClearAllChats" type="button" aria-label="Clear all chats" title="Clear all chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg><span class="cx-clear-all-label">Clear all chats</span><span class="n" id="cxClearAllCount"></span></button><div id="cxSideChats"></div></nav>
       <nav class="tabs cx-legacy-tabs" aria-label="Main">
         <button class="tab" data-view="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>Home</button>
         <button class="tab" data-view="edit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4L6 21"/></svg>Photo</button>
@@ -6632,6 +6644,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
         body: JSON.stringify({ model: "agnes-3.0-flash", messages, temperature: 0.4, max_tokens: body.kind === "tool" ? 1400 : 800 }),
+        signal: AbortSignal.timeout(60000),
       });
       } catch (e) { await refundChat(); return json({ error: "agnes_unreachable" }, 502); }
       const data = await res.json().catch(() => null);
@@ -7319,12 +7332,22 @@ function sbFetch(path, opts){
 }
 function rpc(name, body){ return sbFetch("/rest/v1/rpc/" + name, {method:"POST", body: body || {}}); }
 function agnesProxy(body, retried){
+  /* Timeout so a hanging Edge/Agnes call fails with an honest message
+     instead of spinning until the browser gives up ("Failed to fetch",
+     which wrongly blamed the user's internet). */
+  var timeoutMs = window.VIZLUNA_PROXY_TIMEOUT_MS ||
+    (body && (body.action === "chat" || body.action === "prompt") ? 90000 :
+     body && /status|charge|refund/.test(body.action || "") ? 30000 : 180000);
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs) : null;
   return fetch(CONFIG.url.replace(/\/+$/,"") + "/functions/v1/agnes-proxy", {
     method: "POST",
     headers: {"apikey": CONFIG.anon, "Authorization": "Bearer " + state.token,
               "Content-Type": "application/json"},
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
+    signal: ctrl ? ctrl.signal : undefined
   }).then(function(r){
+    if(timer) clearTimeout(timer);
     return r.text().then(function(t){
       var data = null;
       try{ data = t ? JSON.parse(t) : null; }catch(e){}
@@ -7345,6 +7368,11 @@ function agnesProxy(body, retried){
       }
       return data;
     });
+  }).catch(function(e){
+    if(timer) clearTimeout(timer);
+    if(e && (e.name === "AbortError" || /abort/i.test(e.message || "")))
+      throw new Error("request_timeout");
+    throw e;
   });
 }
 
@@ -8865,8 +8893,15 @@ function friendlyRpcError(e){
     return "No reply came back. Please send your message again.";
   if(m.indexOf("video_server_offline") !== -1)
     return "Video service is offline right now. No tokens were used. Please try again later.";
-  if(m.indexOf("Failed to fetch") !== -1 || m.indexOf("NetworkError") !== -1)
-    return "Connection failed. Check your internet and try again.";
+  if(m.indexOf("request_timeout") !== -1)
+    return "The Vizluna server took too long to respond. Please tap Retry.";
+  if(m.indexOf("agnes_unreachable") !== -1)
+    return "The AI service could not be reached right now. Please tap Retry in a minute.";
+  if(m.indexOf("Failed to fetch") !== -1 || m.indexOf("NetworkError") !== -1 ||
+     m.indexOf("Load failed") !== -1)
+    return (navigator.onLine === false)
+      ? "You appear to be offline. Reconnect, then tap Retry."
+      : "Could not reach the Vizluna server. Your internet may be fine \u2014 the server did not respond. Please tap Retry.";
   if(/did not finish|taking longer than usual/.test(m)) return m;
   return "This did not finish. Please try again in a minute.";
 }
@@ -10313,7 +10348,7 @@ function ensureChat(){
    chats show on any device. Attachment image data is not stored
    (too large); attachment names are kept. */
 function chatDbMessages(c){
-  return (c.messages || []).map(function(m){
+  return (c.messages || []).filter(function(m){ return !m.error; }).map(function(m){
     var out={role: m.role, content: String(m.content || "").slice(0, 20000),
       attachments: (m.attachments || []).map(function(a){
         return {kind: a.kind, name: a.name, size: a.size}; })};
@@ -10345,10 +10380,12 @@ window.deleteAllChatsFromDb = deleteAllChatsFromDb;
 function loadChatsFromDb(retried){
   if(!state.user || !state.token) return;
   var uid = state.user.id;
+  var chatsEpoch = state.chatsEpoch || 0;
   sbFetch("/rest/v1/chats?select=id,title,messages,updated_at&user_id=eq." +
     uid + "&order=updated_at.desc&limit=100")
   .then(function(rows){
     if(!state.user || state.user.id !== uid) return;
+    if((state.chatsEpoch || 0) !== chatsEpoch) return; /* cleared while loading */
     var localById = {};
     state.chats.forEach(function(c){ localById[c.id] = c; });
     var dbChats = (rows || []).filter(function(r){
@@ -10536,6 +10573,13 @@ function renderChatHistory(){
     return c.messages.length && (!q || c.title.toLowerCase().indexOf(q) !== -1);
   }).sort(function(a, b){ return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
   renderChatChips(list);
+  var clearBtn = $("cxClearAllChats");
+  if(clearBtn){
+    var totalChats = state.chats.filter(function(c){ return c.messages.length; }).length;
+    clearBtn.classList.toggle("hidden", !totalChats);
+    var clearCount = $("cxClearAllCount");
+    if(clearCount) clearCount.textContent = totalChats ? String(totalChats) : "";
+  }
   $("chatHistory").innerHTML = list.length ? list.map(function(c){
     return "<div class='gpt-hitem" + (c.id === state.activeChatId ? " on" : "") +
       "' data-chat='" + esc(c.id) + "' role='button' tabindex='0'>" +
@@ -10605,7 +10649,7 @@ function renderChat(){
     var tok = Math.max(1, Math.ceil(stripVizlunaDiagram(m.content || "").length / 4));
     var prevUser = null;
     for(var pi = i - 1; pi >= 0; pi--){ if(state.chat[pi].role === "user"){ prevUser = state.chat[pi]; break; } }
-    var follow = (i === lastAssistant && !state.chatBusy && m.content && !m.stopped) ?
+    var follow = (i === lastAssistant && !state.chatBusy && m.content && !m.stopped && !m.error) ?
       "<div class='gpt-follow'>" +
       ["Explain simply with an example","Explain briefly","Give step-by-step"].map(function(q){
         return "<button type='button' data-follow='" + esc(q) + "'>" + esc(q) + "</button>"; }).join("") + "</div>" : "";
@@ -10615,7 +10659,8 @@ function renderChat(){
       "<button type='button' data-imgedit='" + i + "'>Edit</button>" +
       "<button type='button' data-imgresize='" + i + "'>Resize</button></div></div>" :
       (m.imageProgress != null && m.streaming ? "<div class='gpt-imgprog' data-imgprog='" + i + "' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(m.imageProgress) + "'><span class='pct'>" + Math.round(m.imageProgress) + "%</span> <span class='stage'>" + esc(m.imageStage || "Creating your image…") + "</span><div class='bar'><i style='width:" + Math.round(m.imageProgress) + "%'></i></div><span class='stage'>10 tokens · refunded if it fails</span></div>" : "");
-    var stopped = m.stopped ? "<div class='gpt-stopped'><span>Stopped</span><button type='button' data-resume='" + i + "'>Resume</button><button type='button' data-retry='" + i + "'>Retry</button></div>" : "";
+    var stopped = m.stopped ? "<div class='gpt-stopped'><span>Stopped</span><button type='button' data-resume='" + i + "'>Resume</button><button type='button' data-retry='" + i + "'>Retry</button></div>"
+      : m.error ? "<div class='gpt-stopped'><button type='button' data-retry='" + i + "'>Retry</button></div>" : "";
     return "<div class='gpt-msg assistant'><div class='gpt-md'>" + chatAnswerHtml(m, prevUser) + "</div>" + genImg + "<div class='gpt-md'>" +
       (m.streaming ? "<span class='gpt-stream-cursor'></span>" : "") + "</div>" + stopped + follow +
       "<div class='gpt-actions'>" +
@@ -10996,8 +11041,9 @@ function askAssistant(){
   }, function(e){
     if(gen !== state.chatGen) return;
     state.chatBusy = false;
-    renderChat();
-    msg("chatMsg", friendlyRpcError(e), "err");
+    state.chat.push({role: "assistant", content: friendlyRpcError(e), error: true});
+    renderChat(); renderChatHistory();
+    fetchProfile().then(function(p){ if(p){state.profile=p;renderHeader();} }).catch(function(){});
   });
 }
 function sendChat(textOverride){
@@ -12037,6 +12083,42 @@ if($("sideOpenBtn")) $("sideOpenBtn").addEventListener("click", function(){ setS
 $("gptScrim").addEventListener("click", function(){ setSidebar(false); });
 setSidebar(false);
 $("chatSearch").addEventListener("input", debounce(renderChatHistory, 120));
+/* Clear all chats (history drawer): confirm, delete own chats in DB
+   first, then clear local state/pins. On DB failure nothing is removed. */
+var clearAllChatsBusy = false;
+function clearAllChats(){
+  if(clearAllChatsBusy) return;
+  var total = state.chats.filter(function(c){ return c.messages.length; }).length;
+  if(!total){ chatToast("No chats to clear"); return; }
+  if(!confirm("Clear all " + total + " chat" + (total === 1 ? "" : "s") +
+      "? This permanently deletes your chat history and cannot be undone.")) return;
+  clearAllChatsBusy = true;
+  var btn = $("cxClearAllChats");
+  var label = btn ? btn.querySelector(".cx-clear-all-label") : null;
+  if(btn) btn.disabled = true;
+  if(label) label.textContent = "Clearing\u2026";
+  /* Stop any in-flight reply so it cannot re-save a cleared chat. */
+  state.chatGen++; state.chatBusy = false;
+  state.chatsEpoch = (state.chatsEpoch || 0) + 1;
+  Promise.resolve(deleteAllChatsFromDb()).then(function(){
+    state.chats = []; state.chat = []; state.activeChatId = null;
+    state.chatAttachments = [];
+    if(window.renderAttachChips) try{ renderAttachChips(); }catch(e){}
+    try{ localStorage.removeItem(pinnedKey()); }catch(e){}
+    msg("chatMsg", "");
+    renderChat(); renderChatHistory();
+    chatToast("All chats cleared");
+  }).catch(function(){
+    chatToast("Could not clear chats. Nothing was removed. Try again.");
+    renderChatHistory();
+  }).then(function(){
+    clearAllChatsBusy = false;
+    if(btn) btn.disabled = false;
+    if(label) label.textContent = "Clear all chats";
+  });
+}
+window.clearAllChats = clearAllChats;
+if($("cxClearAllChats")) $("cxClearAllChats").addEventListener("click", clearAllChats);
 $("chatHistory").addEventListener("click", function(e){
   var menuBtn = e.target.closest ? e.target.closest("[data-menu]") : null;
   if(menuBtn){ openChatMenu(menuBtn.getAttribute("data-menu"), menuBtn); return; }
@@ -13255,7 +13337,7 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102l",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102t",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
@@ -14928,6 +15010,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
    btn.disabled=true;btn.textContent="Deleting\u2026";cxMsg(out,"Deleting chats\u2026");
    Promise.resolve(window.deleteAllChatsFromDb?deleteAllChatsFromDb():null)
    .then(function(){
+     state.chatsEpoch=(state.chatsEpoch||0)+1;
      state.chats=[];state.chat=[];state.activeChatId=null;state.chatAttachments=[];
      if(window.renderAttachChips)try{renderAttachChips();}catch(e){}
      try{localStorage.removeItem("pixoraPinned:"+
