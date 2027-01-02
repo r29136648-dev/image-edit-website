@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102aw",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102ax",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102aw") return; sessionStorage.setItem("vizlunaSwReload","20270102aw"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ax") return; sessionStorage.setItem("vizlunaSwReload","20270102ax"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21394,6 +21394,41 @@ select cron.schedule(
       &#x27;x-cron-secret&#x27;, &#x27;__PUSH_CRON_SECRET__&#x27;),
     body := &#x27;{&quot;action&quot;:&quot;dispatch_due&quot;}&#x27;::jsonb);
   $cron$);
+
+-- Instant dispatch: a due row (Send now insert, or list Send now
+-- making it due) fires push-send from the database immediately, so
+-- sending never depends on the browser reaching the Edge Function.
+-- Secret/anon are read from the existing cron job, never displayed.
+create or replace function public.push_dispatch_now()
+returns trigger language plpgsql security definer
+set search_path = public, cron, net as $fn$
+declare cmd text; secret text; anon text;
+begin
+  if new.status = &#x27;scheduled&#x27;
+     and new.send_at <= now() + interval &#x27;5 seconds&#x27; then
+    select command into cmd from cron.job
+     where jobname = &#x27;vizluna-push-dispatch&#x27; limit 1;
+    secret := substring(cmd from $$x-cron-secret&#x27;, &#x27;([^&#x27;]+)$$);
+    anon := substring(cmd from $$&#x27;apikey&#x27;, &#x27;([^&#x27;]+)$$);
+    if secret is not null and anon is not null then
+      perform net.http_post(
+        url := &#x27;https://shcfdmwwiukoqglmosyc.supabase.co/functions/v1/push-send&#x27;,
+        headers := jsonb_build_object(
+          &#x27;Content-Type&#x27;, &#x27;application/json&#x27;,
+          &#x27;apikey&#x27;, anon,
+          &#x27;Authorization&#x27;, &#x27;Bearer &#x27; || anon,
+          &#x27;x-cron-secret&#x27;, secret),
+        body := &#x27;{"action":"dispatch_due"}&#x27;::jsonb);
+    end if;
+  end if;
+  return new;
+exception when others then return new;
+end $fn$;
+drop trigger if exists push_dispatch_now_trg on public.push_notifications;
+create trigger push_dispatch_now_trg
+  after insert or update of send_at, status
+  on public.push_notifications
+  for each row execute function public.push_dispatch_now();
 </pre>
 <script type="text/plain" id="pushEdgeText">
 // push-send - Supabase Edge Function (Vizluna push, 2s fast path)
@@ -21709,7 +21744,7 @@ Deno.serve(async (req) => {
     // Warm-up: keeps the isolate + FCM OAuth token hot so Send now
     // does not pay cold start. No data, no auth needed.
     if (body.action === "ping") {
-      if (serviceAccount()) await fcmAccessToken().catch(() => {});
+      if (serviceAccount()) fcmAccessToken().catch(() => {});
       return json({ ok: true, warm: true });
     }
 
@@ -21819,7 +21854,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102aw vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102ax vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -22223,7 +22258,7 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
  var edgeWarmAt=0;
  function warmEdge(){
   var now=Date.now();if(now-edgeWarmAt<25000)return;edgeWarmAt=now;
-  try{fetch(edgeUrl(),{method:"POST",keepalive:true,
+  try{fetch(edgeUrl(),{method:"POST",
    headers:{apikey:CONFIG.anon,"Content-Type":"application/json"},
    body:'{"action":"ping"}'}).catch(function(){});}catch(e){}
  }
@@ -22262,11 +22297,41 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
      created_by:uid()}}).then(function(){return "queued";});
   });
  }
+ /* Send-now no longer depends on the browser reaching the Edge
+    Function (some browsers drop functions/v1 POSTs while REST works
+    fine): the row is inserted via REST and a database trigger fires
+    push-send server-side immediately. We just poll the row status. */
+ function pollPushRow(id,onDone){
+  var t0=Date.now(),triedEdge=false;
+  (function tick(){
+   sbFetch("/rest/v1/push_notifications?id=eq."+encodeURIComponent(id)+
+    "&select=status,sent_count,failed_count,error")
+   .then(function(rows){
+    var r=rows&&rows[0];
+    if(r&&(r.status==="sent"||r.status==="failed")){onDone(r);return;}
+    var el=Date.now()-t0;
+    if(el>4000&&!triedEdge){triedEdge=true;edgeCall(id).catch(function(){});}
+    if(el>12000){onDone(r||{status:"scheduled"});return;}
+    setTimeout(tick,600);
+   }).catch(function(){
+    if(Date.now()-t0>12000){onDone({status:"scheduled"});return;}
+    setTimeout(tick,600);});
+  })();
+ }
+ function pushResultMsg(r){
+  if(r.status==="sent")return [(r.sent_count||0)>0
+   ?"Sent to "+r.sent_count+" device(s)."
+   :"No device has enabled notifications yet. Open Vizluna on the phone and tap Allow.",
+   (r.sent_count||0)>0?"ok":"err"];
+  if(r.status==="failed")return ["Send failed for "+(r.failed_count||0)+
+   " device(s)"+(r.error?": "+r.error:"")+". Check the list below.","err"];
+  return ["Queued - it will send within about a minute.","ok"];
+ }
  function edgeCallOnce(body){
   var ctl=("AbortController" in window)?new AbortController():null;
   var timer=ctl?setTimeout(function(){ctl.abort();},10000):null;
   return fetch(edgeUrl(),{
-   method:"POST",keepalive:true,signal:ctl?ctl.signal:undefined,
+   method:"POST",signal:ctl?ctl.signal:undefined,
    headers:{apikey:CONFIG.anon,Authorization:"Bearer "+(state.token||CONFIG.anon),
     "Content-Type":"application/json"},
    body:JSON.stringify(body)
@@ -22315,21 +22380,14 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    list.querySelectorAll("[data-push-send]").forEach(function(b){
     b.addEventListener("click",function(){
      b.disabled=true;msg("Sending…","");
-     edgeCall(b.getAttribute("data-push-send")).then(function(d){
-      msg((d.sent||0)>0?"Sent to "+d.sent+" device(s)."
-       :(d.devices===0?"No subscribed devices yet."
-        :"Send failed for "+(d.failed||0)+" device(s)"+(d.error?": "+d.error:"")),
-       (d.sent||0)>0?"ok":"err");loadList();loadCount();
-     }).catch(function(e){
-      if(e.code==="network"){
-       sbFetch("/rest/v1/push_notifications?id=eq."+
-        encodeURIComponent(b.getAttribute("data-push-send"))+
-        "&status=eq.scheduled",{method:"PATCH",prefer:"return=minimal",
-        body:{send_at:new Date().toISOString()}})
-       .then(function(){msg("Push server unreachable from this browser, so it is queued - it will send within about a minute.","ok");loadList();})
-       .catch(function(){msg(e.message,"err");b.disabled=false;});
-       return;}
-      msg(e.message,"err");b.disabled=false;});
+     var rowId=b.getAttribute("data-push-send");
+     sbFetch("/rest/v1/push_notifications?id=eq."+encodeURIComponent(rowId)+
+      "&status=eq.scheduled",{method:"PATCH",prefer:"return=minimal",
+      body:{send_at:new Date().toISOString()}})
+     .then(function(){
+      pollPushRow(rowId,function(r){
+       var m=pushResultMsg(r);msg(m[0],m[1]);loadList();loadCount();});
+     }).catch(function(e){msg(e.message,"err");b.disabled=false;});
     });});
    list.querySelectorAll("[data-push-cancel]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -22403,20 +22461,22 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
    if(supported()&&Notification.permission==="granted"&&uid())
     enableDevice(true).catch(function(){});
    var cid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"";
-   edgeCall({title:title.slice(0,80),body:body.slice(0,180),
-    target_view:view,target_tool:tool,client_id:cid}).then(function(d){
-    lock(false);doneMsg(d);
+   var rowBody={title:title.slice(0,80),body:body.slice(0,180),
+    target_view:view,target_tool:tool,
+    send_at:new Date().toISOString(),status:"scheduled",created_by:uid()};
+   if(cid)rowBody.id=cid;
+   sbFetch("/rest/v1/push_notifications",{method:"POST",
+    prefer:"return=representation",body:rowBody})
+   .then(function(rows){
+    var row=rows&&rows[0];
+    pollPushRow(row?row.id:cid,function(r){
+     lock(false);var m=pushResultMsg(r);msg(m[0],m[1]);
+     loadList();loadCount();});
    }).catch(function(e){
-    if(e.code==="not_found"||e.code==="bad_action"){
-     insertThenSend();return;}
-    if(e.code==="network"){
-     queueForCron(title.slice(0,80),body.slice(0,180),view,tool)
-     .then(function(how){lock(false);
-      msg(how==="already"
-       ?"Already sending - check the list below in a few seconds."
-       :"Push server unreachable from this browser, so it is queued - it will send within about a minute.",
-       "ok");loadList();loadCount();})
-     .catch(function(){lock(false);msg(e.message,"err");loadList();});
+    if(cid&&/duplicate|already exists/i.test(e.message||"")){
+     pollPushRow(cid,function(r){
+      lock(false);var m=pushResultMsg(r);msg(m[0],m[1]);
+      loadList();loadCount();});
      return;}
     lock(false);msg(e.message,"err");loadList();});
    return;
