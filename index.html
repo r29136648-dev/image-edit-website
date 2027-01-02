@@ -13897,11 +13897,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102as",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102at",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102as") return; sessionStorage.setItem("vizlunaSwReload","20270102as"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102at") return; sessionStorage.setItem("vizlunaSwReload","20270102at"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21722,7 +21722,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102as vizluna-fcm-web -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102at vizluna-fcm-web -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
@@ -21777,9 +21777,9 @@ html[data-theme="dark"] #pushAutoPrompt .pap-ic{color:#2dd4bf;background:rgba(45
     Web Push certificate key pair from Cloud Messaging settings.
     Empty = existing Web Push path keeps working. Sending needs the
     FIREBASE_SERVICE_ACCOUNT_JSON secret in push-send (pending). */
- var FCM_CONFIG={apiKey:"",authDomain:"",projectId:"vizluna",
-  storageBucket:"",messagingSenderId:"",appId:""};
- var FCM_VAPID_KEY="";
+ var FCM_CONFIG={apiKey:"AIzaSyCizRExS4czMJHPvp-_PqWLF7J0xgkzwWs",authDomain:"vizluna.firebaseapp.com",projectId:"vizluna",
+  storageBucket:"vizluna.firebasestorage.app",messagingSenderId:"588748958802",appId:"1:588748958802:web:b03792e7477f6774ad838b"};
+ var FCM_VAPID_KEY="BI3b0rHvFvYIb_WD2GiDc_BxgG4A-uiWdp_2vTZfCItYOVxnkcTy3GODJw5Z3_V-xtIijAfREBE3zeUKD3Z9wHg";
  function fcmReady(){return !!(FCM_CONFIG.apiKey&&FCM_CONFIG.appId&&
   FCM_CONFIG.messagingSenderId&&FCM_VAPID_KEY);}
  function supported(){return "serviceWorker" in navigator &&
