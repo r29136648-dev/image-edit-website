@@ -4150,7 +4150,7 @@ img,video,canvas,iframe{max-width:100%}
 .gpt-follow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
 .gpt-follow button{border:1px solid var(--line);background:var(--panel-solid,var(--panel));color:var(--ink);border-radius:999px;padding:9px 14px;font-size:13.5px;cursor:pointer;min-height:40px}
 .gpt-follow button:hover{border-color:var(--blue,#2563eb);color:var(--blue,#2563eb)}
-.gpt-genimg{margin:10px 0}.gpt-genimg img{width:100%;max-width:520px;height:auto;border-radius:16px;display:block}
+.gpt-genimg{margin:10px 0}.gpt-genimg img,.gpt-genimg video{width:100%;max-width:520px;height:auto;border-radius:16px;display:block;background:#000}
 .gpt-md,.gpt-msg .ub{overflow-wrap:anywhere;word-break:break-word}
 .gpt-md .md-table-wrap{max-width:100%}
 .gpt-md table{border-collapse:collapse;min-width:100%}
@@ -10513,6 +10513,7 @@ function chatDbMessages(c){
       attachments: (m.attachments || []).map(function(a){
         return {kind: a.kind, name: a.name, size: a.size}; })};
     if(m.imageUrl && /^https:\/\//.test(m.imageUrl) && m.imageUrl.length<2000) out.imageUrl=m.imageUrl;
+    if(m.videoUrl && /^https:\/\//.test(m.videoUrl) && m.videoUrl.length<2000) out.videoUrl=m.videoUrl;
     return out;
   });
 }
@@ -10813,12 +10814,14 @@ function renderChat(){
       "<div class='gpt-follow'>" +
       ["Explain simply with an example","Explain briefly","Give step-by-step"].map(function(q){
         return "<button type='button' data-follow='" + esc(q) + "'>" + esc(q) + "</button>"; }).join("") + "</div>" : "";
-    var genImg = m.imageUrl ? "<div class='gpt-genimg" + (m.imgSize ? " sz-" + m.imgSize : "") + "'><button type='button' class='imgopen' data-imgview='" + i + "' aria-label='View image full screen'><img src='" + esc(m.imageUrl) + "' alt='Generated image' loading='lazy' decoding='async'></button>" +
+    var genVid = m.videoUrl ? "<div class='gpt-genimg'><video src='" + esc(m.videoUrl) + "' controls playsinline preload='metadata'></video>" +
+      "<div class='gpt-img-actions'><a class='dl' href='" + esc(m.videoUrl) + "' download='vizluna-video.mp4' target='_blank' rel='noopener'>Download video</a></div></div>" : "";
+    var genImg = genVid + (m.imageUrl ? "<div class='gpt-genimg" + (m.imgSize ? " sz-" + m.imgSize : "") + "'><button type='button' class='imgopen' data-imgview='" + i + "' aria-label='View image full screen'><img src='" + esc(m.imageUrl) + "' alt='Generated image' loading='lazy' decoding='async'></button>" +
       "<div class='gpt-img-actions'><a class='dl' href='" + esc(m.imageUrl) + "' download='vizluna-image.png' target='_blank' rel='noopener'>Download</a>" +
       "<button type='button' data-imgshare='" + i + "'>Share</button>" +
       "<button type='button' data-imgedit='" + i + "'>Edit</button>" +
       "<button type='button' data-imgresize='" + i + "'>Resize</button></div></div>" :
-      (m.imageProgress != null && m.streaming ? "<div class='gpt-imgprog' data-imgprog='" + i + "' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(m.imageProgress) + "'><span class='pct'>" + Math.round(m.imageProgress) + "%</span> <span class='stage'>" + esc(m.imageStage || "Creating your image…") + "</span><div class='bar'><i style='width:" + Math.round(m.imageProgress) + "%'></i></div><span class='stage'>10 tokens · refunded if it fails</span></div>" : "");
+      (m.imageProgress != null && m.streaming ? "<div class='gpt-imgprog' data-imgprog='" + i + "' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(m.imageProgress) + "'><span class='pct'>" + Math.round(m.imageProgress) + "%</span> <span class='stage'>" + esc(m.imageStage || "Creating your image…") + "</span><div class='bar'><i style='width:" + Math.round(m.imageProgress) + "%'></i></div><span class='stage'>" + esc(m.progressNote || "10 tokens · refunded if it fails") + "</span></div>" : ""));
     var stopped = m.stopped ? "<div class='gpt-stopped'><span>Stopped</span><button type='button' data-resume='" + i + "'>Resume</button><button type='button' data-retry='" + i + "'>Retry</button></div>"
       : m.error ? "<div class='gpt-stopped'><button type='button' data-retry='" + i + "'>Retry</button></div>" : "";
     return "<div class='gpt-msg assistant'><div class='gpt-md'>" + chatAnswerHtml(m, prevUser) + "</div>" + genImg + "<div class='gpt-md'>" +
@@ -10832,7 +10835,7 @@ function renderChat(){
       "<button type='button' data-adel='" + i + "' aria-label='Delete' title='Delete'>" + ICON_TRASH + "</button>" +
       "<button type='button' data-like='" + i + "' aria-label='Good response' title='Good response' class='" + (m.feedback==="up"?"on":"") + "'>👍</button>" +
       "<button type='button' data-dislike='" + i + "' aria-label='Bad response' title='Bad response' class='" + (m.feedback==="down"?"on":"") + "'>👎</button>" +
-      "<span class='gpt-meta'>Vizluna Chat \u00b7 " + (m.imageUrl ? 10 : tok) + " tokens</span>" +
+      "<span class='gpt-meta'>Vizluna Chat \u00b7 " + (m.videoUrl ? (m.videoTokens || 30) : m.imageUrl ? 10 : tok) + " tokens</span>" +
       "</div></div>";
   }).join("") + (state.chatBusy && !state.chat.some(function(m){return m.streaming;})
     ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span><span class='dot'></span><span class='dot'></span> Thinking…</div></div>" : "");
@@ -11106,6 +11109,123 @@ function generateChatImage(gen, last){
     fetchProfile().then(function(p){if(p){state.profile=p;renderHeader();}}).catch(function(){});
   });
 }
+
+function chatVideoIntent(text){
+  var t = " " + String(text || "").toLowerCase().replace(/[?!.,]+/g," ").replace(/\s+/g," ") + " ";
+  if(/how (to|do|can|does)|what is|why |explain|script|storyboard|transcript|summar|download|youtube|video to (gif|mp3|text)|convert|compress|trim|cut this|edit this video|no video|don'?t (create|generate|make|send)|text only/.test(t)) return false;
+  var noun = /\b(video|videos|reel|reels|clip|clips|animation|animated|movie|film)\b/.test(t);
+  var verb = /\b(create|creating|generate|generating|make|making|animate|animating|show|give|send|want|wanted|need|asking|ask|asked|request|requesting|requested|please|can you|could you|will you|produce|render|prepare|ready|kavali|kaavali|cheyie|cheyyi|chey|cheyyu|ivvu|pampu|chupinchu|pettu)\b/.test(t);
+  if(noun && verb) return true;
+  if(noun && t.trim().split(" ").length <= 6) return true;
+  if(/\b(animate|animating)\b/.test(t) && /\b(photo|image|picture|this)\b/.test(t)) return true;
+  return false;
+}
+function generateChatVideo(gen, last){
+  var text = String(last.content || "").trim();
+  var hasImg = !!(last.images && last.images.length);
+  var prevImg = null;
+  if(!hasImg){ for(var i=state.chat.length-2;i>=0;i--){ if(state.chat[i].imageUrl){ prevImg=state.chat[i].imageUrl; break; } } }
+  var needFrame = !hasImg && !prevImg;
+  var totalTokens = VIDEO_TOKENS + (needFrame ? PHOTO_TOKENS : 0);
+  if(!isAdmin() && balance(state.profile) < totalTokens){
+    state.chatBusy=false; renderChat();
+    msg("chatMsg","Video generation needs " + totalTokens + " tokens" + (needFrame ? " (10 for the first frame + 30 for the video)" : "") + ". You have " + balance(state.profile) + " tokens. Buy a monthly plan to continue.","err");
+    return;
+  }
+  var ratio = /reel|story|portrait|9:16|birthday/.test(text.toLowerCase()) ? "9:16"
+    : /landscape|youtube|16:9/.test(text.toLowerCase()) ? "16:9" : "9:16";
+  var msgObj={role:"assistant",content:"Creating your video…",streaming:true,imageProgress:2,
+    imageStage: needFrame ? "Creating the first frame…" : "Starting your video…",
+    progressNote: totalTokens + " tokens" + (needFrame ? " (10 first frame + 30 video)" : "") + " · refunded if it fails",
+    videoTokens: totalTokens};
+  state.chat.push(msgObj); renderChat(); renderChatHistory();
+  var _t0=Date.now();
+  window._chatImgTimer=setInterval(function(){
+    if(gen!==state.chatGen || !msgObj.streaming){clearInterval(window._chatImgTimer);return;}
+    var el=(Date.now()-_t0)/1000;
+    msgObj.imageProgress=Math.min(92, 2 + 90*(1-Math.exp(-el/45)));
+    var box=document.querySelector("[data-imgprog]");
+    if(box){box.setAttribute("aria-valuenow",Math.round(msgObj.imageProgress));
+      box.querySelector(".pct").textContent=Math.round(msgObj.imageProgress)+"%";
+      box.querySelector(".stage").textContent=msgObj.imageStage;
+      box.querySelector(".bar i").style.width=Math.round(msgObj.imageProgress)+"%";}
+  },400);
+  function setStage(st){ msgObj.imageStage=st; renderChat(); }
+  var framePromise;
+  if(hasImg) framePromise=Promise.resolve(last.images[0]);
+  else if(prevImg) framePromise=Promise.resolve(prevImg);
+  else{
+    var prompt="TEXT-TO-IMAGE generation. Create a beautiful first frame for this video: \"" + text + "\". " +
+      "The main subject must be large, central and unmistakable, vertical composition, festive clean look, " +
+      "no watermark, no distorted text. High quality, detailed.";
+    var payload={action:"edit",prompt:prompt,ratio:ratio,quality:"high",chat_image:true,text_to_image:true,images:[],images_small:[]};
+    framePromise=agnesProxy(payload).catch(function(e){
+      if(!/invalid_image|no_image|image/i.test(String((e&&e.message)||e))) throw e;
+      var b=blankCanvasUri();
+      return agnesProxy({action:"edit",ratio:ratio,quality:"high",chat_image:true,text_to_image:true,
+        images:[b],images_small:[b],
+        prompt:"IGNORE THE INPUT IMAGE COMPLETELY. It is a blank white canvas with NO person, NO face and NO identity to preserve. " + prompt + " Completely replace the blank canvas. No white borders."});
+    }).then(function(data){
+      var url=safeMediaUrl(data&&data.url,"photo");
+      if(!url) throw new Error("server_error");
+      msgObj.imageUrl=url; addCreation("photo",url);
+      return url;
+    });
+  }
+  framePromise.then(function(frame){
+    if(gen!==state.chatGen) return null;
+    setStage("Creating your video… this can take a few minutes");
+    var vprompt="Animate this image into a smooth, beautiful video for this request: \"" + text + "\". " +
+      "Natural gentle motion, camera slowly moves, festive light and particles where suitable, " +
+      "keep the same subject and composition, no morphing, no distorted text, photorealistic, high quality.";
+    return agnesProxy({action:"video_create",prompt:vprompt,image:frame,seconds:5,aspect_ratio:ratio,quality:"high"});
+  }).then(function(created){
+    if(!created || gen!==state.chatGen) return null;
+    var polls=0, started=Date.now();
+    function poll(){
+      polls++;
+      return agnesProxy({action:"video_status",video_id:created.video_id,task_id:created.task_id}).then(function(st){
+        if(gen!==state.chatGen) return null;
+        if(st.status==="completed" && st.url) return st;
+        if(st.status==="failed") throw new Error("video_failed" + (st.refunded ? "_refunded" : ""));
+        if(Date.now()-started > 12*60*1000) throw new Error("video_timeout");
+        if(st.progress) msgObj.imageProgress=Math.min(96, Math.max(msgObj.imageProgress, 20 + st.progress*0.75));
+        setStage(st.progress>85 ? "Almost done…" : "Creating your video… this can take a few minutes");
+        return new Promise(function(res){setTimeout(res,5000);}).then(poll);
+      }).catch(function(e){
+        if(gen!==state.chatGen) return null;
+        var m=String((e&&e.message)||"");
+        if(/video_failed|video_timeout/.test(m)) throw e;
+        if(polls>90) throw e;
+        return new Promise(function(res){setTimeout(res,6000);}).then(poll);
+      });
+    }
+    return poll();
+  }).then(function(st){
+    if(!st || gen!==state.chatGen) return;
+    var url=safeMediaUrl(st.url,"video");
+    if(!url) throw new Error("server_error");
+    clearInterval(window._chatImgTimer);
+    msgObj.content="Here is your video 👇"; msgObj.videoUrl=url;
+    delete msgObj.streaming; delete msgObj.imageProgress; delete msgObj.progressNote;
+    state.chatBusy=false; addCreation("video",url);
+    saveChatToDb(activeChat()); renderChat(); renderChatHistory();
+    fetchProfile().then(function(p){if(p){state.profile=p;renderHeader();}}).catch(function(){});
+  }).catch(function(e){
+    if(gen!==state.chatGen) return;
+    clearInterval(window._chatImgTimer);
+    var m=String((e&&e.message)||"");
+    msgObj.content = /video_failed/.test(m)
+      ? "The video could not be created." + (/_refunded/.test(m) ? " Your 30 video tokens were returned." : "") + " Please try again, or open the Video tool below."
+      : /video_timeout/.test(m)
+      ? "The video is taking longer than usual and may still finish. Please check My Media in a few minutes."
+      : "The video could not be created. " + friendlyGenError(e,true) + " You can also try the Video tool from the bottom Video tab.";
+    delete msgObj.streaming; delete msgObj.imageProgress; delete msgObj.progressNote;
+    state.chatBusy=false;
+    saveChatToDb(activeChat()); renderChat(); renderChatHistory();
+    fetchProfile().then(function(p){if(p){state.profile=p;renderHeader();}}).catch(function(){});
+  });
+}
 function askAssistant(){
   var gen = ++state.chatGen;
   state.chatBusy = true;
@@ -11137,6 +11257,9 @@ function askAssistant(){
       content: cxToolIns + "\n\n" + cxToolLast.content, images: cxToolLast.images};
   }
   var _lastUser = state.chat[state.chat.length-1] || {};
+  if(!cxToolIns && chatVideoIntent(_lastUser.content)){
+    generateChatVideo(gen,_lastUser); return;
+  }
   if(!cxToolIns && chatImageIntent(_lastUser.content, !!(_lastUser.images&&_lastUser.images.length))){
     generateChatImage(gen,_lastUser); return;
   }
@@ -11174,6 +11297,10 @@ function askAssistant(){
     /* Safety net: Vizluna CAN generate images in chat. If the text model
        still refuses an image request, generate the image instead of
        showing the refusal. */
+    if(!cxToolIns && /\b(video|reel|clip|animation)\b/i.test(String(_lastUser.content||"")) &&
+       /(cannot|can'?t|unable to|don'?t have (a|the) (tool|ability))[^.]{0,80}(generate|create|make|produce|render)[^.]{0,40}(video|reel|clip)|storyboard or script/i.test(full)){
+      generateChatVideo(gen,_lastUser); return;
+    }
     if(!cxToolIns && /\b(image|photo|picture|pic|poster|logo|wallpaper|bomm[ae]?)\b/i.test(String(_lastUser.content||"")) &&
        /(cannot|can'?t|unable to|don'?t have (a|the) (tool|ability))[^.]{0,60}(generate|create|make|draw|display)[^.]{0,30}(image|picture|photo)|use (an? )?(ai image generator|midjourney|dall|stable diffusion)/i.test(full)){
       generateChatImage(gen,_lastUser); return;
@@ -11245,7 +11372,7 @@ function stopChat(){
   var last = state.chat[state.chat.length - 1];
   if(last && last.streaming){
     delete last.streaming;
-    if(last.imageProgress != null){ delete last.imageProgress; last.content = "Image creation stopped."; }
+    if(last.imageProgress != null){ delete last.imageProgress; last.content = last.videoTokens ? "Video creation stopped." : "Image creation stopped."; }
     if(!last.content) state.chat.pop();
     else { last.stopped = true; saveChatToDb(activeChat()); }
   }
