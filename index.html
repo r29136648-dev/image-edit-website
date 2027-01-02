@@ -15787,6 +15787,7 @@ html[data-theme="dark"] #cxAcctModal .cx-sup-req-status{color:#00c896}
   function setContextOpen(open){
     if(!ctxBar || !ctxBtn) return;
     ctxBar.classList.toggle("hidden", !open);
+    document.body.classList.toggle("cx-context-open", !!open);
     ctxBtn.classList.toggle("on", open);
     ctxBtn.setAttribute("aria-pressed", open ? "true" : "false");
     ctxBtn.setAttribute("aria-expanded", open ? "true" : "false");
@@ -20968,5 +20969,46 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
  addEventListener('resize',sync);sync();setInterval(sync,800);
 })();
 </script>
+
+<!-- vizluna-context-panel-fix -->
+<style id="vizluna-context-panel-fix">
+/* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
+   Root causes (2027-01-02 video): global .3s colour transition made the
+   Remember segment show two greens while toggling; the scroll-to-bottom
+   button (bottom:215px) landed on the open panel; with the keyboard open
+   the fixed history icon covered the panel title ("Context" -> "ext");
+   mobile 44px button / 48px input rules inflated the panel to ~297px. */
+.cx-context-bar,.cx-context-bar *,.cx-context-pill,.cx-context-pill *{
+  transition:none!important}
+.cx-context-bar .cx-ctx-fill{transition:width .25s!important}
+body.cx-context-open #chatScrollBtn{display:none!important}
+body.cx-context-open #cxChatHistoryBtn{display:none!important}
+body.cx-context-open .gpt-composer-wrap{background:var(--panel-solid,#fff)!important}
+.cx-context-bar{position:relative;z-index:5}
+/* Reserve the x space so the pill does not jump wider/narrower on toggle */
+#cxContextX.hidden{display:block!important;visibility:hidden}
+body.kb-open .cx-disclaimer{display:none!important}
+@media(max-width:900px){
+ .cx-context-bar{margin:0 0 10px!important}
+ .cx-ctx-card{padding:10px 12px!important;
+  max-height:max(190px,calc(var(--vvh,100dvh) - 310px))!important;
+  overflow-y:auto!important;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch}
+ .cx-ctx-head{gap:8px!important}
+ .cx-ctx-right{gap:8px!important}
+ .cx-ctx-use{padding:6px 0!important}
+ .cx-ctx-use input{width:18px!important;height:18px!important;min-height:0!important}
+ .cx-ctx-track{margin-top:18px!important}
+ .cx-ctx-row{margin-top:6px!important;padding-top:6px!important;gap:6px 10px!important}
+ .cx-ctx-seg button{min-height:36px!important;padding:4px 9px!important}
+ .cx-ctx-actions button{min-height:36px!important;padding:4px 10px!important}
+ .cx-ctx-answer input{width:88px!important;min-height:40px!important;
+  height:40px!important;font-size:16px!important;padding:4px 8px!important}
+}
+@media(max-width:380px){
+ .cx-ctx-model{display:none!important}
+ .cx-ctx-seg button{padding:4px 7px!important}
+}
+</style>
 </body>
 </html>
