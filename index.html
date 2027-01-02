@@ -10759,7 +10759,8 @@ function chatDbMessages(c){
     var out={role: m.role, content: String(m.content || "").slice(0, 20000),
       attachments: (m.attachments || []).map(function(a){
         return {kind: a.kind, name: a.name, size: a.size}; })};
-    if(m.imageUrl && /^https:\/\//.test(m.imageUrl) && m.imageUrl.length<2000) out.imageUrl=m.imageUrl;
+    var _vidMsg = !!(m.videoUrl || m.videoTokens || /creating your video|here is your video|video could not|video queue|video is taking/i.test(String(m.content||"")));
+    if(!_vidMsg && m.imageUrl && /^https:\/\//.test(m.imageUrl) && m.imageUrl.length<2000) out.imageUrl=m.imageUrl;
     if(m.videoUrl && /^https:\/\//.test(m.videoUrl) && m.videoUrl.length<2000) out.videoUrl=m.videoUrl;
     return out;
   });
@@ -11135,9 +11136,10 @@ function renderChat(){
       "<div class='gpt-follow'>" +
       relatedSuggestions(m, prevUser).map(function(q){
         return "<button type='button' data-follow='" + esc(q) + "'>" + esc(q) + "</button>"; }).join("") + "</div>" : "";
+    var _isVideoMsg = !!(m.videoUrl || m.videoTokens || /creating your video|here is your video|video could not|video queue|video is taking/i.test(String(m.content||"")));
     var genVid = m.videoUrl ? "<div class='gpt-genimg'><video src='" + esc(m.videoUrl) + "' controls playsinline preload='metadata'></video>" +
       "<div class='gpt-img-actions'><a class='dl' href='" + esc(m.videoUrl) + "' download='vizluna-video.mp4' target='_blank' rel='noopener'>Download video</a></div></div>" : "";
-    var genImg = genVid + (m.imageUrl ? "<div class='gpt-genimg" + (m.imgSize ? " sz-" + m.imgSize : "") + "'><button type='button' class='imgopen' data-imgview='" + i + "' aria-label='View image full screen'><img src='" + esc(m.imageUrl) + "' alt='Generated image' loading='lazy' decoding='async'></button>" +
+    var genImg = genVid + ((m.imageUrl && !_isVideoMsg) ? "<div class='gpt-genimg" + (m.imgSize ? " sz-" + m.imgSize : "") + "'><button type='button' class='imgopen' data-imgview='" + i + "' aria-label='View image full screen'><img src='" + esc(m.imageUrl) + "' alt='Generated image' loading='lazy' decoding='async'></button>" +
       "<div class='gpt-img-actions'><a class='dl' href='" + esc(m.imageUrl) + "' download='vizluna-image.png' target='_blank' rel='noopener'>Download</a>" +
       "<button type='button' data-imgshare='" + i + "'>Share</button>" +
       "<button type='button' data-imgedit='" + i + "'>Edit</button>" +
@@ -11550,7 +11552,9 @@ function generateChatVideo(gen, last){
     },"First frame").then(function(data){
       var url=safeMediaUrl(data&&data.url,"photo");
       if(!url) throw new Error("server_error");
-      msgObj.imageUrl=url; addCreation("photo",url);
+      /* First frame is internal only: never show/save it as the
+         result. Chat video must end as a video or an honest error. */
+      msgObj.videoFrameUrl=url;
       return url;
     });
   }
@@ -11565,12 +11569,14 @@ function generateChatVideo(gen, last){
     },"Video");
   }).then(function(created){
     if(!created || gen!==state.chatGen) return null;
+    if(!created.video_id && !created.task_id) throw new Error("video_failed");
     var polls=0, started=Date.now();
     function poll(){
       polls++;
       return agnesProxy({action:"video_status",video_id:created.video_id,task_id:created.task_id}).then(function(st){
         if(gen!==state.chatGen) return null;
         if(st.status==="completed" && st.url) return st;
+        if(st.status==="completed" && !st.url) throw new Error("video_failed");
         if(st.status==="failed") throw new Error("video_failed" + (st.refunded ? "_refunded" : ""));
         if(Date.now()-started > 12*60*1000) throw new Error("video_timeout");
         if(st.progress) msgObj.imageProgress=Math.min(96, Math.max(msgObj.imageProgress, 20 + st.progress*0.75));
@@ -11591,6 +11597,7 @@ function generateChatVideo(gen, last){
     if(!url) throw new Error("server_error");
     clearInterval(window._chatImgTimer);
     msgObj.content="Here is your video 👇"; msgObj.videoUrl=url;
+    delete msgObj.imageUrl; delete msgObj.videoFrameUrl;
     delete msgObj.streaming; delete msgObj.imageProgress; delete msgObj.progressNote;
     state.chatBusy=false; addCreation("video",url);
     saveChatToDb(activeChat()); renderChat(); renderChatHistory();
@@ -11606,6 +11613,7 @@ function generateChatVideo(gen, last){
       : /video_timeout/.test(m)
       ? "The video is taking longer than usual and may still finish. Please check My Media in a few minutes."
       : "The video could not be created. " + friendlyGenError(e,true) + " You can also try the Video tool from the bottom Video tab.";
+    delete msgObj.imageUrl; delete msgObj.videoFrameUrl;
     delete msgObj.streaming; delete msgObj.imageProgress; delete msgObj.progressNote;
     state.chatBusy=false;
     saveChatToDb(activeChat()); renderChat(); renderChatHistory();
@@ -14094,11 +14102,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102bj",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102bk",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bj") return; sessionStorage.setItem("vizlunaSwReload","20270102bj"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bk") return; sessionStorage.setItem("vizlunaSwReload","20270102bk"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -22052,7 +22060,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bj vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bj -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bk vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bk -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
