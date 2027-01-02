@@ -783,8 +783,8 @@ async function processChatQueue(req, admin) {
     /* Chat image generation also rides this queue: the browser POST to
        /functions/v1/* drops with "Failed to fetch" on some networks,
        while REST works. Only chat_image edits may queue this way. */
-    const qBody = (payload.queue_action === "edit" && payload.body &&
-        payload.body.action === "edit" && payload.body.chat_image === true)
+    const qBody = (["edit", "prompt", "video_create"].includes(payload.queue_action) &&
+        payload.body && payload.body.action === payload.queue_action)
       ? payload.body
       : { action: "chat", kind: row.kind === "tool" ? "tool" : "chat",
           messages: Array.isArray(payload.messages) ? payload.messages : [] };

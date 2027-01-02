@@ -7122,8 +7122,8 @@ async function processChatQueue(req, admin) {
     /* Chat image generation also rides this queue: the browser POST to
        /functions/v1/* drops with "Failed to fetch" on some networks,
        while REST works. Only chat_image edits may queue this way. */
-    const qBody = (payload.queue_action === "edit" && payload.body &&
-        payload.body.action === "edit" && payload.body.chat_image === true)
+    const qBody = (["edit", "prompt", "video_create"].includes(payload.queue_action) &&
+        payload.body && payload.body.action === payload.queue_action)
       ? payload.body
       : { action: "chat", kind: row.kind === "tool" ? "tool" : "chat",
           messages: Array.isArray(payload.messages) ? payload.messages : [] };
@@ -7514,7 +7514,7 @@ function chatQueueId(){
 function chatViaQueue(body){
   var clientId = body.client_id || chatQueueId();
   var started = Date.now(), pollErrs = 0;
-  var isImage = body.action === "edit";
+  var isImage = body.action === "edit" || body.action === "video_create";
   var maxWait = isImage ? 300000 : 150000;
   function wait(){
     return new Promise(function(r){ setTimeout(r, 900); }).then(poll);
@@ -7556,32 +7556,36 @@ function chatViaQueue(body){
   }).then(function(){ return poll(); });
 }
 function queuePayload(body){
-  if(body.action !== "edit") return {messages: body.messages || []};
+  if(body.action === "chat") return {messages: body.messages || []};
   /* Drop the duplicate images_small copy so the queue row stays small;
      the Edge Function falls back to images. */
   var qb = {};
   for(var k in body) if(k !== "images_small") qb[k] = body[k];
-  return {queue_action: "edit", body: qb};
+  return {queue_action: body.action, body: qb};
 }
 function agnesProxy(body, retried){
-  if(body && (body.action === "chat" ||
-      (body.action === "edit" && body.chat_image)) &&
-      state.user && state.token){
-    if(!body.client_id) body.client_id = chatQueueId();
-    var run = function(){
-      return chatViaQueue(body).catch(function(e){
-        var m = String((e && e.message) || "");
-        if((e && e.chatQueueUnavailable) ||
-           /chat_requests|schema cache|does not exist/i.test(m))
-          return agnesProxyDirect(body, retried);
-        throw e;
-      });
-    };
-    if(!retried && state.refreshToken && tokenExpiringSoon())
-      return refreshSession().then(run, run);
-    return run();
-  }
-  return agnesProxyDirect(body, retried);
+  var queueable = body && state.user && state.token &&
+    ["chat", "edit", "prompt", "video_create"].indexOf(body.action) !== -1;
+  if(!queueable) return agnesProxyDirect(body, retried);
+  if(!body.client_id) body.client_id = chatQueueId();
+  /* Noon behavior first: direct Edge call, exactly as it worked.
+     Only when the browser drops that POST fast ("Failed to fetch",
+     seen at 83-287ms while REST worked) fall back to the REST queue,
+     which dispatch calls server-side. A slow failure is not retried
+     through the queue, so a request the server may already be
+     processing is never charged twice. */
+  var startedAt = Date.now();
+  return agnesProxyDirect(body, retried).catch(function(e){
+    var m = String((e && e.message) || "");
+    var networkDrop = /Failed to fetch|NetworkError|Load failed/i.test(m);
+    if(!networkDrop || Date.now() - startedAt > 15000) throw e;
+    return chatViaQueue(body).catch(function(qe){
+      var qm = String((qe && qe.message) || "");
+      if((qe && qe.chatQueueUnavailable) ||
+         /chat_requests|schema cache|does not exist/i.test(qm)) throw e;
+      throw qe;
+    });
+  });
 }
 function agnesProxyDirect(body, retried){
   /* Long session: access token may expire while the page stays open.
@@ -14060,11 +14064,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102bf",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102bg",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bf") return; sessionStorage.setItem("vizlunaSwReload","20270102bf"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102bg") return; sessionStorage.setItem("vizlunaSwReload","20270102bg"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -22017,7 +22021,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bf vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bf -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270102bg vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270102bg -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
