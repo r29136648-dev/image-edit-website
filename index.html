@@ -11124,7 +11124,7 @@ function relatedSuggestions(m, prevUser){
 
 /* Winter loading characters (Rajesh approved sample v2, 2027-01-03):
    cube-size 52px character only, 10 concepts, next different per request,
-   full 360deg 3D rotation + real per-concept motion. */
+   left-to-right travel + real per-concept motion, no spinning. */
 function vzSeason(){var m=new Date().getMonth();return (m===11||m<=1)?"winter":(m<=4)?"summer":(m<=8)?"monsoon":"winter";}
 var VZ_KID=function(coat,hat,scarf,x){
  return "<g transform='translate("+(x||0)+" 0)'>"
@@ -11144,7 +11144,7 @@ var VZ_SCENES=[
  /*2 penguin waddle*/ "<g class='vz-waddle'><ellipse cx='24' cy='25' rx='13' ry='17' fill='#1f2937'/><ellipse cx='24' cy='29' rx='8' ry='12' fill='#fff'/><circle cx='19' cy='16' r='2' fill='#fff'/><circle cx='29' cy='16' r='2' fill='#fff'/><path d='M21 20h6l-3 4z' fill='#f59e0b'/><path class='vz-armL' d='M11 26l-6 5' stroke='#1f2937' stroke-width='5' stroke-linecap='round'/><path class='vz-armR' d='M37 26l6 5' stroke='#1f2937' stroke-width='5' stroke-linecap='round'/><path d='M15 10a10 6 0 0 1 18 0z' fill='#dc2626'/></g><path d='M15 44h7M27 44h7' stroke='#f59e0b' stroke-width='3.5' stroke-linecap='round'/>",
  /*3 snowman*/ "<g class='vz-bob'><circle cx='24' cy='35' r='11' fill='#fff' stroke='#bae6fd'/><circle cx='24' cy='18' r='8' fill='#fff' stroke='#bae6fd'/><circle cx='21' cy='16' r='1.4' fill='#111827'/><circle cx='27' cy='16' r='1.4' fill='#111827'/><path d='M24 18l7 2-7 2z' fill='#f97316'/><rect x='16' y='4' width='16' height='4' rx='2' fill='#111827'/><rect x='19' y='0' width='10' height='7' fill='#111827'/><rect x='17' y='24' width='14' height='4' rx='2' fill='#dc2626'/><path class='vz-armL' d='M14 30l-8-6' stroke='#92400e' stroke-width='3' stroke-linecap='round'/><path class='vz-armR' d='M34 30l8-7' stroke='#92400e' stroke-width='3' stroke-linecap='round'/></g>",
  /*4 sled slide*/ "<g class='vz-sledmove'><g class='vz-bob'>"+VZ_KID("#2563eb","#f59e0b","#dc2626",-2)+"</g><path d='M6 43h36l-5 4H12z' fill='#dc2626'/><path d='M10 47h30' stroke='#92400e' stroke-width='3' stroke-linecap='round'/></g>",
- /*5 skating spin*/ "<g class='vz-skate'><g class='vz-bob'>"+VZ_KID("#7c3aed","#ffffff","#f59e0b",0)+"</g></g><path d='M6 46h36' stroke='#7dd3fc' stroke-width='3' stroke-linecap='round'/><path d='M13 43h9M27 43h9' stroke='#94a3b8' stroke-width='2.5' stroke-linecap='round'/>",
+ /*5 skating glide*/ "<g class='vz-skate'><g class='vz-bob'>"+VZ_KID("#7c3aed","#ffffff","#f59e0b",0)+"</g></g><path d='M6 46h36' stroke='#7dd3fc' stroke-width='3' stroke-linecap='round'/><path d='M13 43h9M27 43h9' stroke='#94a3b8' stroke-width='2.5' stroke-linecap='round'/>",
  /*6 deer gallop*/ "<g class='vz-gallop'><ellipse cx='24' cy='29' rx='14' ry='9' fill='#b45309'/><circle cx='37' cy='17' r='7' fill='#d97706'/><circle cx='39' cy='16' r='1.5' fill='#111827'/><circle cx='43' cy='20' r='2' fill='#dc2626'/><path d='M34 11l-4-8M37 10l2-9M30 5l-5-2M39 4l5-3' stroke='#92400e' stroke-width='2.5' stroke-linecap='round'/><path class='vz-legL' d='M15 36l-4 9' stroke='#92400e' stroke-width='3.5' stroke-linecap='round'/><path class='vz-legR' d='M23 37v9' stroke='#92400e' stroke-width='3.5' stroke-linecap='round'/><path class='vz-legR' d='M32 36l5 9' stroke='#92400e' stroke-width='3.5' stroke-linecap='round'/><rect x='28' y='22' width='9' height='4' rx='2' fill='#dc2626' transform='rotate(24 32 24)'/></g>",
  /*7 cabin smoke+flicker*/ "<rect x='11' y='22' width='26' height='20' rx='2' fill='#92400e'/><path d='M7 23L24 9l17 14z' fill='#fff' stroke='#bae6fd'/><rect x='20' y='30' width='8' height='12' fill='#451a03'/><rect class='vz-flick' x='14' y='27' width='6' height='6' fill='#fde68a'/><rect class='vz-flick' x='29' y='27' width='6' height='6' fill='#fde68a'/><rect x='31' y='10' width='5' height='9' fill='#78716c'/><circle class='vz-smoke' cx='34' cy='7' r='3' fill='#e2e8f0'/><circle class='vz-smoke vz-smoke2' cx='34' cy='7' r='2.4' fill='#e2e8f0'/>",
  /*8 snowball throw*/ "<g class='vz-bob'>"+VZ_KID("#f59e0b","#0f766e","#2563eb",-7)+"</g><circle class='vz-throw' cx='30' cy='16' r='5' fill='#fff' stroke='#bae6fd'/><circle cx='40' cy='38' r='8' fill='#fff' stroke='#bae6fd'/>",
@@ -14161,11 +14161,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270103b",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270103c",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270103b") return; sessionStorage.setItem("vizlunaSwReload","20270103b"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270103c") return; sessionStorage.setItem("vizlunaSwReload","20270103c"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21562,15 +21562,14 @@ html[data-theme="dark"] .vz-cube i{border-color:#2dd4bf;background:rgba(45,212,1
 @keyframes vzcube{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.vz-cube{animation:none!important;transform:rotateX(-22deg) rotateY(35deg)}}
 /* Winter loading characters sample v2 live (Rajesh 2027-01-03): cube-size
-   52px character only in cube space, 360deg 3D rotation, real motion. */
+   52px character only in cube space, left-to-right travel, real motion, no spinning. */
 .vz-anim{display:block;position:relative;width:100%;height:52px;margin:6px 0 2px;overflow:hidden;flex:1 1 100%}
 .vz-travel{position:absolute;left:0;top:0;width:52px;height:52px;perspective:190px;animation:vztravel 4.5s linear infinite}
 @keyframes vztravel{0%{left:0;opacity:0}6%{opacity:1}92%{opacity:1}100%{left:calc(100% - 52px);opacity:0}}
 .gpt-typing{flex-wrap:wrap}.gpt-typing .vz-anim{margin:2px 0 0;order:2}
 .gpt-imgprog{margin-bottom:2px}
 .progress .vz-anim{margin:2px 0 6px 2px}
-.vz-rig{position:relative;display:block;width:52px;height:52px;transform-style:preserve-3d;animation:vz360 4s linear infinite}
-@keyframes vz360{from{transform:rotateX(-12deg) rotateY(0)}to{transform:rotateX(-12deg) rotateY(360deg)}}
+.vz-rig{position:relative;display:block;width:52px;height:52px}
 .vz-layer{position:absolute;inset:2px;width:48px;height:48px;transform-style:preserve-3d;overflow:visible}
 .vz-back{transform:translateZ(-13px) scale(.92);opacity:.55}
 .vz-mid{transform:translateZ(0)}
@@ -21598,7 +21597,7 @@ html[data-theme="dark"] .vz-ground{background:radial-gradient(ellipse at center,
 .vz-anim .vz-sledmove{animation:vzsledmove 2.2s ease-in infinite}
 @keyframes vzsledmove{0%{transform:translate(-16px,-7px) rotate(10deg);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translate(17px,3px) rotate(3deg);opacity:0}}
 .vz-anim .vz-skate{transform-origin:center;transform-box:fill-box;animation:vzskate 2.4s ease-in-out infinite}
-@keyframes vzskate{0%{transform:translateX(-9px) rotateY(0)}50%{transform:translateX(9px) rotateY(180deg)}100%{transform:translateX(-9px) rotateY(360deg)}}
+@keyframes vzskate{0%{transform:translateX(-9px)}50%{transform:translateX(9px)}100%{transform:translateX(-9px)}}
 .vz-anim .vz-gallop{animation:vzgallop .5s ease-in-out infinite alternate}
 @keyframes vzgallop{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
 .vz-anim .vz-flick{animation:vzflick .5s ease-in-out infinite alternate}
@@ -21610,7 +21609,7 @@ html[data-theme="dark"] .vz-ground{background:radial-gradient(ellipse at center,
 .vz-anim .vz-angelL{transform-origin:right center;transform-box:fill-box;animation:vzangel .7s ease-in-out infinite alternate}
 .vz-anim .vz-angelR{transform-origin:left center;transform-box:fill-box;animation:vzangel .7s ease-in-out infinite alternate-reverse}
 @keyframes vzangel{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
-@media(prefers-reduced-motion:reduce){.vz-anim *{animation:none!important}.vz-rig{transform:rotateX(-12deg) rotateY(30deg)}}
+@media(prefers-reduced-motion:reduce){.vz-anim *{animation:none!important}.vz-rig{transform:none}}
 
 </style>
 <pre class="sql hidden" id="pushSqlView">-- Vizluna push notifications (free Web Push). Run once in the
@@ -22170,7 +22169,7 @@ Deno.serve(async (req) => {
   }
 });
 </script>
-<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270103b vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270103b -->
+<!-- vizluna-push-notifications vizluna-push-auto-prompt vizluna-push-delivery-fix vizluna-push-send-fast vizluna-build-20270103c vizluna-push-2s vizluna-fcm-web vizluna-push-fetch-fix vizluna-push-queue-fallback vizluna-push-db-trigger vizluna-push-toast-once vizluna-chat-queue vizluna-chat-dispatch-fix vizluna-build-20270103c -->
 <style id="vizluna-push-notifications-style">
 #admin-notifications .push-grid{display:grid;gap:10px}
 #admin-notifications label.f{margin-top:6px}
