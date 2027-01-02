@@ -13781,11 +13781,11 @@ else initSetup();
       && (window.location.protocol==="https:" || window.location.hostname==="localhost")){
     window.addEventListener("load",function(){
       try{
-        navigator.serviceWorker.register("sw.js?v=20270102ae",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
+        navigator.serviceWorker.register("sw.js?v=20270102af",{updateViaCache:"none"}).then(function(reg){ reg.update().catch(function(){}); }).catch(function(){});
       var _reloaded=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(_reloaded) return; _reloaded=true;
-        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102ae") return; sessionStorage.setItem("vizlunaSwReload","20270102ae"); }catch(e){}
+        try{ if(sessionStorage.getItem("vizlunaSwReload")==="20270102af") return; sessionStorage.setItem("vizlunaSwReload","20270102af"); }catch(e){}
         location.reload();
       });
       }catch(e){ /* no sw.js in this context: stay a normal website */ }
@@ -21032,7 +21032,7 @@ html[data-theme="dark"] .viz-d-arrow{stroke:#94a3b8}html[data-theme="dark"] .viz
 })();
 </script>
 
-<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102ae -->
+<!-- vizluna-context-panel-fix vizluna-context-stable-anchor vizluna-build-20270102af -->
 <style id="vizluna-context-panel-fix">
 /* Context panel: no ghost fade, no floating-button overlap, compact on mobile.
    Root causes (2027-01-02 video): global .3s colour transition made the
@@ -21090,7 +21090,7 @@ body.kb-open .cx-disclaimer{display:none!important}
  if(bar&&comp&&bar.parentNode!==comp)comp.insertBefore(bar,comp.firstChild);})();
 </script>
 
-<!-- vizluna-teal-mist-accents vizluna-build-20270102ae -->
+<!-- vizluna-teal-mist-accents vizluna-build-20270102af -->
 <style id="vizluna-teal-mist-accents">
 /* Teal Mist small accents only (2027-01-02): Rajesh liked the teal on
    small text like "All tools" / "Shuffle" in the sample. White theme,
@@ -21106,7 +21106,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 #chatComposer #chatSendBtn svg{color:#fff!important}
 </style>
 
-<!-- vizluna-disclaimer-compact vizluna-build-20270102ae -->
+<!-- vizluna-disclaimer-compact vizluna-build-20270102af -->
 <style id="vizluna-disclaimer-compact">
 /* Disclaimer space (2027-01-02 screenshot): on mobile the line wrapped to
    two rows with 8px top margin, eating ~48px between composer and bottom
@@ -21120,7 +21120,7 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 }
 </style>
 
-<!-- vizluna-chat-clean-meta vizluna-build-20270102ae -->
+<!-- vizluna-chat-clean-meta vizluna-build-20270102af -->
 <style id="vizluna-chat-clean-meta">
 /* Chat clean-up (2027-01-02 screenshots): no per-answer token/refund
    meta (removed in renderChat), and Download/Share/Edit/Resize were
@@ -21131,6 +21131,18 @@ html[data-theme="dark"]{--vz-teal:#2dd4bf;--vz-teal-hover:#5eead4;--vz-teal-soft
 .gpt-follow{gap:6px!important;margin:10px 0 2px!important}
 .gpt-follow button{min-height:34px!important;padding:6px 12px!important;font-size:13px!important}
 .gpt-imgprog .bar{margin:12px 0 2px!important}
+</style>
+
+<!-- vizluna-landing-logo-visible vizluna-build-20270102af -->
+<style id="vizluna-landing-logo-visible">
+/* Login modal covered the landing header: card is 92dvh tall, centred,
+   z-index 1200, so its top edge + backdrop shadow cut/dimmed the
+   Vizluna logo text. Keep the landing header above the modal. */
+#authView .landing-top{z-index:1300!important}
+#authView .landing-brand{color:var(--ink)!important;opacity:1!important;visibility:visible!important}
+/* Sit the card below the 68px header so it does not clip its title. */
+#authView.cx-auth-open .auth-card{top:calc(50% + 34px)!important;
+ height:min(calc(100dvh - 84px),900px)!important;max-height:calc(100dvh - 84px)!important}
 </style>
 </body>
 </html>
