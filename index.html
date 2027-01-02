@@ -4138,6 +4138,8 @@ img,video,canvas,iframe{max-width:100%}
 .gpt-follow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
 .gpt-follow button{border:1px solid var(--line);background:var(--panel-solid,var(--panel));color:var(--ink);border-radius:999px;padding:9px 14px;font-size:13.5px;cursor:pointer;min-height:40px}
 .gpt-follow button:hover{border-color:var(--blue,#2563eb);color:var(--blue,#2563eb)}
+.gpt-genimg{margin:10px 0}.gpt-genimg img{width:100%;max-width:520px;height:auto;border-radius:16px;display:block}
+.gpt-genimg .dl{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 16px;border-radius:999px;background:var(--blue,#2563eb);color:#fff!important;text-decoration:none;font-weight:600;min-height:42px}
 .gpt-actions button.on{color:var(--blue,#2563eb);background:var(--hover)}
 #chatScrollBtn{position:absolute;right:16px;bottom:190px;z-index:30;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel-solid,var(--panel));color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.18);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:18px}
 #chatScrollBtn.show{display:flex}
@@ -6651,12 +6653,12 @@ Deno.serve(async (req) => {
       const smallImages = Array.isArray(body.images_small)
         ? body.images_small.slice(0, 3) : [];
       if (!rawPrompt) return json({ error: "no_prompt" }, 400);
-      if (!editImages.length ||
-          editImages.some((u) => !isSafeImageRef(u, 4500000)) ||
+      if (editImages.some((u) => !isSafeImageRef(u, 4500000)) ||
           smallImages.some((u) => !isDataImage(u, 1200000)))
         return json({ error: "invalid_image" }, 400);
       const quality = body.quality === "standard" ? "standard" : "high";
-      const editPrompt = enhancePhotoPrompt(rawPrompt, quality);
+      const editPrompt = editImages.length ? enhancePhotoPrompt(rawPrompt, quality)
+        : rawPrompt + " High quality, detailed, clean composition, no watermark, no distorted text.";
       const ratio = ["1:1", "4:3", "3:4", "16:9", "9:16"].includes(body.ratio)
         ? body.ratio : "1:1";
       body.ratio = ratio; // Cloudflare sizing reads the validated ratio
@@ -6683,7 +6685,9 @@ Deno.serve(async (req) => {
             prompt: promptText,
             size,
             ratio,
-            extra_body: { image: editImages, response_format: "url" },
+            extra_body: editImages.length
+              ? { image: editImages, response_format: "url" }
+              : { response_format: "url" },
           }),
         });
         const d = await r.json().catch(() => null);
@@ -10045,9 +10049,11 @@ function ensureChat(){
    (too large); attachment names are kept. */
 function chatDbMessages(c){
   return (c.messages || []).map(function(m){
-    return {role: m.role, content: String(m.content || "").slice(0, 20000),
+    var out={role: m.role, content: String(m.content || "").slice(0, 20000),
       attachments: (m.attachments || []).map(function(a){
         return {kind: a.kind, name: a.name, size: a.size}; })};
+    if(m.imageUrl && /^https:\/\//.test(m.imageUrl) && m.imageUrl.length<2000) out.imageUrl=m.imageUrl;
+    return out;
   });
 }
 function saveChatToDb(c, strict){
@@ -10320,7 +10326,9 @@ function renderChat(){
       "<div class='gpt-follow'>" +
       ["Explain simply with an example","Short ga cheppu","Give step-by-step"].map(function(q){
         return "<button type='button' data-follow='" + esc(q) + "'>" + esc(q) + "</button>"; }).join("") + "</div>" : "";
-    return "<div class='gpt-msg assistant'><div class='gpt-md'>" + mdToHtml(m.content) +
+    var genImg = m.imageUrl ? "<div class='gpt-genimg'><img src='" + esc(m.imageUrl) + "' alt='Generated image' loading='lazy' decoding='async'>" +
+      "<a class='dl' href='" + esc(m.imageUrl) + "' download='vizluna-image.png' target='_blank' rel='noopener'>Download image</a></div>" : "";
+    return "<div class='gpt-msg assistant'><div class='gpt-md'>" + mdToHtml(m.content) + "</div>" + genImg + "<div class='gpt-md'>" +
       (m.streaming ? "<span class='gpt-stream-cursor'></span>" : "") + "</div>" + follow +
       "<div class='gpt-actions'>" +
       "<button type='button' data-copy='" + i + "' aria-label='Copy' title='Copy'>" + ICON_COPY + "</button>" +
@@ -10331,7 +10339,7 @@ function renderChat(){
       "<button type='button' data-adel='" + i + "' aria-label='Delete' title='Delete'>" + ICON_TRASH + "</button>" +
       "<button type='button' data-like='" + i + "' aria-label='Good response' title='Good response' class='" + (m.feedback==="up"?"on":"") + "'>👍</button>" +
       "<button type='button' data-dislike='" + i + "' aria-label='Bad response' title='Bad response' class='" + (m.feedback==="down"?"on":"") + "'>👎</button>" +
-      "<span class='gpt-meta'>Vizluna Chat \u00b7 " + tok + " tokens</span>" +
+      "<span class='gpt-meta'>Vizluna Chat \u00b7 " + (m.imageUrl ? 10 : tok) + " tokens</span>" +
       "</div></div>";
   }).join("") + (state.chatBusy
     ? "<div class='gpt-msg assistant'><div class='gpt-typing'><span class='dot'></span><span class='dot'></span><span class='dot'></span> Thinking…</div></div>" : "");
@@ -10488,6 +10496,66 @@ function addChatFiles(fileList){
     if(window.innerWidth > 768) $("chatInput").focus();
   });
 }
+
+function chatImageIntent(text, hasImages){
+  var t = " " + String(text || "").toLowerCase().replace(/\s+/g," ") + " ";
+  if(/image to text|ocr|extract text|read (the|this) (image|photo)|explain (the|this) (image|photo)|what is in (the|this)|describe (the|this) (image|photo)|image prompt/.test(t)) return false;
+  var noun = /(image|photo|picture|pic|drawing|painting|poster|logo|wallpaper|illustration|artwork|banner|thumbnail|bomm[ae]?|photo\s*chey)/.test(t);
+  var verb = /(create|generate|make|draw|design|edit|change|show|give|send|want|need|kavali|kaavali|cheyie|cheyyi|chey|ivvu|pampu|chupinchu|ready)/.test(t);
+  if(noun && verb) return true;
+  if(/^\s*(draw|paint|illustrate)\b/.test(t)) return true;
+  if(hasImages && /(edit|change|make it|convert|background march|style march)/.test(t)) return true;
+  return false;
+}
+function blankCanvasUri(){
+  var c=document.createElement("canvas"); c.width=1024; c.height=1024;
+  var x=c.getContext("2d"); x.fillStyle="#ffffff"; x.fillRect(0,0,1024,1024);
+  return c.toDataURL("image/jpeg",0.9);
+}
+function generateChatImage(gen, last){
+  var text = String(last.content || "").trim();
+  if(!isAdmin() && balance(state.profile) < PHOTO_TOKENS){
+    state.chatBusy=false; renderChat();
+    msg("chatMsg","Image generation needs 10 tokens. You have " + balance(state.profile) + " tokens. Buy a monthly plan to continue.","err");
+    return;
+  }
+  var ctx = state.chat.slice(-6,-1).map(function(m){return m.role+": "+String(m.content||"").slice(0,300);}).join("\n");
+  var hasImg = !!(last.images && last.images.length);
+  var prompt = (hasImg
+    ? "Edit the attached image as the user asks. Keep everything else natural and unchanged unless asked. User request: " + text
+    : "Create a brand-new, high-quality image from this request. Do not mention any blank canvas or input image; the final picture must fully show the requested subject. User request: " + text +
+      (ctx ? "\nRecent conversation context (use it to understand vague requests like 'image kavali'): " + ctx : ""));
+  var ratio = /wallpaper|story|reel|9:16/.test(text.toLowerCase()) ? "9:16"
+    : /banner|landscape|16:9|youtube/.test(text.toLowerCase()) ? "16:9"
+    : /poster|portrait/.test(text.toLowerCase()) ? "3:4" : "1:1";
+  var msgObj={role:"assistant",content:"Creating your image… (10 tokens)",streaming:true};
+  state.chat.push(msgObj); renderChat(); renderChatHistory();
+  var payload={action:"edit",prompt:prompt,ratio:ratio,quality:"high",
+    images:hasImg?last.images.slice(0,3):[],images_small:hasImg?last.images.slice(0,3):[]};
+  agnesProxy(payload).catch(function(e){
+    /* Older deployed Edge Function requires an input image and rejects
+       before charging; retry once with a blank canvas it can paint over. */
+    if(hasImg || !/invalid_image|no_image|image/i.test(String((e&&e.message)||e))) throw e;
+    var b=blankCanvasUri();
+    var p2={action:"edit",ratio:ratio,quality:"high",images:[b],images_small:[b],
+      prompt:prompt+" The input is only a blank white canvas - completely replace it with the requested scene, no white borders or empty areas."};
+    return agnesProxy(p2);
+  }).then(function(data){
+    if(gen!==state.chatGen) return;
+    var url=safeMediaUrl(data&&data.url,"photo");
+    if(!url) throw new Error("server_error");
+    msgObj.content="Here is your image 👇"; msgObj.imageUrl=url; delete msgObj.streaming;
+    state.chatBusy=false; addCreation("photo",url);
+    saveChatToDb(activeChat()); renderChat(); renderChatHistory();
+    fetchProfile().then(function(p){if(p){state.profile=p;renderHeader();}}).catch(function(){});
+  }).catch(function(e){
+    if(gen!==state.chatGen) return;
+    msgObj.content="Image create avvaledu macha. " + friendlyGenError(e);
+    delete msgObj.streaming; state.chatBusy=false;
+    saveChatToDb(activeChat()); renderChat(); renderChatHistory();
+    fetchProfile().then(function(p){if(p){state.profile=p;renderHeader();}}).catch(function(){});
+  });
+}
 function askAssistant(){
   var gen = ++state.chatGen;
   state.chatBusy = true;
@@ -10517,6 +10585,10 @@ function askAssistant(){
     var cxToolLast = payload[payload.length - 1];
     payload[payload.length - 1] = {role: cxToolLast.role,
       content: cxToolIns + "\n\n" + cxToolLast.content, images: cxToolLast.images};
+  }
+  var _lastUser = state.chat[state.chat.length-1] || {};
+  if(!cxToolIns && chatImageIntent(_lastUser.content, !!(_lastUser.images&&_lastUser.images.length))){
+    generateChatImage(gen,_lastUser); return;
   }
   var cxSys = [];
   cxSys.push("Answer style (follow unless the user or active tool explicitly asks for another length or format): " +
@@ -11761,6 +11833,7 @@ $("chatLog").addEventListener("click", function(e){
   var aDl = t.closest ? t.closest("[data-adownload]") : null;
   if(aDl){
     var dm = state.chat[Number(aDl.getAttribute("data-adownload"))];
+    if(dm && dm.imageUrl){ window.open(dm.imageUrl, "_blank", "noopener"); return; }
     if(dm){
       var blob = new Blob([dm.content], {type:"text/plain;charset=utf-8"});
       var a = document.createElement("a");
